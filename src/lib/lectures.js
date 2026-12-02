@@ -39,15 +39,17 @@ export function toggleLecture(lectures, lecture) {
         : [...lectures, lecture];
 }
 
-/** @template {Lecture} T
- * @param {T[]} savedLectures
+/** Maps saved or shared selections onto fresh catalog records; custom entries are kept as-is.
+ * @template {Lecture} T
+ * @param {Lecture[]} savedLectures
  * @param {T[]} catalog
+ * @returns {T[]}
  */
 export function resolveLectures(savedLectures, catalog) {
-    return uniqueLectures(savedLectures.map(saved => saved.custom ? saved : catalog.find(lecture =>
+    return uniqueLectures(savedLectures.map(saved => saved.custom ? /** @type {T} */ (saved) : catalog.find(lecture =>
         (lecture.code === saved.code || lecture.old === saved.code)
         && lecture.group === saved.group
         // Older shared links contain only the course code and section.
         && (saved.dept == null || lecture.dept === saved.dept)
-    )).filter(lecture => lecture !== undefined));
+    )).filter(/** @returns {lecture is T} */ lecture => lecture !== undefined));
 }

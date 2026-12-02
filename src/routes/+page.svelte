@@ -5,48 +5,36 @@
     import TimeTable from "$lib/TimeTable.svelte";
     import {Button, CircularProgress, IconButton} from "nunui";
     import {darkMode, locale, str} from "$lib";
-    import {sort} from "fast-sort";
     import {page} from "$app/stores";
     import {goto} from "$app/navigation";
     import {year as _year, term as _term, compete as _compete, selectable} from "$lib/config";
     import {resolveLectures, toggleLecture} from "$lib/lectures.js";
+    import {decodeShare} from "$lib/links.js";
+    import {visibleLectures} from "$lib/catalog.js";
+    import {timeSegments as computeSegments} from "$lib/time.js";
 
 
     let year = _year, term = _term, compete = _compete;
     $: key = `${year}_${term}`
-    const ignoreSets = ['개별연구', 'Thesis Study(Undergraduate)'];
     let data: any = {}, selected = [], hover, innerWidth, loaded = false, timeSegments = [], selTime, favorites = [],
         shared = null, detail = null;
 
     $: filter = (li) => resolveLectures(li, data.data);
     $: {
-        if ($page.url.hash?.length > 1 && data.data) {
-            shared = JSON.parse(atob($page.url.hash.slice(1)))
-            shared = filter(shared)
-        } else shared = null;
+        const decoded = data.data ? decodeShare($page.url.hash) : null;
+        shared = decoded ? filter(decoded) : null;
     }
 
     async function update(key: string) {
         loaded = false;
-        const timeSet = new Set();
         data = await fetch(`/${$locale}/result_${key}.json`).then(r => r.json());
-        data.data = data.data.filter(i => !ignoreSets.some(x => i.title.includes(x)))
+        data.data = visibleLectures(data.data)
         selected = JSON.parse(localStorage[key + 'data'] || '[]')
         favorites = JSON.parse(localStorage[key + 'fav'] || '[]')
         selected = filter(selected)
         favorites = filter(favorites)
 
-        for (const i of data.data) {
-            for (const t of i.time) {
-                const s = t.sh * 60 + t.sm, e = t.eh * 60 + t.em;
-                timeSet.add(s);
-                timeSet.add(e);
-            }
-        }
-        const timeList = sort(Array.from(timeSet)).asc().filter(x => x >= 9 * 60);
-        timeSegments = [];
-        for (let i = 1; i < timeList.length; i++) timeSegments.push([timeList[i - 1], timeList[i]]);
-        timeSegments = timeSegments;
+        timeSegments = computeSegments(data.data);
 
         loaded = true
     }
