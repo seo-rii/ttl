@@ -13,8 +13,8 @@
 	import { Icon, IconButton } from 'nunui';
 	import Card from './Card.svelte';
 	import { messages, settings } from './settings.svelte.ts';
-	import { syllabusUrl } from './links.js';
-	import type { Lecture } from './types.ts';
+	import { syllabusUrl } from './core/links.ts';
+	import type { Lecture } from './core/types.ts';
 
 	let { detail = $bindable() }: { detail: Lecture | null } = $props();
 

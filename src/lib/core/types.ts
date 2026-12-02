@@ -1,0 +1,43 @@
+/** One weekly meeting. `date` is 0 = Monday … 6 = Sunday. */
+export interface TimeSlot {
+	date: number;
+	sh: number;
+	sm: number;
+	eh: number;
+	em: number;
+}
+
+/** What identifies a catalog course section across refreshes, locales and share links. */
+export interface LectureIdentity {
+	code?: string;
+	old?: string | null;
+	group?: string;
+	dept?: number;
+	custom?: boolean;
+}
+
+export interface Lecture extends LectureIdentity {
+	title: string;
+	type?: string;
+	prof?: string[];
+	where?: string;
+	time: TimeSlot[];
+	exam?: TimeSlot[];
+	credit: number;
+	au?: number;
+	kcode?: string | null;
+	cap?: number;
+	reg?: number;
+}
+
+export interface Catalog {
+	data: Lecture[];
+	version: number;
+	deptMap: Record<string, string>;
+}
+
+/** `[start, end]` in minutes since midnight. */
+export type Segment = [start: number, end: number];
+
+/** `YYYY_T`, T = 1 spring, 2 summer, 3 fall, 4 winter. */
+export type TermKey = `${number}_${1 | 2 | 3 | 4}`;

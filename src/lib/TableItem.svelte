@@ -2,11 +2,11 @@
 	import { Button, Icon, List, OneLine, Paper } from 'nunui';
 	import { textfit } from 'svelte-textfit';
 	import { messages } from './settings.svelte.ts';
-	import { otlUrl, syllabusUrl } from './links.js';
-	import { competitionColor, competitionRatio, formatCompetition } from './compete.js';
-	import { courseColor } from './palette.js';
-	import { DAY_KEYS, DAY_START, formatRange, toMinutes } from './time.js';
-	import type { Lecture } from './types.ts';
+	import { otlUrl, syllabusUrl } from './core/links.ts';
+	import { competitionColor, competitionRatio, formatCompetition } from './core/compete.ts';
+	import { courseColor } from './core/palette.ts';
+	import { DAY_KEYS, DAY_START, formatRange, toMinutes } from './core/time.ts';
+	import type { Lecture } from './core/types.ts';
 
 	interface Props {
 		data: Lecture;
