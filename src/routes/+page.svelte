@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { Button, CircularProgress, IconButton } from 'nunui';
@@ -7,10 +8,13 @@
 	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
 	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
-	import { messages, type MessageKey } from '#lib/settings.svelte.ts';
+	import { getSettings, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
 	import { decodeShare } from '#lib/core/links.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	type View = 'shared' | 'table' | 'list';
 	const VIEW_TABS: Record<View, { icon: string; label: MessageKey }> = {
@@ -19,15 +23,19 @@
 		list: { icon: 'list', label: 'LECTURE_LIST' }
 	};
 
-	// The semesters are written by the crawler at build time from the catalogs KAIST has published.
-	const planner = setPlanner(new Planner(semesters.default));
+	const settings = getSettings();
+	// Seeded with the catalog the load function fetched on the server (or at prerender time).
+	// svelte-ignore state_referenced_locally
+	const planner = setPlanner(new Planner(settings, data));
 
 	let innerWidth = $state<number>();
 	let chosenView = $state<View | null>(null);
+	/** The share link's hash never reaches the server, so it is read after hydration. */
+	let hash = $state('');
 
-	let l = $derived(messages());
+	let l = $derived(settings.messages);
 	let shared = $derived.by(() => {
-		const identities = decodeShare(page.url.hash);
+		const identities = decodeShare(hash);
 		return identities && planner.resolve(identities);
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
@@ -35,6 +43,27 @@
 	/** On narrow screens only one pane is shown at a time. */
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
+
+	$effect(() => {
+		hash = page.url.hash;
+	});
+
+	// A prerendered page always shows the default semester; honour `?semester=` once after hydration.
+	onMount(() => {
+		const requested = new URL(location.href).searchParams.get('semester');
+		if (requested && semesters.selectable.includes(requested)) planner.selectSemester(requested);
+	});
+
+	// Keep the semester in the URL so reloading or sharing the address renders it on the server.
+	$effect(() => {
+		const url = new URL(location.href);
+		const current = url.searchParams.get('semester');
+		const wanted = planner.semester === semesters.default ? null : planner.semester;
+		if (current === wanted) return;
+		if (wanted) url.searchParams.set('semester', wanted);
+		else url.searchParams.delete('semester');
+		goto(url, { state: page.state, shallow: true, replace: true, reset: false });
+	});
 
 	// Picking a time slot or opening a course history jumps to the list.
 	$effect(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
 	import Scrolling from './Scrolling.svelte';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
@@ -12,7 +12,8 @@
 
 	const planner = getPlanner();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let favorite = $derived(planner.isFavorite(lecture));
 	let chosen = $derived(planner.isSelected(lecture));
 	let ratio = $derived(competitionRatio(lecture));

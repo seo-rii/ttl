@@ -1,25 +1,19 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ThemeProvider } from 'nunui';
-	import { settings } from '#lib/settings.svelte.ts';
+	import { Settings, setSettings } from '#lib/settings.svelte.ts';
+	import type { LayoutProps } from './$types';
 	import GA from './GA.svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { data, children }: LayoutProps & { children: Snippet } = $props();
 
+	// One instance per request/visitor, seeded with what the server rendered.
+	// svelte-ignore state_referenced_locally
+	setSettings(new Settings(data.preferences, data.detected));
+
+	// ThemeProvider gets the light palette; the dark palette overrides it in CSS below, so the
+	// server-rendered page is already in the right theme, including "follow the system".
 	const light = { primary: '#4e4f78', secondary: '#386d92', surface: '#eff2f6', onSurface: '#13131f', onPrimary: '#eff2f6', onSecondary: '#13131f' };
-	const dark = { primary: '#bfc1ea', secondary: '#9dc5e6', surface: '#1e202a', onSurface: '#fff', onPrimary: '#13131f', onSecondary: '#fff' };
-
-	let theme = $derived(settings.dark ? dark : light);
-
-	$effect(() => {
-		document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
-		document.documentElement.style.colorScheme = settings.dark ? 'dark' : 'light';
-	});
-
-	// Screen readers pick pronunciation from the document language.
-	$effect(() => {
-		document.documentElement.lang = settings.locale;
-	});
 </script>
 
 <svelte:head>
@@ -28,7 +22,7 @@
 </svelte:head>
 
 <GA />
-<ThemeProvider {...theme}>
+<ThemeProvider {...light}>
 	{@render children()}
 </ThemeProvider>
 
@@ -43,11 +37,36 @@
 	}
 
 	:global(html) {
+		color-scheme: light;
 		background: lab(89.301 0.3207 -4.443);
 	}
 
-	:global(html[data-theme='dark']) {
+	:global(:root[data-theme='dark']) {
+		--theme: #bfc1ea;
+		--primary: #bfc1ea;
+		--secondary: #9dc5e6;
+		--surface: #1e202a;
+		--on-primary: #13131f;
+		--on-theme: #13131f;
+		--on-secondary: #fff;
+		--on-surface: #fff;
+		color-scheme: dark;
 		background: lab(19.037 1.6185 -8.435);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme])) {
+			--theme: #bfc1ea;
+			--primary: #bfc1ea;
+			--secondary: #9dc5e6;
+			--surface: #1e202a;
+			--on-primary: #13131f;
+			--on-theme: #13131f;
+			--on-secondary: #fff;
+			--on-surface: #fff;
+			color-scheme: dark;
+			background: lab(19.037 1.6185 -8.435);
+		}
 	}
 
 	:global(html, body, body > div, body > div > main) {

@@ -5,7 +5,7 @@
 	import LectureRow from './LectureRow.svelte';
 	import Paginator from './Paginator.svelte';
 	import { emptyFilters } from './filters.ts';
-	import { messages, type MessageKey } from '../../settings.svelte.ts';
+	import { getSettings, type MessageKey } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { lectureKey, uniqueLectures } from '../../core/lectures.ts';
 	import { filterLectures } from '../../core/catalog.ts';
@@ -32,7 +32,8 @@
 	let filters = $state(emptyFilters());
 	let page = $state(1);
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let deptMap = $derived(planner.catalog?.deptMap ?? {});
 	let filtered = $derived(
 		filterLectures(planner.catalog?.data ?? [], {
@@ -75,9 +76,12 @@
 		</tr>
 	{/snippet}
 	<Table {header} style="min-width: 900px" aria-label={l.LECTURE_LIST}>
-		{#each rows as lecture (lectureKey(lecture))}
-			<LectureRow {lecture} {deptMap} />
-		{/each}
+		<!-- Explicit: browsers insert a <tbody> when parsing server HTML, so hydration needs one too. -->
+		<tbody>
+			{#each rows as lecture (lectureKey(lecture))}
+				<LectureRow {lecture} {deptMap} />
+			{/each}
+		</tbody>
 	</Table>
 {/if}
 
