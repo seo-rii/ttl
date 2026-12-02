@@ -10,7 +10,7 @@
     import {lectureKey, sameLecture, toggleLecture, uniqueLectures} from "$lib/lectures.js";
 
     export let list = [], favorites = [], deptMap = {}, hover, selected, mobile, year, term, timeSegments, selTime,
-        detail, hideTerm, compete;
+        detail, compete;
 
     $: types = $locale === 'ko' ? [
         "기초필수",
@@ -82,23 +82,6 @@
 
 <div style="position: sticky;top: 0px;background:var(--surface);z-index: 10;padding-top: 12px">
     <header>
-        {#if year && !hideTerm}
-            <div class="item">
-                <Select bind:selected={year} placeholder={l['YEAR']} {mobile}>
-                    {#each Array.from({length: 12}, (_, i) => 2024 - i) as y}
-                        <Option title={y} data={y}/>
-                    {/each}
-                </Select>
-            </div>
-            <div class="item">
-                <Select bind:selected={term} placeholder={l['TERM']} {mobile}>
-                    <Option title={l['SPRING']} data={1}/>
-                    <Option title={l['SUMMER']} data={2}/>
-                    <Option title={l['FALL']} data={3}/>
-                    <Option title={l['WINTER']} data={4}/>
-                </Select>
-            </div>
-        {/if}
         <div style="flex: 1;min-width: 160px">
             <Input bind:value={search} placeholder={l['SEARCH']} fullWidth/>
         </div>

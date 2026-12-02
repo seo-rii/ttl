@@ -1,8 +1,5 @@
 export default {
     DB_VER: 'DB 버전',
-    PLANNER: '플래너',
-    YEAR: '년',
-    TERM: '학기',
     SPRING: '봄학기',
     SUMMER: '여름학기',
     FALL: '가을학기',

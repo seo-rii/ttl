@@ -1,8 +1,5 @@
 export default {
     DB_VER: 'DB Version',
-    PLANNER: 'Planner',
-    YEAR: 'Year',
-    TERM: 'Term',
     SPRING: 'Spring',
     SUMMER: 'Summer',
     FALL: 'Fall',
