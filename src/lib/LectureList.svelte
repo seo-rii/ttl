@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, IconButton, Input, List, OneLine, Paper, Select, Table, type SelectOption } from 'nunui';
+	import { Button, Icon, IconButton, Input, List, OneLine, Paper, Select, Table, type SelectOption } from 'nunui';
 	import Paginator from './Paginator.svelte';
 	import TableTd from './TableTd.svelte';
 	import Scrolling from './Scrolling.svelte';
@@ -80,6 +80,10 @@
 	let slotLabel = $derived(
 		slot && segment ? `${l[DAY_KEYS[slot.date]]} ${formatClock(segment[0])} - ${formatClock(segment[1])}` : l.ALL
 	);
+	let sort = $derived(SORT_MODES[sortMode]);
+	let sortLabel = $derived(
+		`${l.SORT_BY}: ${sort.by === 'code' ? l.CODE : l.COMPETITIVE}, ${sort.descending ? l.DESCENDING : l.ASCENDING}`
+	);
 
 	// Changing any filter starts again from the first page.
 	$effect.pre(() => {
@@ -111,10 +115,10 @@
 		</div>
 	</header>
 
-	<Paginator {maxPage} bind:page maxPageShow={mobile ? 3 : 8}>
+	<Paginator {maxPage} bind:page maxPageShow={mobile ? 3 : 8} label={l.PAGES}>
 		<div class="filters">
 			{#snippet slotButton()}
-				<Button small outlined icon="timer" round>{slotLabel}</Button>
+				<Button small outlined icon="timer" round aria-label="{l.TIME_FILTER}: {slotLabel}">{slotLabel}</Button>
 			{/snippet}
 			<Paper bl remap target={slotButton}>
 				<List>
@@ -134,10 +138,11 @@
 				outlined
 				round
 				small
-				icon={SORT_MODES[sortMode].descending ? 'arrow_downward' : 'arrow_upward'}
+				icon={sort.descending ? 'arrow_downward' : 'arrow_upward'}
+				aria-label={sortLabel}
 				onclick={() => (sortMode = (sortMode + 1) % SORT_MODES.length)}
 			>
-				{SORT_MODES[sortMode].by === 'code' ? l.CODE : l.COMPETITIVE}
+				{sort.by === 'code' ? l.CODE : l.COMPETITIVE}
 			</Button>
 		</div>
 	</Paginator>
@@ -149,21 +154,29 @@
 	{#snippet header()}
 		<tr>
 			{#each columns as [key, width]}
-				<th style:width="{(width / totalWidth) * 100}%">{l[key]}</th>
+				<th scope="col" style:width="{(width / totalWidth) * 100}%">{l[key]}</th>
 			{/each}
-			<th style:width="{(3.8 / totalWidth) * 100}%">{l.SYLLABUS}/OTL</th>
+			<th scope="col" style:width="{(3.8 / totalWidth) * 100}%">{l.SYLLABUS}/OTL</th>
 		</tr>
 	{/snippet}
-	<Table {header} style="min-width: 900px">
+	<Table {header} style="min-width: 900px" aria-label={l.LECTURE_LIST}>
 		{#each displayedList as lect (lectureKey(lect))}
 			{@const favorite = favorites.some((item) => sameLecture(item, lect))}
 			{@const chosen = selected.some((item) => sameLecture(item, lect))}
 			{@const background = favorite ? 'var(--primary-light6)' : chosen ? 'var(--secondary-light6)' : ''}
-			{@const color = competitionColor(competitionRatio(lect), { base: 'var(--on-surface)', weight: 20 })}
+			{@const ratio = competitionRatio(lect)}
+			{@const badge = ratio ? competitionColor(ratio, { base: 'var(--surface)', weight: 50 }) : undefined}
 			{@const otl = otlUrl(lect)}
 			<tr>
 				<TableTd data={lect} bind:hover {onchoose} {background}>
-					<IconButton icon="favorite" size="18" onclick={(e) => toggleFavorite(e, lect)} active={favorite} />
+					<IconButton
+						icon="favorite"
+						size="18"
+						aria-label="{l.FAVORITE}: {lect.title}"
+						aria-pressed={favorite}
+						onclick={(e) => toggleFavorite(e, lect)}
+						active={favorite}
+					/>
 					{lect.dept !== undefined ? deptMap[lect.dept] : ''}
 				</TableTd>
 
@@ -172,7 +185,7 @@
 				</TableTd>
 
 				<TableTd data={lect} bind:hover {onchoose} {background}>
-					<IconButton icon="list" size="18" onclick={(e) => openHistory(e, lect)} />
+					<IconButton icon="list" size="18" aria-label="{l.HISTORY}: {lect.title}" onclick={(e) => openHistory(e, lect)} />
 					<span class="inline">{lect.code}</span>
 					{#if lect.group}
 						<span class="inline group">{lect.group}</span>
@@ -184,7 +197,8 @@
 				</TableTd>
 
 				<TableTd data={lect} bind:hover {onchoose} {background}>
-					{lect.title}
+					<!-- The click bubbles to the cell, which toggles the course. -->
+					<button type="button" class="choose" aria-pressed={chosen}>{lect.title}</button>
 				</TableTd>
 
 				<TableTd data={lect} bind:hover {onchoose} {background}>
@@ -195,7 +209,8 @@
 
 				<TableTd data={lect} bind:hover {onchoose} {background}>
 					<Scrolling>
-						<div style="color: {color} !important">{formatCompetition(lect)} ({lect.reg}/{lect.cap})</div>
+						<span class="badge" style:background={badge}>{formatCompetition(lect)}</span>
+						({lect.reg}/{lect.cap})
 					</Scrolling>
 				</TableTd>
 
@@ -207,16 +222,28 @@
 					<div class="links">
 						{#if lect.kcode}
 							<a
+								class="icon-link"
 								href={syllabusUrl({ year, term, kcode: lect.kcode, dept: lect.dept, group: lect.group })}
 								target="_blank"
+								rel="noopener noreferrer"
+								title={l.SYLLABUS}
+								aria-label="{l.SYLLABUS}: {lect.title} ({l.NEW_TAB})"
 								onclick={(e) => e.stopPropagation()}
 							>
-								<IconButton icon="description" size="18" tooltip={l.SYLLABUS} />
+								<Icon icon="description" size={18} />
 							</a>
 						{/if}
 						{#if otl}
-							<a href={otl} target="_blank" onclick={(e) => e.stopPropagation()}>
-								<IconButton icon="open_in_new" size="18" tooltip="OTL" />
+							<a
+								class="icon-link"
+								href={otl}
+								target="_blank"
+								rel="noopener noreferrer"
+								title="OTL"
+								aria-label="OTL: {lect.title} ({l.NEW_TAB})"
+								onclick={(e) => e.stopPropagation()}
+							>
+								<Icon icon="open_in_new" size={18} />
 							</a>
 						{/if}
 					</div>
@@ -294,5 +321,38 @@
 
 	.links {
 		display: flex;
+		gap: 4px;
+	}
+
+	.icon-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		color: var(--on-surface);
+
+		&:hover {
+			background: var(--primary-light2);
+		}
+	}
+
+	.choose {
+		all: unset;
+		cursor: pointer;
+		border-radius: 4px;
+
+		&:focus-visible {
+			outline: 2px solid var(--primary);
+			outline-offset: 2px;
+		}
+	}
+
+	.badge {
+		display: inline-block;
+		padding: 0 4px;
+		border-radius: 4px;
+		font-weight: 500;
 	}
 </style>

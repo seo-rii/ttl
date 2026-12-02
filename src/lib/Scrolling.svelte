@@ -36,6 +36,17 @@
 		}
 	}
 
+	/* Without motion, let long values wrap instead of sliding. */
+	@media (prefers-reduced-motion: reduce) {
+		.clip {
+			white-space: normal;
+		}
+
+		span.scroll {
+			animation: none;
+		}
+	}
+
 	@keyframes scroll {
 		0% {
 			transform: translateX(0);

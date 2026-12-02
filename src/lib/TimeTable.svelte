@@ -98,18 +98,21 @@
 </script>
 
 <div class="table" class:capturing bind:this={container}>
-	{#if overlapExist && !capturing}
-		<Card tone="secondary" class="warning">
-			<Icon icon="error" />
-			<span>{l.DUPLICATE_WARN}</span>
-		</Card>
-	{/if}
+	<!-- Kept mounted so the warning is announced when it appears. -->
+	<div role="status">
+		{#if overlapExist && !capturing}
+			<Card tone="secondary" class="warning">
+				<Icon icon="error" />
+				<span>{l.DUPLICATE_WARN}</span>
+			</Card>
+		{/if}
+	</div>
 	<div class="heading">
-		<span class="title">
+		<h2 class="title">
 			<Icon icon={shared ? 'share' : 'table'} />
 			{name ? name + l.OF : ''}
 			{shared && !name ? l.SHARED_TABLE : l.TABLE}
-		</span>
+		</h2>
 		<span class="term">{year} {termName(term, l)}</span>
 		<span class="summary">
 			<span class="count">{credit}</span>{l.CREDIT} /
@@ -120,7 +123,7 @@
 
 			{#if !capturing}
 				{#snippet menuButton()}
-					<IconButton icon="more_vert" />
+					<IconButton icon="more_vert" aria-label={l.MORE} aria-haspopup="menu" />
 				{/snippet}
 				{#snippet saveTarget()}
 					<OneLine icon="download" title={l.SAVE_IMG} />
@@ -149,7 +152,7 @@
 									<h2>{l.SHARE}</h2>
 									<p>{l.SHARE_BELOW_QR}</p>
 									<div class="qr">
-										{#if shareQr}<img src={shareQr} alt="QR" />{/if}
+										{#if shareQr}<img src={shareQr} alt={l.QR_ALT} />{/if}
 									</div>
 									<p>{l.OR_USE_LINK}</p>
 									<Input readonly placeholder="URL" value={shareUrl} trailing={{ icon: 'content_copy', onclick: copyShareUrl }} block />
@@ -169,13 +172,13 @@
 			{/if}
 		</span>
 	</div>
-	<div class="days">
+	<div class="days" aria-hidden="true">
 		{#each WEEKDAYS as date}
 			<div>{l[DAY_KEYS[date]]}</div>
 		{/each}
 	</div>
 	<div class="grid">
-		<div class="hours">
+		<div class="hours" aria-hidden="true">
 			{#each hours as h}
 				<span>{h}</span>
 			{/each}
@@ -186,9 +189,11 @@
 					{#each timeSegments as [s, e]}
 						{@const key = slotKey(date, s)}
 						{#if e <= maxHour * 60}
+							<!-- A mouse shortcut for the time filter in the lecture list, which is keyboard accessible. -->
 							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 							<div
 								class="slot"
+								aria-hidden="true"
 								onclick={() => (selTime = selTime === key ? null : key)}
 								style:top="{perc(s)}%"
 								style:height="{perc(e) - perc(s)}%"
@@ -205,7 +210,7 @@
 				<TableItem
 					{mobile}
 					{data}
-					onremove={() => remove(data)}
+					onremove={shared ? undefined : () => remove(data)}
 					{capturing}
 					{maxHour}
 					bind:detail
@@ -221,6 +226,7 @@
 					{maxHour}
 					data={preview}
 					hover
+					aria-hidden
 					{levels}
 					{year}
 					{term}
@@ -232,15 +238,15 @@
 	</div>
 	{#if capturing}
 		<div class="watermark">
-			{#if shareQr}<img src={shareQr} alt="QR" />{/if}
+			{#if shareQr}<img src={shareQr} alt={l.QR_ALT} />{/if}
 			<div>kaist/TTL</div>
 		</div>
 	{/if}
 </div>
 {#if capturing}
-	<div class="full">
+	<div class="full" role="status" aria-busy="true">
 		<p>{l.CAPTURING}</p>
-		<CircularProgress indeterminate />
+		<CircularProgress indeterminate aria-hidden="true" />
 	</div>
 {/if}
 
@@ -272,6 +278,7 @@
 	}
 
 	.title {
+		margin: 0;
 		font-size: 1.6em;
 		font-weight: 300;
 	}

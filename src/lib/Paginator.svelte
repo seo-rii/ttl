@@ -8,10 +8,11 @@
 		maxPage: number;
 		page?: number;
 		maxPageShow: number;
+		label?: string;
 		children?: Snippet;
 	}
 
-	let { maxPage, page = $bindable(1), maxPageShow, children }: Props = $props();
+	let { maxPage, page = $bindable(1), maxPageShow, label, children }: Props = $props();
 
 	let beginPage = $derived(Math.floor((page - 1) / maxPageShow) * maxPageShow + 1);
 	let showPrev = $derived(page > maxPageShow);
@@ -33,7 +34,7 @@
 <div class="paginator">
 	<div>
 		{@render children?.()}
-		<SegmentButton small {options} value={page} onselect={select} />
+		<SegmentButton small {options} value={page} onselect={select} aria-label={label} />
 	</div>
 </div>
 
