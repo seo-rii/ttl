@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { Button } from 'nunui';
-	import { messages, termName } from '../settings.svelte.ts';
+	import { getSettings, termName } from '../settings.svelte.ts';
 	import { getPlanner } from '../state/planner.svelte.ts';
 	import { parseTermKey } from '../core/terms.ts';
 
 	let { semesters }: { semesters: string[] } = $props();
 
 	const planner = getPlanner();
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 </script>
 
 <div class="semesters" role="group" aria-label={l.SEMESTER}>

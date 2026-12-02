@@ -1,0 +1,8 @@
+// Cloudflare Workers deployment for the server-rendered build (TTL_TARGET=workers).
+// adapter-cloudflare sets the Worker entry and the static assets directory itself.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "ttl",
+	"compatibility_date": "2026-11-15",
+	"observability": { "enabled": true }
+}

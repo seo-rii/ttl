@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import AddCustom from './AddCustom.svelte';
 	import { qrCode } from './share.ts';
-	import { messages, settings } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { shareUrl as buildShareUrl } from '../../core/links.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -23,7 +23,8 @@
 	let shareUrl = $state('');
 	let shareQr = $state('');
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 
 	async function prepareShare() {
 		shareUrl = buildShareUrl(lectures);

@@ -5,7 +5,7 @@
 	import LectureBlock from './LectureBlock.svelte';
 	import TableMenu from './TableMenu.svelte';
 	import { downloadImage, qrCode, wait } from './share.ts';
-	import { messages, settings, termName } from '../../settings.svelte.ts';
+	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
 	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, layoutBlocks, slotKey, tableEndHour } from '../../core/time.ts';
@@ -30,7 +30,8 @@
 	let name = $state('');
 	let watermarkQr = $state('');
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
 	let segments = $derived(shared ? [] : planner.segments);
 	let layout = $derived(layoutBlocks(preview ? [...lectures, preview] : lectures));

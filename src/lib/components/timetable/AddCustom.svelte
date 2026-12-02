@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button, Input, SegmentButton } from 'nunui';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, WEEKDAYS } from '../../core/time.ts';
 
@@ -9,7 +9,8 @@
 	const initial = { title: '', where: '', sh: 9, sm: 0, eh: 12, em: 0, date: 0 };
 	let entry = $state({ ...initial });
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let days = $derived(WEEKDAYS.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
 
 	function add() {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Input, List, OneLine, Paper, Select, type SelectOption } from 'nunui';
 	import type { Filters } from './filters.ts';
-	import { messages, settings } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { COURSE_TYPES, SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
 	import { DAY_KEYS, WEEKDAYS, formatClock, parseSlotKey, slotKey } from '../../core/time.ts';
@@ -10,7 +10,8 @@
 
 	const planner = getPlanner();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let deptMap = $derived(planner.catalog?.deptMap ?? {});
 	let deptOptions = $derived<SelectOption[]>([
 		{ value: null, label: l.ALL },

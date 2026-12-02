@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button, Icon, List, OneLine } from 'nunui';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
 	import { DAY_KEYS, formatRange } from '../../core/time.ts';
@@ -17,7 +17,8 @@
 	let { lecture, mobile = false, onremove }: Props = $props();
 
 	const planner = getPlanner();
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let syllabus = $derived(
 		lecture.code
 			? syllabusUrl({ year: planner.year, term: planner.term, kcode: lecture.kcode, dept: lecture.dept, group: lecture.group })

@@ -12,13 +12,14 @@
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
 	import Card from '../Card.svelte';
-	import { messages, settings } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { syllabusUrl } from '../../core/links.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 
 	const planner = getPlanner();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let history = $derived(load(settings.locale));
 	let heading = $state<HTMLElement>();
 
