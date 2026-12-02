@@ -13,7 +13,16 @@
 	let { data, hover = $bindable(null), background, onchoose, children }: Props = $props();
 </script>
 
-<td onmouseenter={() => (hover = data)} onmouseleave={() => (hover = null)} onclick={() => onchoose?.(data)} style:background>
+<!-- Rows are also operable through the course title button; the cell click is a mouse shortcut. -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<td
+	onmouseenter={() => (hover = data)}
+	onmouseleave={() => (hover = null)}
+	onfocusin={() => (hover = data)}
+	onfocusout={() => (hover = null)}
+	onclick={() => onchoose?.(data)}
+	style:background
+>
 	{@render children()}
 </td>
 

@@ -20,14 +20,20 @@
 
 	let l = $derived(messages());
 	let history = $derived(load(settings.locale));
+	let heading = $state<HTMLElement>();
+
+	// Opening the history replaces the list, so move focus to it.
+	$effect(() => {
+		if (detail) heading?.focus();
+	});
 </script>
 
 {#if detail}
 	{@const lecture = detail}
 	<Card tone="primary">
 		<div class="title">
-			<span>{lecture.code} {lecture.title}</span>
-			<IconButton icon="close" onclick={() => (detail = null)} />
+			<h2 tabindex="-1" bind:this={heading}>{lecture.code} {lecture.title}</h2>
+			<IconButton icon="close" aria-label={l.CLOSE} onclick={() => (detail = null)} />
 		</div>
 		<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
 		{#await history then other}
@@ -38,12 +44,17 @@
 					<h3>{year}-{term}</h3>
 					<div class="sections">
 						{#each sections as [group, prof, extra]}
-							<a href={syllabusUrl({ year, term, kcode: lecture.kcode, dept: lecture.dept, group })} target="_blank">
+							<a
+								href={syllabusUrl({ year, term, kcode: lecture.kcode, dept: lecture.dept, group })}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
 								<Card>
 									{#if group}{group} -{/if}
 									{prof}
 									{#if extra}<br />{extra}{/if}
 									<Icon icon="open_in_new" />
+									<span class="sr-only">({l.SYLLABUS}, {l.NEW_TAB})</span>
 								</Card>
 							</a>
 						{/each}
@@ -60,7 +71,12 @@
 		justify-content: space-between;
 		align-items: center;
 		margin-bottom: 12px;
-		font-size: 1.2em;
+
+		h2 {
+			margin: 0;
+			font-size: 1.2em;
+			font-weight: 400;
+		}
 	}
 
 	.row {

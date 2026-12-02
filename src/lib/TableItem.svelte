@@ -20,6 +20,8 @@
 		year: number;
 		term: number;
 		compete: boolean;
+		/** Purely visual preview (e.g. the hovered course); hidden from assistive technology. */
+		'aria-hidden'?: boolean;
 		onremove?: () => void;
 	}
 
@@ -35,6 +37,7 @@
 		year,
 		term,
 		compete,
+		'aria-hidden': ariaHidden = false,
 		onremove
 	}: Props = $props();
 
@@ -97,6 +100,8 @@
 		style:height="{height - 0.4}%"
 		style:left="{left}%"
 		style:width="{width}%"
+		aria-hidden={ariaHidden || undefined}
+		inert={ariaHidden || undefined}
 		onclick={() => !mobile && onremove?.()}
 	>
 		<Paper hover={!mobile} {mobile} bl remap block target={summary}>
@@ -135,27 +140,32 @@
 					<List>
 						{#if data.code}
 							<OneLine icon="list" title={l.HISTORY} onclick={() => (detail = data)} />
-							<a href={syllabus} target="_blank">
+							<a href={syllabus} target="_blank" rel="noopener noreferrer" aria-label="{l.SYLLABUS} ({l.NEW_TAB})">
 								<OneLine icon="description" title={l.SYLLABUS} />
 							</a>
 							{#if otl}
-								<a href={otl} target="_blank">
+								<a href={otl} target="_blank" rel="noopener noreferrer" aria-label="OTL ({l.NEW_TAB})">
 									<OneLine icon="open_in_new" title="OTL" />
 								</a>
 							{/if}
 						{/if}
 						<OneLine icon="close" title={l.REMOVE} onclick={() => onremove?.()} />
 					</List>
-				{:else if data.code}
+				{:else}
 					<div class="actions">
-						<Button small icon="list" onclick={showHistory}>{l.HISTORY}</Button>
-						<a href={syllabus} target="_blank" onclick={(e) => e.stopPropagation()}>
-							<Button small icon="description">{l.SYLLABUS}</Button>
-						</a>
-						{#if otl}
-							<a href={otl} target="_blank" onclick={(e) => e.stopPropagation()}>
-								<Button small icon="open_in_new">OTL</Button>
+						{#if data.code}
+							<Button small icon="list" onclick={showHistory}>{l.HISTORY}</Button>
+							<a class="link" href={syllabus} target="_blank" rel="noopener noreferrer" aria-label="{l.SYLLABUS} ({l.NEW_TAB})">
+								<Icon icon="description" size={16} />{l.SYLLABUS}
 							</a>
+							{#if otl}
+								<a class="link" href={otl} target="_blank" rel="noopener noreferrer" aria-label="OTL ({l.NEW_TAB})">
+									<Icon icon="open_in_new" size={16} />OTL
+								</a>
+							{/if}
+						{/if}
+						{#if onremove}
+							<Button small outlined icon="close" onclick={() => onremove?.()}>{l.REMOVE}</Button>
 						{/if}
 					</div>
 				{/if}
@@ -287,5 +297,19 @@
 		display: block;
 		color: var(--on-surface);
 		text-decoration: none;
+	}
+
+	.link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 2px 10px;
+		border-radius: 16px;
+		font-size: 0.85em;
+		background: var(--primary-light2);
+
+		&:hover {
+			background: var(--primary-light4);
+		}
 	}
 </style>
