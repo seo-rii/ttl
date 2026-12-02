@@ -5,42 +5,19 @@
 	import Scrolling from './Scrolling.svelte';
 	import Other from './Other.svelte';
 	import { messages, settings } from './settings.svelte.ts';
-	import { lectureKey, sameLecture, toggleLecture, uniqueLectures } from './core/lectures.ts';
+	import { getPlanner } from './state/planner.svelte.ts';
+	import { lectureKey, uniqueLectures } from './core/lectures.ts';
 	import { otlUrl, syllabusUrl } from './core/links.ts';
 	import { COURSE_TYPES, SORT_MODES, filterLectures, sortedDepartments } from './core/catalog.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from './core/compete.ts';
 	import { DAY_KEYS, WEEKDAYS, formatClock, formatRange, parseSlotKey, slotKey } from './core/time.ts';
-	import type { Lecture, Segment } from './core/types.ts';
+	import type { Lecture } from './core/types.ts';
 
-	interface Props {
-		list?: Lecture[];
-		favorites?: Lecture[];
-		deptMap?: Record<string, string>;
-		hover?: Lecture | null;
-		selected: Lecture[];
-		mobile?: boolean;
-		year: number;
-		term: number;
-		timeSegments: Segment[];
-		selTime?: string | null;
-		detail?: Lecture | null;
-		onchoose?: (lecture: Lecture) => void;
-	}
+	let { mobile = false }: { mobile?: boolean } = $props();
 
-	let {
-		list = [],
-		favorites = $bindable([]),
-		deptMap = {},
-		hover = $bindable(null),
-		selected,
-		mobile = false,
-		year,
-		term,
-		timeSegments,
-		selTime = $bindable(null),
-		detail = $bindable(null),
-		onchoose
-	}: Props = $props();
+	const planner = getPlanner();
+	let list = $derived(planner.catalog?.data ?? []);
+	let deptMap = $derived(planner.catalog?.deptMap ?? {});
 
 	const itemPerPage = 20;
 	const columns: [key: 'DEPT' | 'CREDIT' | 'CODE' | 'PROF' | 'NAME' | 'TIME' | 'COMPETITIVE' | 'TYPE', width: number][] = [
@@ -69,14 +46,14 @@
 	]);
 	let typeOptions = $derived<SelectOption[]>([{ value: null, label: l.ALL }, ...types.map((t) => ({ value: t, label: t }))]);
 
-	let filtered = $derived(filterLectures(list, { query: search, dept, type, slot: selTime, deptMap, sortMode }));
+	let filtered = $derived(filterLectures(list, { query: search, dept, type, slot: planner.slot, deptMap, sortMode }));
 	let displayedList = $derived(
-		uniqueLectures([...favorites, ...selected, ...filtered.slice((page - 1) * itemPerPage, page * itemPerPage)])
+		uniqueLectures([...planner.favorites, ...planner.selected, ...filtered.slice((page - 1) * itemPerPage, page * itemPerPage)])
 	);
 	let maxPage = $derived(Math.ceil(filtered.length / itemPerPage));
 
-	let slot = $derived(parseSlotKey(selTime));
-	let segment = $derived(timeSegments.find(([start]) => start === slot?.start));
+	let slot = $derived(parseSlotKey(planner.slot));
+	let segment = $derived(planner.segments.find(([start]) => start === slot?.start));
 	let slotLabel = $derived(
 		slot && segment ? `${l[DAY_KEYS[slot.date]]} ${formatClock(segment[0])} - ${formatClock(segment[1])}` : l.ALL
 	);
@@ -87,18 +64,18 @@
 
 	// Changing any filter starts again from the first page.
 	$effect.pre(() => {
-		void [search, dept, type, selTime];
+		void [search, dept, type, planner.slot];
 		page = 1;
 	});
 
 	function toggleFavorite(e: Event, lecture: Lecture) {
 		e.stopPropagation();
-		favorites = toggleLecture(favorites, lecture);
+		planner.toggleFavorite(lecture);
 	}
 
 	function openHistory(e: Event, lecture: Lecture) {
 		e.stopPropagation();
-		detail = lecture;
+		planner.history = lecture;
 	}
 </script>
 
@@ -123,12 +100,12 @@
 			<Paper bl remap target={slotButton}>
 				<List>
 					{#each WEEKDAYS as date}
-						{#each timeSegments as [s, e]}
+						{#each planner.segments as [s, e]}
 							{@const key = slotKey(date, s)}
 							<OneLine
 								title="{l[DAY_KEYS[date]]} {formatClock(s)} - {formatClock(e)}"
-								onclick={() => (selTime = selTime === key ? null : key)}
-								active={selTime === key}
+								onclick={() => planner.toggleSlot(key)}
+								active={planner.slot === key}
 							/>
 						{/each}
 					{/each}
@@ -148,8 +125,8 @@
 	</Paginator>
 </div>
 
-{#if detail}
-	<Other bind:detail />
+{#if planner.history}
+	<Other />
 {:else}
 	{#snippet header()}
 		<tr>
@@ -161,14 +138,14 @@
 	{/snippet}
 	<Table {header} style="min-width: 900px" aria-label={l.LECTURE_LIST}>
 		{#each displayedList as lect (lectureKey(lect))}
-			{@const favorite = favorites.some((item) => sameLecture(item, lect))}
-			{@const chosen = selected.some((item) => sameLecture(item, lect))}
+			{@const favorite = planner.isFavorite(lect)}
+			{@const chosen = planner.isSelected(lect)}
 			{@const background = favorite ? 'var(--primary-light6)' : chosen ? 'var(--secondary-light6)' : ''}
 			{@const ratio = competitionRatio(lect)}
 			{@const badge = ratio ? competitionColor(ratio, { base: 'var(--surface)', weight: 50 }) : undefined}
 			{@const otl = otlUrl(lect)}
 			<tr>
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					<IconButton
 						icon="favorite"
 						size="18"
@@ -180,11 +157,11 @@
 					{lect.dept !== undefined ? deptMap[lect.dept] : ''}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					{lect.credit}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					<IconButton icon="list" size="18" aria-label="{l.HISTORY}: {lect.title}" onclick={(e) => openHistory(e, lect)} />
 					<span class="inline">{lect.code}</span>
 					{#if lect.group}
@@ -192,38 +169,38 @@
 					{/if}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					{lect.prof?.join(', ')}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					<!-- The click bubbles to the cell, which toggles the course. -->
 					<button type="button" class="choose" aria-pressed={chosen}>{lect.title}</button>
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					{#each lect.time as time}
 						<p>{l[DAY_KEYS[time.date]]} {formatRange(time)}</p>
 					{/each}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					<Scrolling>
 						<span class="badge" style:background={badge}>{formatCompetition(lect)}</span>
 						({lect.reg}/{lect.cap})
 					</Scrolling>
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					{lect.type || ''}
 				</TableTd>
 
-				<TableTd data={lect} bind:hover {onchoose} {background}>
+				<TableTd data={lect} bind:hover={planner.preview} onchoose={(lecture) => planner.toggle(lecture)} {background}>
 					<div class="links">
 						{#if lect.kcode}
 							<a
 								class="icon-link"
-								href={syllabusUrl({ year, term, kcode: lect.kcode, dept: lect.dept, group: lect.group })}
+								href={syllabusUrl({ year: planner.year, term: planner.term, kcode: lect.kcode, dept: lect.dept, group: lect.group })}
 								target="_blank"
 								rel="noopener noreferrer"
 								title={l.SYLLABUS}

@@ -2,107 +2,54 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { Button, CircularProgress, IconButton } from 'nunui';
+	import Card from '#lib/Card.svelte';
 	import LectureList from '#lib/LectureList.svelte';
 	import TimeTable from '#lib/TimeTable.svelte';
-	import { messages, settings, termName } from '#lib/settings.svelte.ts';
-	import { compete } from '#lib/config.ts';
+	import { messages, settings, termName, type MessageKey } from '#lib/settings.svelte.ts';
+	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
 	import { parseTermKey } from '#lib/core/terms.ts';
-	import { resolveLectures, toggleLecture } from '#lib/core/lectures.ts';
 	import { decodeShare } from '#lib/core/links.ts';
-	import { visibleLectures } from '#lib/core/catalog.ts';
-	import { timeSegments as computeSegments } from '#lib/core/time.ts';
-	import type { Catalog, Lecture } from '#lib/core/types.ts';
 
-	// Written by the crawler at build time from the catalogs KAIST has published.
-	const { selectable } = semesters;
-	const initial = parseTermKey(semesters.default);
-	let year = $state(initial.year);
-	let term = $state(initial.term);
-	let key = $derived(`${year}_${term}`);
+	type View = 'shared' | 'table' | 'list';
+	const VIEW_TABS: Record<View, { icon: string; label: MessageKey }> = {
+		shared: { icon: 'share', label: 'SHARED_TABLE' },
+		table: { icon: 'table', label: 'TABLE' },
+		list: { icon: 'list', label: 'LECTURE_LIST' }
+	};
 
-	let catalog = $state.raw<Catalog | null>(null);
-	/** The term whose selections are currently loaded; persistence is paused while it is null. */
-	let loadedKey = $state<string | null>(null);
-	let selected = $state.raw<Lecture[]>([]);
-	let favorites = $state.raw<Lecture[]>([]);
-	let hover = $state.raw<Lecture | null>(null);
-	let detail = $state.raw<Lecture | null>(null);
-	let selTime = $state<string | null>(null);
+	// The semesters are written by the crawler at build time from the catalogs KAIST has published.
+	const planner = setPlanner(new Planner(semesters.default));
+
 	let innerWidth = $state<number>();
-	let menu = $state(0);
+	let chosenView = $state<View | null>(null);
 
 	let l = $derived(messages());
-	let timeSegments = $derived(catalog ? computeSegments(catalog.data) : []);
 	let shared = $derived.by(() => {
-		if (!catalog) return null;
-		const decoded = decodeShare(page.url.hash);
-		return decoded ? resolveLectures(decoded, catalog.data) : null;
+		const identities = decodeShare(page.url.hash);
+		return identities && planner.resolve(identities);
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
 	let width = $derived(shared ? 520 : 620);
-	let sharedMenu = 0;
-	let tableMenu = $derived(shared ? 1 : 0);
-	let listMenu = $derived(shared ? 2 : 1);
+	/** On narrow screens only one pane is shown at a time. */
+	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
+	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
 
-	function readSaved(storageKey: string): Lecture[] {
-		try {
-			return JSON.parse(localStorage[storageKey] || '[]');
-		} catch {
-			return [];
-		}
-	}
-
+	// Picking a time slot or opening a course history jumps to the list.
 	$effect(() => {
-		const current = key;
-		const url = `/${settings.locale}/result_${current}.json`;
-		let cancelled = false;
-		loadedKey = null;
-		fetch(url)
-			.then((r) => r.json())
-			.then((result: Catalog) => {
-				if (cancelled) return;
-				result.data = visibleLectures(result.data);
-				selected = resolveLectures(readSaved(current + 'data'), result.data);
-				favorites = resolveLectures(readSaved(current + 'fav'), result.data);
-				catalog = result;
-				loadedKey = current;
-			});
-		return () => {
-			cancelled = true;
-		};
+		if (planner.slot || planner.history) chosenView = 'list';
 	});
-
-	$effect(() => {
-		if (loadedKey) localStorage[loadedKey + 'data'] = JSON.stringify(selected);
-	});
-	$effect(() => {
-		if (loadedKey) localStorage[loadedKey + 'fav'] = JSON.stringify(favorites);
-	});
-
-	// On narrow screens, picking a time slot or a course history jumps to the list.
-	$effect(() => {
-		if (selTime || detail) menu = listMenu;
-	});
-
-	function toggle(lecture: Lecture) {
-		selTime = null;
-		selected = toggleLecture(selected, lecture);
-	}
 
 	function applyShared() {
 		if (!shared) return;
-		selected = shared;
+		planner.replace(shared);
 		goto('#');
-	}
-
-	function selectTerm(value: string) {
-		({ year, term } = parseTermKey(value));
 	}
 </script>
 
 <svelte:window bind:innerWidth />
-{#if catalog}
+{#if planner.catalog}
+	{@const catalog = planner.catalog}
 	<main>
 		<header>
 			<div class="brand">
@@ -127,87 +74,73 @@
 				/>
 			</div>
 		</header>
+		{#if planner.status === 'error'}
+			{@render loadError()}
+		{/if}
 		<article class:mobile>
-			{#if shared && (!mobile || menu === sharedMenu)}
+			{#if shared && (!mobile || view === 'shared')}
 				<div class="pane" style:width="{width}px">
-					<TimeTable shared selected={shared} {mobile} timeSegments={[]} onapply={applyShared} {year} {term} {compete} />
+					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
-			{#if !mobile || menu === tableMenu}
+			{#if !mobile || view === 'table'}
 				<div class="pane" style:width="{width}px">
-					<TimeTable {hover} bind:selected {mobile} {timeSegments} bind:selTime bind:detail {year} {term} {compete} />
+					<TimeTable lectures={planner.selected} {mobile} />
 				</div>
 			{/if}
-			{#if !mobile || menu === listMenu}
+			{#if !mobile || view === 'list'}
 				<div class="pane list">
 					<section>
 						<div class="terms" role="group" aria-label={l.SEMESTER}>
-							{#each selectable as value}
-								{@const active = value === key}
+							{#each semesters.selectable as value}
+								{@const active = value === planner.semester}
 								{@const option = parseTermKey(value)}
-								<Button small outlined={!active} aria-pressed={active} onclick={() => selectTerm(value)}>
+								<Button small outlined={!active} aria-pressed={active} onclick={() => planner.selectSemester(value)}>
 									{option.year}
 									{termName(option.term, l)}
 								</Button>
 							{/each}
 						</div>
-						{#key key}
-							<LectureList
-								list={catalog.data}
-								deptMap={catalog.deptMap}
-								onchoose={toggle}
-								bind:hover
-								{selected}
-								{mobile}
-								{timeSegments}
-								bind:selTime
-								bind:favorites
-								bind:detail
-								{year}
-								{term}
-							/>
+						<!-- A new semester starts with fresh search and filters. -->
+						{#key planner.semester}
+							<LectureList {mobile} />
 						{/key}
 					</section>
 				</div>
 			{/if}
 			{#if mobile}
 				<nav aria-label={l.VIEWS}>
-					{#if shared}
+					{#each views as tab}
 						<IconButton
-							icon="share"
+							icon={VIEW_TABS[tab].icon}
 							flat
-							onclick={() => (menu = sharedMenu)}
-							active={menu === sharedMenu}
-							aria-pressed={menu === sharedMenu}
-							label={l.SHARED_TABLE}
+							onclick={() => (chosenView = tab)}
+							active={view === tab}
+							aria-pressed={view === tab}
+							label={l[VIEW_TABS[tab].label]}
 						/>
-					{/if}
-					<IconButton
-						icon="table"
-						flat
-						onclick={() => (menu = tableMenu)}
-						active={menu === tableMenu}
-						aria-pressed={menu === tableMenu}
-						label={l.TABLE}
-					/>
-					<IconButton
-						icon="list"
-						flat
-						onclick={() => (menu = listMenu)}
-						active={menu === listMenu}
-						aria-pressed={menu === listMenu}
-						label={l.LECTURE_LIST}
-					/>
+					{/each}
 				</nav>
 			{/if}
 		</article>
 	</main>
+{:else if planner.status === 'error'}
+	<main>{@render loadError()}</main>
 {:else}
 	<main aria-busy="true">
 		<CircularProgress indeterminate aria-hidden="true" />
 		<span class="sr-only" role="status">{l.LOADING}</span>
 	</main>
 {/if}
+
+{#snippet loadError()}
+	<div role="alert">
+		<Card tone="secondary" class="load-error">
+			<span>{l.LOAD_FAILED}</span>
+			<Button small onclick={() => planner.retry()}>{l.RETRY}</Button>
+		</Card>
+	</div>
+{/snippet}
 
 <style>
 	main {
@@ -298,6 +231,12 @@
 		flex-wrap: wrap;
 		gap: 8px;
 		margin: 10px 0 -2px 0;
+	}
+
+	:global(.load-error) {
+		display: flex;
+		align-items: center;
+		gap: 12px;
 	}
 
 	nav {

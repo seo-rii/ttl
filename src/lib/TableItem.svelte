@@ -2,6 +2,8 @@
 	import { Button, Icon, List, OneLine, Paper } from 'nunui';
 	import { textfit } from 'svelte-textfit';
 	import { messages } from './settings.svelte.ts';
+	import { compete } from './config.ts';
+	import { getPlanner } from './state/planner.svelte.ts';
 	import { otlUrl, syllabusUrl } from './core/links.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from './core/compete.ts';
 	import { courseColor } from './core/palette.ts';
@@ -16,10 +18,6 @@
 		offset: number;
 		capturing?: boolean;
 		maxHour: number;
-		detail?: Lecture | null;
-		year: number;
-		term: number;
-		compete: boolean;
 		/** Purely visual preview (e.g. the hovered course); hidden from assistive technology. */
 		'aria-hidden'?: boolean;
 		onremove?: () => void;
@@ -33,20 +31,17 @@
 		offset,
 		capturing = false,
 		maxHour,
-		detail = $bindable(null),
-		year,
-		term,
-		compete,
 		'aria-hidden': ariaHidden = false,
 		onremove
 	}: Props = $props();
 
+	const planner = getPlanner();
 	let parent = $state<HTMLElement>();
 
 	let l = $derived(messages());
 	let color = $derived(courseColor(data));
 	let ratio = $derived(competitionRatio(data));
-	let syllabus = $derived(data.code ? syllabusUrl({ year, term, kcode: data.kcode, dept: data.dept, group: data.group }) : null);
+	let syllabus = $derived(data.code ? syllabusUrl({ year: planner.year, term: planner.term, kcode: data.kcode, dept: data.dept, group: data.group }) : null);
 	let otl = $derived(otlUrl(data));
 
 	function perc(hour: number, minute: number) {
@@ -55,7 +50,7 @@
 
 	function showHistory(e: Event) {
 		e.stopPropagation();
-		detail = data;
+		planner.history = data;
 	}
 </script>
 
@@ -139,7 +134,7 @@
 				{#if mobile}
 					<List>
 						{#if data.code}
-							<OneLine icon="list" title={l.HISTORY} onclick={() => (detail = data)} />
+							<OneLine icon="list" title={l.HISTORY} onclick={() => (planner.history = data)} />
 							<a href={syllabus} target="_blank" rel="noopener noreferrer" aria-label="{l.SYLLABUS} ({l.NEW_TAB})">
 								<OneLine icon="description" title={l.SYLLABUS} />
 							</a>
