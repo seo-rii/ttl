@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ComponentProps, Snippet } from 'svelte';
+	import type { ComponentProps } from 'svelte';
 	import { SegmentButton } from 'nunui';
 
 	type SegmentButtonOption = NonNullable<ComponentProps<typeof SegmentButton>['options']>[number];
@@ -9,10 +9,9 @@
 		page?: number;
 		maxPageShow: number;
 		label?: string;
-		children?: Snippet;
 	}
 
-	let { maxPage, page = $bindable(1), maxPageShow, label, children }: Props = $props();
+	let { maxPage, page = $bindable(1), maxPageShow, label }: Props = $props();
 
 	let beginPage = $derived(Math.floor((page - 1) / maxPageShow) * maxPageShow + 1);
 	let showPrev = $derived(page > maxPageShow);
@@ -32,23 +31,13 @@
 </script>
 
 <div class="paginator">
-	<div>
-		{@render children?.()}
-		<SegmentButton small {options} value={page} onselect={select} aria-label={label} />
-	</div>
+	<SegmentButton small {options} value={page} onselect={select} aria-label={label} />
 </div>
 
 <style>
 	.paginator {
-		width: 100%;
 		display: flex;
-		flex-direction: column;
-		align-items: center;
+		justify-content: center;
 		padding: 10px 0;
-
-		div {
-			display: flex;
-			flex-direction: column;
-		}
 	}
 </style>

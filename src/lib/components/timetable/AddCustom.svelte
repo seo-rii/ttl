@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button, Input, SegmentButton } from 'nunui';
-	import { messages } from './settings.svelte.ts';
-	import { getPlanner } from './state/planner.svelte.ts';
-	import { DAY_KEYS, WEEKDAYS } from './core/time.ts';
+	import { messages } from '../../settings.svelte.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { DAY_KEYS, WEEKDAYS } from '../../core/time.ts';
 
 	const planner = getPlanner();
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {formatRange, hasOverlap, inSlot, overlapLevels, overlaps, parseSlotKey, slotKey, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
+import {formatRange, hasOverlap, inSlot, layoutBlocks, overlapLevels, overlaps, parseSlotKey, slotKey, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
 import {competitionColor, competitionRatio, formatCompetition} from '../src/lib/core/compete.ts';
 import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {courseColor} from '../src/lib/core/palette.ts';
@@ -30,6 +30,14 @@ test('overlap levels place colliding slots side by side', () => {
     assert.deepEqual(overlapLevels(lectures), [[0, 2], [0, 1], [1, 2]]);
     assert.ok(hasOverlap(lectures));
     assert.equal(hasOverlap([{time: [mon9]}, {time: [mon1030]}]), false);
+});
+
+test('blocks are placed per lecture and meeting', () => {
+    const lectures = [{time: [mon9, tue9]}, {time: [mon10]}];
+    assert.deepEqual(layoutBlocks(lectures), [
+        [{slot: mon9, column: 0, columns: 2}, {slot: tue9, column: 0, columns: 1}],
+        [{slot: mon10, column: 1, columns: 2}],
+    ]);
 });
 
 test('the table extends past 18:00 only when a lecture needs it', () => {
