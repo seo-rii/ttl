@@ -46,6 +46,25 @@ export function overlapLevels(lectures: Timed[]): [column: number, columns: numb
 	]);
 }
 
+export interface Placement {
+	slot: TimeSlot;
+	/** Index among the blocks sharing this time, and how many share it. */
+	column: number;
+	columns: number;
+}
+
+/** Where each meeting of each lecture goes in the grid, in the order of `lectures`. */
+export function layoutBlocks(lectures: Timed[]): Placement[][] {
+	const levels = overlapLevels(lectures);
+	let index = 0;
+	return lectures.map((lecture) =>
+		lecture.time.map((slot) => {
+			const [column, columns] = levels[index++];
+			return { slot, column, columns };
+		})
+	);
+}
+
 export function hasOverlap(lectures: Timed[]) {
 	return overlapLevels(lectures).some(([, columns]) => columns > 1);
 }

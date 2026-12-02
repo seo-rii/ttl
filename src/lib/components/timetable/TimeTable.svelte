@@ -1,17 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { addSnackbar, Button, CircularProgress, Icon, IconButton, Input, List, OneLine, Paper, Ripple } from 'nunui';
-	import { toPng } from 'html-to-image';
-	import qrcode from 'qrcode';
-	import { goto } from '$app/navigation';
-	import Card from './Card.svelte';
-	import TableItem from './TableItem.svelte';
-	import AddCustom from './AddCustom.svelte';
-	import { messages, settings, termName } from './settings.svelte.ts';
-	import { getPlanner } from './state/planner.svelte.ts';
-	import { shareUrl as buildShareUrl } from './core/links.ts';
-	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, overlapLevels, slotKey, tableEndHour } from './core/time.ts';
-	import type { Lecture } from './core/types.ts';
+	import { CircularProgress, Icon, Ripple } from 'nunui';
+	import Card from '../Card.svelte';
+	import LectureBlock from './LectureBlock.svelte';
+	import TableMenu from './TableMenu.svelte';
+	import { downloadImage, qrCode, wait } from './share.ts';
+	import { messages, settings, termName } from '../../settings.svelte.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { shareUrl } from '../../core/links.ts';
+	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, layoutBlocks, slotKey, tableEndHour } from '../../core/time.ts';
+	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
 		/** The courses to show: the planner's selection, or a shared timetable. */
@@ -26,16 +24,16 @@
 
 	const planner = getPlanner();
 
-	let name = $state('');
-	let capturing = $state(false);
-	let shareUrl = $state('');
-	let shareQr = $state('');
 	let container = $state<HTMLElement>();
+	/** While capturing, the table renders as a fixed-size poster without interactive parts. */
+	let capturing = $state(false);
+	let name = $state('');
+	let watermarkQr = $state('');
 
 	let l = $derived(messages());
 	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
 	let segments = $derived(shared ? [] : planner.segments);
-	let levels = $derived(overlapLevels(preview ? [...lectures, preview] : lectures));
+	let layout = $derived(layoutBlocks(preview ? [...lectures, preview] : lectures));
 	let overlapExist = $derived(hasOverlap(lectures));
 	let maxHour = $derived(tableEndHour(lectures));
 	let hours = $derived(Array.from({ length: maxHour - 9 + 1 }, (_, i) => i + 9));
@@ -47,35 +45,19 @@
 		return ((minutes - DAY_START) / (maxHour * 60 - DAY_START)) * 100;
 	}
 
-	async function prepareShare() {
-		shareUrl = buildShareUrl(lectures);
-		shareQr = await qrcode.toDataURL(shareUrl, {
-			color: { dark: settings.dark ? '#fff' : '#000', light: '#00000000' },
-			width: 280
-		});
-	}
-
-	async function capture() {
+	async function capture(title: string) {
+		name = title;
 		capturing = true;
-		await tick();
-		await new Promise((r) => setTimeout(r, 100));
-		await prepareShare();
-		await new Promise((r) => setTimeout(r, 300));
-
 		try {
-			const link = document.createElement('a');
-			link.download = 'TTL.png';
-			link.href = await toPng(container!, { quality: 0.95 });
-			link.click();
+			watermarkQr = await qrCode(shareUrl(lectures), settings.dark);
+			await tick();
+			// Let the fixed-size layout and the text fitting settle before drawing.
+			await wait(400);
+			await downloadImage(container!, 'TTL.png');
 		} finally {
 			name = '';
 			capturing = false;
 		}
-	}
-
-	async function copyShareUrl() {
-		await navigator.clipboard.writeText(shareUrl);
-		addSnackbar({ text: l.COPIED });
 	}
 </script>
 
@@ -102,55 +84,8 @@
 				<span class="count">{au}</span>AU /
 			{/if}
 			<span class="count">{courses}</span>{l.COURSE}
-
 			{#if !capturing}
-				{#snippet menuButton()}
-					<IconButton icon="more_vert" aria-label={l.MORE} aria-haspopup="menu" />
-				{/snippet}
-				{#snippet saveTarget()}
-					<OneLine icon="download" title={l.SAVE_IMG} />
-				{/snippet}
-				{#snippet shareTarget()}
-					<OneLine icon="share" title={l.SHARE} />
-				{/snippet}
-				{#snippet customTarget()}
-					<OneLine icon="add" title={l.ADD_CUSTOM} />
-				{/snippet}
-				<Paper br remap {mobile} target={menuButton}>
-					<List>
-						<Paper br remap block {mobile} target={saveTarget}>
-							<div class="panel">
-								<p>{l.ASK_NAME_OPT}</p>
-								<Input bind:value={name} placeholder={l.NAME} block onsubmit={capture} />
-								<div class="panel-actions">
-									<Button small transparent onclick={capture}>{l.SAVE}</Button>
-								</div>
-							</div>
-						</Paper>
-
-						{#if !shared}
-							<Paper br remap block {mobile} target={shareTarget} onclick={prepareShare}>
-								<div class="panel share">
-									<h2>{l.SHARE}</h2>
-									<p>{l.SHARE_BELOW_QR}</p>
-									<div class="qr">
-										{#if shareQr}<img src={shareQr} alt={l.QR_ALT} />{/if}
-									</div>
-									<p>{l.OR_USE_LINK}</p>
-									<Input readonly placeholder="URL" value={shareUrl} trailing={{ icon: 'content_copy', onclick: copyShareUrl }} block />
-								</div>
-							</Paper>
-						{:else}
-							<OneLine icon="edit" title={l.EDIT_THIS_TABLE} onclick={() => onapply?.()} />
-							<OneLine icon="close" title={l.CLOSE} onclick={() => goto('#')} />
-						{/if}
-						<Paper br remap block {mobile} target={customTarget}>
-							<div class="panel">
-								<AddCustom />
-							</div>
-						</Paper>
-					</List>
-				</Paper>
+				<TableMenu {lectures} {shared} {mobile} oncapture={capture} {onapply} />
 			{/if}
 		</span>
 	</div>
@@ -188,32 +123,24 @@
 				{/each}
 			{/if}
 
-			{#each lectures as data, i (data)}
-				<TableItem
-					{mobile}
-					{data}
-					onremove={shared ? undefined : () => planner.remove(data)}
-					{capturing}
+			{#each lectures as lecture, i (lecture)}
+				<LectureBlock
+					{lecture}
+					placements={layout[i]}
 					{maxHour}
-					{levels}
-					offset={lectures.slice(0, i).flatMap((lecture) => lecture.time).length}
+					{mobile}
+					{capturing}
+					onremove={shared ? undefined : () => planner.remove(lecture)}
 				/>
 			{/each}
 			{#if preview && !capturing}
-				<TableItem
-					{maxHour}
-					data={preview}
-					hover
-					aria-hidden
-					{levels}
-					offset={lectures.flatMap((lecture) => lecture.time).length}
-				/>
+				<LectureBlock lecture={preview} placements={layout[lectures.length]} {maxHour} preview />
 			{/if}
 		</div>
 	</div>
 	{#if capturing}
 		<div class="watermark">
-			{#if shareQr}<img src={shareQr} alt={l.QR_ALT} />{/if}
+			{#if watermarkQr}<img src={watermarkQr} alt={l.QR_ALT} />{/if}
 			<div>kaist/TTL</div>
 		</div>
 	{/if}
@@ -277,36 +204,6 @@
 	.count {
 		font-size: 1.4em;
 		font-weight: 500;
-	}
-
-	.panel {
-		padding: 12px;
-		position: relative;
-		font-size: 1rem;
-
-		p {
-			margin: 0 0 8px 0;
-		}
-
-		&.share {
-			width: 300px;
-		}
-	}
-
-	.panel-actions {
-		display: flex;
-		justify-content: flex-end;
-		margin-top: 12px;
-	}
-
-	h2 {
-		margin: 4px 0 12px 0;
-	}
-
-	.qr {
-		display: flex;
-		justify-content: center;
-		min-height: 280px;
 	}
 
 	.days {
