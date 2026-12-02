@@ -78,4 +78,6 @@ export default {
     VIEWS: '화면 전환',
     PAGES: '페이지',
     SELECTED: '선택됨',
+    LOAD_FAILED: '강의 목록을 불러오지 못했어요.',
+    RETRY: '다시 시도',
 } satisfies Record<string, string>;

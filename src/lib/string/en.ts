@@ -80,4 +80,6 @@ export default {
     VIEWS: 'Views',
     PAGES: 'Pages',
     SELECTED: 'selected',
+    LOAD_FAILED: "Couldn't load the course catalog.",
+    RETRY: 'Retry',
 } satisfies typeof ko;
