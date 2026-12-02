@@ -5,12 +5,12 @@
 	import Scrolling from './Scrolling.svelte';
 	import Other from './Other.svelte';
 	import { messages, settings } from './settings.svelte.ts';
-	import { lectureKey, sameLecture, toggleLecture, uniqueLectures } from './lectures.js';
-	import { otlUrl, syllabusUrl } from './links.js';
-	import { COURSE_TYPES, SORT_MODES, filterLectures, sortedDepartments } from './catalog.js';
-	import { competitionColor, competitionRatio, formatCompetition } from './compete.js';
-	import { DAY_KEYS, WEEKDAYS, formatClock, formatRange, parseSlotKey, slotKey } from './time.js';
-	import type { Lecture, Segment } from './types.ts';
+	import { lectureKey, sameLecture, toggleLecture, uniqueLectures } from './core/lectures.ts';
+	import { otlUrl, syllabusUrl } from './core/links.ts';
+	import { COURSE_TYPES, SORT_MODES, filterLectures, sortedDepartments } from './core/catalog.ts';
+	import { competitionColor, competitionRatio, formatCompetition } from './core/compete.ts';
+	import { DAY_KEYS, WEEKDAYS, formatClock, formatRange, parseSlotKey, slotKey } from './core/time.ts';
+	import type { Lecture, Segment } from './core/types.ts';
 
 	interface Props {
 		list?: Lecture[];
