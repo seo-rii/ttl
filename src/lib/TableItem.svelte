@@ -1,179 +1,291 @@
 <script lang="ts">
-    import {createEventDispatcher} from "svelte";
-    import {Button, Icon, List, OneLine, Paper, Tooltip} from "nunui";
-    import {otlUrl, syllabusUrl} from "$lib/links.js";
-    import {competitionColor, competitionRatio, formatCompetition} from "$lib/compete.js";
-    import {courseColor} from "$lib/palette.js";
-    import {DAY_KEYS, DAY_START, formatRange} from "$lib/time.js";
-    import {textfit} from 'svelte-textfit';
-    import { locale, str } from "$lib";
+	import { Button, Icon, List, OneLine, Paper } from 'nunui';
+	import { textfit } from 'svelte-textfit';
+	import { messages } from './settings.svelte.ts';
+	import { otlUrl, syllabusUrl } from './links.js';
+	import { competitionColor, competitionRatio, formatCompetition } from './compete.js';
+	import { courseColor } from './palette.js';
+	import { DAY_KEYS, DAY_START, formatRange, toMinutes } from './time.js';
+	import type { Lecture } from './types.ts';
 
-    let parent;
+	interface Props {
+		data: Lecture;
+		hover?: boolean;
+		mobile?: boolean;
+		levels: [number, number][];
+		offset: number;
+		capturing?: boolean;
+		maxHour: number;
+		detail?: Lecture | null;
+		year: number;
+		term: number;
+		compete: boolean;
+		onremove?: () => void;
+	}
 
-    export let data, hover, list, mobile, levels, offset, capturing, maxHour, detail, year, term, compete;
+	let {
+		data,
+		hover = false,
+		mobile = false,
+		levels,
+		offset,
+		capturing = false,
+		maxHour,
+		detail = $bindable(null),
+		year,
+		term,
+		compete,
+		onremove
+	}: Props = $props();
 
-    const dispatch = createEventDispatcher();
-    $: perc = (h, m) => (h * 60 + m - DAY_START) / (maxHour * 60 - DAY_START) * 100;
-    $: syllabus = data.code ? syllabusUrl({year, term, kcode: data.kcode, dept: data.dept, group: data.group}) : null;
-    $: otl = otlUrl(data);
+	let parent = $state<HTMLElement>();
 
-    $: color = courseColor(data);
-    $: vsRaw = competitionRatio(data);
-    $: vs = formatCompetition(data);
+	let l = $derived(messages());
+	let color = $derived(courseColor(data));
+	let ratio = $derived(competitionRatio(data));
+	let syllabus = $derived(data.code ? syllabusUrl({ year, term, kcode: data.kcode, dept: data.dept, group: data.group }) : null);
+	let otl = $derived(otlUrl(data));
 
-    $: l = str[$locale]
+	function perc(hour: number, minute: number) {
+		return ((toMinutes(hour, minute) - DAY_START) / (maxHour * 60 - DAY_START)) * 100;
+	}
+
+	function showHistory(e: Event) {
+		e.stopPropagation();
+		detail = data;
+	}
 </script>
 
 {#each data.time as time, i}
-    {@const top = perc(time.sh, time.sm)}
-    {@const bot = perc(time.eh, time.em)}
-    {@const height = bot - top}
-    {@const left = time.date * 20 + 0.4 + levels?.[offset + i]?.[0] * 20 / levels?.[offset + i]?.[1]}
-    {@const width = 20 / levels?.[offset + i]?.[1] - 0.8}
-    <div style:background="{color}11"
-         class:hover style:top="{top + 0.2}%"
-         style:height="{height - 0.4}%" style:left="{left}%" style:width="{width}%"
-         on:click={() => !mobile && dispatch('remove')}>
-        {#key selected}
-            <svelte:component this={mobile ? Paper : Tooltip} left xstack bottom {mobile}>
-                <div style="width: calc(100% - 16px);height:calc(100% - 16px);padding: 2px 6px 2px 8px;font-size: 0.78em;top: 0;"
-                     slot="target" bind:this={parent}>
-                    <p use:textfit={{height: 36, update: `${width}-${capturing}`,mode:"multi",max: 16, min: 11}}
-                       style="margin-bottom: 4px;margin-top: 0;white-space: normal">
-                        {#if data.code}
-                            <span style="font-size: max(0.8em, 8px);opacity: 0.6;">{data.code}</span><br>
-                        {:else}
-                            <div style="margin: 4px 0;position: relative"></div>
-                        {/if}
-                        {data.title}
-                    </p>
-                    {#if data.where}
-                        <p style="font-size: 0.7em;font-weight: 300;opacity: 0.6;margin-bottom: 2px"
-                           use:textfit={{parent, update: `${width}-${capturing}`,mode:"single",max: 11, min: 7}}>
-                            {data.where}
-                        </p>
-                    {/if}
-                    <p style="font-size: 0.6em;font-weight: 300;opacity: 0.6;white-space: normal" class="one">
-                        {formatRange(time)}
-                    </p>
-                    {#if compete && !capturing}
-                        <p style="font-size: 0.6em;font-weight: 300;opacity: 0.6;white-space: normal;background:{competitionColor(vsRaw, {base: 'var(--surface)', weight: 50})};border-radius: 2px;display:inline-block;padding: 2px">{l['COMPETITIVE']} {vs}</p>
-                    {/if}
-                </div>
-                <main style="padding: 12px">
-                    <p style="font-weight: 500;font-size: 1.2em">
-                        {data.title}
-                        {#if data.code}
-                            <span style="font-size: 0.76em;opacity: 0.8;font-weight: 300">{data.code}</span>
-                        {/if}
-                        {#if data.group}
-                            <span style="font-size: 0.66em;opacity: 0.8;font-weight: 300">{data.group}</span>
-                        {/if}
-                    </p>
-                    {#if data.credit || data.au}
-                        <p style="font-weight: 300;font-size: 0.8em">
-                            <Icon readiness_score/>{data.credit}{l['CREDIT']}
-                            {#if data.au}
-                                / {data.au} AU
-                            {/if}
-                        </p>
-                    {/if}
-                    {#if data.where}
-                    <p style="font-weight: 300;font-size: 0.8em">
-                        <Icon apartment/>{data.where}</p>
-                    {/if}
-                    {#if data.prof}
-                    <p style="font-weight: 300;font-size: 0.8em">
-                        <Icon person/>{data.prof}</p>
-                    {/if}
-                    <p style="font-weight: 300;font-size: 0.8em">
-                        <Icon account_circle/>{data.reg}/{data.cap}{l['N_APPLY']}</p>
-                    <p style="font-weight: 300;font-size: 0.8em">
-                        <span><Icon timer/>{l['TIME']}</span><br>
-                    <ul>
-                        {#each data.time as time}
-                            <li>
-                                {l[DAY_KEYS[time.date]]}
-                                {formatRange(time)}
-                            </li>
-                        {/each}
-                    </ul>
+	{@const top = perc(time.sh, time.sm)}
+	{@const height = perc(time.eh, time.em) - top}
+	{@const [column, columns] = levels[offset + i] ?? [0, 1]}
+	{@const left = time.date * 20 + 0.4 + (column * 20) / columns}
+	{@const width = 20 / columns - 0.8}
 
-                    <hr>
-                    {#if mobile}
-                        <article style="font-size: 16px;font-weight: 300;margin: 0 -12px">
-                            <List>
-                                {#if data.code}
-                                <OneLine icon="list" title={l['HISTORY']} on:click={() => detail = data}/>
-                                <a href={syllabus} target="_blank" on:click|stopPropagation>
-                                    <OneLine icon="description" title={l['SYLLABUS']}/>
-                                </a>
-                                {#if otl}
-                                <a href={otl} target="_blank" on:click|stopPropagation>
-                                    <OneLine icon="open_in_new" title="OTL"/>
-                                </a>
-                                {/if}
-                                {/if}
-                                <OneLine icon="close" title={l['REMOVE']} on:click={() => dispatch('remove')}/>
-                            </List>
-                        </article>
-                    {:else if data.code}
-                        <Button small icon="list" on:click={(e) => {
-                            e.stopPropagation()
-                            detail = data
-                        }}>{l['HISTORY']}
-                        </Button>
-                        <a href={syllabus} target="_blank" on:click|stopPropagation>
-                            <Button small icon="description">{l['SYLLABUS']}</Button>
-                        </a>
-                    {/if}
-                    {#if !mobile && otl}
-                        <a href={otl} target="_blank" on:click|stopPropagation>
-                            <Button small icon="open_in_new">OTL</Button>
-                        </a>
-                    {/if}
-                </main>
-            </svelte:component>
-        {/key}
-        <div style="background:{color}aa;position: absolute;left: 3px;width: 2px;top: 4px;bottom: 4px;border-radius: 4px"></div>
-    </div>
+	{#snippet summary()}
+		<div class="summary" bind:this={parent}>
+			<p use:textfit={{ height: 36, update: `${width}-${capturing}`, mode: 'multi', max: 16, min: 11 }} class="title">
+				{#if data.code}
+					<span class="code">{data.code}</span><br />
+				{:else}
+					<span class="spacer"></span>
+				{/if}
+				{data.title}
+			</p>
+			{#if data.where}
+				<p class="where" use:textfit={{ parent, update: `${width}-${capturing}`, mode: 'single', max: 11, min: 7 }}>
+					{data.where}
+				</p>
+			{/if}
+			<p class="small">{formatRange(time)}</p>
+			{#if compete && !capturing}
+				<p class="small badge" style:background={competitionColor(ratio, { base: 'var(--surface)', weight: 50 })}>
+					{l.COMPETITIVE}
+					{formatCompetition(data)}
+				</p>
+			{/if}
+		</div>
+	{/snippet}
+
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div
+		class="item"
+		class:hover
+		style:background="{color}11"
+		style:top="{top + 0.2}%"
+		style:height="{height - 0.4}%"
+		style:left="{left}%"
+		style:width="{width}%"
+		onclick={() => !mobile && onremove?.()}
+	>
+		<Paper hover={!mobile} {mobile} bl remap block target={summary}>
+			<!-- Clicks inside the details must not bubble up and remove the lecture. -->
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+			<div class="details" onclick={(e) => e.stopPropagation()}>
+				<p class="heading">
+					{data.title}
+					{#if data.code}<span class="code">{data.code}</span>{/if}
+					{#if data.group}<span class="group">{data.group}</span>{/if}
+				</p>
+				{#if data.credit || data.au}
+					<p class="info">
+						<Icon icon="readiness_score" />{data.credit}{l.CREDIT}
+						{#if data.au}/ {data.au} AU{/if}
+					</p>
+				{/if}
+				{#if data.where}
+					<p class="info"><Icon icon="apartment" />{data.where}</p>
+				{/if}
+				{#if data.prof?.length}
+					<p class="info"><Icon icon="person" />{data.prof.join(', ')}</p>
+				{/if}
+				{#if !data.custom}
+					<p class="info"><Icon icon="account_circle" />{data.reg}/{data.cap}{l.N_APPLY}</p>
+				{/if}
+				<p class="info"><Icon icon="timer" />{l.TIME}</p>
+				<ul>
+					{#each data.time as slot}
+						<li>{l[DAY_KEYS[slot.date]]} {formatRange(slot)}</li>
+					{/each}
+				</ul>
+
+				<hr />
+				{#if mobile}
+					<List>
+						{#if data.code}
+							<OneLine icon="list" title={l.HISTORY} onclick={() => (detail = data)} />
+							<a href={syllabus} target="_blank">
+								<OneLine icon="description" title={l.SYLLABUS} />
+							</a>
+							{#if otl}
+								<a href={otl} target="_blank">
+									<OneLine icon="open_in_new" title="OTL" />
+								</a>
+							{/if}
+						{/if}
+						<OneLine icon="close" title={l.REMOVE} onclick={() => onremove?.()} />
+					</List>
+				{:else if data.code}
+					<div class="actions">
+						<Button small icon="list" onclick={showHistory}>{l.HISTORY}</Button>
+						<a href={syllabus} target="_blank" onclick={(e) => e.stopPropagation()}>
+							<Button small icon="description">{l.SYLLABUS}</Button>
+						</a>
+						{#if otl}
+							<a href={otl} target="_blank" onclick={(e) => e.stopPropagation()}>
+								<Button small icon="open_in_new">OTL</Button>
+							</a>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		</Paper>
+		<div class="bar" style:background="{color}aa"></div>
+	</div>
 {/each}
 
-<style lang="scss">
-  div {
-    position: absolute;
-    border-radius: 4px;
-    cursor: pointer;
-  }
+<style>
+	.item {
+		position: absolute;
+		border-radius: 4px;
+		cursor: pointer;
 
-  .hover {
-    opacity: 0.5;
-  }
+		:global(.trigger) {
+			width: 100%;
+			height: 100%;
+		}
+	}
 
-  p {
-    margin: 0 0 6px 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+	.hover {
+		opacity: 0.5;
+	}
 
-  ul {
-    font-size: 0.7em;
-    margin: 0 0 12px 0;
-  }
+	.summary {
+		width: calc(100% - 16px);
+		height: calc(100% - 16px);
+		padding: 2px 6px 2px 8px;
+		font-size: 0.78em;
+	}
 
-  a {
-    display: block;
-    color: var(--on-surface);
-    text-decoration: none;
-  }
+	.bar {
+		position: absolute;
+		left: 3px;
+		width: 2px;
+		top: 4px;
+		bottom: 4px;
+		border-radius: 4px;
+	}
 
-  .two {
-    word-break: break-word;
-    white-space: initial !important;
+	p {
+		margin: 0 0 6px 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical
-  }
+	.title {
+		margin: 0 0 4px 0;
+		white-space: normal;
+	}
+
+	.code {
+		font-size: max(0.8em, 8px);
+		opacity: 0.6;
+	}
+
+	.spacer {
+		display: block;
+		margin: 4px 0;
+	}
+
+	.where {
+		font-size: 0.7em;
+		font-weight: 300;
+		opacity: 0.6;
+		margin-bottom: 2px;
+	}
+
+	.small {
+		font-size: 0.6em;
+		font-weight: 300;
+		opacity: 0.6;
+		white-space: normal;
+	}
+
+	.badge {
+		border-radius: 2px;
+		display: inline-block;
+		padding: 2px;
+	}
+
+	.details {
+		padding: 12px;
+		max-width: 360px;
+		font-size: 1rem;
+		cursor: auto;
+
+		p {
+			white-space: normal;
+		}
+	}
+
+	.heading {
+		font-weight: 500;
+		font-size: 1.2em;
+
+		.code {
+			font-size: 0.76em;
+			opacity: 0.8;
+			font-weight: 300;
+		}
+
+		.group {
+			font-size: 0.66em;
+			opacity: 0.8;
+			font-weight: 300;
+		}
+	}
+
+	.info {
+		font-weight: 300;
+		font-size: 0.8em;
+	}
+
+	ul {
+		font-size: 0.7em;
+		margin: 0 0 12px 0;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	a {
+		display: block;
+		color: var(--on-surface);
+		text-decoration: none;
+	}
 </style>

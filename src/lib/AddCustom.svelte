@@ -1,29 +1,36 @@
 <script lang="ts">
-    import {Button, Card, Input, Option, SegmentButton} from "nunui";
-    export let year, term, selected, mobile;
+	import { Button, Input, SegmentButton } from 'nunui';
+	import { messages } from './settings.svelte.ts';
+	import { DAY_KEYS, WEEKDAYS } from './time.js';
+	import type { Lecture } from './types.ts';
 
-    let name = '', place = '', sh = 9, sm = 0, eh = 12, em = 0, date = 0;
+	let { selected = $bindable() }: { selected: Lecture[] } = $props();
 
-    const hours = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
-    const minutes = [0, 15, 30, 45];
+	const initial = { title: '', where: '', sh: 9, sm: 0, eh: 12, em: 0, date: 0 };
+	let entry = $state({ ...initial });
+
+	let l = $derived(messages());
+	let days = $derived(WEEKDAYS.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
+
+	function add() {
+		const { title, where, sh, sm, eh, em, date } = entry;
+		selected = [...selected, { custom: true, title, credit: 0, where, time: [{ sh: +sh, sm: +sm, eh: +eh, em: +em, date }] }];
+		entry = { ...initial };
+	}
 </script>
 
+<p>{l.CUSTOM_HEADING}</p>
+<Input placeholder={l.CUSTOM_TITLE} bind:value={entry.title} block />
+<Input placeholder={l.CUSTOM_PLACE} bind:value={entry.where} block />
+<Input placeholder={l.START_HOUR} type="number" min="6" max="24" bind:value={entry.sh} block />
+<Input placeholder={l.START_MINUTE} type="number" min="0" max="59" bind:value={entry.sm} block />
+<Input placeholder={l.END_HOUR} type="number" min="6" max="24" bind:value={entry.eh} block />
+<Input placeholder={l.END_MINUTE} type="number" min="0" max="59" bind:value={entry.em} block />
+<SegmentButton small options={days} bind:value={entry.date} full />
+<Button onclick={add}>{l.ADD}</Button>
 
-<p style="margin-top: 0">수동 시간표 추가</p>
-<Input placeholder="제목" bind:value={name} fullWidth/>
-<Input placeholder="장소" bind:value={place} fullWidth/>
-<Input placeholder="시작 시간" type="number" min="6" max="24" bind:value={sh} fullWidth/>
-<Input placeholder="시작 분" type="number" min="0" max="59" bind:value={sm} fullWidth/>
-<Input placeholder="종료 시간" type="number" min="6" max="24" bind:value={eh} fullWidth/>
-<Input placeholder="종료 분" type="number" min="0" max="59" bind:value={em} fullWidth/>
-<SegmentButton small bind:selected={date} data={['월', '화', '수', '목', '금']} fullWidth/>
-
-<Button on:click={() => {
-    selected = [...selected, {custom: true, title: name, credit: 0, where: place, time: [{sh, sm, eh, em, date}]}];
-    name = '';
-    place = '';
-    sh = 9;
-    sm = 0;
-    eh = 12;
-    em = 0;
-}}>추가</Button>
+<style>
+	p {
+		margin-top: 0;
+	}
+</style>
