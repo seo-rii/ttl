@@ -8,42 +8,21 @@
     import {darkMode, str, locale} from "$lib/index";
     import AddCustom from "./AddCustom.svelte";
     import {sameLecture} from "$lib/lectures.js";
+    import {shareUrl as buildShareUrl} from "$lib/links.js";
+    import {DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, overlapLevels, slotKey, tableEndHour} from "$lib/time.js";
 
     const dispatch = createEventDispatcher();
 
     export let selected, hover, mobile, timeSegments, selTime, shared, detail, year, term, compete;
     let name = '', capturing = false, shareUrl = '', shareQr = '';
 
-    function time(h, m) {
-        return h * 60 + m;
-    }
-
-
-    $: perc = (time) => {
-        const start = 9 * 60;
-        const end = maxHour * 60;
-        return (time - start) / (end - start) * 100;
-    }
-
-    function overlap(a, b) {
-        const as = time(a.sh, a.sm), ae = time(a.eh, a.em);
-        const bs = time(b.sh, b.sm), be = time(b.eh, b.em);
-        return a.date === b.date && ((as <= bs && bs < ae) || (as < be && be <= ae) || (bs <= as && ae <= be));
-    }
-
-    function getLevels(selected) {
-        const levels = [], times = selected.map(i => i.time).flat();
-        for (let i = 0; i < times.length; i++) {
-            levels.push([times.slice(0, i).filter(x => overlap(x, times[i])).length, times.filter(x => overlap(x, times[i])).length]);
-        }
-        return levels;
-    }
+    $: perc = (time) => (time - DAY_START) / (maxHour * 60 - DAY_START) * 100;
 
     $: _hover = selected.some(i => sameLecture(i, hover)) ? null : hover;
-    $: levels = getLevels(_hover ? [...selected, _hover] : selected);
-    $: overlapExist = getLevels(selected).some(i => i[1] > 1);
+    $: levels = overlapLevels(_hover ? [...selected, _hover] : selected);
+    $: overlapExist = hasOverlap(selected);
 
-    $: maxHour = Math.max(18, ...selected.map(i => i.time).flat().map(i => i.em ? i.eh + 1 : i.eh));
+    $: maxHour = tableEndHour(selected);
     $: hours = Array.from({length: maxHour - 9 + 1}, (_, i) => i + 9);
 
     let container;
@@ -53,11 +32,7 @@
         await tick();
         await new Promise(r => setTimeout(r, 100));
 
-        shareUrl = 'https://ttl.seorii.page#' + btoa(JSON.stringify(selected.map(i => ({
-            code: i.code,
-            group: i.group,
-            dept: i.dept
-        }))));
+        shareUrl = buildShareUrl(selected);
 
         qrcode.toDataURL(shareUrl, {
             color: {dark: $darkMode ? '#fff' : '#000', light: '#00000000'},
@@ -78,11 +53,7 @@
     }
 
     async function openShare() {
-        shareUrl = 'https://ttl.seorii.page#' + btoa(JSON.stringify(selected.map(i => ({
-            code: i.code,
-            group: i.group,
-            dept: i.dept
-        }))));
+        shareUrl = buildShareUrl(selected);
         qrcode.toDataURL(shareUrl, {
             color: {dark: $darkMode ? '#fff' : '#000', light: '#00000000'},
             width: 280
@@ -177,8 +148,8 @@
         </span>
     </div>
     <div style="padding: 12px 12px 12px 72px;width: calc(100% - 84px);display: flex;align-items: center;justify-content: space-around;position: sticky;top: 0;background:var(--surface);z-index: 1;border-radius: 12px">
-        {#each ['MON', 'TUE', 'WED', 'THU', 'FRI'] as day}
-            <div>{l[day]}</div>
+        {#each WEEKDAYS as date}
+            <div>{l[DAY_KEYS[date]]}</div>
         {/each}
     </div>
     <div style="flex: 1;display: flex;align-items: center;padding: 12px 6px 24px 0">
@@ -189,9 +160,9 @@
         </div>
         <div style="display: flex;position: relative;flex: 1;height: 100%">
             {#if !capturing}
-                {#each [0, 1, 2, 3, 4] as date}
+                {#each WEEKDAYS as date}
                     {#each timeSegments as [s, e]}
-                        {@const key = `${date}-${s}`}
+                        {@const key = slotKey(date, s)}
                         {#if e <= maxHour * 60}
                             <div class="timeSelect" on:click={() => selTime = (selTime === key ? null : key)}
                                  style="position: absolute;top: {perc(s)}%;height: {perc(e) - perc(s)}%;left: {date * 20 + 0.4}%">

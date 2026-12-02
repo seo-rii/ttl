@@ -1,9 +1,11 @@
 <script lang="ts">
     import {Button, Card, IconButton, Input, OneLine, Option, Paper, Select, Table, Th, List} from "nunui";
     import Paginator from "$lib/Paginator.svelte";
-    import otlMap from "$lib/otlMap";
+    import {otlUrl, syllabusUrl} from "$lib/links.js";
+    import {COURSE_TYPES, SORT_MODES, filterLectures, sortedDepartments} from "$lib/catalog.js";
+    import {competitionColor, competitionRatio, formatCompetition} from "$lib/compete.js";
+    import {DAY_KEYS, WEEKDAYS, formatClock, formatRange, parseSlotKey, slotKey} from "$lib/time.js";
     import TableTd from "$lib/TableTd.svelte";
-    import {sort} from "fast-sort";
     import Scrolling from "$lib/Scrolling.svelte";
     import Other from "$lib/Other.svelte";
     import {locale, str} from "$lib";
@@ -12,34 +14,10 @@
     export let list = [], favorites = [], deptMap = {}, hover, selected, mobile, year, term, timeSegments, selTime,
         detail, compete;
 
-    $: types = $locale === 'ko' ? [
-        "기초필수",
-        "기초선택",
-        "전공필수",
-        "전공선택",
-        "교양필수",
-        "인문사회선택",
-        "공통필수",
-        "자유선택",
-    ] : [
-        "Basic Required",
-        "Basic Elective",
-        "Major Required",
-        "Major Elective",
-        "Mandatory General Courses",
-        "Humanities & Social Elective",
-        "General Required",
-        "Other Elective",
-    ]
+    $: types = COURSE_TYPES[$locale] ?? COURSE_TYPES.en;
     let page = 1, search = '', dept, deptList = [], type = null;
 
-    $: _list = sort(uniqueLectures(list).filter(i => {
-        const l = (search || '').toLowerCase();
-        return (!l || [i.title, ...i.prof, deptMap[i.dept]].map(i => (i || '').toLowerCase()).some(x => l.split('').every(i => x.includes(i))) || [i.code, i.old].map(i => (i || '').toLowerCase()).some(x => x.includes(l)))
-            && (i.dept === +dept || !dept)
-            && (!type || (i.type || '').startsWith(type))
-            && (!selTime || i.time.some(tt => tt.date === +selTime.split('-')[0] && tt.sh * 60 + tt.sm <= +selTime.split('-')[1] && tt.eh * 60 + tt.em > +selTime.split('-')[1]))
-    }))[way % 2 ? 'desc' : 'asc'](i => way % 4 < 2 ? i.code : (i.cap ? i.reg / i.cap : 0));
+    $: _list = filterLectures(list, {query: search, dept, type, slot: selTime, deptMap, sortMode: way});
 
     $: displayedList = uniqueLectures([...favorites, ...selected, ..._list.slice((page - 1) * itemPerPage, page * itemPerPage)]);
 
@@ -49,32 +27,16 @@
         page = 1;
     }
     $: {
-        deptList = sort(Object.keys(deptMap)).asc(i => deptMap[i]);
+        deptList = sortedDepartments(deptMap);
     }
 
     $: itemPerPage = 20
 
-    function vscolor(vs) {
-        if (!vs) return 'var(--on-surface)';
-        const inter = [[0, '#8ae7f3'], [0.6, '#adee5d'], [1, '#f9f871'], [2, '#f97171']];
-        if (vs < 0.1) return `color-mix(in srgb, ${inter[0][1]}, var(--on-surface) ${vs * 10}%)`;
-        for (let i = 1; i < inter.length; i++) {
-            if (vs < inter[i][0]) {
-                return `color-mix(in srgb, color-mix(in srgb, ${inter[i - 1][1]}, ${inter[i][1]} ${((vs - inter[i - 1][0]) / (inter[i][0] - inter[i - 1][0]) * 100)}%), var(--on-surface) 20%)`;
-            }
-        }
-        return `color-mix(in srgb, ${inter[inter.length - 1][1]}, var(--on-surface) 20%)`;
-    }
-
-    $: [sTime, eTime] = timeSegments.find(i => i[0] === +selTime?.slice?.(2)) || []
-    $: sHour = Math.floor(sTime / 60)
-    $: sMin = (sTime % 60).toString().padStart(2, '0')
-    $: eHour = Math.floor(eTime / 60)
-    $: eMin = (eTime % 60).toString().padStart(2, '0')
-    $: tForm = `${sHour}:${sMin} - ${eHour}:${eMin}`
+    $: segment = timeSegments.find(([s]) => s === parseSlotKey(selTime)?.start)
+    $: tForm = segment ? `${formatClock(segment[0])} - ${formatClock(segment[1])}` : ''
 
     let way = 0
-    $: if (way >= 4) way = 0
+    $: if (way >= SORT_MODES.length) way = 0
 
 
     $: l = str[$locale]
@@ -118,16 +80,12 @@
         <div style="margin: -8px 0 6px 0;display: flex;align-items: center">
             <Paper left xstack bottom>
                 <Button small outlined icon="timer" slot="target"
-                        round>{!selTime ? l['ALL'] : [l['MON'], l['TUE'], l['WED'], l['THU'], l['FRI'], l['SAT'], l['SUN']][+selTime[0]] + tForm}</Button>
+                        round>{!selTime ? l['ALL'] : l[DAY_KEYS[parseSlotKey(selTime)?.date ?? 0]] + ' ' + tForm}</Button>
                 <List>
-                    {#each [0, 1, 2, 3, 4] as date}
+                    {#each WEEKDAYS as date}
                         {#each timeSegments as [s, e]}
-                            {@const sh = Math.floor(s / 60)}
-                            {@const sm = (s % 60).toString().padStart(2, '0')}
-                            {@const eh = Math.floor(e / 60)}
-                            {@const em = (e % 60).toString().padStart(2, '0')}
-                            {@const key = `${date}-${s}`}
-                            <OneLine title="{[l['MON'], l['TUE'], l['WED'], l['THU'], l['FRI'], l['SAT'], l['SUN']][date]} {sh}:{sm} - {eh}:{em}"
+                            {@const key = slotKey(date, s)}
+                            <OneLine title="{l[DAY_KEYS[date]]} {formatClock(s)} - {formatClock(e)}"
                                      on:click={() => selTime = (selTime === key ? null : key)}
                                      active={selTime === key}/>
                         {/each}
@@ -159,9 +117,9 @@
             {@const favorite = favorites.some(item => sameLecture(item, lect))}
             {@const chosen = selected.some(item => sameLecture(item, lect))}
             {@const background = favorite ? 'var(--primary-light6)' : (chosen ? 'var(--secondary-light6)' : '')}
-            {@const vsRaw = lect.cap ? (lect.reg / lect.cap) : 0}
-            {@const vs = lect.cap && lect.reg ? (vsRaw < 0.1 ? '<0.1' : vsRaw.toFixed(1)) : ' - '}
-            {@const color = vscolor(vsRaw || 0)}
+            {@const vs = formatCompetition(lect)}
+            {@const color = competitionColor(competitionRatio(lect), {base: 'var(--on-surface)', weight: 20})}
+            {@const otl = otlUrl(lect)}
             <tr>
                 <TableTd data={lect} bind:hover on:choose {background}>
                     <IconButton favorite size="18" on:click={(e) => {
@@ -197,8 +155,8 @@
                 <TableTd data={lect} bind:hover on:choose {background}>
                     {#each lect.time as time}
                         <p>
-                            {[l['MON'], l['TUE'], l['WED'], l['THU'], l['FRI'], l['SAT'], l['SUN']][time.date]}
-                            {`${time.sh}:${time.sm.toString().padStart(2, '0')} - ${time.eh}:${time.em.toString().padStart(2, '0')}`}
+                            {l[DAY_KEYS[time.date]]}
+                            {formatRange(time)}
                         </p>
                     {/each}
                 </TableTd>
@@ -216,14 +174,13 @@
                 <TableTd data={lect} bind:hover on:choose {background}>
                     <div style="display: flex">
                         {#if lect.kcode}
-                            <a href="https://cais.kaist.ac.kr/syllabusInfo?year={year}&term={term}&subject_no={lect.kcode}&dept_id={lect.dept}&lecture_class={lect.group}"
+                            <a href={syllabusUrl({year, term, kcode: lect.kcode, dept: lect.dept, group: lect.group})}
                                target="_blank" on:click|stopPropagation>
                                 <IconButton description size="18" tooltip={l['SYLLABUS']} right xstack bottom/>
                             </a>
                         {/if}
-                        {#if otlMap(lect.code)}
-                            <a href="https://otl.sparcs.org/dictionary?startCourseId={otlMap(lect.code)}"
-                               target="_blank" on:click|stopPropagation>
+                        {#if otl}
+                            <a href={otl} target="_blank" on:click|stopPropagation>
                                 <IconButton open_in_new size="18" tooltip="OTL" right xstack bottom/>
                             </a>
                         {/if}
