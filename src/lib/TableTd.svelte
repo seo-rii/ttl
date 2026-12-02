@@ -1,30 +1,30 @@
 <script lang="ts">
-    import {createEventDispatcher} from "svelte";
+	import type { Snippet } from 'svelte';
+	import type { Lecture } from './types.ts';
 
-    const dispatch = createEventDispatcher();
+	interface Props {
+		data: Lecture;
+		hover?: Lecture | null;
+		background?: string;
+		onchoose?: (lecture: Lecture) => void;
+		children: Snippet;
+	}
 
-    export let hover, data, background;
-
-    function enter() {
-        hover = data;
-    }
-
-    function leave() {
-        hover = null;
-    }
+	let { data, hover = $bindable(null), background, onchoose, children }: Props = $props();
 </script>
 
-<td on:mouseenter={enter} on:mouseleave={leave} on:click={() => dispatch('choose', data)} style:background>
-    <slot/>
+<td onmouseenter={() => (hover = data)} onmouseleave={() => (hover = null)} onclick={() => onchoose?.(data)} style:background>
+	{@render children()}
 </td>
 
-<style lang="scss">
-  td {
-    cursor: pointer;
-    overflow: hidden;
+<style>
+	td {
+		cursor: pointer;
+		overflow: hidden;
 
-    &, & :global(*) {
-      color: var(--on-surface) !important;
-    }
-  }
+		&,
+		& :global(*) {
+			color: var(--on-surface) !important;
+		}
+	}
 </style>

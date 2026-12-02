@@ -1,3 +1,5 @@
+import type ko from './ko';
+
 export default {
     DB_VER: 'DB Version',
     SPRING: 'Spring',
@@ -53,4 +55,13 @@ export default {
     TYPE: 'Type',
     CODE: 'Code',
     PROF: 'Prof',
-}
+
+    CUSTOM_HEADING: 'Add a custom entry',
+    CUSTOM_TITLE: 'Title',
+    CUSTOM_PLACE: 'Location',
+    START_HOUR: 'Start hour',
+    START_MINUTE: 'Start minute',
+    END_HOUR: 'End hour',
+    END_MINUTE: 'End minute',
+    ADD: 'Add',
+} satisfies typeof ko;

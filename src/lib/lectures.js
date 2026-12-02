@@ -1,4 +1,4 @@
-/** @typedef {{code?: string, old?: string, group?: string, dept?: number | string, custom?: boolean, [key: string]: unknown}} Lecture */
+/** @typedef {{code?: string, old?: string | null, group?: string, dept?: number | string, custom?: boolean, [key: string]: unknown}} Lecture */
 
 /** @template {Lecture | null | undefined} T
  * @param {T} lecture

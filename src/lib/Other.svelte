@@ -1,71 +1,91 @@
-<script lang="ts" context="module">
-    let pr = null;
+<script lang="ts" module>
+	type History = [title: string, offerings: [key: number, sections: [group: string, prof: string, extra?: string][]][]];
+
+	const cache = new Map<string, Promise<Record<string, History>>>();
+
+	function load(locale: string) {
+		if (!cache.has(locale)) cache.set(locale, fetch(`/${locale}/other.json`).then((r) => r.json()));
+		return cache.get(locale)!;
+	}
 </script>
 
 <script lang="ts">
-    import {Card, Icon, IconButton} from "nunui";
-    import {browser} from "$app/environment";
-    import {locale, str} from "$lib";
-    import {syllabusUrl} from "$lib/links.js";
+	import { Icon, IconButton } from 'nunui';
+	import Card from './Card.svelte';
+	import { messages, settings } from './settings.svelte.ts';
+	import { syllabusUrl } from './links.js';
+	import type { Lecture } from './types.ts';
 
-    export let detail;
-    let otherMap = {};
+	let { detail = $bindable() }: { detail: Lecture | null } = $props();
 
-    if (!pr && browser) pr = fetch(`${$locale}/other.json`).then(r => r.json())
-
-    $: if (pr) pr.then(r => otherMap = r)
-
-    $: defTitle = otherMap[detail.code]?.[0]
-
-    $: l = str[$locale]
+	let l = $derived(messages());
+	let history = $derived(load(settings.locale));
 </script>
 
-<Card primary flat>
-    <div style="display: flex;justify-content: space-between;align-items: center;margin-bottom: 12px">
-        <span style="font-size: 1.2em">{detail.code} {detail.title}</span>
-        <IconButton close on:click={() => detail = null}/>
-    </div>
-    <p>{l['CLICK_TO_OPEN_SYLLABUS']}</p>
-    {#if defTitle}
-        {#each otherMap[detail.code][1] as [key, history]}
-            {@const term = key % 10}
-            {@const year = (key - term) / 10 + 2000}
-            <div style="display: flex;align-items: center">
-                <h3>{year}-{term}</h3>
-                <div style="display: flex;flex-wrap: wrap;flex: 1">
-                    {#each history as h}
-                        {@const syllabus = syllabusUrl({year, term, kcode: detail.kcode, dept: detail.dept, group: h[0]})}
-                        <a href={syllabus} target="_blank">
-                            <Card outlined style="margin-right: 4px" ripple>
-                                {#if h[0]}
-                                    {h[0]} -
-                                {/if}
-                                {h[1]}
-                                {#if h[2]}
-                                    <br>{h[2]}
-                                {/if}
-                                <Icon open_in_new/>
-                            </Card>
-                        </a>
-                    {/each}
-                </div>
-            </div>
-        {/each}
-    {/if}
-</Card>
+{#if detail}
+	{@const lecture = detail}
+	<Card tone="primary">
+		<div class="title">
+			<span>{lecture.code} {lecture.title}</span>
+			<IconButton icon="close" onclick={() => (detail = null)} />
+		</div>
+		<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
+		{#await history then other}
+			{#each other[lecture.code ?? '']?.[1] ?? [] as [key, sections]}
+				{@const term = key % 10}
+				{@const year = (key - term) / 10 + 2000}
+				<div class="row">
+					<h3>{year}-{term}</h3>
+					<div class="sections">
+						{#each sections as [group, prof, extra]}
+							<a href={syllabusUrl({ year, term, kcode: lecture.kcode, dept: lecture.dept, group })} target="_blank">
+								<Card>
+									{#if group}{group} -{/if}
+									{prof}
+									{#if extra}<br />{extra}{/if}
+									<Icon icon="open_in_new" />
+								</Card>
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		{/await}
+	</Card>
+{/if}
 
-<style lang="scss">
-  h3 {
-    margin: 4px 8px 4px 0;
-    font-weight: 300;
-  }
+<style>
+	.title {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 12px;
+		font-size: 1.2em;
+	}
 
-  p {
-    margin: 0;
-  }
+	.row {
+		display: flex;
+		align-items: center;
+	}
 
-  a {
-    text-decoration: none;
-    color: var(--on-surface);
-  }
+	.sections {
+		display: flex;
+		flex-wrap: wrap;
+		flex: 1;
+		gap: 4px;
+	}
+
+	h3 {
+		margin: 4px 8px 4px 0;
+		font-weight: 300;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	a {
+		text-decoration: none;
+		color: var(--on-surface);
+	}
 </style>

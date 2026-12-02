@@ -1,51 +1,53 @@
 <script lang="ts">
-    import {SegmentButton} from "nunui";
+	import type { ComponentProps, Snippet } from 'svelte';
+	import { SegmentButton } from 'nunui';
 
-    export let maxPage, page = 1, list, left, full, maxPageShow;
-    let clientWidth = 0;
+	type SegmentButtonOption = NonNullable<ComponentProps<typeof SegmentButton>['options']>[number];
 
-    let showPrev = false, showNext = false;
+	interface Props {
+		maxPage: number;
+		page?: number;
+		maxPageShow: number;
+		children?: Snippet;
+	}
 
-    $: beginPage = Math.floor((page - 1) / maxPageShow) * maxPageShow + 1;
-    $: showPrev = page > maxPageShow;
-    $: showNext = beginPage + maxPageShow <= maxPage;
-    $: pages = [...(showPrev ? ['<<', '<'] : []), ...Array.from({length: maxPageShow}, (_, i) => beginPage + i).filter(i => i <= maxPage), ...(showNext ? ['>', '>>'] : [])];
+	let { maxPage, page = $bindable(1), maxPageShow, children }: Props = $props();
+
+	let beginPage = $derived(Math.floor((page - 1) / maxPageShow) * maxPageShow + 1);
+	let showPrev = $derived(page > maxPageShow);
+	let showNext = $derived(beginPage + maxPageShow <= maxPage);
+	let options = $derived<SegmentButtonOption[]>([
+		...(showPrev ? [{ value: 'first', label: '<<' }, { value: 'prev', label: '<' }] : []),
+		...Array.from({ length: maxPageShow }, (_, i) => beginPage + i)
+			.filter((p) => p <= maxPage)
+			.map((p) => ({ value: p, label: String(p) })),
+		...(showNext ? [{ value: 'next', label: '>' }, { value: 'last', label: '>>' }] : [])
+	]);
+
+	function select(option: SegmentButtonOption) {
+		const target = { first: 1, prev: beginPage - 1, next: beginPage + maxPageShow, last: maxPage }[String(option.value)];
+		page = Math.max(1, target ?? +option.value);
+	}
 </script>
 
-<main bind:clientWidth class:left>
-    <div>
-        <slot/>
-        <SegmentButton small data={pages} selected={page - beginPage + showPrev * 2} nullable={false} on:select={(e)=>{
-            if(showPrev && e.detail === 0) {
-                page = -1;
-                page = 1;
-            }
-            else if(showNext && maxPageShow + showPrev * 2 + showNext * 2 - 1 === e.detail) page = maxPage;
-            else page = beginPage + e.detail - showPrev * 2;
-            if(page < 1) page = 1;
-        }}/>
-    </div>
-</main>
+<div class="paginator">
+	<div>
+		{@render children?.()}
+		<SegmentButton small {options} value={page} onselect={select} />
+	</div>
+</div>
 
-<style lang="scss">
-  main {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px 0;
+<style>
+	.paginator {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 10px 0;
 
-    div {
-      display: flex;
-      flex-direction: column;
-    }
-
-    &.left {
-      align-items: flex-start;
-    }
-
-    :global(*) {
-      --bop: 0.092 !important;
-    }
-  }
+		div {
+			display: flex;
+			flex-direction: column;
+		}
+	}
 </style>

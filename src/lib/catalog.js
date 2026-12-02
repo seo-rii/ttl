@@ -53,17 +53,19 @@ export function matchesSearch(lecture, query, deptMap) {
 }
 
 /**
- * @param {CatalogLecture[]} lectures
+ * @template {CatalogLecture} T
+ * @param {T[]} lectures
  * @param {{query?: string, dept?: string | number | null, type?: string | null, slot?: string | null, deptMap?: Record<string, string>, sortMode?: number}} filters
  */
 export function filterLectures(lectures, {query = '', dept = null, type = null, slot = null, deptMap = {}, sortMode = 0}) {
+    /** @type {T[]} */
     const matched = uniqueLectures(lectures).filter(lecture =>
         matchesSearch(lecture, query, deptMap)
         && (!dept || lecture.dept === +dept)
         && (!type || (lecture.type || '').startsWith(type))
         && inSlot(lecture, slot));
     const mode = SORT_MODES[sortMode % SORT_MODES.length];
-    /** @param {CatalogLecture} lecture */
+    /** @param {T} lecture */
     const key = lecture => mode.by === 'code' ? lecture.code : competitionRatio(lecture);
     return mode.descending ? sort(matched).desc(key) : sort(matched).asc(key);
 }
