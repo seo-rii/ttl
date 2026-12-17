@@ -82,6 +82,7 @@ export default {
     RESET: 'Reset',
     DONE: 'Done',
     NO_LECTURES: 'No lectures match these filters.',
+    NO_DEPARTMENTS: 'No departments match your search.',
     RESULTS: 'Results',
     SCHEDULE: 'Add to timetable',
     UNSCHEDULE: 'Remove from timetable',

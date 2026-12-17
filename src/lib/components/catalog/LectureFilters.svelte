@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Button, Icon, Input, Select, type SelectOption } from 'nunui';
+	import { tick } from 'svelte';
+	import { on } from 'svelte/events';
+	import { Button, Icon, Input, Paper, Ripple, Select, SelectBody, type SelectOption } from 'nunui';
 	import type { Filters } from './filters.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -9,7 +11,7 @@
 	let { filters = $bindable(), mobile = false }: { filters: Filters; mobile?: boolean } = $props();
 
 	const planner = getPlanner();
-	const optionsId = $props.id();
+	const triggerId = $props.id();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -29,7 +31,15 @@
 		}))
 	);
 
+	let fields = $derived([
+		{ key: 'dept', label: l.DEPT, options: deptOptions },
+		{ key: 'type', label: l.TYPE, options: typeOptions },
+		{ key: 'sortMode', label: l.SORT_BY, options: sortOptions }
+	] as const);
 	let expanded = $state(false);
+	let sheet = $state<HTMLDivElement>();
+	let editing = $state<(typeof fields)[number]['key'] | null>(null);
+	let field = $derived(fields.find((item) => item.key === editing));
 	let activeFilters = $derived(Number(!!filters.dept) + Number(!!filters.type) + Number(filters.sortMode !== 0));
 	let filterActive = $derived(expanded || activeFilters > 0);
 	let sort = $derived(SORT_MODES[filters.sortMode]);
@@ -39,31 +49,51 @@
 	$effect.pre(() => {
 		if (filters.type && !typeOptions.some((option) => option.value === filters.type)) filters.type = null;
 	});
+
+	$effect(() => {
+		if (!mobile) expanded = false;
+	});
+
+	$effect(() => {
+		if (!expanded || !sheet) return;
+		sheet.querySelector('button')?.focus();
+		// When the sheet changes height, SelectBody can mistake the last tap for
+		// a hover on another option. Keep arrow navigation tied to keyboard focus.
+		const release = on(sheet, 'mouseenter', (event) => {
+			if (event.target instanceof Element && event.target.matches('[role="option"]')) event.stopPropagation();
+		}, { capture: true });
+		return () => {
+			release();
+			document.getElementById(triggerId)?.focus({ preventScroll: true });
+		};
+	});
+
+	async function back() {
+		const key = editing;
+		editing = null;
+		await tick();
+		sheet?.querySelector<HTMLButtonElement>(`[data-field="${key}"]`)?.focus();
+	}
+
+	function handleKey(event: KeyboardEvent) {
+		if (!expanded || !sheet || event.defaultPrevented) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			if (editing) back();
+			else expanded = false;
+		} else if (event.key === 'Tab') {
+			const controls = sheet.querySelectorAll<HTMLElement>('button, input, [role="option"][tabindex="0"]');
+			const first = controls[0];
+			const last = controls[controls.length - 1];
+			if (document.activeElement === (event.shiftKey ? first : last)) {
+				event.preventDefault();
+				(event.shiftKey ? last : first).focus();
+			}
+		}
+	}
 </script>
 
-{#snippet field(key: 'dept' | 'type' | 'sortMode', label: string, options: SelectOption[])}
-	<Select
-		bind:value={filters[key]}
-		{options}
-		placeholder={label}
-		search={key === 'dept'}
-		searchPlaceholder={l.SEARCH}
-		style="--select-min-width: 0"
-		mobile
-		remap
-		block
-	>
-		{#snippet triggerSnippet(selected, _, open)}
-			<Button full small light-2 aria-haspopup="listbox" aria-expanded={open}>
-				<span class="choice">
-					<span class="label">{label}</span>
-					<span class="value">{selected?.label}</span>
-					<Icon class="arrow" icon={open ? 'arrow_drop_up' : 'arrow_drop_down'} size={20} />
-				</span>
-			</Button>
-		{/snippet}
-	</Select>
-{/snippet}
+<svelte:window onkeydown={handleKey} />
 
 {#if mobile}
 	<div class="quick">
@@ -71,26 +101,67 @@
 			<Input type="search" leading="search" aria-label={l.SEARCH} placeholder={l.SEARCH} bind:value={filters.search} block plain />
 		</div>
 		<TimeFilter mobile />
-		<Button
-			class={filterActive ? 'filters' : 'filters light-2'}
-			icon="tune"
-			small
-			aria-expanded={expanded}
-			aria-controls={expanded ? optionsId : undefined}
-			onclick={() => (expanded = !expanded)}
-		>
-			{l.FILTERS}{activeFilters ? ` ${activeFilters}` : ''}
-		</Button>
+		<Paper mobile remap dense bind:show={expanded} role="dialog" aria-modal="true"
+			aria-label={field?.label ?? l.FILTERS} class="catalog-filters" onclick={() => (editing = null)}>
+			{#snippet target()}
+				<Button
+					id={triggerId}
+					class={filterActive ? 'filters' : 'filters light-2'}
+					icon="tune"
+					small
+					aria-haspopup="dialog"
+					aria-expanded={expanded}
+				>
+					{l.FILTERS}{activeFilters ? ` ${activeFilters}` : ''}
+				</Button>
+			{/snippet}
+			<div class="sheet" bind:this={sheet}>
+				<div class="sheet-heading">
+					{#if field}
+						<button type="button" aria-label={l.FILTERS} onclick={back}>
+							<Icon icon="arrow_back" size={22} /><Ripple center primary />
+						</button>
+					{/if}
+					<h2>{field?.label ?? l.FILTERS}</h2>
+					<button type="button" aria-label={l.CLOSE} onclick={() => (expanded = false)}>
+						<Icon icon="close" size={22} /><Ripple center primary />
+					</button>
+				</div>
+				{#if field}
+					<!-- Reuse the sheet for choices so Escape only returns one level. -->
+					{@const current = field}
+					<SelectBody
+						bind:value={filters[current.key]}
+						options={current.options}
+						ariaLabel={current.label}
+						search={current.key === 'dept'}
+						searchPlaceholder={l.SEARCH}
+						noResultText={l.NO_DEPARTMENTS}
+						minWidth="0"
+						maxHeight="min(60dvh, 440px)"
+						onselect={back}
+						onclose={back}
+					/>
+				{:else}
+					<div class="options">
+						{#each fields as { key, label, options }}
+							<Button full small light-2 data-field={key} aria-haspopup="listbox" onclick={() => (editing = key)}>
+								<span class="choice">
+									<span class="label">{label}</span>
+									<span class="value">{options.find((o) => o.value === filters[key])?.label}</span>
+									<Icon class="arrow" icon="chevron_right" size={20} />
+								</span>
+							</Button>
+						{/each}
+					</div>
+					<footer>
+						<Button transparent onclick={() => (filters = { ...filters, dept: null, type: null, sortMode: 0 })}>{l.RESET}</Button>
+						<Button onclick={() => (expanded = false)}>{l.DONE}</Button>
+					</footer>
+				{/if}
+			</div>
+		</Paper>
 	</div>
-	{#if expanded}
-		<div class="options" id={optionsId}>
-			{@render field('dept', l.DEPT, deptOptions)}
-			{@render field('type', l.TYPE, typeOptions)}
-			<div class="sort">{@render field('sortMode', l.SORT_BY, sortOptions)}</div>
-			<Button small transparent onclick={() => (filters = { ...filters, dept: null, type: null, sortMode: 0 })}>{l.RESET}</Button>
-			<Button small onclick={() => (expanded = false)}>{l.DONE}</Button>
-		</div>
-	{/if}
 {:else}
 	<header>
 		<div class="search">
@@ -160,20 +231,75 @@
 		white-space: nowrap;
 	}
 
-	.options {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 10px;
-		padding: 12px 0 4px;
+	:global(main.catalog-filters) {
+		max-width: 440px;
+		max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+		margin-inline: auto;
+		bottom: max(12px, env(safe-area-inset-bottom));
+	}
+
+	.sheet {
+		padding: 0 14px 14px;
 		font-weight: 500;
 	}
 
-	.options > :global(button) {
-		min-height: 40px;
+	.sheet-heading {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 8px;
 	}
 
-	.sort {
-		grid-column: 1 / -1;
+	h2 {
+		flex: 1;
+		font-size: 1.1rem;
+		font-weight: 600;
+		margin: 0;
+	}
+
+	.sheet-heading button {
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: inherit;
+		width: 40px;
+		height: 40px;
+		cursor: pointer;
+	}
+
+	.options, footer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+	}
+
+	.options > :global(button) {
+		min-height: 56px;
+	}
+
+	footer {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin-top: 14px;
+	}
+
+	footer :global(button) {
+		min-height: 44px;
+	}
+
+	@media (max-height: 420px) {
+		.options {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.options > :global(button:last-child) {
+			grid-column: 1 / -1;
+		}
+
+		.options > :global(button) {
+			min-height: 46px;
+		}
 	}
 
 	.choice {

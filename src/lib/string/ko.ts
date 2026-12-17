@@ -80,6 +80,7 @@ export default {
     RESET: '초기화',
     DONE: '완료',
     NO_LECTURES: '조건에 맞는 강의가 없습니다.',
+    NO_DEPARTMENTS: '검색어와 일치하는 학과가 없습니다.',
     RESULTS: '검색 결과',
     SCHEDULE: '시간표에 추가',
     UNSCHEDULE: '시간표에서 삭제',
