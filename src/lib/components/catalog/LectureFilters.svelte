@@ -9,6 +9,7 @@
 	let { filters = $bindable(), mobile = false }: { filters: Filters; mobile?: boolean } = $props();
 
 	const planner = getPlanner();
+	const optionsId = $props.id();
 
 	let l = $derived(messages());
 	let deptMap = $derived(planner.catalog?.deptMap ?? {});
@@ -20,12 +21,18 @@
 		{ value: null, label: l.ALL },
 		...(COURSE_TYPES[settings.locale] ?? COURSE_TYPES.en).map((t) => ({ value: t, label: t }))
 	]);
+	let sortOptions = $derived<SelectOption[]>(
+		SORT_MODES.map((mode, index) => ({
+			value: index,
+			label: `${mode.by === 'code' ? l.CODE : l.COMPETITIVE} · ${mode.descending ? l.DESCENDING : l.ASCENDING}`
+		}))
+	);
 
 	let expanded = $state(false);
 	let activeFilters = $derived(Number(!!filters.dept) + Number(!!filters.type) + Number(filters.sortMode !== 0));
+	let filterActive = $derived(expanded || activeFilters > 0);
 	let sort = $derived(SORT_MODES[filters.sortMode]);
 	let sortName = $derived(sort.by === 'code' ? l.CODE : l.COMPETITIVE);
-	let sortLabel = $derived(`${l.SORT_BY}: ${sortName}, ${sort.descending ? l.DESCENDING : l.ASCENDING}`);
 
 	// The type filter stores a translated label, so reset it when switching languages.
 	$effect.pre(() => {
@@ -33,42 +40,54 @@
 	});
 </script>
 
+{#snippet field(key: 'dept' | 'type' | 'sortMode', label: string, options: SelectOption[])}
+	<Select
+		bind:value={filters[key]}
+		{options}
+		placeholder={label}
+		search={key === 'dept'}
+		searchPlaceholder={l.SEARCH}
+		style="--select-min-width: 0"
+		mobile
+		remap
+		block
+	>
+		{#snippet triggerSnippet(selected, _, open)}
+			<Button full small light-2 aria-haspopup="listbox" aria-expanded={open}>
+				<span class="choice">
+					<span class="label">{label}</span>
+					<span class="value">{selected?.label}</span>
+					<Icon class="arrow" icon={open ? 'arrow_drop_up' : 'arrow_drop_down'} size={20} />
+				</span>
+			</Button>
+		{/snippet}
+	</Select>
+{/snippet}
+
 {#if mobile}
 	<div class="quick">
-		<label class="searchbox">
-			<Icon icon="search" size={20} />
-			<input type="search" aria-label={l.SEARCH} placeholder={l.SEARCH} bind:value={filters.search} />
-		</label>
+		<div class="searchbox">
+			<Input type="search" leading="search" aria-label={l.SEARCH} placeholder={l.SEARCH} bind:value={filters.search} block plain />
+		</div>
 		<TimeFilter mobile />
-		<button class="filters" class:active={expanded || activeFilters > 0} aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
-			<Icon icon="tune" size={18} />
+		<Button
+			class={filterActive ? 'filters' : 'filters light-2'}
+			icon="tune"
+			small
+			aria-expanded={expanded}
+			aria-controls={expanded ? optionsId : undefined}
+			onclick={() => (expanded = !expanded)}
+		>
 			{l.FILTERS}{activeFilters ? ` ${activeFilters}` : ''}
-		</button>
+		</Button>
 	</div>
 	{#if expanded}
-		<div class="options">
-			<label>
-				{l.DEPT}
-				<select bind:value={filters.dept}>
-					{#each deptOptions as option}<option value={option.value}>{option.label}</option>{/each}
-				</select>
-			</label>
-			<label>
-				{l.TYPE}
-				<select bind:value={filters.type}>
-					{#each typeOptions as option}<option value={option.value}>{option.label}</option>{/each}
-				</select>
-			</label>
-			<label class="sort">
-				{l.SORT_BY}
-				<select bind:value={filters.sortMode}>
-					{#each SORT_MODES as mode, index}
-						<option value={index}>{mode.by === 'code' ? l.CODE : l.COMPETITIVE} · {mode.descending ? l.DESCENDING : l.ASCENDING}</option>
-					{/each}
-				</select>
-			</label>
-			<button onclick={() => (filters = { ...filters, dept: null, type: null, sortMode: 0 })}>{l.RESET}</button>
-			<button class="active" onclick={() => (expanded = false)}>{l.DONE}</button>
+		<div class="options" id={optionsId}>
+			{@render field('dept', l.DEPT, deptOptions)}
+			{@render field('type', l.TYPE, typeOptions)}
+			<div class="sort">{@render field('sortMode', l.SORT_BY, sortOptions)}</div>
+			<Button small transparent onclick={() => (filters = { ...filters, dept: null, type: null, sortMode: 0 })}>{l.RESET}</Button>
+			<Button small onclick={() => (expanded = false)}>{l.DONE}</Button>
 		</div>
 	{/if}
 {:else}
@@ -91,62 +110,53 @@
 			round
 			small
 			icon={sort.descending ? 'arrow_downward' : 'arrow_upward'}
-			aria-label={sortLabel}
 			onclick={() => (filters.sortMode = (filters.sortMode + 1) % SORT_MODES.length)}
 		>
-			{sortName}
+			<span class="sr-only">{l.SORT_BY}: </span>{sortName}<span class="sr-only">, {sort.descending ? l.DESCENDING : l.ASCENDING}</span>
 		</Button>
 	</div>
 {/if}
 
 <style>
-	.quick, .searchbox, button {
+	.quick {
 		display: flex;
 		align-items: center;
 		gap: 6px;
 	}
 
-	.searchbox, select, button {
-		border-radius: 11px;
-		border: 0;
-		padding: 0 10px;
-		min-height: 40px;
-		min-width: 0;
-		background: var(--primary-light2);
-		color: var(--primary);
-	}
-
 	.searchbox {
 		flex: 1;
+		min-width: 0;
+		font-weight: 400;
+	}
+
+	.searchbox :global(main.plain),
+	.searchbox :global(main.plain > .background) {
+		border-radius: 12px;
+	}
+
+	.searchbox :global(main.plain > div) {
+		min-width: 0;
 	}
 
 	.searchbox:focus-within {
+		border-radius: 12px;
 		outline: 2px solid var(--primary);
 	}
 
-	input {
+	.searchbox :global(input) {
+		box-sizing: border-box;
 		width: 100%;
-		min-width: 0;
 		height: 40px;
-		padding: 0;
-		border: none;
-		background: transparent;
-		color: var(--on-surface);
-		font-weight: 400;
-		outline: none;
+		padding: 0.95em 0.7em 0.05em;
 	}
 
-	button {
+	.quick :global(button.filters) {
+		min-height: 40px;
+		padding-inline: 9px;
 		font-size: 0.84rem;
 		font-weight: 500;
-		justify-content: center;
-		cursor: pointer;
 		white-space: nowrap;
-	}
-
-	.active {
-		background: var(--primary);
-		color: var(--on-primary);
 	}
 
 	.options {
@@ -154,22 +164,42 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 		padding: 12px 0 4px;
-		font-size: 0.82rem;
 		font-weight: 500;
+	}
+
+	.options > :global(button) {
+		min-height: 40px;
 	}
 
 	.sort {
 		grid-column: 1 / -1;
 	}
 
-	select {
-		display: block;
-		width: 100%;
-		margin-top: 4px;
-		font-size: 1rem;
-		font-weight: 400;
-		color: var(--on-surface);
+	.choice {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		text-align: start;
+		align-items: center;
+		gap: 2px;
+		line-height: 1.3;
+	}
+
+	.label {
+		color: var(--primary);
+		font-size: 0.75rem;
+	}
+
+	.value {
+		grid-column: 1;
+		overflow: hidden;
+		font-size: 0.9rem;
+		white-space: nowrap;
 		text-overflow: ellipsis;
+	}
+
+	.choice :global(.arrow) {
+		grid-column: 2;
+		grid-row: 1 / 3;
 	}
 
 	header {
@@ -193,14 +223,12 @@
 	}
 
 	@container (max-width: 340px) {
-		.filters {
-			padding-inline: 7px;
-			gap: 3px;
+		.quick :global(button.filters) {
+			padding-inline: 6px;
 		}
 
-		.searchbox {
-			padding-inline: 6px;
-			gap: 3px;
+		.searchbox :global(main > span) {
+			display: none;
 		}
 	}
 

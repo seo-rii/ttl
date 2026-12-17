@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Icon, Table } from 'nunui';
+	import { Button, Icon, IconButton, Select, Table } from 'nunui';
 	import CourseHistory from './CourseHistory.svelte';
 	import LectureFilters from './LectureFilters.svelte';
 	import LectureRow from './LectureRow.svelte';
@@ -46,6 +46,10 @@
 		})
 	);
 	let pageCount = $derived(Math.ceil(filtered.length / PAGE_SIZE));
+	let pageOptions = $derived(Array.from({ length: pageCount }, (_, index) => ({
+		value: index + 1,
+		label: `${index + 1} / ${pageCount}`
+	})));
 	// Pinned courses should not crowd out matching results on a small screen.
 	let searching = $derived(!!(filters.search || filters.type || filters.dept || planner.slot));
 	let pageRows = $derived(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
@@ -69,17 +73,16 @@
 {#snippet pagination()}
 	{#if pageCount > 1}
 		<div class="pages">
-			<button aria-label={l.PREV_PAGE} disabled={page === 1} onclick={() => page--}>
-				<Icon icon="chevron_left" size={21} />
-			</button>
-			<select aria-label={l.PAGES} bind:value={page}>
-				{#each Array(pageCount) as _, i}
-					<option value={i + 1}>{i + 1} / {pageCount}</option>
-				{/each}
-			</select>
-			<button aria-label={l.NEXT_PAGE} disabled={page === pageCount} onclick={() => page++}>
-				<Icon icon="chevron_right" size={21} />
-			</button>
+			<IconButton icon="chevron_left" size={36} aria-label={l.PREV_PAGE} disabled={page === 1} onclick={() => page--} />
+			<Select bind:value={page} options={pageOptions} placeholder={l.PAGES} mobile remap style="--select-min-width: 0">
+				{#snippet triggerSnippet(selected, _, open)}
+					<Button small transparent aria-haspopup="listbox" aria-expanded={open}>
+						<span class="sr-only">{l.PAGES} </span>{selected?.label}
+						<Icon icon={open ? 'arrow_drop_up' : 'arrow_drop_down'} />
+					</Button>
+				{/snippet}
+			</Select>
+			<IconButton icon="chevron_right" size={36} aria-label={l.NEXT_PAGE} disabled={page === pageCount} onclick={() => page++} />
 		</div>
 	{/if}
 {/snippet}
@@ -164,22 +167,19 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.pages button, .pages select {
+	.pages :global(button) {
 		display: grid;
-		place-items: center;
-		border: 0;
-		border-radius: 8px;
-		background: transparent;
+		grid-auto-flow: column;
+		place-content: center;
+		min-width: 40px;
+		min-height: 40px;
 		color: var(--primary);
-		cursor: pointer;
-		min-width: 36px;
-		height: 38px;
-		padding: 0;
 	}
 
-	.pages button:disabled {
-		opacity: 0.35;
-		cursor: default;
+	.pages :global(button[aria-haspopup]) {
+		white-space: nowrap;
+		padding-inline: 6px;
+		gap: 2px;
 	}
 
 	ul {
