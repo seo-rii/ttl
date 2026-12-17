@@ -4,7 +4,7 @@
 	import { getPlanner } from '../state/planner.svelte.ts';
 	import { parseTermKey } from '../core/terms.ts';
 
-	let { semesters }: { semesters: string[] } = $props();
+	let { semesters, onselect }: { semesters: string[]; onselect: (semester: string) => void } = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -15,7 +15,7 @@
 	{#each semesters as semester}
 		{@const active = semester === planner.semester}
 		{@const { year, term } = parseTermKey(semester)}
-		<Button small outlined={!active} aria-pressed={active} onclick={() => planner.selectSemester(semester)}>
+		<Button small outlined={!active} aria-pressed={active} onclick={() => onselect(semester)}>
 			{year}
 			{termName(term, l)}
 		</Button>

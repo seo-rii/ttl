@@ -52,7 +52,10 @@ export function decodeShare(hash: string | null | undefined): LectureIdentity[] 
 	if (!payload) return null;
 	try {
 		const decoded: unknown = JSON.parse(atob(payload));
-		return Array.isArray(decoded) ? decoded.filter((item) => item && typeof item === 'object') : null;
+		if (!Array.isArray(decoded) || !decoded.length) return null;
+		// Only catalog references may cross the share boundary. Custom entries are local.
+		if (!decoded.every((item) => item && !item.custom && typeof item.code === 'string' && item.code)) return null;
+		return decoded;
 	} catch {
 		return null;
 	}

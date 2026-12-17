@@ -103,6 +103,10 @@ test('share links keep catalog identity only and decode defensively', () => {
     assert.equal(decodeShare(''), null);
     assert.equal(decodeShare('#not-base64!'), null);
     assert.equal(decodeShare(btoa('{"a":1}')), null);
+    assert.equal(decodeShare(encodeShare([])), null);
+    assert.equal(decodeShare(btoa('[{"code":"CS101","custom":true}]')), null);
+    assert.equal(decodeShare(btoa('[{}]')), null);
+    assert.deepEqual(decodeShare(btoa('[{"code":"CS101","group":"A"}]')), [{code: 'CS101', group: 'A'}]);
 });
 
 test('course colours are stable per section', () => {

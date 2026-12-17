@@ -42,6 +42,12 @@
 		oncapture(name);
 		name = '';
 	}
+
+	function closeShare() {
+		const url = new URL(location.href);
+		url.hash = '';
+		goto(url, { shallow: true, reset: false });
+	}
 </script>
 
 {#snippet menuButton()}
@@ -70,8 +76,8 @@
 		</Paper>
 
 		{#if shared}
-			<OneLine icon="edit" title={l.EDIT_THIS_TABLE} onclick={() => onapply?.()} />
-			<OneLine icon="close" title={l.CLOSE} onclick={() => goto('#')} />
+			<OneLine icon="edit" title={l.EDIT_THIS_TABLE} onclick={() => { onapply?.(); closeShare(); }} />
+			<OneLine icon="close" title={l.CLOSE} onclick={closeShare} />
 		{:else}
 			<Paper br remap block {mobile} target={shareTarget} onclick={prepareShare}>
 				<div class="panel share">

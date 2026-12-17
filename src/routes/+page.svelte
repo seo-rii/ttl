@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { Button, CircularProgress, IconButton } from 'nunui';
@@ -36,7 +35,8 @@
 	let l = $derived(settings.messages);
 	let shared = $derived.by(() => {
 		const identities = decodeShare(hash);
-		return identities && planner.resolve(identities);
+		const lectures = identities && planner.status === 'ready' && planner.resolve(identities);
+		return lectures && lectures.length ? lectures : null;
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
 	let width = $derived(mobile ? '100%' : shared ? '520px' : '620px');
@@ -44,26 +44,23 @@
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
 
+	// Read the semester and its share together, including shallow and history navigation.
 	$effect(() => {
-		hash = page.url.hash;
+		const url = page.shallow?.url ?? page.url;
+		const requested = url.searchParams.get('semester') ?? semesters.default;
+		const valid = semesters.selectable.includes(requested);
+		planner.selectSemester(valid ? requested : semesters.default);
+		hash = valid ? url.hash : '';
 	});
 
-	// A prerendered page always shows the default semester; honour `?semester=` once after hydration.
-	onMount(() => {
-		const requested = new URL(location.href).searchParams.get('semester');
-		if (requested && semesters.selectable.includes(requested)) planner.selectSemester(requested);
-	});
-
-	// Keep the semester in the URL so reloading or sharing the address renders it on the server.
-	$effect(() => {
+	function selectSemester(semester: string) {
+		if (semester === planner.semester) return;
 		const url = new URL(location.href);
-		const current = url.searchParams.get('semester');
-		const wanted = planner.semester === semesters.default ? null : planner.semester;
-		if (current === wanted) return;
-		if (wanted) url.searchParams.set('semester', wanted);
-		else url.searchParams.delete('semester');
+		url.hash = '';
+		if (semester === semesters.default) url.searchParams.delete('semester');
+		else url.searchParams.set('semester', semester);
 		goto(url, { state: page.state, shallow: true, replace: true, reset: false });
-	});
+	}
 
 	// Picking a time slot or opening a course history jumps to the list.
 	$effect(() => {
@@ -71,9 +68,7 @@
 	});
 
 	function applyShared() {
-		if (!shared) return;
-		planner.replace(shared);
-		goto('#');
+		if (shared) planner.replace(shared);
 	}
 </script>
 
@@ -96,7 +91,7 @@
 			<!-- Keep the user's search, expanded lectures and page when switching tabs. -->
 			<div class="pane list" hidden={mobile && view !== 'list'}>
 				<section>
-					<SemesterPicker semesters={semesters.selectable} />
+					<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
 					{#key planner.semester}
 						<LectureList {mobile} />
 					{/key}
@@ -126,7 +121,7 @@
 		{#if planner.catalog}
 			<AppHeader version={planner.catalog.version} compact={mobile} />
 		{/if}
-		<SemesterPicker semesters={semesters.selectable} />
+		<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
 		{#if planner.status === 'error'}
 			{@render loadError()}
 		{:else}
