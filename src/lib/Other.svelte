@@ -14,9 +14,9 @@
 	import Card from './Card.svelte';
 	import { messages, settings } from './settings.svelte.ts';
 	import { syllabusUrl } from './core/links.ts';
-	import type { Lecture } from './core/types.ts';
+	import { getPlanner } from './state/planner.svelte.ts';
 
-	let { detail = $bindable() }: { detail: Lecture | null } = $props();
+	const planner = getPlanner();
 
 	let l = $derived(messages());
 	let history = $derived(load(settings.locale));
@@ -24,16 +24,16 @@
 
 	// Opening the history replaces the list, so move focus to it.
 	$effect(() => {
-		if (detail) heading?.focus();
+		if (planner.history) heading?.focus();
 	});
 </script>
 
-{#if detail}
-	{@const lecture = detail}
+{#if planner.history}
+	{@const lecture = planner.history}
 	<Card tone="primary">
 		<div class="title">
 			<h2 tabindex="-1" bind:this={heading}>{lecture.code} {lecture.title}</h2>
-			<IconButton icon="close" aria-label={l.CLOSE} onclick={() => (detail = null)} />
+			<IconButton icon="close" aria-label={l.CLOSE} onclick={() => (planner.history = null)} />
 		</div>
 		<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
 		{#await history then other}

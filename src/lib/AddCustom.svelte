@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Button, Input, SegmentButton } from 'nunui';
 	import { messages } from './settings.svelte.ts';
+	import { getPlanner } from './state/planner.svelte.ts';
 	import { DAY_KEYS, WEEKDAYS } from './core/time.ts';
-	import type { Lecture } from './core/types.ts';
 
-	let { selected = $bindable() }: { selected: Lecture[] } = $props();
+	const planner = getPlanner();
 
 	const initial = { title: '', where: '', sh: 9, sm: 0, eh: 12, em: 0, date: 0 };
 	let entry = $state({ ...initial });
@@ -14,7 +14,7 @@
 
 	function add() {
 		const { title, where, sh, sm, eh, em, date } = entry;
-		selected = [...selected, { custom: true, title, credit: 0, where, time: [{ sh: +sh, sm: +sm, eh: +eh, em: +em, date }] }];
+		planner.addCustom({ title, where, time: [{ sh: +sh, sm: +sm, eh: +eh, em: +em, date }] });
 		entry = { ...initial };
 	}
 </script>

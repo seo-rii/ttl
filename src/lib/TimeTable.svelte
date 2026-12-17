@@ -8,38 +8,23 @@
 	import TableItem from './TableItem.svelte';
 	import AddCustom from './AddCustom.svelte';
 	import { messages, settings, termName } from './settings.svelte.ts';
-	import { sameLecture } from './core/lectures.ts';
+	import { getPlanner } from './state/planner.svelte.ts';
 	import { shareUrl as buildShareUrl } from './core/links.ts';
 	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, overlapLevels, slotKey, tableEndHour } from './core/time.ts';
-	import type { Lecture, Segment } from './core/types.ts';
+	import type { Lecture } from './core/types.ts';
 
 	interface Props {
-		selected: Lecture[];
-		hover?: Lecture | null;
-		mobile?: boolean;
-		timeSegments: Segment[];
-		selTime?: string | null;
-		detail?: Lecture | null;
+		/** The courses to show: the planner's selection, or a shared timetable. */
+		lectures: Lecture[];
+		/** A shared timetable is read-only and can be copied over the user's own. */
 		shared?: boolean;
-		year: number;
-		term: number;
-		compete: boolean;
+		mobile?: boolean;
 		onapply?: () => void;
 	}
 
-	let {
-		selected = $bindable(),
-		hover = null,
-		mobile = false,
-		timeSegments,
-		selTime = $bindable(null),
-		detail = $bindable(null),
-		shared = false,
-		year,
-		term,
-		compete,
-		onapply
-	}: Props = $props();
+	let { lectures, shared = false, mobile = false, onapply }: Props = $props();
+
+	const planner = getPlanner();
 
 	let name = $state('');
 	let capturing = $state(false);
@@ -48,21 +33,22 @@
 	let container = $state<HTMLElement>();
 
 	let l = $derived(messages());
-	let preview = $derived(hover && !selected.some((item) => sameLecture(item, hover)) ? hover : null);
-	let levels = $derived(overlapLevels(preview ? [...selected, preview] : selected));
-	let overlapExist = $derived(hasOverlap(selected));
-	let maxHour = $derived(tableEndHour(selected));
+	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
+	let segments = $derived(shared ? [] : planner.segments);
+	let levels = $derived(overlapLevels(preview ? [...lectures, preview] : lectures));
+	let overlapExist = $derived(hasOverlap(lectures));
+	let maxHour = $derived(tableEndHour(lectures));
 	let hours = $derived(Array.from({ length: maxHour - 9 + 1 }, (_, i) => i + 9));
-	let credit = $derived(selected.reduce((sum, lecture) => sum + (lecture.credit || 0), 0));
-	let au = $derived(selected.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
-	let courses = $derived(selected.filter((lecture) => !lecture.custom).length);
+	let credit = $derived(lectures.reduce((sum, lecture) => sum + (lecture.credit || 0), 0));
+	let au = $derived(lectures.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
+	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
 
 	function perc(minutes: number) {
 		return ((minutes - DAY_START) / (maxHour * 60 - DAY_START)) * 100;
 	}
 
 	async function prepareShare() {
-		shareUrl = buildShareUrl(selected);
+		shareUrl = buildShareUrl(lectures);
 		shareQr = await qrcode.toDataURL(shareUrl, {
 			color: { dark: settings.dark ? '#fff' : '#000', light: '#00000000' },
 			width: 280
@@ -91,10 +77,6 @@
 		await navigator.clipboard.writeText(shareUrl);
 		addSnackbar({ text: l.COPIED });
 	}
-
-	function remove(lecture: Lecture) {
-		if (!shared) selected = selected.filter((item) => !sameLecture(item, lecture));
-	}
 </script>
 
 <div class="table" class:capturing bind:this={container}>
@@ -113,7 +95,7 @@
 			{name ? name + l.OF : ''}
 			{shared && !name ? l.SHARED_TABLE : l.TABLE}
 		</h2>
-		<span class="term">{year} {termName(term, l)}</span>
+		<span class="term">{planner.year} {termName(planner.term, l)}</span>
 		<span class="summary">
 			<span class="count">{credit}</span>{l.CREDIT} /
 			{#if au}
@@ -164,7 +146,7 @@
 						{/if}
 						<Paper br remap block {mobile} target={customTarget}>
 							<div class="panel">
-								<AddCustom bind:selected />
+								<AddCustom />
 							</div>
 						</Paper>
 					</List>
@@ -186,7 +168,7 @@
 		<div class="week">
 			{#if !capturing}
 				{#each WEEKDAYS as date}
-					{#each timeSegments as [s, e]}
+					{#each segments as [s, e]}
 						{@const key = slotKey(date, s)}
 						{#if e <= maxHour * 60}
 							<!-- A mouse shortcut for the time filter in the lecture list, which is keyboard accessible. -->
@@ -194,31 +176,27 @@
 							<div
 								class="slot"
 								aria-hidden="true"
-								onclick={() => (selTime = selTime === key ? null : key)}
+								onclick={() => planner.toggleSlot(key)}
 								style:top="{perc(s)}%"
 								style:height="{perc(e) - perc(s)}%"
 								style:left="{date * 20 + 0.4}%"
 							>
-								<Ripple active={selTime === key} />
+								<Ripple active={planner.slot === key} />
 							</div>
 						{/if}
 					{/each}
 				{/each}
 			{/if}
 
-			{#each selected as data, i (data)}
+			{#each lectures as data, i (data)}
 				<TableItem
 					{mobile}
 					{data}
-					onremove={shared ? undefined : () => remove(data)}
+					onremove={shared ? undefined : () => planner.remove(data)}
 					{capturing}
 					{maxHour}
-					bind:detail
-					{year}
-					{term}
-					{compete}
 					{levels}
-					offset={selected.slice(0, i).flatMap((lecture) => lecture.time).length}
+					offset={lectures.slice(0, i).flatMap((lecture) => lecture.time).length}
 				/>
 			{/each}
 			{#if preview && !capturing}
@@ -228,10 +206,7 @@
 					hover
 					aria-hidden
 					{levels}
-					{year}
-					{term}
-					{compete}
-					offset={selected.flatMap((lecture) => lecture.time).length}
+					offset={lectures.flatMap((lecture) => lecture.time).length}
 				/>
 			{/if}
 		</div>
