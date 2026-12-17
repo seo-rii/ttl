@@ -41,6 +41,7 @@ export default {
     ASK_NAME_OPT: '이름을 입력하세요. (선택)',
 
     COMPETITIVE: '경쟁률',
+    COMPETITION_SHORT: '경쟁률',
     TIME: '시간',
     N_APPLY: '명 신청',
     HISTORY: '과목 개설 내역',

@@ -43,6 +43,7 @@ export default {
     ASK_NAME_OPT: 'Enter name. (Optional)',
 
     COMPETITIVE: 'Competitive',
+    COMPETITION_SHORT: 'Ratio',
     TIME: 'Time',
     N_APPLY: ' Applied',
     HISTORY: 'Course History',

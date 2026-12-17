@@ -38,6 +38,12 @@
 	}
 </script>
 
+{#snippet competition()}
+	<span class="ratio" style:background={competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: settings.dark ? 68 : 50 })}>
+		{formatCompetition(lecture)}
+	</span>
+{/snippet}
+
 <div class="lecture" class:chosen bind:this={row}>
 	<div class="row">
 		<button
@@ -52,7 +58,10 @@
 					{#if lecture.custom}
 						{l.ADD_CUSTOM}
 					{:else}
-						{lecture.code} {lecture.group} · {lecture.credit} {l.CREDIT}{lecture.au ? ` / ${lecture.au} AU` : ''}
+						<span>{lecture.code} {lecture.group} · {lecture.credit} {l.CREDIT}{lecture.au ? ` / ${lecture.au} AU` : ''}</span>
+						{#if !expanded}
+							<span class="competition">{l.COMPETITION_SHORT} {@render competition()}</span>
+						{/if}
 					{/if}
 				</span>
 				<span class="title">{lecture.title}</span>
@@ -106,9 +115,7 @@
 				{#if !lecture.custom}
 					<dt>{l.COMPETITIVE}</dt>
 					<dd>
-						<span class="ratio" style:background={competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: 50 })}>
-							{formatCompetition(lecture)}
-						</span>
+						{@render competition()}
 						({lecture.reg ?? 0}/{lecture.cap ?? 0})
 					</dd>
 				{/if}
@@ -196,7 +203,12 @@
 	}
 
 	.meta {
-		font-size: 0.78rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 3px 4px;
+		font-size: 0.75rem;
 		font-weight: 500;
 		color: var(--primary);
 	}
@@ -301,7 +313,13 @@
 		}
 	}
 
+	.competition {
+		white-space: nowrap;
+	}
+
 	.ratio {
+		color: var(--on-surface);
+		font-variant-numeric: tabular-nums;
 		padding: 1px 4px;
 		border-radius: 4px;
 	}
