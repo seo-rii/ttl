@@ -1,11 +1,11 @@
 import { createContext, untrack } from 'svelte';
 import type { Settings } from '../settings.svelte.ts';
-import { resolveLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
+import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { tableDays, timeSegments } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
-import { readSaved, writeSaved } from './storage.ts';
+import { readSaved, writeSaved, type SavedList } from './storage.ts';
 
 /**
  * Everything about the timetable being planned: the semester and its catalog, the selected and
@@ -28,6 +28,7 @@ export class Planner {
 
 	selected: Lecture[] = $state.raw([]);
 	favorites: Lecture[] = $state.raw([]);
+	#hidden: Record<SavedList, LectureIdentity[]> = { selected: [], favorites: [] };
 
 	/** Course previewed in the timetable while it is hovered or focused in the list. */
 	preview: Lecture | null = $state.raw(null);
@@ -80,14 +81,24 @@ export class Planner {
 
 	/** Restore without writing back. A different locale can hide some saved courses. */
 	#restore(semester: string, catalog: Catalog) {
-		this.selected = resolveLectures(readSaved(semester, 'selected'), catalog.data);
-		this.favorites = resolveLectures(readSaved(semester, 'favorites'), catalog.data);
+		for (const list of ['selected', 'favorites'] as const) {
+			const { visible, hidden } = restoreLectures(readSaved(semester, list), catalog.data);
+			this[list] = visible;
+			this.#hidden[list] = hidden;
+		}
 		this.catalog = catalog;
 		this.status = 'ready';
 	}
 
+	#save(list: SavedList, lectures: Lecture[]) {
+		if (this.status !== 'ready') return;
+		this[list] = lectures;
+		writeSaved(this.semester, list, [...lectures, ...this.#hidden[list]]);
+	}
+
 	selectSemester(semester: string) {
 		if (semester === this.semester) return;
+		this.status = 'loading';
 		this.semester = semester;
 		this.slot = null;
 		this.history = null;
@@ -109,28 +120,26 @@ export class Planner {
 	/** Adds or removes a course. Choosing a course also clears the time filter. */
 	toggle(lecture: Lecture) {
 		this.slot = null;
-		this.replace(toggleLecture(this.selected, lecture));
+		this.#save('selected', toggleLecture(this.selected, lecture));
 	}
 
 	remove(lecture: Lecture) {
-		this.replace(this.selected.filter((item) => !sameLecture(item, lecture)));
+		this.#save('selected', this.selected.filter((item) => !sameLecture(item, lecture)));
 	}
 
 	toggleFavorite(lecture: Lecture) {
-		if (this.status !== 'ready') return;
-		this.favorites = toggleLecture(this.favorites, lecture);
-		writeSaved(this.semester, 'favorites', this.favorites);
+		this.#save('favorites', toggleLecture(this.favorites, lecture));
 	}
 
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
-		this.replace([...this.selected, { ...entry, custom: true, credit: 0 }]);
+		this.#save('selected', [...this.selected, { ...entry, custom: true, credit: 0 }]);
 	}
 
 	/** Replaces the selection, e.g. with a shared timetable. */
 	replace(lectures: Lecture[]) {
 		if (this.status !== 'ready') return;
-		this.selected = lectures;
-		writeSaved(this.semester, 'selected', lectures);
+		this.#hidden.selected = [];
+		this.#save('selected', lectures);
 	}
 
 	/** Maps saved or shared course identities onto the loaded catalog. */

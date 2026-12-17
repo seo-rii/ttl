@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type {LectureIdentity} from '../src/lib/core/types.ts';
-import {lectureKey, resolveLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/core/lectures.ts';
+import {lectureKey, resolveLectures, restoreLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/core/lectures.ts';
 
 const lecture = {code: 'MAS.10001', old: 'MAS101', group: 'A', dept: 833, title: '미적분학 I', cap: 80};
 
@@ -63,4 +63,29 @@ test('saved department identity disambiguates courses while old shared links sti
 test('restoring a selection keeps custom entries and drops unavailable catalog courses', () => {
     const custom = {custom: true, title: 'Study'};
     assert.deepEqual(resolveLectures([custom, {...lecture, code: 'missing'}], [lecture]), [custom]);
+});
+
+test('sections hidden in one locale survive edits and resolve in the other locale', () => {
+    const math = {...lecture, credit: 3, time: []};
+    const research = {code: 'EB.91100', group: 'A', dept: 22265};
+    const saved = [{code: 'MAS101', group: 'A'}, research, {...research}];
+    const {visible, hidden} = restoreLectures(saved, [math]);
+    assert.deepEqual(visible, [math]);
+    assert.deepEqual(hidden, [research]);
+    const edited = toggleLecture(visible, math);
+    const english = {...research, title: 'BS Individual Research', credit: 1, time: []};
+    assert.deepEqual(restoreLectures([...edited, ...hidden], [math, english]), {visible: [english], hidden: []});
+});
+
+test('corrupt saved entries cannot break valid custom meetings or catalog selections', () => {
+    const math = {...lecture, credit: 3, time: []};
+    const meeting = {date: 0, sh: 22, sm: 30, eh: 24, em: 0};
+    const custom = {custom: true, title: 'Study', where: 'Library', credit: 0, time: [meeting]};
+    const saved = [
+        null, false, {}, 'invalid', {code: 123}, {code: 'X', group: {}}, {custom: true, title: 'Missing time'},
+        {...custom, time: [null]}, {...custom, time: [{...meeting, em: 1}]},
+        {...custom, time: [{...meeting, date: 7}]}, {...custom, time: [{...meeting, sh: -1}]},
+        {...custom, time: [{...meeting, eh: 21}]}, {...custom, prof: 'corrupt'}, lecture
+    ];
+    assert.deepEqual(restoreLectures(saved, [math]), {visible: [custom, math], hidden: []});
 });

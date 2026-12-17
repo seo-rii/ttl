@@ -1,4 +1,5 @@
-import type { LectureIdentity } from './types.ts';
+import { toMinutes } from './time.ts';
+import type { Lecture, LectureIdentity, TimeSlot } from './types.ts';
 
 /**
  * A stable identity for a course section. Custom timetable entries and records without a
@@ -31,18 +32,49 @@ export function toggleLecture<T extends LectureIdentity>(lectures: T[], lecture:
 		: [...lectures, lecture];
 }
 
+function matchLecture<T extends LectureIdentity>(entry: LectureIdentity, catalog: T[]) {
+	return catalog.find(
+		(lecture) =>
+			(lecture.code === entry.code || lecture.old === entry.code) &&
+			lecture.group === entry.group &&
+			// Older shared links contain only the course code and section.
+			(entry.dept == null || lecture.dept === entry.dept)
+	);
+}
+
 /** Maps saved or shared selections onto fresh catalog records; custom entries are kept as-is. */
 export function resolveLectures<T extends LectureIdentity>(saved: LectureIdentity[], catalog: T[]): T[] {
-	const resolved = saved.map((entry) =>
-		entry.custom
-			? (entry as T)
-			: catalog.find(
-					(lecture) =>
-						(lecture.code === entry.code || lecture.old === entry.code) &&
-						lecture.group === entry.group &&
-						// Older shared links contain only the course code and section.
-						(entry.dept == null || lecture.dept === entry.dept)
-				)
-	);
+	const resolved = saved.map((entry) => entry.custom ? (entry as T) : matchLecture(entry, catalog));
 	return uniqueLectures(resolved.filter((lecture): lecture is T => lecture !== undefined));
+}
+
+function validSlot(slot: TimeSlot) {
+	if (!slot) return false;
+	const { date, sh, sm, eh, em } = slot;
+	return [date, sh, sm, eh, em].every(Number.isInteger)
+		&& date >= 0 && date <= 6 && sh >= 0 && (eh < 24 || (eh === 24 && em === 0))
+		&& sm >= 0 && sm < 60 && em >= 0 && em < 60
+		&& toMinutes(sh, sm) < toMinutes(eh, em);
+}
+
+/** Unavailable sections may still exist in the other language's catalog. */
+export function restoreLectures(saved: unknown[], catalog: Lecture[]) {
+	const visible: Lecture[] = [];
+	const hidden: LectureIdentity[] = [];
+	for (const record of saved) {
+		if (!record || typeof record !== 'object') continue;
+		const entry = record as Partial<Lecture>;
+		if (entry.custom) {
+			const { title, where, time } = entry;
+			if (entry.custom !== true || typeof title !== 'string' || (where != null && typeof where !== 'string')) continue;
+			if (!Array.isArray(time) || !time.length || !time.every(validSlot)) continue;
+			visible.push({ custom: true, title, where, time, credit: 0 });
+		} else if (typeof entry.code === 'string' && entry.code && (entry.group == null || typeof entry.group === 'string')
+			&& (entry.dept == null || Number.isInteger(entry.dept))) {
+			const lecture = matchLecture(entry, catalog);
+			if (lecture) visible.push(lecture);
+			else hidden.push(entry);
+		}
+	}
+	return { visible: uniqueLectures(visible), hidden: uniqueLectures(hidden) };
 }
