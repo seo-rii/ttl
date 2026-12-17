@@ -25,5 +25,17 @@ roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never 
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.
 
+## Deploying
+
+The same code builds for two Cloudflare targets (see `vite.config.ts`):
+
+| Target | When | Rendering |
+| --- | --- | --- |
+| Workers | default, or `TTL_TARGET=workers` | Server-side rendering per request. The locale and theme come from the `ttl-locale` / `ttl-theme` cookies or `Accept-Language`; `?semester=2026_2` picks the semester. |
+| Pages | `CF_PAGES` is set (Cloudflare Pages builds), or `TTL_TARGET=pages` | Prerendered into `.svelte-kit/cloudflare`. Pages run no server, so the visitor's locale, theme and `?semester=` apply after hydration. |
+
+`pnpm deploy` builds and runs `wrangler deploy` with `wrangler.jsonc`. A Workers build of a spring catalog
+(~1.4 MB of JSON) parses the catalog on every request, which may not fit the Workers Free plan's CPU limit.
+
 SvelteKit is configured in `vite.config.ts`; `src/lib` is imported through the `#lib/*` subpath import declared in
 `package.json`.

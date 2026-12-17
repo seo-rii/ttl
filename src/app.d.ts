@@ -1,9 +1,13 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type { Preferences } from '#lib/core/preferences.ts';
+
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			preferences: Preferences;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}
@@ -13,6 +17,9 @@ declare global {
 		_GA_?: string;
 		gtag?: (...args: unknown[]) => void;
 	}
+
+	/** True for the Cloudflare Pages build, where every page is prerendered (see vite.config.ts). */
+	const __PRERENDER__: boolean;
 }
 
 export {};

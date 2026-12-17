@@ -5,7 +5,7 @@
 	import LectureBlock from './LectureBlock.svelte';
 	import TableMenu from './TableMenu.svelte';
 	import { downloadImage, qrCode, wait } from './share.ts';
-	import { messages, settings, termName } from '../../settings.svelte.ts';
+	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
 	import { DAY_KEYS, formatClock, hasOverlap, layoutBlocks, slotKey, tableDays, tableStartHour, tableEndHour } from '../../core/time.ts';
@@ -30,7 +30,8 @@
 	let name = $state('');
 	let watermarkQr = $state('');
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
 	let segments = $derived(shared ? [] : planner.segments);
 	let visible = $derived(preview ? [...lectures, preview] : lectures);
@@ -52,7 +53,7 @@
 		name = title;
 		capturing = true;
 		try {
-			watermarkQr = await qrCode(shareUrl(lectures), settings.dark);
+			watermarkQr = await qrCode(shareUrl(lectures, planner.semester), settings.dark);
 			await tick();
 			// Let the fixed-size layout and the text fitting settle before drawing.
 			await wait(400);

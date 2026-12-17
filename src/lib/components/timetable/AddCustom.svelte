@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button, Icon, Input, Ripple, SegmentButton, Select, type SelectOption } from 'nunui';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, WEEKDAYS, toMinutes } from '../../core/time.ts';
 
@@ -12,7 +12,8 @@
 	const minutes = timeOptions(0, 59);
 	let entry = $state({ ...initial });
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let days = $derived(WEEKDAYS.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
 	let valid = $derived(toMinutes(entry.sh, entry.sm) < toMinutes(entry.eh, entry.em));
 

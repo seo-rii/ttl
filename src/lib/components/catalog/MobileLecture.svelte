@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { Button, Icon, IconButton, Ripple } from 'nunui';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
@@ -12,7 +12,8 @@
 	const planner = getPlanner();
 	const detailsId = $props.id();
 	let row: HTMLLIElement;
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let expanded = $state(false);
 	let chosen = $derived(planner.isSelected(lecture));
 	let favorite = $derived(planner.isFavorite(lecture));

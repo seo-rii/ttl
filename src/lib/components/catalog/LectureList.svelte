@@ -6,7 +6,7 @@
 	import MobileLecture from './MobileLecture.svelte';
 	import Paginator from './Paginator.svelte';
 	import { emptyFilters } from './filters.ts';
-	import { messages, settings, type MessageKey } from '../../settings.svelte.ts';
+	import { getSettings, type MessageKey } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { lectureKey, uniqueLectures } from '../../core/lectures.ts';
 	import { filterLectures } from '../../core/catalog.ts';
@@ -33,7 +33,8 @@
 	let filters = $state(emptyFilters());
 	let page = $state(1);
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let deptMap = $derived(planner.catalog?.deptMap ?? {});
 	let filtered = $derived(
 		filterLectures(planner.catalog?.data ?? [], {

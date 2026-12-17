@@ -7,10 +7,13 @@
 	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
 	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
-	import { messages, type MessageKey } from '#lib/settings.svelte.ts';
+	import { getSettings, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
 	import { decodeShare } from '#lib/core/links.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	type View = 'shared' | 'table' | 'list';
 	const VIEW_TABS: Record<View, { icon: string; label: MessageKey }> = {
@@ -19,16 +22,21 @@
 		list: { icon: 'format_list_bulleted', label: 'LECTURE_LIST' }
 	};
 
-	// The semesters are written by the crawler at build time from the catalogs KAIST has published.
-	const planner = setPlanner(new Planner(semesters.default));
+	const settings = getSettings();
+	// Seeded with the catalog the load function fetched on the server (or at prerender time).
+	// svelte-ignore state_referenced_locally
+	const planner = setPlanner(new Planner(settings, data));
 
 	let innerWidth = $state<number>();
 	let chosenView = $state<View | null>(null);
+	/** The share link's hash never reaches the server, so it is read after hydration. */
+	let hash = $state('');
 
-	let l = $derived(messages());
+	let l = $derived(settings.messages);
 	let shared = $derived.by(() => {
-		const identities = decodeShare(page.url.hash);
-		return identities && planner.resolve(identities);
+		const identities = decodeShare(hash);
+		const lectures = identities && planner.status === 'ready' && planner.resolve(identities);
+		return lectures && lectures.length ? lectures : null;
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
 	let width = $derived(mobile ? '100%' : shared ? '520px' : '620px');
@@ -36,44 +44,61 @@
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
 
+	// Read the semester and its share together, including shallow and history navigation.
+	$effect(() => {
+		const url = page.shallow?.url ?? page.url;
+		const requested = url.searchParams.get('semester') ?? semesters.default;
+		const valid = semesters.selectable.includes(requested);
+		planner.selectSemester(valid ? requested : semesters.default);
+		hash = valid ? url.hash : '';
+	});
+
+	function selectSemester(semester: string) {
+		if (semester === planner.semester) return;
+		const url = new URL(location.href);
+		url.hash = '';
+		if (semester === semesters.default) url.searchParams.delete('semester');
+		else url.searchParams.set('semester', semester);
+		goto(url, { state: page.state, shallow: true, replace: true, reset: false });
+	}
+
 	// Picking a time slot or opening a course history jumps to the list.
 	$effect(() => {
 		if (planner.slot || planner.history) chosenView = 'list';
 	});
 
 	function applyShared() {
-		if (!shared) return;
-		planner.replace(shared);
-		goto('#');
+		if (shared) planner.replace(shared);
 	}
 </script>
 
 <svelte:window bind:innerWidth />
-{#if planner.catalog}
+{#if planner.catalog && planner.status !== 'error'}
 	{@const catalog = planner.catalog}
+	{@const refreshing = planner.status === 'loading'}
 	<main class:mobile>
 		<AppHeader version={catalog.version} compact={mobile} />
-		{#if planner.status === 'error'}
-			{@render loadError()}
-		{/if}
-		<article class:mobile>
+		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
+		<article class:mobile aria-busy={refreshing}>
 			{#if shared && (!mobile || view === 'shared')}
 				<div class="pane" style:width>
 					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
 			{#if !mobile || view === 'table'}
-				<div class="pane" style:width>
+				<div class="pane" style:width inert={refreshing}>
 					<TimeTable lectures={planner.selected} {mobile} />
 				</div>
 			{/if}
 			<!-- Keep the user's search, expanded lectures and page when switching tabs. -->
 			<div class="pane list" hidden={mobile && view !== 'list'}>
 				<section>
-					<SemesterPicker semesters={semesters.selectable} />
-					{#key planner.semester}
-						<LectureList {mobile} />
-					{/key}
+					<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
+					<div inert={refreshing}>
+						{#key catalog.semester}
+							<LectureList {mobile} />
+						{/key}
+					</div>
 				</section>
 			</div>
 			{#if mobile}
@@ -95,12 +120,18 @@
 			{/if}
 		</article>
 	</main>
-{:else if planner.status === 'error'}
-	<main>{@render loadError()}</main>
 {:else}
-	<main aria-busy="true">
-		<CircularProgress indeterminate aria-hidden="true" />
-		<span class="sr-only" role="status">{l.LOADING}</span>
+	<main class:mobile aria-busy={planner.status === 'loading'}>
+		{#if planner.catalog}
+			<AppHeader version={planner.catalog.version} compact={mobile} />
+		{/if}
+		<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
+		{#if planner.status === 'error'}
+			{@render loadError()}
+		{:else}
+			<CircularProgress indeterminate aria-hidden="true" />
+			<span class="sr-only" role="status">{l.LOADING}</span>
+		{/if}
 	</main>
 {/if}
 
@@ -199,6 +230,10 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+	}
+
+	article [inert] {
+		opacity: 0.6;
 	}
 
 	nav {

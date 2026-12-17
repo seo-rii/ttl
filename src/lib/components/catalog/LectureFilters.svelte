@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Icon, Input, Select, type SelectOption } from 'nunui';
 	import type { Filters } from './filters.ts';
-	import { messages, settings } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { COURSE_TYPES, SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
 	import TimeFilter from './TimeFilter.svelte';
@@ -11,7 +11,8 @@
 	const planner = getPlanner();
 	const optionsId = $props.id();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let deptMap = $derived(planner.catalog?.deptMap ?? {});
 	let deptOptions = $derived<SelectOption[]>([
 		{ value: null, label: l.ALL },

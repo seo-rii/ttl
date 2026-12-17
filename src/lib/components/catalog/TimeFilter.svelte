@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button, IconButton, Paper, SegmentButton } from 'nunui';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, formatClock, parseSlotKey, slotKey } from '../../core/time.ts';
 
@@ -8,7 +8,8 @@
 	const planner = getPlanner();
 	const triggerId = $props.id();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let open = $state(false);
 	let picker = $state<HTMLDivElement>();
 	let day = $state(0);

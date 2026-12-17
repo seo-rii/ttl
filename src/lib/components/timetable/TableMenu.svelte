@@ -3,7 +3,8 @@
 	import { goto } from '$app/navigation';
 	import AddCustom from './AddCustom.svelte';
 	import { qrCode } from './share.ts';
-	import { messages, settings } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl as buildShareUrl } from '../../core/links.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -23,10 +24,12 @@
 	let shareUrl = $state('');
 	let shareQr = $state('');
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	const planner = getPlanner();
+	let l = $derived(settings.messages);
 
 	async function prepareShare() {
-		shareUrl = buildShareUrl(lectures);
+		shareUrl = buildShareUrl(lectures, planner.semester);
 		shareQr = await qrCode(shareUrl, settings.dark);
 	}
 
@@ -38,6 +41,12 @@
 	function save() {
 		oncapture(name);
 		name = '';
+	}
+
+	function closeShare() {
+		const url = new URL(location.href);
+		url.hash = '';
+		goto(url, { shallow: true, reset: false });
 	}
 </script>
 
@@ -67,8 +76,8 @@
 		</Paper>
 
 		{#if shared}
-			<OneLine icon="edit" title={l.EDIT_THIS_TABLE} onclick={() => onapply?.()} />
-			<OneLine icon="close" title={l.CLOSE} onclick={() => goto('#')} />
+			<OneLine icon="edit" title={l.EDIT_THIS_TABLE} onclick={() => { onapply?.(); closeShare(); }} />
+			<OneLine icon="close" title={l.CLOSE} onclick={closeShare} />
 		{:else}
 			<Paper br remap block {mobile} target={shareTarget} onclick={prepareShare}>
 				<div class="panel share">

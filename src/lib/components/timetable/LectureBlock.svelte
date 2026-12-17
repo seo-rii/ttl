@@ -2,7 +2,7 @@
 	import { Paper, Ripple } from 'nunui';
 	import { textfit } from 'svelte-textfit';
 	import LectureDetails from './LectureDetails.svelte';
-	import { messages } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { compete } from '../../config.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
 	import { courseColor } from '../../core/palette.ts';
@@ -28,7 +28,8 @@
 
 	let { lecture, placements, minHour, maxHour, dayCount, preview = false, mobile = false, capturing = false, onremove }: Props = $props();
 
-	let l = $derived(messages());
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 	let color = $derived(courseColor(lecture));
 	let badge = $derived(competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: 50 }));
 
