@@ -87,7 +87,6 @@
                         {l['DB_VER']} : {new Date(data.version).toLocaleString()}
                     </span>
                 {/if}
-                <a href="/plan" style="font-size: 0.8em;position: relative;top: 6px"><Button small>{l['PLANNER']}</Button></a>
             </span>
             <span>
                 made by <a href="https://seorii.page">@seo-rii</a>
@@ -128,7 +127,7 @@
                         {#key key}
                             <LectureList list={data.data} deptMap={data.deptMap} on:choose={toggle} bind:hover
                                         bind:selected {mobile} {timeSegments} bind:selTime bind:favorites bind:detail
-                                        bind:year bind:term hideTerm bind:compete/>
+                                        {year} {term} bind:compete/>
                         {/key}
                     </section>
                 </div>
