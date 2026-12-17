@@ -78,13 +78,10 @@
 </script>
 
 <svelte:window bind:innerWidth />
-{#if planner.catalog}
+{#if planner.catalog && planner.status === 'ready'}
 	{@const catalog = planner.catalog}
 	<main>
 		<AppHeader version={catalog.version} compact={mobile} />
-		{#if planner.status === 'error'}
-			{@render loadError()}
-		{/if}
 		<article class:mobile>
 			{#if shared && (!mobile || view === 'shared')}
 				<div class="pane" style:width="{width}px">
@@ -100,10 +97,7 @@
 				<div class="pane list">
 					<section>
 						<SemesterPicker semesters={semesters.selectable} />
-						<!-- A new semester starts with fresh search and filters. -->
-						{#key planner.semester}
-							<LectureList {mobile} />
-						{/key}
+						<LectureList {mobile} />
 					</section>
 				</div>
 			{/if}
@@ -123,12 +117,18 @@
 			{/if}
 		</article>
 	</main>
-{:else if planner.status === 'error'}
-	<main>{@render loadError()}</main>
 {:else}
-	<main aria-busy="true">
-		<CircularProgress indeterminate aria-hidden="true" />
-		<span class="sr-only" role="status">{l.LOADING}</span>
+	<main aria-busy={planner.status === 'loading'}>
+		{#if planner.catalog}
+			<AppHeader version={planner.catalog.version} compact={mobile} />
+		{/if}
+		<SemesterPicker semesters={semesters.selectable} />
+		{#if planner.status === 'error'}
+			{@render loadError()}
+		{:else}
+			<CircularProgress indeterminate aria-hidden="true" />
+			<span class="sr-only" role="status">{l.LOADING}</span>
+		{/if}
 	</main>
 {/if}
 

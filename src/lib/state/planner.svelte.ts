@@ -35,8 +35,6 @@ export class Planner {
 	/** Time filter for the list, as a `slotKey()`. */
 	slot: string | null = $state(null);
 
-	/** Semester whose saved lists are loaded; saving is paused while it is null. */
-	#loaded: string | null = $state(null);
 	/** `locale/semester` of the catalog held, so the server-provided one is not fetched again. */
 	#source: string | null = null;
 	#attempt = $state(0);
@@ -47,25 +45,25 @@ export class Planner {
 		this.status = initial.catalog ? 'ready' : 'error';
 		if (initial.catalog) this.#source = `${settings.locale}/${initial.semester}`;
 
-		// Saved lists live in this browser, so they are only read after hydration.
-		$effect(() => {
-			untrack(() => {
-				if (this.catalog && !this.#loaded) this.#restore(this.semester, this.catalog);
-			});
-		});
-
 		$effect(() => {
 			const semester = this.semester;
 			const locale = settings.locale;
 			void this.#attempt;
 			const source = `${locale}/${semester}`;
-			if (source === this.#source) return;
+			const cached = untrack(() => this.catalog);
+			// Hydrating or returning to the last catalog after a failed or cancelled load.
+			if (source === this.#source && cached) {
+				this.#restore(semester, cached);
+				return;
+			}
 
 			const controller = new AbortController();
-			this.#loaded = null;
+			this.preview = null;
+			this.history = null;
 			this.status = 'loading';
 			fetchCatalog(locale, semester, { signal: controller.signal }).then(
 				(catalog) => {
+					if (controller.signal.aborted) return;
 					this.#source = source;
 					this.#restore(semester, catalog);
 				},
@@ -77,21 +75,13 @@ export class Planner {
 			);
 			return () => controller.abort();
 		});
-
-		$effect(() => {
-			if (this.#loaded) writeSaved(this.#loaded, 'selected', this.selected);
-		});
-		$effect(() => {
-			if (this.#loaded) writeSaved(this.#loaded, 'favorites', this.favorites);
-		});
 	}
 
-	/** Shows a catalog with the selection and favourites saved for its semester. */
+	/** Restore without writing back. A different locale can hide some saved courses. */
 	#restore(semester: string, catalog: Catalog) {
 		this.selected = resolveLectures(readSaved(semester, 'selected'), catalog.data);
 		this.favorites = resolveLectures(readSaved(semester, 'favorites'), catalog.data);
 		this.catalog = catalog;
-		this.#loaded = semester;
 		this.status = 'ready';
 	}
 
@@ -118,24 +108,28 @@ export class Planner {
 	/** Adds or removes a course. Choosing a course also clears the time filter. */
 	toggle(lecture: Lecture) {
 		this.slot = null;
-		this.selected = toggleLecture(this.selected, lecture);
+		this.replace(toggleLecture(this.selected, lecture));
 	}
 
 	remove(lecture: Lecture) {
-		this.selected = this.selected.filter((item) => !sameLecture(item, lecture));
+		this.replace(this.selected.filter((item) => !sameLecture(item, lecture)));
 	}
 
 	toggleFavorite(lecture: Lecture) {
+		if (this.status !== 'ready') return;
 		this.favorites = toggleLecture(this.favorites, lecture);
+		writeSaved(this.semester, 'favorites', this.favorites);
 	}
 
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
-		this.selected = [...this.selected, { ...entry, custom: true, credit: 0 }];
+		this.replace([...this.selected, { ...entry, custom: true, credit: 0 }]);
 	}
 
 	/** Replaces the selection, e.g. with a shared timetable. */
 	replace(lectures: Lecture[]) {
+		if (this.status !== 'ready') return;
 		this.selected = lectures;
+		writeSaved(this.semester, 'selected', lectures);
 	}
 
 	/** Maps saved or shared course identities onto the loaded catalog. */
