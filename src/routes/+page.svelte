@@ -101,17 +101,27 @@
 {#if catalog}
 	<main>
 		<header>
-			<span class="brand">
-				<span class="prefix">kaist/</span>TTL
+			<div class="brand">
+				<h1><span class="prefix">kaist/</span>TTL</h1>
 				{#if !mobile}
 					<span class="version">{l.DB_VER} : {new Date(catalog.version).toLocaleString()}</span>
 				{/if}
-			</span>
-			<span class="credits">
+			</div>
+			<div class="credits">
 				made by <a href="https://seorii.page">@seo-rii</a>
-				<IconButton icon={settings.dark ? 'dark_mode' : 'light_mode'} onclick={() => (settings.dark = !settings.dark)} />
-				<IconButton icon="translate" onclick={() => (settings.locale = settings.locale === 'ko' ? 'en' : 'ko')} />
-			</span>
+				<IconButton
+					icon={settings.dark ? 'dark_mode' : 'light_mode'}
+					aria-label={l.DARK_MODE}
+					aria-pressed={settings.dark}
+					onclick={() => (settings.dark = !settings.dark)}
+				/>
+				<IconButton
+					icon="translate"
+					aria-label={l.SWITCH_LANGUAGE}
+					lang={settings.locale === 'ko' ? 'en' : 'ko'}
+					onclick={() => (settings.locale = settings.locale === 'ko' ? 'en' : 'ko')}
+				/>
+			</div>
 		</header>
 		<article class:mobile>
 			{#if shared && (!mobile || menu === sharedMenu)}
@@ -127,10 +137,10 @@
 			{#if !mobile || menu === listMenu}
 				<div class="pane list">
 					<section>
-						<div class="terms">
+						<div class="terms" role="group" aria-label={l.SEMESTER}>
 							{#each selectable as value}
 								{@const active = value === key}
-								<Button small outlined={!active} onclick={() => selectTerm(value)}>
+								<Button small outlined={!active} aria-pressed={active} onclick={() => selectTerm(value)}>
 									{value.slice(0, 4)}
 									{termName(+value.slice(5), l)}
 								</Button>
@@ -156,19 +166,41 @@
 				</div>
 			{/if}
 			{#if mobile}
-				<nav>
+				<nav aria-label={l.VIEWS}>
 					{#if shared}
-						<IconButton icon="share" flat onclick={() => (menu = sharedMenu)} active={menu === sharedMenu} label={l.SHARED_TABLE} />
+						<IconButton
+							icon="share"
+							flat
+							onclick={() => (menu = sharedMenu)}
+							active={menu === sharedMenu}
+							aria-pressed={menu === sharedMenu}
+							label={l.SHARED_TABLE}
+						/>
 					{/if}
-					<IconButton icon="table" flat onclick={() => (menu = tableMenu)} active={menu === tableMenu} label={l.TABLE} />
-					<IconButton icon="list" flat onclick={() => (menu = listMenu)} active={menu === listMenu} label={l.LECTURE_LIST} />
+					<IconButton
+						icon="table"
+						flat
+						onclick={() => (menu = tableMenu)}
+						active={menu === tableMenu}
+						aria-pressed={menu === tableMenu}
+						label={l.TABLE}
+					/>
+					<IconButton
+						icon="list"
+						flat
+						onclick={() => (menu = listMenu)}
+						active={menu === listMenu}
+						aria-pressed={menu === listMenu}
+						label={l.LECTURE_LIST}
+					/>
 				</nav>
 			{/if}
 		</article>
 	</main>
 {:else}
-	<main>
-		<CircularProgress indeterminate />
+	<main aria-busy="true">
+		<CircularProgress indeterminate aria-hidden="true" />
+		<span class="sr-only" role="status">{l.LOADING}</span>
 	</main>
 {/if}
 
@@ -196,7 +228,15 @@
 	}
 
 	.brand {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+	}
+
+	h1 {
+		margin: 0;
 		font-size: 2.4em;
+		font-weight: inherit;
 	}
 
 	.prefix {

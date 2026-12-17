@@ -13,6 +13,12 @@
 
 	$effect(() => {
 		document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
+		document.documentElement.style.colorScheme = settings.dark ? 'dark' : 'light';
+	});
+
+	// Screen readers pick pronunciation from the document language.
+	$effect(() => {
+		document.documentElement.lang = settings.locale;
 	});
 </script>
 
@@ -55,5 +61,34 @@
 
 		transition: background-color 0.3s ease, color 0.3s ease;
 		--hl-linear: linear-gradient(120deg, var(--secondary-light2) 20%, var(--secondary-light3) 140%);
+	}
+
+	:global(:focus-visible) {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+
+	/* Visually hidden, still announced by assistive technology. */
+	:global(.sr-only) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(*),
+		:global(*::before),
+		:global(*::after) {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
 	}
 </style>
