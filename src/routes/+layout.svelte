@@ -18,7 +18,8 @@
 
 <svelte:head>
 	<title>TTL</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+	<!-- html-to-image embeds every font face at export time. Use one readable stylesheet and font file. -->
+	<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 </svelte:head>
 
 <GA />
@@ -39,9 +40,16 @@
 	:global(html) {
 		color-scheme: light;
 		background: lab(89.301 0.3207 -4.443);
+		--weight: 300;
 	}
 
-	:global(:root[data-theme='dark']) {
+	/* Keep nunui's surface colour on the cards and expose the page background. */
+	:global(html > body) {
+		background: transparent;
+	}
+
+	/* The prerendered ThemeProvider style stays light on initial hydration. */
+	:global(html[data-theme='dark']) {
 		--theme: #bfc1ea;
 		--primary: #bfc1ea;
 		--secondary: #9dc5e6;
@@ -67,6 +75,10 @@
 			color-scheme: dark;
 			background: lab(19.037 1.6185 -8.435);
 		}
+	}
+
+	:global(button, input, select, textarea) {
+		font: inherit;
 	}
 
 	:global(html, body, body > div, body > div > main) {

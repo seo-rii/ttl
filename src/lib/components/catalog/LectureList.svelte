@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Table } from 'nunui';
+	import { Button, Icon, IconButton, Select, Table } from 'nunui';
 	import CourseHistory from './CourseHistory.svelte';
 	import LectureFilters from './LectureFilters.svelte';
 	import LectureRow from './LectureRow.svelte';
+	import MobileLecture from './MobileLecture.svelte';
 	import Paginator from './Paginator.svelte';
 	import { emptyFilters } from './filters.ts';
 	import { getSettings, type MessageKey } from '../../settings.svelte.ts';
@@ -46,25 +47,72 @@
 		})
 	);
 	let pageCount = $derived(Math.ceil(filtered.length / PAGE_SIZE));
-	// Favourites and selected courses stay on top of every page.
-	let rows = $derived(
-		uniqueLectures([...planner.favorites, ...planner.selected, ...filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)])
+	let pageOptions = $derived(Array.from({ length: pageCount }, (_, index) => ({
+		value: index + 1,
+		label: `${index + 1} / ${pageCount}`
+	})));
+	// Pinned courses should not crowd out matching results on a small screen.
+	let searching = $derived(!!(filters.search || filters.type || filters.dept || planner.slot));
+	let pageRows = $derived(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+	let rows = $derived(mobile && searching
+		? pageRows
+		: uniqueLectures([...planner.favorites, ...planner.selected, ...pageRows])
 	);
+	let top: HTMLDivElement;
 
-	// Changing any filter starts again from the first page.
 	$effect.pre(() => {
-		void [filters.search, filters.dept, filters.type, planner.slot];
+		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot, settings.locale];
 		page = 1;
+	});
+
+	$effect(() => {
+		void [page, filtered];
+		if (mobile) top.scrollIntoView({ block: 'nearest' });
 	});
 </script>
 
-<div class="toolbar">
-	<LectureFilters bind:filters {mobile} />
-	<Paginator maxPage={pageCount} bind:page maxPageShow={mobile ? 3 : 8} label={l.PAGES} />
-</div>
+{#snippet pagination()}
+	{#if pageCount > 1}
+		<div class="pages">
+			<IconButton icon="chevron_left" size={36} aria-label={l.PREV_PAGE} disabled={page === 1} onclick={() => page--} />
+			<Select bind:value={page} options={pageOptions} placeholder={l.PAGES} mobile remap style="--select-min-width: 0">
+				{#snippet triggerSnippet(selected, _, open)}
+					<Button small transparent aria-haspopup="listbox" aria-expanded={open}>
+						<span class="sr-only">{l.PAGES} </span>{selected?.label}
+						<Icon icon={open ? 'arrow_drop_up' : 'arrow_drop_down'} />
+					</Button>
+				{/snippet}
+			</Select>
+			<IconButton icon="chevron_right" size={36} aria-label={l.NEXT_PAGE} disabled={page === pageCount} onclick={() => page++} />
+		</div>
+	{/if}
+{/snippet}
+
+<div bind:this={top}></div>
+{#if !mobile || !planner.history}
+	<div class="toolbar" class:mobile>
+		<LectureFilters bind:filters {mobile} />
+		{#if !mobile}
+			<Paginator maxPage={pageCount} bind:page maxPageShow={8} label={l.PAGES} />
+		{/if}
+	</div>
+{/if}
 
 {#if planner.history}
 	<CourseHistory />
+{:else if mobile}
+	<div class="results">
+		<span role="status">{l.RESULTS} <strong>{filtered.length}</strong></span>
+		{@render pagination()}
+	</div>
+	<ul aria-label={l.LECTURE_LIST}>
+		{#each rows as lecture (lectureKey(lecture))}
+			<MobileLecture {lecture} {deptMap} />
+		{:else}
+			<li class="empty">{l.NO_LECTURES}</li>
+		{/each}
+	</ul>
+	{@render pagination()}
 {:else}
 	{#snippet header()}
 		<tr>
@@ -75,8 +123,7 @@
 			{/each}
 		</tr>
 	{/snippet}
-	<Table {header} style="min-width: 900px" aria-label={l.LECTURE_LIST}>
-		<!-- Explicit: browsers insert a <tbody> when parsing server HTML, so hydration needs one too. -->
+	<Table {header} style="overflow-x: auto" class="lecture-table" aria-label={l.LECTURE_LIST}>
 		<tbody>
 			{#each rows as lecture (lectureKey(lecture))}
 				<LectureRow {lecture} {deptMap} />
@@ -87,6 +134,7 @@
 
 <style>
 	.toolbar {
+		container-type: inline-size;
 		position: sticky;
 		top: 0;
 		background: var(--surface);
@@ -94,8 +142,78 @@
 		padding-top: 12px;
 	}
 
-	th {
+	.toolbar.mobile {
+		padding-block: 8px;
+	}
+
+	.results, .pages {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+	}
+
+	.results {
+		padding-left: 6px;
+		font-size: 0.84rem;
+		font-weight: 400;
+		min-height: 36px;
+		color: var(--primary);
+	}
+
+	.pages {
+		justify-content: center;
+		font-size: 0.82rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.pages :global(button) {
+		display: grid;
+		grid-auto-flow: column;
+		place-content: center;
+		min-width: 40px;
+		min-height: 40px;
+		color: var(--primary);
+	}
+
+	.pages :global(button[aria-haspopup]) {
+		white-space: nowrap;
+		padding-inline: 6px;
+		gap: 2px;
+	}
+
+	ul {
+		padding: 0;
+		margin: 0;
+		border-top: 1px solid var(--primary-light3);
+		list-style: none;
+	}
+
+	.empty {
+		text-align: center;
+		padding: 36px 8px;
+		font-weight: 400;
+	}
+
+	@media (max-height: 500px) {
+		.toolbar {
+			position: static;
+		}
+	}
+
+	/* Table forwards style to its scroll container and class to the table itself. */
+	:global(table.lecture-table) {
+		width: 100%;
+		min-width: 900px;
+		max-width: none;
+		table-layout: fixed;
+	}
+
+	:global(.lecture-table) th {
+		padding: 12px 4px;
 		text-align: left;
+		font-size: 0.875em;
 		font-weight: 500;
 	}
 </style>

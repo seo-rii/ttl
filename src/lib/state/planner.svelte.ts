@@ -2,7 +2,7 @@ import { createContext, untrack } from 'svelte';
 import type { Settings } from '../settings.svelte.ts';
 import { resolveLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { parseTermKey } from '../core/terms.ts';
-import { timeSegments } from '../core/time.ts';
+import { tableDays, timeSegments } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { readSaved, writeSaved } from './storage.ts';
@@ -23,7 +23,8 @@ export class Planner {
 
 	catalog: Catalog | null = $state.raw(null);
 	status: 'loading' | 'ready' | 'error' = $state('loading');
-	segments = $derived(this.catalog ? timeSegments(this.catalog.data) : []);
+	segments = $derived(this.catalog ? timeSegments(this.catalog.data, 0) : []);
+	days = $derived(tableDays(this.catalog?.data ?? []));
 
 	selected: Lecture[] = $state.raw([]);
 	favorites: Lecture[] = $state.raw([]);
@@ -138,6 +139,7 @@ export class Planner {
 	}
 
 	toggleSlot(key: string) {
+		this.history = null;
 		this.slot = this.slot === key ? null : key;
 	}
 }

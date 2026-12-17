@@ -19,8 +19,8 @@
 	type View = 'shared' | 'table' | 'list';
 	const VIEW_TABS: Record<View, { icon: string; label: MessageKey }> = {
 		shared: { icon: 'share', label: 'SHARED_TABLE' },
-		table: { icon: 'table', label: 'TABLE' },
-		list: { icon: 'list', label: 'LECTURE_LIST' }
+		table: { icon: 'calendar_view_week', label: 'TABLE' },
+		list: { icon: 'format_list_bulleted', label: 'LECTURE_LIST' }
 	};
 
 	const settings = getSettings();
@@ -39,7 +39,7 @@
 		return identities && planner.resolve(identities);
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
-	let width = $derived(shared ? 520 : 620);
+	let width = $derived(mobile ? '100%' : shared ? '520px' : '620px');
 	/** On narrow screens only one pane is shown at a time. */
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
@@ -80,37 +80,41 @@
 <svelte:window bind:innerWidth />
 {#if planner.catalog && planner.status === 'ready'}
 	{@const catalog = planner.catalog}
-	<main>
+	<main class:mobile>
 		<AppHeader version={catalog.version} compact={mobile} />
 		<article class:mobile>
 			{#if shared && (!mobile || view === 'shared')}
-				<div class="pane" style:width="{width}px">
+				<div class="pane" style:width>
 					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
 			{#if !mobile || view === 'table'}
-				<div class="pane" style:width="{width}px">
+				<div class="pane" style:width>
 					<TimeTable lectures={planner.selected} {mobile} />
 				</div>
 			{/if}
-			{#if !mobile || view === 'list'}
-				<div class="pane list">
-					<section>
-						<SemesterPicker semesters={semesters.selectable} />
+			<!-- Keep the user's search, expanded lectures and page when switching tabs. -->
+			<div class="pane list" hidden={mobile && view !== 'list'}>
+				<section>
+					<SemesterPicker semesters={semesters.selectable} />
+					{#key planner.semester}
 						<LectureList {mobile} />
-					</section>
-				</div>
-			{/if}
+					{/key}
+				</section>
+			</div>
 			{#if mobile}
 				<nav aria-label={l.VIEWS}>
 					{#each views as tab}
+						{@const label = l[VIEW_TABS[tab].label]}
 						<IconButton
 							icon={VIEW_TABS[tab].icon}
+							size={36}
 							flat
-							onclick={() => (chosenView = tab)}
-							active={view === tab}
+							outlined={view !== tab}
+							aria-label={label}
+							title={label}
 							aria-pressed={view === tab}
-							label={l[VIEW_TABS[tab].label]}
+							onclick={() => (chosenView = tab)}
 						/>
 					{/each}
 				</nav>
@@ -143,17 +147,29 @@
 
 <style>
 	main {
+		--content-width: 90%;
+		--gutter: 12px;
+		box-sizing: border-box;
 		width: 100%;
 		height: 100%;
+		height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
+
+		&.mobile {
+			--content-width: 100%;
+			--gutter: clamp(6px, 2vw, 14px);
+		}
 	}
 
 	article {
-		width: 90%;
-		height: calc(90% - 40px);
+		width: var(--content-width);
+		flex: 1;
+		min-height: 0;
+		padding-bottom: var(--gutter);
 		position: relative;
 		display: flex;
 		flex-direction: row;
@@ -161,22 +177,43 @@
 		align-items: center;
 
 		&.mobile {
+			--bar-height: 56px;
+			--bar-offset: 14px;
+			--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
 			flex-direction: column;
-			flex: 1;
+			box-sizing: border-box;
+			padding: 0 var(--gutter) 6px;
+
+			.pane {
+				box-sizing: border-box;
+				flex: 1;
+				min-height: 0;
+				width: 100%;
+				margin: 0;
+				background: var(--surface);
+				/* Keep the last row and keyboard focus above the floating buttons. */
+				padding-bottom: var(--clearance);
+				scroll-padding-bottom: var(--clearance);
+			}
+
+			section {
+				padding-inline: 10px;
+			}
 		}
 	}
 
 	.pane {
 		height: 100%;
 		position: relative;
-		margin: 12px;
+		margin-inline: var(--gutter);
+		min-width: 0;
 		overflow-y: auto;
 		max-width: 100%;
 		border-radius: 12px;
 
 		&.list {
 			flex: 1;
-			min-height: 400px;
+			min-height: 0;
 			background: var(--surface);
 		}
 
@@ -186,6 +223,10 @@
 		}
 	}
 
+	article:not(.mobile) .pane.list {
+		min-width: 360px;
+	}
+
 	:global(.load-error) {
 		display: flex;
 		align-items: center;
@@ -193,12 +234,33 @@
 	}
 
 	nav {
+		position: absolute;
+		bottom: var(--bar-offset);
+		z-index: 1;
 		display: flex;
 		align-items: center;
-		justify-content: center;
 		gap: 4px;
-		padding: 12px 0;
-		width: 100vw;
-		background: var(--primary-light5);
+		height: var(--bar-height);
+		padding-inline: 6px;
+		border-radius: 100px;
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		backdrop-filter: blur(20px);
+		box-shadow: 0 0 0 1px var(--primary-light2), 0 2px 6px #0001, 0 6px 20px #0002;
+	}
+
+	nav :global(button) {
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 44px;
+		cursor: pointer;
+		border-radius: 100px;
+		transition: color 0.2s, background-color 0.2s;
+	}
+
+	nav :global(button[aria-pressed='true']) {
+		background: var(--primary);
+		color: var(--on-primary);
+		--ripple-color: var(--on-primary);
 	}
 </style>

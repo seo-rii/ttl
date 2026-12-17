@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Icon, IconButton } from 'nunui';
+	import { Button, Icon, IconButton, Ripple } from 'nunui';
 	import Scrolling from './Scrolling.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -65,9 +65,9 @@
 		{/if}
 	</td>
 	<td>{lecture.prof?.join(', ')}</td>
-	<td>
+	<td class="title-cell">
 		<!-- No handler of its own: the click bubbles to the row. -->
-		<button type="button" class="choose" aria-pressed={chosen}>{lecture.title}</button>
+		<Button transparent class="choose" aria-pressed={chosen}>{lecture.title}</Button>
 	</td>
 	<td>
 		{#each lecture.time as time}
@@ -94,6 +94,7 @@
 					onclick={(e) => e.stopPropagation()}
 				>
 					<Icon icon="description" size={18} />
+					<Ripple center primary />
 				</a>
 			{/if}
 			{#if otl}
@@ -107,6 +108,7 @@
 					onclick={(e) => e.stopPropagation()}
 				>
 					<Icon icon="open_in_new" size={18} />
+					<Ripple center primary />
 				</a>
 			{/if}
 		</div>
@@ -161,15 +163,14 @@
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
-
-		&:hover {
-			background: var(--primary-light2);
-		}
 	}
 
-	.choose {
-		all: unset;
-		cursor: pointer;
+	.title-cell :global(button.choose) {
+		display: block;
+		padding: 0;
+		text-align: start;
+		font: inherit;
+		overflow-wrap: anywhere;
 		border-radius: 4px;
 
 		&:focus-visible {

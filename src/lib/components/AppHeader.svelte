@@ -25,7 +25,8 @@
 		{/if}
 	</div>
 	<div class="credits">
-		made by <a href="https://seorii.page">@seo-rii</a>
+		<span class="byline">made by</span>
+		<a href="https://seorii.page">@seo-rii</a>
 		<IconButton
 			icon={settings.dark ? 'dark_mode' : 'light_mode'}
 			aria-label={l.DARK_MODE}
@@ -43,12 +44,14 @@
 
 <style>
 	header {
-		width: 90%;
+		box-sizing: border-box;
+		width: var(--content-width);
+		padding: 0 var(--gutter);
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
-		padding: 12px 0;
-		height: 46px;
+		flex: none;
+		min-height: 48px;
 
 		a {
 			color: var(--on-surface);
@@ -63,8 +66,9 @@
 
 	h1 {
 		margin: 0;
-		font-size: 2.4em;
-		font-weight: inherit;
+		font-size: 1.65rem;
+		font-weight: 350;
+		letter-spacing: -0.04em;
 	}
 
 	.prefix {
@@ -72,12 +76,29 @@
 	}
 
 	.version {
-		font-size: 1rem;
+		font-size: 0.83rem;
+		opacity: 0.8;
 	}
 
 	.credits {
 		display: flex;
 		align-items: center;
 		gap: 4px;
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+
+	.credits :global(button) {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 44px;
+		font-size: 1rem;
+	}
+
+	@media (max-width: 420px) {
+		.byline {
+			display: none;
+		}
 	}
 </style>

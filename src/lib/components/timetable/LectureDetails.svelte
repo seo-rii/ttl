@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Icon, List, OneLine } from 'nunui';
+	import { Button, Icon, List, OneLine, Ripple } from 'nunui';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
@@ -85,10 +85,12 @@
 				<Button small icon="list" onclick={showHistory}>{l.HISTORY}</Button>
 				<a class="link" href={syllabus} target="_blank" rel="noopener noreferrer" aria-label="{l.SYLLABUS} ({l.NEW_TAB})">
 					<Icon icon="description" size={16} />{l.SYLLABUS}
+					<Ripple primary />
 				</a>
 				{#if otl}
 					<a class="link" href={otl} target="_blank" rel="noopener noreferrer" aria-label="OTL ({l.NEW_TAB})">
 						<Icon icon="open_in_new" size={16} />OTL
+						<Ripple primary />
 					</a>
 				{/if}
 			{/if}
@@ -158,9 +160,5 @@
 		border-radius: 16px;
 		font-size: 0.85em;
 		background: var(--primary-light2);
-
-		&:hover {
-			background: var(--primary-light4);
-		}
 	}
 </style>

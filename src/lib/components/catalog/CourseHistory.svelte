@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-	import { Icon, IconButton } from 'nunui';
+	import { Icon, IconButton, Ripple } from 'nunui';
 	import Card from '../Card.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { syllabusUrl } from '../../core/links.ts';
@@ -56,6 +56,7 @@
 									{#if extra}<br />{extra}{/if}
 									<Icon icon="open_in_new" />
 									<span class="sr-only">({l.SYLLABUS}, {l.NEW_TAB})</span>
+									<Ripple primary />
 								</Card>
 							</a>
 						{/each}
@@ -71,6 +72,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		overflow-wrap: anywhere;
 		margin-bottom: 12px;
 
 		h2 {
@@ -86,6 +88,8 @@
 	}
 
 	.sections {
+		min-width: 0;
+		overflow-wrap: anywhere;
 		display: flex;
 		flex-wrap: wrap;
 		flex: 1;
