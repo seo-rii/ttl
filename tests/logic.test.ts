@@ -87,7 +87,9 @@ test('share links keep catalog identity only and decode defensively', () => {
     const hash = encodeShare(selected);
     assert.deepEqual(decodeShare(hash), [{code: 'MAS.10001', group: 'A', dept: 833}]);
     assert.deepEqual(decodeShare(`#${hash}`), [{code: 'MAS.10001', group: 'A', dept: 833}]);
-    assert.ok(shareUrl(selected).endsWith(`#${hash}`));
+    const url = new URL(shareUrl(selected, '2026_2'));
+    assert.equal(url.searchParams.get('semester'), '2026_2');
+    assert.equal(url.hash, `#${hash}`);
     assert.equal(decodeShare(''), null);
     assert.equal(decodeShare('#not-base64!'), null);
     assert.equal(decodeShare(btoa('{"a":1}')), null);

@@ -4,6 +4,7 @@
 	import AddCustom from './AddCustom.svelte';
 	import { qrCode } from './share.ts';
 	import { getSettings } from '../../settings.svelte.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl as buildShareUrl } from '../../core/links.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -24,10 +25,11 @@
 	let shareQr = $state('');
 
 	const settings = getSettings();
+	const planner = getPlanner();
 	let l = $derived(settings.messages);
 
 	async function prepareShare() {
-		shareUrl = buildShareUrl(lectures);
+		shareUrl = buildShareUrl(lectures, planner.semester);
 		shareQr = await qrCode(shareUrl, settings.dark);
 	}
 

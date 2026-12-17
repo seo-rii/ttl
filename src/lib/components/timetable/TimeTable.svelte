@@ -50,7 +50,7 @@
 		name = title;
 		capturing = true;
 		try {
-			watermarkQr = await qrCode(shareUrl(lectures), settings.dark);
+			watermarkQr = await qrCode(shareUrl(lectures, planner.semester), settings.dark);
 			await tick();
 			// Let the fixed-size layout and the text fitting settle before drawing.
 			await wait(400);

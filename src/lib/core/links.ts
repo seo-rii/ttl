@@ -58,6 +58,6 @@ export function decodeShare(hash: string | null | undefined): LectureIdentity[] 
 	}
 }
 
-export function shareUrl(lectures: LectureIdentity[]) {
-	return `${SITE_URL}#${encodeShare(lectures)}`;
+export function shareUrl(lectures: LectureIdentity[], semester: string) {
+	return `${SITE_URL}/?semester=${encodeURIComponent(semester)}#${encodeShare(lectures)}`;
 }
