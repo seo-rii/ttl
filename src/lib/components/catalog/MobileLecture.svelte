@@ -12,7 +12,7 @@
 	let { lecture, deptMap }: { lecture: Lecture; deptMap: Record<string, string> } = $props();
 	const planner = getPlanner();
 	const detailsId = $props.id();
-	let row: HTMLLIElement;
+	let row: HTMLDivElement;
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let expanded = $state(false);
@@ -38,7 +38,7 @@
 	}
 </script>
 
-<li class:chosen bind:this={row}>
+<div class="lecture" class:chosen bind:this={row}>
 	<div class="row">
 		<button
 			type="button"
@@ -132,10 +132,10 @@
 			{/if}
 		</div>
 	{/if}
-</li>
+</div>
 
 <style>
-	li {
+	.lecture {
 		border-bottom: 1px solid var(--primary-light3);
 		padding-inline: 4px;
 		overflow-wrap: anywhere;

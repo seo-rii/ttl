@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { quadInOut } from 'svelte/easing';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { Button, Icon, IconButton, Select, Table } from 'nunui';
 	import CourseHistory from './CourseHistory.svelte';
 	import LectureFilters from './LectureFilters.svelte';
@@ -107,7 +110,9 @@
 	</div>
 	<ul aria-label={l.LECTURE_LIST}>
 		{#each rows as lecture (lectureKey(lecture))}
-			<MobileLecture {lecture} {deptMap} />
+			<li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 320, easing: quadInOut }}>
+				<MobileLecture {lecture} {deptMap} />
+			</li>
 		{:else}
 			<li class="empty">{l.NO_LECTURES}</li>
 		{/each}
@@ -184,10 +189,22 @@
 	}
 
 	ul {
+		isolation: isolate;
+		overflow-anchor: none;
 		padding: 0;
 		margin: 0;
 		border-top: 1px solid var(--primary-light3);
 		list-style: none;
+	}
+
+	li {
+		background: var(--surface);
+	}
+
+	/* Keep the pinned row legible as it moves over its neighbours. */
+	li:has(:global(button[aria-pressed='true'])) {
+		position: relative;
+		z-index: 1;
 	}
 
 	.empty {
