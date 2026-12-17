@@ -65,7 +65,7 @@
 	}
 </script>
 
-<div class="table" class:capturing class:compact={mobile && !capturing} bind:this={container}
+<div class="table" class:capturing bind:this={container}
 	style:--days={days.length} style:--hours={maxHour - minHour}>
 	<!-- Kept mounted so the warning is announced when it appears. -->
 	<div role="status">
@@ -175,11 +175,7 @@
 		flex-direction: column;
 		font-size: 1.2em;
 		font-weight: 500;
-		min-height: 900px;
-
-		&.compact {
-			min-height: calc(96px + var(--hours) * 58px);
-		}
+		min-height: var(--table-min-height, calc(96px + var(--hours) * 58px));
 
 		:global(.warning) {
 			margin: 12px;
@@ -337,6 +333,7 @@
 	}
 
 	.capturing {
+		--table-min-height: 900px;
 		position: fixed;
 		width: 540px !important;
 		height: 960px !important;

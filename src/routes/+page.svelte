@@ -41,7 +41,6 @@
 		return lectures && lectures.length ? lectures : null;
 	});
 	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
-	let width = $derived(mobile ? '100%' : shared ? '520px' : '620px');
 	/** On narrow screens only one pane is shown at a time. */
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
@@ -85,21 +84,21 @@
 	{@const catalog = planner.catalog}
 	{@const refreshing = planner.status === 'loading'}
 	<main class:mobile>
-		<AppHeader version={catalog.version} compact={mobile} />
+		<AppHeader version={catalog.version} />
 		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
-		<article class:mobile aria-busy={refreshing}>
+		<article style:--table-width={shared ? '520px' : '620px'} aria-busy={refreshing}>
 			{#if shared && (!mobile || view === 'shared')}
-				<div class="pane" style:width>
+				<div class="pane">
 					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
 			{#if !mobile || view === 'table'}
-				<div class="pane" style:width inert={refreshing}>
+				<div class="pane" inert={refreshing}>
 					<TimeTable lectures={planner.selected} {mobile} />
 				</div>
 			{/if}
 			<!-- Keep the user's search, expanded lectures and page when switching tabs. -->
-			<div class="pane list" hidden={mobile && view !== 'list'}>
+			<div class="pane list" class:current={view === 'list'}>
 				<section>
 					<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
 					<div inert={refreshing}>
@@ -109,7 +108,7 @@
 					</div>
 				</section>
 			</div>
-			{#if mobile}
+			{#if mobile || innerWidth === undefined}
 				<nav aria-label={l.VIEWS} style:--position={position}>
 					{#each views as tab, index (tab)}
 						{@const label = l[VIEW_TABS[tab].label]}
@@ -134,7 +133,7 @@
 {:else}
 	<main class:mobile aria-busy={planner.status === 'loading'}>
 		{#if planner.catalog}
-			<AppHeader version={planner.catalog.version} compact={mobile} />
+			<AppHeader version={planner.catalog.version} />
 		{/if}
 		<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
 		{#if planner.status === 'error'}
@@ -157,8 +156,8 @@
 
 <style>
 	main {
-		--content-width: 90%;
-		--gutter: 12px;
+		--content-width: 100%;
+		--gutter: clamp(6px, 2vw, 14px);
 		box-sizing: border-box;
 		width: 100%;
 		height: 100%;
@@ -168,73 +167,85 @@
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
-
-		&.mobile {
-			--content-width: 100%;
-			--gutter: clamp(6px, 2vw, 14px);
-		}
 	}
 
 	article {
+		--bar-height: 44px;
+		--bar-offset: 14px;
+		--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
+		box-sizing: border-box;
 		width: var(--content-width);
 		flex: 1;
 		min-height: 0;
-		padding-bottom: var(--gutter);
+		padding: 0 var(--gutter) 6px;
 		position: relative;
 		display: flex;
-		flex-direction: row;
+		flex-direction: column;
 		justify-content: center;
 		align-items: center;
-
-		&.mobile {
-			--bar-height: 44px;
-			--bar-offset: 14px;
-			--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
-			flex-direction: column;
-			box-sizing: border-box;
-			padding: 0 var(--gutter) 6px;
-
-			.pane {
-				box-sizing: border-box;
-				flex: 1;
-				min-height: 0;
-				width: 100%;
-				margin: 0;
-				background: var(--surface);
-				/* Keep the last row and keyboard focus above the floating buttons. */
-				padding-bottom: var(--clearance);
-				scroll-padding-bottom: var(--clearance);
-			}
-
-			section {
-				padding-inline: 10px;
-			}
-		}
 	}
 
 	.pane {
+		box-sizing: border-box;
+		width: 100%;
 		height: 100%;
+		flex: 1;
 		position: relative;
-		margin-inline: var(--gutter);
 		min-width: 0;
+		min-height: 0;
 		overflow-y: auto;
-		max-width: 100%;
 		border-radius: 12px;
+		background: var(--surface);
+		/* Keep the last row and keyboard focus above the floating buttons. */
+		padding-bottom: var(--clearance);
+		scroll-padding-bottom: var(--clearance);
 
-		&.list {
-			flex: 1;
-			min-height: 0;
-			background: var(--surface);
+		&.list:not(.current) {
+			display: none;
 		}
 
 		section {
 			position: relative;
-			padding: 0 12px 12px 12px;
+			padding: 0 10px 12px;
 		}
 	}
 
-	article:not(.mobile) .pane.list {
-		min-width: 360px;
+	/* The server has no viewport width. CSS must choose the first visible pane
+	   before hydration, even though both the timetable and catalog are in the HTML. */
+	@media (min-width: 1100px) {
+		main:not(.mobile) {
+			--content-width: 90%;
+			--gutter: 12px;
+			--version-display: inline;
+			--table-min-height: 900px;
+
+			article {
+				--clearance: 0px;
+				flex-direction: row;
+				padding: 0 0 var(--gutter);
+			}
+
+			.pane {
+				margin-inline: var(--gutter);
+			}
+
+			.pane:not(.list) {
+				flex: 0 1 var(--table-width);
+			}
+
+			.pane.list {
+				display: block;
+				min-width: 360px;
+			}
+
+			section {
+				padding-inline: 12px;
+			}
+
+			nav {
+				display: none;
+			}
+		}
 	}
 
 	:global(.load-error) {

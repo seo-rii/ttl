@@ -3,7 +3,7 @@
 	import { getSettings } from '../settings.svelte.ts';
 
 	/** `version` is the catalog's crawl time. */
-	let { version, compact = false }: { version: number; compact?: boolean } = $props();
+	let { version }: { version: number } = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -20,9 +20,7 @@
 <header>
 	<div class="brand">
 		<h1><span class="prefix">kaist/</span>TTL</h1>
-		{#if !compact}
-			<span class="version">{l.DB_VER} : {crawled}</span>
-		{/if}
+		<span class="version">{l.DB_VER} : {crawled}</span>
 	</div>
 	<div class="credits">
 		<span class="byline">made by</span>
@@ -76,6 +74,7 @@
 	}
 
 	.version {
+		display: var(--version-display, none);
 		font-size: 0.83rem;
 		opacity: 0.8;
 	}
