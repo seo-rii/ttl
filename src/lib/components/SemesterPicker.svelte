@@ -34,4 +34,16 @@
 		padding: 6px 8px;
 		border-radius: 8px;
 	}
+
+	@media (max-width: 540px) {
+		.semesters {
+			gap: 4px;
+		}
+
+		.semesters :global(button[aria-pressed]) {
+			padding: 7px 6px;
+			font-size: 0.8rem;
+			font-weight: 500;
+		}
+	}
 </style>

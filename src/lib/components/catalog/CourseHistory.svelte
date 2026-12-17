@@ -70,6 +70,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		overflow-wrap: anywhere;
 		margin-bottom: 12px;
 
 		h2 {
@@ -85,6 +86,8 @@
 	}
 
 	.sections {
+		min-width: 0;
+		overflow-wrap: anywhere;
 		display: flex;
 		flex-wrap: wrap;
 		flex: 1;
