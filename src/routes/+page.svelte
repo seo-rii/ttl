@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Button, CircularProgress, IconButton } from 'nunui';
+	import { cubicOut } from 'svelte/easing';
+	import { Tween, prefersReducedMotion } from 'svelte/motion';
+	import { Button, CircularProgress, Icon, Ripple } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import Card from '#lib/components/Card.svelte';
 	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
@@ -43,6 +45,12 @@
 	/** On narrow screens only one pane is shown at a time. */
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
+	const indicator = new Tween(0, { easing: cubicOut });
+	let position = $derived(Math.min(indicator.current, views.length - 1));
+
+	$effect(() => {
+		indicator.set(views.indexOf(view), { duration: mobile && !prefersReducedMotion.current ? 260 : 0 });
+	});
 
 	// Read the semester and its share together, including shallow and history navigation.
 	$effect(() => {
@@ -102,19 +110,22 @@
 				</section>
 			</div>
 			{#if mobile}
-				<nav aria-label={l.VIEWS}>
-					{#each views as tab}
+				<nav aria-label={l.VIEWS} style:--position={position}>
+					{#each views as tab, index (tab)}
 						{@const label = l[VIEW_TABS[tab].label]}
-						<IconButton
-							icon={VIEW_TABS[tab].icon}
-							size={36}
-							flat
-							outlined={view !== tab}
+						<button
+							type="button"
+							class:highlighted={Math.abs(index - position) < 0.45}
 							aria-label={label}
 							title={label}
 							aria-pressed={view === tab}
 							onclick={() => (chosenView = tab)}
-						/>
+						>
+							<span class="tab-icon">
+								<Icon icon={VIEW_TABS[tab].icon} size={22} outlined={view !== tab} />
+							</span>
+							<Ripple />
+						</button>
 					{/each}
 				</nav>
 			{/if}
@@ -176,7 +187,7 @@
 		align-items: center;
 
 		&.mobile {
-			--bar-height: 56px;
+			--bar-height: 44px;
 			--bar-offset: 14px;
 			--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
 			flex-direction: column;
@@ -237,33 +248,62 @@
 	}
 
 	nav {
+		--tab-width: 52px;
 		position: absolute;
 		bottom: var(--bar-offset);
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: 4px;
 		height: var(--bar-height);
-		padding-inline: 6px;
+		padding-inline: 2px;
 		border-radius: 100px;
 		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		backdrop-filter: blur(20px);
 		box-shadow: 0 0 0 1px var(--primary-light2), 0 2px 6px #0001, 0 6px 20px #0002;
 	}
 
-	nav :global(button) {
-		display: grid;
-		place-items: center;
-		width: 56px;
-		height: 44px;
-		cursor: pointer;
-		border-radius: 100px;
-		transition: color 0.2s, background-color 0.2s;
+	nav::before {
+		content: '';
+		position: absolute;
+		inset: 4px auto 4px 4px;
+		width: calc(var(--tab-width) - 4px);
+		transform: translateX(calc(var(--tab-width) * var(--position)));
+		border-radius: inherit;
+		background: var(--primary);
+		pointer-events: none;
 	}
 
-	nav :global(button[aria-pressed='true']) {
-		background: var(--primary);
+	nav button {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: var(--tab-width);
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--on-surface);
+		--ripple-color: currentColor;
+		--opacity: 0.12;
+		cursor: pointer;
+		border-radius: inherit;
+	}
+
+	nav button.highlighted {
 		color: var(--on-primary);
-		--ripple-color: var(--on-primary);
+	}
+
+	.tab-icon {
+		display: grid;
+		transition: transform 280ms cubic-bezier(0.2, 1.5, 0.4, 1);
+	}
+
+	nav button[aria-pressed='true'] .tab-icon {
+		transform: scale(1.14);
+	}
+
+	nav button:active .tab-icon {
+		transform: scale(0.92);
+		transition-duration: 80ms;
 	}
 </style>
