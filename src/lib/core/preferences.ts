@@ -59,7 +59,13 @@ export function preferenceCookie(name: string, value: string) {
 export function readCookie(cookies: string, name: string) {
 	for (const part of cookies.split(';')) {
 		const [key, ...value] = part.trim().split('=');
-		if (key === name) return decodeURIComponent(value.join('='));
+		if (key !== name) continue;
+		try {
+			return decodeURIComponent(value.join('='));
+		} catch {
+			// Malformed percent escapes should fall back to the browser's preferences.
+			return null;
+		}
 	}
 	return null;
 }

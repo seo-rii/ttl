@@ -23,3 +23,10 @@ test('preference cookies round-trip through document.cookie syntax', () => {
     assert.equal(readCookie('a=1; ttl-locale=en; b=2', 'ttl-locale'), 'en');
     assert.equal(readCookie('a=1', 'ttl-locale'), null);
 });
+
+test('malformed cookie encoding does not interrupt preference detection', () => {
+    const cookies = 'ttl-locale=%ZZ; ttl-theme=dark';
+    assert.equal(readCookie(cookies, 'ttl-locale'), null);
+    assert.equal(readCookie(cookies, 'ttl-theme'), 'dark');
+    assert.equal(readCookie('ttl-theme=%E0%A4', 'ttl-theme'), null);
+});
