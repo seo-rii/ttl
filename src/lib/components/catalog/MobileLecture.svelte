@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { Button, Icon, IconButton, Ripple } from 'nunui';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { slide } from 'svelte/transition';
+	import { Button, Icon, Ripple } from 'nunui';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
@@ -32,18 +33,20 @@
 		year: planner.year, term: planner.term, kcode: lecture.kcode, dept: lecture.dept, group: lecture.group
 	}) : null);
 
-	async function toggleDetails() {
-		expanded = !expanded;
-		if (expanded) {
-			await tick();
-			row.scrollIntoView({ block: 'nearest' });
-		}
+	function revealDetails() {
+		if (expanded) row.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion.current ? 'instant' : 'smooth' });
 	}
 </script>
 
 <li class:chosen bind:this={row}>
 	<div class="row">
-		<Button transparent class="summary" aria-expanded={expanded} aria-controls={detailsId} onclick={toggleDetails}>
+		<button
+			type="button"
+			class="summary"
+			aria-expanded={expanded}
+			aria-controls={expanded ? detailsId : undefined}
+			onclick={() => (expanded = !expanded)}
+		>
 			<span class="copy">
 				<span class="meta">
 					{#if lecture.custom}
@@ -56,31 +59,33 @@
 				{#if summary}<span class="subtitle">{summary}</span>{/if}
 			</span>
 			<span class="chevron" class:expanded><Icon icon="expand_more" size={22} /></span>
-		</Button>
-		<div class="actions">
-			{#if !lecture.custom}
-				<IconButton
-					class="favorite"
-					icon="favorite"
-					size={31}
-					aria-label="{l.FAVORITE}: {lecture.title}"
-					aria-pressed={favorite}
-					outlined={!favorite}
-					onclick={() => planner.toggleFavorite(lecture)}
-				/>
-			{/if}
-			<IconButton
-				class="select"
-				icon={chosen ? 'check' : 'add'}
-				size={32}
-				aria-label="{chosen ? l.UNSCHEDULE : l.SCHEDULE}: {lecture.title}"
-				aria-pressed={chosen}
-				onclick={() => planner.toggle(lecture)}
-			/>
-		</div>
+			<Ripple primary />
+		</button>
+		{#if !lecture.custom}
+			<button
+				type="button"
+				class="favorite"
+				aria-label="{l.FAVORITE}: {lecture.title}"
+				aria-pressed={favorite}
+				onclick={() => planner.toggleFavorite(lecture)}
+			>
+				<Icon icon="favorite" size={21} outlined={!favorite} />
+				<Ripple />
+			</button>
+		{/if}
+		<button
+			type="button"
+			class="select"
+			aria-label="{chosen ? l.UNSCHEDULE : l.SCHEDULE}: {lecture.title}"
+			aria-pressed={chosen}
+			onclick={() => planner.toggle(lecture)}
+		>
+			<Icon icon={chosen ? 'check' : 'add'} size={22} />
+			<Ripple />
+		</button>
 	</div>
-	<div id={detailsId} hidden={!expanded}>
-		{#if expanded}
+	{#if expanded}
+		<div id={detailsId} transition:slide={{ duration: prefersReducedMotion.current ? 0 : 220 }} onintroend={revealDetails}>
 			<dl>
 				{#if lecture.dept !== undefined && deptMap[lecture.dept]}
 					<dt>{l.DEPT}</dt><dd>{deptMap[lecture.dept]}</dd>
@@ -125,8 +130,8 @@
 					{/if}
 				</div>
 			{/if}
-		{/if}
-	</div>
+		</div>
+	{/if}
 </li>
 
 <style>
@@ -137,27 +142,45 @@
 		scroll-margin-top: 60px;
 	}
 
-	li.chosen {
-		background: var(--secondary-light2);
-		box-shadow: inset 3px 0 var(--secondary);
-		border-radius: 8px;
-	}
-
-	/* A single disclosure button spans the title and arrow. The two independent
-	   actions occupy the middle track without nesting buttons. */
 	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto 40px;
+		position: relative;
+		display: flex;
 		align-items: center;
 	}
 
-	.row :global(button.summary) {
-		--opacity: 0.12;
+	.row::before {
+		content: '';
+		position: absolute;
+		left: -3px;
+		width: 3px;
+		height: min(58%, 52px);
+		border-radius: 3px;
+		background: var(--primary);
+		transform: scaleY(0);
+		transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.chosen .row::before {
+		transform: scaleY(1);
+	}
+
+	.row button {
 		display: grid;
-		grid-column: 1 / -1;
-		grid-row: 1;
-		grid-template-columns: subgrid;
-		align-items: center;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--primary);
+		cursor: pointer;
+		--ripple-color: currentColor;
+		--opacity: 0.12;
+	}
+
+	.row .summary {
+		flex: 1;
+		min-width: 0;
+		grid-template-columns: minmax(0, 1fr) 30px;
 		padding: 12px 0;
 		text-align: start;
 		color: var(--on-surface);
@@ -165,6 +188,7 @@
 	}
 
 	.copy {
+		justify-self: stretch;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		padding-inline: 4px;
@@ -183,7 +207,7 @@
 		font-weight: 600;
 	}
 
-	:global(.summary[aria-expanded='false']) .title {
+	.summary[aria-expanded='false'] .title {
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
@@ -201,8 +225,6 @@
 	}
 
 	.chevron {
-		grid-column: 3;
-		justify-self: center;
 		color: var(--primary);
 		transition: transform 0.2s;
 	}
@@ -211,35 +233,34 @@
 		transform: rotate(180deg);
 	}
 
-	.actions {
-		display: flex;
-		position: relative;
-		grid-column: 2;
-		grid-row: 1;
-	}
-
-	.actions :global(button) {
-		display: grid;
-		place-items: center;
+	.favorite, .select {
+		flex: none;
 		width: 40px;
 		height: 40px;
-		border-radius: 12px;
-		color: var(--primary);
-		cursor: pointer;
-		--ripple-color: currentColor;
+		transition: background-color 180ms, color 180ms;
 	}
 
-	.actions :global(.favorite[aria-pressed='true']) {
+	.favorite[aria-pressed='true'] {
 		color: light-dark(#b32552, #ff96b0);
 	}
 
-	.actions :global(.select) {
+	.row .select {
 		background: var(--primary-light2);
 	}
 
-	.actions :global(.select[aria-pressed='true']) {
+	.select[aria-pressed='true'] {
 		background: var(--primary);
 		color: var(--on-primary);
+	}
+
+	.row button[aria-pressed='true'] :global(.notranslate) {
+		animation: pop 260ms ease-out;
+	}
+
+	@keyframes pop {
+		0% { transform: scale(0.82); }
+		55% { transform: scale(1.16); }
+		100% { transform: scale(1); }
 	}
 
 	dl {
@@ -261,6 +282,23 @@
 
 	dd {
 		margin: 0;
+	}
+
+	@media (max-height: 620px) {
+		.row .summary {
+			padding-block: 8px;
+		}
+
+		.title {
+			line-height: 1.2;
+		}
+
+		dl {
+			line-height: 1.3;
+			padding: 8px 10px;
+			gap: 4px 10px;
+			margin: 0;
+		}
 	}
 
 	.ratio {
