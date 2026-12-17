@@ -26,6 +26,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin: 10px 0 -2px 0;
+		padding-top: 10px;
+	}
+
+	.semesters :global(button[aria-pressed]) {
+		font-size: 0.95rem;
+		padding: 6px 8px;
+		border-radius: 8px;
 	}
 </style>

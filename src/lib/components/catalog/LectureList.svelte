@@ -74,15 +74,18 @@
 			{/each}
 		</tr>
 	{/snippet}
-	<Table {header} style="min-width: 900px" aria-label={l.LECTURE_LIST}>
-		{#each rows as lecture (lectureKey(lecture))}
-			<LectureRow {lecture} {deptMap} />
-		{/each}
+	<Table {header} style="overflow-x: auto" class="lecture-table" aria-label={l.LECTURE_LIST}>
+		<tbody>
+			{#each rows as lecture (lectureKey(lecture))}
+				<LectureRow {lecture} {deptMap} />
+			{/each}
+		</tbody>
 	</Table>
 {/if}
 
 <style>
 	.toolbar {
+		container-type: inline-size;
 		position: sticky;
 		top: 0;
 		background: var(--surface);
@@ -90,8 +93,24 @@
 		padding-top: 12px;
 	}
 
-	th {
+	@media (max-height: 500px) {
+		.toolbar {
+			position: static;
+		}
+	}
+
+	/* Table forwards style to its scroll container and class to the table itself. */
+	:global(table.lecture-table) {
+		width: 100%;
+		min-width: 900px;
+		max-width: none;
+		table-layout: fixed;
+	}
+
+	:global(.lecture-table) th {
+		padding: 12px 4px;
 		text-align: left;
+		font-size: 0.875em;
 		font-weight: 500;
 	}
 </style>

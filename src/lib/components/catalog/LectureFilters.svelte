@@ -75,32 +75,27 @@
 
 <style>
 	header {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: 1fr 1fr 0.65fr;
+		gap: 6px 10px;
 
 		> * {
-			width: 240px;
-			margin: 0 12px 4px 0 !important;
+			min-width: 0;
 		}
 	}
 
-	.search {
-		flex: 1;
-		min-width: 160px;
-	}
+	@container (max-width: 440px) {
+		header {
+			grid-template-columns: 1fr 1fr;
+		}
 
-	.item {
-		min-width: 100px;
-		flex: 1;
-
-		&.narrow {
-			flex: 0.6;
+		.search {
+			grid-column: 1 / -1;
 		}
 	}
 
 	.chips {
-		margin: 4px 0 0 0;
+		margin: 10px 0 0;
 		display: flex;
 		justify-content: center;
 		align-items: center;

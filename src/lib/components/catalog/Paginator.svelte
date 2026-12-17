@@ -31,7 +31,7 @@
 </script>
 
 <div class="paginator">
-	<SegmentButton small {options} value={page} onselect={select} aria-label={label} />
+	<SegmentButton small variant="m3" {options} value={page} onselect={select} aria-label={label} />
 </div>
 
 <style>
@@ -39,5 +39,13 @@
 		display: flex;
 		justify-content: center;
 		padding: 10px 0;
+	}
+
+	.paginator :global([role='radiogroup']) {
+		gap: 0;
+	}
+
+	.paginator :global(button[role='radio']) {
+		padding-inline: clamp(4px, 2cqi, 12px);
 	}
 </style>
