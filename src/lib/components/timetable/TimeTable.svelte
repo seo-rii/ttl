@@ -72,12 +72,14 @@
 		{/if}
 	</div>
 	<div class="heading">
-		<h2 class="title">
-			<Icon icon={shared ? 'share' : 'table'} />
-			{name ? name + l.OF : ''}
-			{shared && !name ? l.SHARED_TABLE : l.TABLE}
-		</h2>
-		<span class="term">{planner.year} {termName(planner.term, l)}</span>
+		<div class="description">
+			<h2 class="title">
+				<Icon icon={shared ? 'share' : 'table'} />
+				{name ? name + l.OF : ''}
+				{shared && !name ? l.SHARED_TABLE : l.TABLE}
+			</h2>
+			<span class="term">{planner.year} {termName(planner.term, l)}</span>
+		</div>
 		<span class="summary">
 			<span class="count">{credit}</span>{l.CREDIT} /
 			{#if au}
@@ -154,6 +156,7 @@
 
 <style>
 	.table {
+		container-type: inline-size;
 		width: 100%;
 		height: 100%;
 		background: var(--surface);
@@ -176,23 +179,34 @@
 	.heading {
 		padding: 12px;
 		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	.description {
+		display: flex;
 		align-items: baseline;
+		flex-wrap: wrap;
+		column-gap: 6px;
 	}
 
 	.title {
 		margin: 0;
 		font-size: 1.6em;
 		font-weight: 300;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
 	}
 
 	.term {
-		margin-left: 6px;
 		opacity: 0.7;
 		font-size: 0.7em;
 		font-weight: 300;
 	}
 
 	.summary {
+		white-space: nowrap;
 		margin-left: auto;
 		display: flex;
 		align-items: center;
@@ -207,11 +221,10 @@
 	}
 
 	.days {
-		padding: 12px 12px 12px 72px;
-		width: calc(100% - 84px);
-		display: flex;
-		align-items: center;
-		justify-content: space-around;
+		padding: 12px 6px 12px var(--hour-width);
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		text-align: center;
 		position: sticky;
 		top: 0;
 		background: var(--surface);
@@ -227,7 +240,7 @@
 	}
 
 	.hours {
-		width: 60px;
+		width: var(--hour-width);
 		height: calc(100% + 9px);
 		margin: -3px 0 -6px 0;
 		display: flex;
@@ -243,6 +256,34 @@
 		position: relative;
 		flex: 1;
 		height: 100%;
+	}
+
+	.days,
+	.grid {
+		--hour-width: 60px;
+	}
+
+	@container (max-width: 500px) {
+		.description {
+			flex-direction: column;
+		}
+
+		.title {
+			font-size: 1.1em;
+		}
+
+		.summary {
+			font-size: 0.7em;
+		}
+
+		.days,
+		.grid {
+			--hour-width: 34px;
+		}
+
+		.days {
+			font-size: 0.85em;
+		}
 	}
 
 	.slot {
@@ -283,6 +324,14 @@
 		left: 0 !important;
 		top: 0 !important;
 		border-radius: 0 !important;
+
+		/* Allow for small differences in font metrics when the table is cloned into an SVG. */
+		.title {
+			white-space: nowrap;
+			padding-inline-end: 5px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
 	}
 
 	.full {

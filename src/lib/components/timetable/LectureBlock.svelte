@@ -26,8 +26,6 @@
 
 	let { lecture, placements, maxHour, preview = false, mobile = false, capturing = false, onremove }: Props = $props();
 
-	let parent = $state<HTMLElement>();
-
 	let l = $derived(messages());
 	let color = $derived(courseColor(lecture));
 	let badge = $derived(competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: 50 }));
@@ -44,7 +42,7 @@
 	{@const width = 20 / columns - 0.8}
 
 	{#snippet summary()}
-		<div class="summary" bind:this={parent}>
+		<div class="summary">
 			<p use:textfit={{ height: 36, update: `${width}-${capturing}`, mode: 'multi', max: 16, min: 11 }} class="title">
 				{#if lecture.code}
 					<span class="code">{lecture.code}</span><br />
@@ -54,9 +52,7 @@
 				{lecture.title}
 			</p>
 			{#if lecture.where}
-				<p class="where" use:textfit={{ parent, update: `${width}-${capturing}`, mode: 'single', max: 11, min: 7 }}>
-					{lecture.where}
-				</p>
+				<p class="where">{lecture.where}</p>
 			{/if}
 			<p class="small">{formatRange(slot)}</p>
 			{#if compete && !capturing}
@@ -79,7 +75,7 @@
 		inert={preview || undefined}
 		onclick={() => !mobile && onremove?.()}
 	>
-		<Paper hover={!mobile} {mobile} bl remap block target={summary}>
+		<Paper hover={!mobile} {mobile} bl remap block automove={{ threshold: { vertical: 280 } }} target={summary}>
 			<LectureDetails {lecture} {mobile} {onremove} />
 		</Paper>
 		<div class="bar" style:background="{color}aa"></div>
@@ -89,6 +85,7 @@
 <style>
 	.block {
 		position: absolute;
+		container-type: size;
 		border-radius: 4px;
 		cursor: pointer;
 
@@ -103,10 +100,12 @@
 	}
 
 	.summary {
-		width: calc(100% - 16px);
-		height: calc(100% - 16px);
-		padding: 2px 6px 2px 8px;
+		box-sizing: border-box;
+		height: 100%;
+		overflow: hidden;
+		padding: 3px 4px 3px 8px;
 		font-size: 0.78em;
+		line-height: 1.1;
 	}
 
 	.bar {
@@ -119,19 +118,22 @@
 	}
 
 	p {
-		margin: 0 0 6px 0;
+		margin: 0 0 2px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
 	.title {
-		margin: 0 0 4px 0;
 		white-space: normal;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
 	}
 
 	.code {
-		font-size: max(0.8em, 8px);
+		font-size: clamp(8px, 11cqw, 0.8em);
 		opacity: 0.6;
 	}
 
@@ -141,22 +143,55 @@
 	}
 
 	.where {
-		font-size: 0.7em;
+		font-size: clamp(8px, 9cqw, 11px);
 		font-weight: 300;
 		opacity: 0.6;
-		margin-bottom: 2px;
 	}
 
 	.small {
 		font-size: 0.6em;
 		font-weight: 300;
 		opacity: 0.6;
-		white-space: normal;
 	}
 
 	.badge {
 		border-radius: 2px;
 		display: inline-block;
+		max-width: 100%;
+		box-sizing: border-box;
 		padding: 2px;
+	}
+
+	@container (height < 88px) {
+		p {
+			margin: 0;
+		}
+
+		.badge {
+			padding-block: 0;
+		}
+	}
+
+	@container (height < 76px) {
+		.badge {
+			display: none;
+		}
+	}
+
+	@container (height < 66px) {
+		.where,
+		.small {
+			display: none;
+		}
+	}
+
+	@container (width < 80px) {
+		.summary {
+			padding-right: 2px;
+		}
+
+		.small {
+			font-size: 0.55em;
+		}
 	}
 </style>
