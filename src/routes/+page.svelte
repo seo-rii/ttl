@@ -5,15 +5,20 @@
 	import LectureList from '#lib/LectureList.svelte';
 	import TimeTable from '#lib/TimeTable.svelte';
 	import { messages, settings, termName } from '#lib/settings.svelte.ts';
-	import { year as defaultYear, term as defaultTerm, compete, selectable } from '#lib/config.ts';
+	import { compete } from '#lib/config.ts';
+	import semesters from '#lib/semesters.json';
+	import { parseTermKey } from '#lib/terms.js';
 	import { resolveLectures, toggleLecture } from '#lib/lectures.js';
 	import { decodeShare } from '#lib/links.js';
 	import { visibleLectures } from '#lib/catalog.js';
 	import { timeSegments as computeSegments } from '#lib/time.js';
 	import type { Catalog, Lecture } from '#lib/types.ts';
 
-	let year = $state(defaultYear);
-	let term = $state(defaultTerm);
+	// Written by the crawler at build time from the catalogs KAIST has published.
+	const { selectable } = semesters;
+	const initial = parseTermKey(semesters.default);
+	let year = $state(initial.year);
+	let term = $state(initial.term);
 	let key = $derived(`${year}_${term}`);
 
 	let catalog = $state.raw<Catalog | null>(null);
@@ -92,8 +97,7 @@
 	}
 
 	function selectTerm(value: string) {
-		year = +value.slice(0, 4);
-		term = +value.slice(5);
+		({ year, term } = parseTermKey(value));
 	}
 </script>
 
@@ -140,9 +144,10 @@
 						<div class="terms" role="group" aria-label={l.SEMESTER}>
 							{#each selectable as value}
 								{@const active = value === key}
+								{@const option = parseTermKey(value)}
 								<Button small outlined={!active} aria-pressed={active} onclick={() => selectTerm(value)}>
-									{value.slice(0, 4)}
-									{termName(+value.slice(5), l)}
+									{option.year}
+									{termName(option.term, l)}
 								</Button>
 							{/each}
 						</div>
