@@ -8,7 +8,7 @@
 	import { messages, settings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
-	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, layoutBlocks, slotKey, tableEndHour } from '../../core/time.ts';
+	import { DAY_KEYS, formatClock, hasOverlap, layoutBlocks, slotKey, tableDays, tableStartHour, tableEndHour } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -33,16 +33,19 @@
 	let l = $derived(messages());
 	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
 	let segments = $derived(shared ? [] : planner.segments);
-	let layout = $derived(layoutBlocks(preview ? [...lectures, preview] : lectures));
+	let visible = $derived(preview ? [...lectures, preview] : lectures);
+	let layout = $derived(layoutBlocks(visible));
+	let days = $derived(tableDays(visible));
 	let overlapExist = $derived(hasOverlap(lectures));
-	let maxHour = $derived(tableEndHour(lectures));
-	let hours = $derived(Array.from({ length: maxHour - 9 + 1 }, (_, i) => i + 9));
+	let minHour = $derived(tableStartHour(visible));
+	let maxHour = $derived(tableEndHour(visible));
+	let hours = $derived(Array.from({ length: maxHour - minHour + 1 }, (_, i) => i + minHour));
 	let credit = $derived(lectures.reduce((sum, lecture) => sum + (lecture.credit || 0), 0));
 	let au = $derived(lectures.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
 	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
 
 	function perc(minutes: number) {
-		return ((minutes - DAY_START) / (maxHour * 60 - DAY_START)) * 100;
+		return ((minutes - minHour * 60) / ((maxHour - minHour) * 60)) * 100;
 	}
 
 	async function capture(title: string) {
@@ -61,7 +64,8 @@
 	}
 </script>
 
-<div class="table" class:capturing bind:this={container}>
+<div class="table" class:capturing class:compact={mobile && !capturing} bind:this={container}
+	style:--days={days.length} style:--hours={maxHour - minHour}>
 	<!-- Kept mounted so the warning is announced when it appears. -->
 	<div role="status">
 		{#if overlapExist && !capturing}
@@ -92,7 +96,7 @@
 		</span>
 	</div>
 	<div class="days" aria-hidden="true">
-		{#each WEEKDAYS as date}
+		{#each days as date}
 			<div>{l[DAY_KEYS[date]]}</div>
 		{/each}
 	</div>
@@ -104,19 +108,21 @@
 		</div>
 		<div class="week">
 			{#if !capturing}
-				{#each WEEKDAYS as date}
+				{#each days as date}
 					{#each segments as [s, e]}
 						{@const key = slotKey(date, s)}
-						{#if e <= maxHour * 60}
+						{#if s >= minHour * 60 && e <= maxHour * 60}
 							<!-- A mouse shortcut for the time filter in the lecture list, which is keyboard accessible. -->
 							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 							<div
 								class="slot"
+								class:active={planner.slot === key}
+								title="{l[DAY_KEYS[date]]} {formatClock(s)} – {formatClock(e)}"
 								aria-hidden="true"
 								onclick={() => planner.toggleSlot(key)}
 								style:top="{perc(s)}%"
 								style:height="{perc(e) - perc(s)}%"
-								style:left="{date * 20 + 0.4}%"
+								style:left="{date * 100 / days.length + 0.4}%"
 							>
 								<Ripple active={planner.slot === key} />
 							</div>
@@ -129,6 +135,8 @@
 				<LectureBlock
 					{lecture}
 					placements={layout[i]}
+					{minHour}
+					dayCount={days.length}
 					{maxHour}
 					{mobile}
 					{capturing}
@@ -136,7 +144,7 @@
 				/>
 			{/each}
 			{#if preview && !capturing}
-				<LectureBlock lecture={preview} placements={layout[lectures.length]} {maxHour} preview />
+				<LectureBlock lecture={preview} placements={layout[lectures.length]} {minHour} {maxHour} dayCount={days.length} preview />
 			{/if}
 		</div>
 	</div>
@@ -167,6 +175,10 @@
 		font-size: 1.2em;
 		font-weight: 500;
 		min-height: 900px;
+
+		&.compact {
+			min-height: calc(96px + var(--hours) * 58px);
+		}
 
 		:global(.warning) {
 			margin: 12px;
@@ -223,7 +235,7 @@
 	.days {
 		padding: 12px 6px 12px var(--hour-width);
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(var(--days), 1fr);
 		text-align: center;
 		position: sticky;
 		top: 0;
@@ -256,6 +268,7 @@
 		position: relative;
 		flex: 1;
 		height: 100%;
+		background: linear-gradient(to bottom, var(--primary-light2) 1px, transparent 1px) 0 0 / 100% calc(100% / var(--hours));
 	}
 
 	.days,
@@ -288,12 +301,17 @@
 
 	.slot {
 		position: absolute;
-		width: 19.2%;
+		width: calc(100% / var(--days) - 0.8%);
 		background: transparent;
 		border-radius: 12px;
 		transition: background 0.1s;
 		overflow: hidden;
 		cursor: pointer;
+
+		&.active {
+			background: var(--primary-light4);
+			box-shadow: inset 0 0 0 1px var(--primary);
+		}
 	}
 
 	.watermark {

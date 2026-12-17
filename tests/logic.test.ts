@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {formatRange, hasOverlap, inSlot, layoutBlocks, overlapLevels, overlaps, parseSlotKey, slotKey, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
+import {formatRange, hasOverlap, inSlot, layoutBlocks, overlapLevels, overlaps, parseSlotKey, slotKey, tableDays, tableStartHour, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
 import {competitionColor, competitionRatio, formatCompetition} from '../src/lib/core/compete.ts';
 import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {courseColor} from '../src/lib/core/palette.ts';
@@ -38,6 +38,16 @@ test('blocks are placed per lecture and meeting', () => {
         [{slot: mon9, column: 0, columns: 2}, {slot: tue9, column: 0, columns: 1}],
         [{slot: mon10, column: 1, columns: 2}],
     ]);
+});
+
+test('the grid fits early and weekend meetings without changing the default week', () => {
+    assert.equal(tableStartHour([]), 9);
+    assert.deepEqual(tableDays([]), [0, 1, 2, 3, 4]);
+    const lectures = [{time: [slot(5, 6, 15, 7, 30), mon9]}];
+    assert.equal(tableStartHour(lectures), 6);
+    assert.deepEqual(tableDays(lectures), [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(tableDays([{time: [slot(6, 12, 0, 13, 0)]}]), [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(timeSegments(lectures, 0)[0], [375, 450]);
 });
 
 test('the table extends past 18:00 only when a lecture needs it', () => {

@@ -1,6 +1,6 @@
 import type { Segment, TimeSlot } from './types.ts';
 
-/** The timetable starts at 09:00. */
+/** The timetable normally starts at 09:00. */
 export const DAY_START = 9 * 60;
 
 /** Localised string keys for each weekday index used by the catalog (0 = Monday). */
@@ -67,6 +67,16 @@ export function layoutBlocks(lectures: Timed[]): Placement[][] {
 
 export function hasOverlap(lectures: Timed[]) {
 	return overlapLevels(lectures).some(([, columns]) => columns > 1);
+}
+
+/** Expand the grid for early classes and for a weekend meeting when one is selected. */
+export function tableStartHour(lectures: Timed[]) {
+	return Math.min(DAY_START / 60, ...lectures.flatMap((lecture) => lecture.time).map((slot) => slot.sh));
+}
+
+export function tableDays(lectures: Timed[]) {
+	const last = Math.max(WEEKDAYS.length - 1, ...lectures.flatMap((lecture) => lecture.time).map((slot) => slot.date));
+	return DAY_KEYS.slice(0, last + 1).map((_, index) => index);
 }
 
 /** The last hour row the timetable needs to show, never earlier than `minimum`. */

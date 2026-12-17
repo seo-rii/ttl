@@ -6,13 +6,15 @@
 	import { compete } from '../../config.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
 	import { courseColor } from '../../core/palette.ts';
-	import { DAY_START, formatRange, toMinutes, type Placement } from '../../core/time.ts';
+	import { formatRange, toMinutes, type Placement } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
 		lecture: Lecture;
 		/** Where each meeting of the lecture sits in the grid, from `layoutBlocks()`. */
 		placements: Placement[];
+		minHour: number;
+		dayCount: number;
 		/** Last hour row of the grid, used to turn times into percentages. */
 		maxHour: number;
 		/** A translucent, non-interactive preview of a hovered course. */
@@ -24,22 +26,22 @@
 		onremove?: () => void;
 	}
 
-	let { lecture, placements, maxHour, preview = false, mobile = false, capturing = false, onremove }: Props = $props();
+	let { lecture, placements, minHour, maxHour, dayCount, preview = false, mobile = false, capturing = false, onremove }: Props = $props();
 
 	let l = $derived(messages());
 	let color = $derived(courseColor(lecture));
 	let badge = $derived(competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: 50 }));
 
 	function perc(hour: number, minute: number) {
-		return ((toMinutes(hour, minute) - DAY_START) / (maxHour * 60 - DAY_START)) * 100;
+		return ((toMinutes(hour, minute) - minHour * 60) / ((maxHour - minHour) * 60)) * 100;
 	}
 </script>
 
 {#each placements as { slot, column, columns }}
 	{@const top = perc(slot.sh, slot.sm)}
 	{@const height = perc(slot.eh, slot.em) - top}
-	{@const left = slot.date * 20 + 0.4 + (column * 20) / columns}
-	{@const width = 20 / columns - 0.8}
+	{@const left = (slot.date + column / columns) * 100 / dayCount + 0.4}
+	{@const width = 100 / dayCount / columns - 0.8}
 
 	{#snippet summary()}
 		<div class="summary">
