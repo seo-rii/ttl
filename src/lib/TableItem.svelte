@@ -1,7 +1,10 @@
 <script lang="ts">
     import {createEventDispatcher} from "svelte";
     import {Button, Icon, List, OneLine, Paper, Tooltip} from "nunui";
-    import otlMap from "$lib/otlMap";
+    import {otlUrl, syllabusUrl} from "$lib/links.js";
+    import {competitionColor, competitionRatio, formatCompetition} from "$lib/compete.js";
+    import {courseColor} from "$lib/palette.js";
+    import {DAY_KEYS, DAY_START, formatRange} from "$lib/time.js";
     import {textfit} from 'svelte-textfit';
     import { locale, str } from "$lib";
 
@@ -10,73 +13,13 @@
     export let data, hover, list, mobile, levels, offset, capturing, maxHour, detail, year, term, compete;
 
     const dispatch = createEventDispatcher();
-    const start = 9 * 60;
-    $: end = maxHour * 60;
+    $: perc = (h, m) => (h * 60 + m - DAY_START) / (maxHour * 60 - DAY_START) * 100;
+    $: syllabus = data.code ? syllabusUrl({year, term, kcode: data.kcode, dept: data.dept, group: data.group}) : null;
+    $: otl = otlUrl(data);
 
-    $: perc = (h, m) => {
-        const time = h * 60 + m;
-        return (time - start) / (end - start) * 100;
-    }
-
-    const materialColors = [
-        "#F44336", "#E91E63", "#9C27B0", "#673AB7", "#3F51B5", "#2196F3",
-        "#03A9F4", "#00BCD4", "#009688", "#4CAF50", "#8BC34A", "#CDDC39",
-        "#FFEB3B", "#FFC107", "#FF9800", "#FF5722", "#795548", "#9E9E9E",
-        "#607D8B",
-
-        "#D32F2F",
-        "#C62828",
-        "#B71C1C",
-        "#FF7043",
-        "#F4511E",
-        "#E64A19",
-        "#FFEE58",
-        "#FFEB3B",
-        "#FDD835",
-        "#66BB6A",
-        "#4CAF50",
-        "#388E3C",
-        "#42A5F5",
-        "#2196F3",
-        "#1E88E5",
-        "#AB47BC",
-        "#8E24AA",
-        "#7B1FA2",
-        "#EC407A",
-        "#D81B60",
-        "#C2185B",
-    ];
-
-    function hashString(str) {
-        let hash = 0;
-        for (let i = 0; i < str.length; i++) {
-            hash = (hash << 5) - hash + str.charCodeAt(i);
-            hash |= 0;
-        }
-        return Math.abs(hash);
-    }
-
-    function getColorForSubject(subject) {
-        const hash = hashString(subject);
-        const colorIndex = hash % materialColors.length;
-        return materialColors[colorIndex];
-    }
-
-    $: color = getColorForSubject(data.code + data.group);
-    $: vsRaw = data.cap ? data.reg / data.cap : 0;
-    $: vs = data.cap && data.reg ? (vsRaw < 0.1 ? '<0.1' : vsRaw.toFixed(1)) : ' - '
-
-    function vscolor(vs) {
-        if (!vs) return 'var(--surface)';
-        const inter = [[0, '#8ae7f3'], [0.6, '#adee5d'], [1, '#f9f871'], [2, '#f97171']];
-        if (vs < 0.1) return `color-mix(in srgb, ${inter[0][1]}, var(--surface) ${vs * 10}%)`;
-        for (let i = 1; i < inter.length; i++) {
-            if (vs < inter[i][0]) {
-                return `color-mix(in srgb, color-mix(in srgb, ${inter[i - 1][1]}, ${inter[i][1]} ${((vs - inter[i - 1][0]) / (inter[i][0] - inter[i - 1][0]) * 100)}%), var(--surface) 50%)`;
-            }
-        }
-        return `color-mix(in srgb, ${inter[inter.length - 1][1]}, var(--surface) 50%)`;
-    }
+    $: color = courseColor(data);
+    $: vsRaw = competitionRatio(data);
+    $: vs = formatCompetition(data);
 
     $: l = str[$locale]
 </script>
@@ -111,10 +54,10 @@
                         </p>
                     {/if}
                     <p style="font-size: 0.6em;font-weight: 300;opacity: 0.6;white-space: normal" class="one">
-                        {`${time.sh}:${time.sm.toString().padStart(2, '0')} - ${time.eh}:${time.em.toString().padStart(2, '0')}`}
+                        {formatRange(time)}
                     </p>
                     {#if compete && !capturing}
-                        <p style="font-size: 0.6em;font-weight: 300;opacity: 0.6;white-space: normal;background:{vscolor(vsRaw || 0)};border-radius: 2px;display:inline-block;padding: 2px">{l['COMPETITIVE']} {vs}</p>
+                        <p style="font-size: 0.6em;font-weight: 300;opacity: 0.6;white-space: normal;background:{competitionColor(vsRaw, {base: 'var(--surface)', weight: 50})};border-radius: 2px;display:inline-block;padding: 2px">{l['COMPETITIVE']} {vs}</p>
                     {/if}
                 </div>
                 <main style="padding: 12px">
@@ -150,8 +93,8 @@
                     <ul>
                         {#each data.time as time}
                             <li>
-                                {[l['MON'], l['TUE'], l['WED'], l['THU'], l['FRI'], l['SAT'], l['SUN']][time.date]}
-                                {`${time.sh}:${time.sm.toString().padStart(2, '0')} - ${time.eh}:${time.em.toString().padStart(2, '0')}`}
+                                {l[DAY_KEYS[time.date]]}
+                                {formatRange(time)}
                             </li>
                         {/each}
                     </ul>
@@ -162,14 +105,14 @@
                             <List>
                                 {#if data.code}
                                 <OneLine icon="list" title={l['HISTORY']} on:click={() => detail = data}/>
-                                <a href="https://cais.kaist.ac.kr/syllabusInfo?year={year}&term={term}&subject_no={data.kcode}&dept_id={data.dept}&lecture_class={data.group}"
-                                   target="_blank" on:click|stopPropagation>
+                                <a href={syllabus} target="_blank" on:click|stopPropagation>
                                     <OneLine icon="description" title={l['SYLLABUS']}/>
                                 </a>
-                                <a href="https://otl.sparcs.org/dictionary?startCourseId={otlMap(data.code)}"
-                                   target="_blank" on:click|stopPropagation>
+                                {#if otl}
+                                <a href={otl} target="_blank" on:click|stopPropagation>
                                     <OneLine icon="open_in_new" title="OTL"/>
                                 </a>
+                                {/if}
                                 {/if}
                                 <OneLine icon="close" title={l['REMOVE']} on:click={() => dispatch('remove')}/>
                             </List>
@@ -180,14 +123,12 @@
                             detail = data
                         }}>{l['HISTORY']}
                         </Button>
-                        <a href="https://cais.kaist.ac.kr/syllabusInfo?year={year}&term={term}&subject_no={data.kcode}&dept_id={data.dept}&lecture_class={data.group}"
-                           target="_blank" on:click|stopPropagation>
+                        <a href={syllabus} target="_blank" on:click|stopPropagation>
                             <Button small icon="description">{l['SYLLABUS']}</Button>
                         </a>
                     {/if}
-                    {#if !mobile && otlMap(data.code)}
-                        <a href="https://otl.sparcs.org/dictionary?startCourseId={otlMap(data.code)}" target="_blank"
-                           on:click|stopPropagation>
+                    {#if !mobile && otl}
+                        <a href={otl} target="_blank" on:click|stopPropagation>
                             <Button small icon="open_in_new">OTL</Button>
                         </a>
                     {/if}
