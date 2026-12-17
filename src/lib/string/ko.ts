@@ -53,4 +53,13 @@ export default {
     TYPE: '유형',
     CODE: '과목 코드',
     PROF: '교수',
-}
+
+    CUSTOM_HEADING: '수동 시간표 추가',
+    CUSTOM_TITLE: '제목',
+    CUSTOM_PLACE: '장소',
+    START_HOUR: '시작 시간',
+    START_MINUTE: '시작 분',
+    END_HOUR: '종료 시간',
+    END_MINUTE: '종료 분',
+    ADD: '추가',
+} satisfies Record<string, string>;
