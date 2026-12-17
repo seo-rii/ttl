@@ -1,11 +1,13 @@
 import { createContext, untrack } from 'svelte';
-import type { Settings } from '../settings.svelte.ts';
+import type { Locale, Settings } from '../settings.svelte.ts';
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { tableDays, timeSegments } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { readSaved, writeSaved, type SavedList } from './storage.ts';
+
+type LoadedCatalog = Catalog & { semester: string; locale: Locale };
 
 /**
  * Everything about the timetable being planned: the semester and its catalog, the selected and
@@ -18,10 +20,10 @@ import { readSaved, writeSaved, type SavedList } from './storage.ts';
 export class Planner {
 	/** Term key, e.g. `2026_3`. */
 	semester: string = $state('');
-	year = $derived(parseTermKey(this.semester).year);
-	term = $derived(parseTermKey(this.semester).term);
-
-	catalog: Catalog | null = $state.raw(null);
+	// Keep the visible timetable labelled with its own term while the next catalog loads.
+	catalog: LoadedCatalog | null = $state.raw(null);
+	year = $derived(parseTermKey(this.catalog?.semester ?? this.semester).year);
+	term = $derived(parseTermKey(this.catalog?.semester ?? this.semester).term);
 	status: 'loading' | 'ready' | 'error' = $state('loading');
 	segments = $derived(this.catalog ? timeSegments(this.catalog.data, 0) : []);
 	days = $derived(tableDays(this.catalog?.data ?? []));
@@ -37,25 +39,21 @@ export class Planner {
 	/** Time filter for the list, as a `slotKey()`. */
 	slot: string | null = $state(null);
 
-	/** `locale/semester` of the catalog held, so the server-provided one is not fetched again. */
-	#source: string | null = null;
 	#attempt = $state(0);
 
 	constructor(settings: Settings, initial: { semester: string; catalog: Catalog | null }) {
 		this.semester = initial.semester;
-		this.catalog = initial.catalog;
+		this.catalog = initial.catalog && { ...initial.catalog, semester: initial.semester, locale: settings.locale };
 		this.status = initial.catalog ? 'ready' : 'error';
-		if (initial.catalog) this.#source = `${settings.locale}/${initial.semester}`;
 
 		$effect(() => {
 			const semester = this.semester;
 			const locale = settings.locale;
 			void this.#attempt;
-			const source = `${locale}/${semester}`;
 			const cached = untrack(() => this.catalog);
 			// Hydrating or returning to the last catalog after a failed or cancelled load.
-			if (source === this.#source && cached) {
-				this.#restore(semester, cached);
+			if (cached?.locale === locale && cached.semester === semester) {
+				this.#restore(cached);
 				return;
 			}
 
@@ -66,8 +64,7 @@ export class Planner {
 			fetchCatalog(locale, semester, { signal: controller.signal }).then(
 				(catalog) => {
 					if (controller.signal.aborted) return;
-					this.#source = source;
-					this.#restore(semester, catalog);
+					this.#restore({ ...catalog, semester, locale });
 				},
 				(error) => {
 					if (controller.signal.aborted) return;
@@ -80,9 +77,9 @@ export class Planner {
 	}
 
 	/** Restore without writing back. A different locale can hide some saved courses. */
-	#restore(semester: string, catalog: Catalog) {
+	#restore(catalog: LoadedCatalog) {
 		for (const list of ['selected', 'favorites'] as const) {
-			const { visible, hidden } = restoreLectures(readSaved(semester, list), catalog.data);
+			const { visible, hidden } = restoreLectures(readSaved(catalog.semester, list), catalog.data);
 			this[list] = visible;
 			this.#hidden[list] = hidden;
 		}

@@ -73,18 +73,20 @@
 </script>
 
 <svelte:window bind:innerWidth />
-{#if planner.catalog && planner.status === 'ready'}
+{#if planner.catalog && planner.status !== 'error'}
 	{@const catalog = planner.catalog}
+	{@const refreshing = planner.status === 'loading'}
 	<main class:mobile>
 		<AppHeader version={catalog.version} compact={mobile} />
-		<article class:mobile>
+		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
+		<article class:mobile aria-busy={refreshing}>
 			{#if shared && (!mobile || view === 'shared')}
 				<div class="pane" style:width>
 					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
 			{#if !mobile || view === 'table'}
-				<div class="pane" style:width>
+				<div class="pane" style:width inert={refreshing}>
 					<TimeTable lectures={planner.selected} {mobile} />
 				</div>
 			{/if}
@@ -92,9 +94,11 @@
 			<div class="pane list" hidden={mobile && view !== 'list'}>
 				<section>
 					<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
-					{#key planner.semester}
-						<LectureList {mobile} />
-					{/key}
+					<div inert={refreshing}>
+						{#key catalog.semester}
+							<LectureList {mobile} />
+						{/key}
+					</div>
 				</section>
 			</div>
 			{#if mobile}
@@ -117,7 +121,7 @@
 		</article>
 	</main>
 {:else}
-	<main aria-busy={planner.status === 'loading'}>
+	<main class:mobile aria-busy={planner.status === 'loading'}>
 		{#if planner.catalog}
 			<AppHeader version={planner.catalog.version} compact={mobile} />
 		{/if}
@@ -226,6 +230,10 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+	}
+
+	article [inert] {
+		opacity: 0.6;
 	}
 
 	nav {
