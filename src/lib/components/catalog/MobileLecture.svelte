@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Icon } from 'nunui';
+	import { Button, Icon, IconButton, Ripple } from 'nunui';
 	import { messages } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
@@ -42,28 +42,41 @@
 
 <li class:chosen bind:this={row}>
 	<div class="row">
-		<button class="summary" aria-expanded={expanded} aria-controls={detailsId} onclick={toggleDetails}>
-			<span class="meta">
-				{#if lecture.custom}
-					{l.ADD_CUSTOM}
-				{:else}
-					{lecture.code} {lecture.group} · {lecture.credit} {l.CREDIT}{lecture.au ? ` / ${lecture.au} AU` : ''}
-				{/if}
+		<Button transparent class="summary" aria-expanded={expanded} aria-controls={detailsId} onclick={toggleDetails}>
+			<span class="copy">
+				<span class="meta">
+					{#if lecture.custom}
+						{l.ADD_CUSTOM}
+					{:else}
+						{lecture.code} {lecture.group} · {lecture.credit} {l.CREDIT}{lecture.au ? ` / ${lecture.au} AU` : ''}
+					{/if}
+				</span>
+				<span class="title">{lecture.title}</span>
+				{#if summary}<span class="subtitle">{summary}</span>{/if}
 			</span>
-			<span class="title">{lecture.title}</span>
-			{#if summary}<span class="subtitle">{summary}</span>{/if}
-			<span class="chevron"><Icon icon={expanded ? 'expand_less' : 'expand_more'} size={19} /></span>
-		</button>
-		{#if !lecture.custom}
-			<button class="favorite" aria-label="{l.FAVORITE}: {lecture.title}" aria-pressed={favorite}
-				onclick={() => planner.toggleFavorite(lecture)}>
-				<Icon icon="favorite" size={21} outlined={!favorite} />
-			</button>
-		{/if}
-		<button class="select" aria-label="{chosen ? l.UNSCHEDULE : l.SCHEDULE}: {lecture.title}" aria-pressed={chosen}
-			onclick={() => planner.toggle(lecture)}>
-			<Icon icon={chosen ? 'check' : 'add'} size={22} />
-		</button>
+			<span class="chevron" class:expanded><Icon icon="expand_more" size={22} /></span>
+		</Button>
+		<div class="actions">
+			{#if !lecture.custom}
+				<IconButton
+					class="favorite"
+					icon="favorite"
+					size={31}
+					aria-label="{l.FAVORITE}: {lecture.title}"
+					aria-pressed={favorite}
+					outlined={!favorite}
+					onclick={() => planner.toggleFavorite(lecture)}
+				/>
+			{/if}
+			<IconButton
+				class="select"
+				icon={chosen ? 'check' : 'add'}
+				size={32}
+				aria-label="{chosen ? l.UNSCHEDULE : l.SCHEDULE}: {lecture.title}"
+				aria-pressed={chosen}
+				onclick={() => planner.toggle(lecture)}
+			/>
+		</div>
 	</div>
 	<div id={detailsId} hidden={!expanded}>
 		{#if expanded}
@@ -96,15 +109,17 @@
 			</dl>
 			{#if lecture.code}
 				<div class="links">
-					<button onclick={() => (planner.history = lecture)}><Icon icon="history" size={17} />{l.HISTORY}</button>
+					<Button small transparent icon="history" onclick={() => (planner.history = lecture)}>{l.HISTORY}</Button>
 					{#if syllabus}
 						<a href={syllabus} target="_blank" rel="noopener noreferrer">
 							{l.SYLLABUS}<Icon icon="open_in_new" size={16} /><span class="sr-only">({l.NEW_TAB})</span>
+							<Ripple primary />
 						</a>
 					{/if}
 					{#if otl}
 						<a href={otl} target="_blank" rel="noopener noreferrer">
 							OTL<Icon icon="open_in_new" size={16} /><span class="sr-only">({l.NEW_TAB})</span>
+							<Ripple primary />
 						</a>
 					{/if}
 				</div>
@@ -116,7 +131,7 @@
 <style>
 	li {
 		border-bottom: 1px solid var(--primary-light3);
-		padding-inline: 8px;
+		padding-inline: 4px;
 		overflow-wrap: anywhere;
 		scroll-margin-top: 60px;
 	}
@@ -127,28 +142,31 @@
 		border-radius: 8px;
 	}
 
-	.row, button, a {
-		display: flex;
+	/* A single disclosure button spans the title and arrow. The two independent
+	   actions occupy the middle track without nesting buttons. */
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto 40px;
 		align-items: center;
 	}
 
-	button, a {
-		border: 0;
-		background: transparent;
-		color: inherit;
-		justify-content: center;
-		padding: 0;
+	.row :global(button.summary) {
+		--opacity: 0.12;
+		display: grid;
+		grid-column: 1 / -1;
+		grid-row: 1;
+		grid-template-columns: subgrid;
+		align-items: center;
+		padding: 12px 0;
 		text-align: start;
-		border-radius: 10px;
-		cursor: pointer;
+		color: var(--on-surface);
+		line-height: 1.2;
 	}
 
-	.summary {
+	.copy {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		flex: 1;
-		min-width: 0;
-		padding: 12px 0;
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: 4px;
 		gap: 4px;
 	}
 
@@ -164,7 +182,7 @@
 		font-weight: 600;
 	}
 
-	.summary[aria-expanded='false'] .title {
+	:global(.summary[aria-expanded='false']) .title {
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
@@ -182,27 +200,43 @@
 	}
 
 	.chevron {
-		grid-column: 2;
-		grid-row: 1 / 4;
-		opacity: 0.65;
+		grid-column: 3;
+		justify-self: center;
+		color: var(--primary);
+		transition: transform 0.2s;
 	}
 
-	.select, .favorite {
-		flex: none;
+	.chevron.expanded {
+		transform: rotate(180deg);
+	}
+
+	.actions {
+		display: flex;
+		position: relative;
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.actions :global(button) {
+		display: grid;
+		place-items: center;
 		width: 40px;
 		height: 40px;
+		border-radius: 12px;
 		color: var(--primary);
+		cursor: pointer;
+		--ripple-color: currentColor;
 	}
 
-	.favorite[aria-pressed='true'] {
+	.actions :global(.favorite[aria-pressed='true']) {
 		color: light-dark(#b32552, #ff96b0);
 	}
 
-	.select {
+	.actions :global(.select) {
 		background: var(--primary-light2);
 	}
 
-	.select[aria-pressed='true'] {
+	.actions :global(.select[aria-pressed='true']) {
 		background: var(--primary);
 		color: var(--on-primary);
 	}
@@ -240,13 +274,19 @@
 		padding-block: 4px;
 	}
 
-	.links > * {
-		gap: 4px;
-		padding-inline: 6px;
+	.links :global(button), .links a {
+		display: inline-flex;
+		align-items: center;
 		min-height: 40px;
-		color: var(--primary);
+		padding-inline: 6px;
 		font-size: 0.85rem;
 		font-weight: 500;
+	}
+
+	.links a {
+		gap: 4px;
+		border-radius: 12px;
+		color: var(--primary);
 		text-decoration: none;
 	}
 </style>

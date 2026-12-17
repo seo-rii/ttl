@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Paper } from 'nunui';
+	import { Paper, Ripple } from 'nunui';
 	import { textfit } from 'svelte-textfit';
 	import LectureDetails from './LectureDetails.svelte';
 	import { messages } from '../../settings.svelte.ts';
@@ -60,6 +60,7 @@
 			{#if compete && !capturing}
 				<p class="small badge" style:background={badge}>{l.COMPETITIVE} {formatCompetition(lecture)}</p>
 			{/if}
+			{#if !preview && !capturing}<Ripple primary />{/if}
 		</div>
 	{/snippet}
 
