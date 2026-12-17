@@ -71,4 +71,14 @@
 		align-items: center;
 		gap: 4px;
 	}
+
+	@media (max-width: 420px) {
+		h1 {
+			font-size: 1.8em;
+		}
+
+		.credits {
+			font-size: 0.85rem;
+		}
+	}
 </style>

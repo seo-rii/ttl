@@ -83,6 +83,7 @@
 					{#each views as tab}
 						<IconButton
 							icon={VIEW_TABS[tab].icon}
+							size={34}
 							flat
 							onclick={() => (chosenView = tab)}
 							active={view === tab}
@@ -134,6 +135,7 @@
 		&.mobile {
 			flex-direction: column;
 			flex: 1;
+			min-height: 0;
 		}
 	}
 
@@ -147,7 +149,7 @@
 
 		&.list {
 			flex: 1;
-			min-height: 400px;
+			min-height: 0;
 			background: var(--surface);
 		}
 
@@ -155,6 +157,10 @@
 			position: relative;
 			padding: 0 12px 12px 12px;
 		}
+	}
+
+	article:not(.mobile) .pane.list {
+		min-width: 360px;
 	}
 
 	:global(.load-error) {
@@ -167,7 +173,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 4px;
+		gap: 12px;
 		padding: 12px 0;
 		width: 100vw;
 		background: var(--primary-light5);
