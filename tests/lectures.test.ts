@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {lectureKey, resolveLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/lectures.js';
+import type {LectureIdentity} from '../src/lib/core/types.ts';
+import {lectureKey, resolveLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/core/lectures.ts';
 
 const lecture = {code: 'MAS.10001', old: 'MAS101', group: 'A', dept: 833, title: '미적분학 I', cap: 80};
 
@@ -39,7 +40,7 @@ test('clicking a new object for a selected course deselects it and clears existi
 test('custom entries and records without a course code retain object identity', () => {
     const custom = {custom: true, title: 'Study'};
     const anotherCustom = {...custom};
-    const unknown = {title: 'Unidentified'};
+    const unknown: LectureIdentity & {title: string} = {title: 'Unidentified'};
     assert.deepEqual(uniqueLectures([custom, anotherCustom, custom, unknown, {...unknown}]), [custom, anotherCustom, unknown, {...unknown}]);
     assert.deepEqual(toggleLecture([custom, anotherCustom], custom), [anotherCustom]);
 });

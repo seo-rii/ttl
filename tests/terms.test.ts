@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {candidateTerms, currentTerm, defaultTerm, koreaDate, nextTerm, parseTermKey, resolveTerms} from '../src/lib/terms.js';
+import {candidateTerms, currentTerm, defaultTerm, koreaDate, nextTerm, parseTermKey, resolveTerms} from '../src/lib/core/terms.ts';
 
-/** @param {string} iso */
-const day = iso => {
+const day = (iso: string) => {
     const [year, month, date] = iso.split('-').map(Number);
     return {year, month, day: date};
 };

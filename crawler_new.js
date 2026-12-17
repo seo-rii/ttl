@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import {writeFileSync} from 'fs';
 import {sort} from "fast-sort";
-import {koreaDate, parseTermKey, resolveTerms} from './src/lib/terms.js';
+import {koreaDate, parseTermKey, resolveTerms} from './src/lib/core/terms.ts';
 
-const MANIFEST = 'src/lib/semesters.json'
+const MANIFEST = 'src/lib/core/semesters.json'
 
 function parseTime(times) {
     return (times || '').split('\n').map(s => {

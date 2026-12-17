@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button, Input, SegmentButton } from 'nunui';
 	import { messages } from './settings.svelte.ts';
-	import { DAY_KEYS, WEEKDAYS } from './time.js';
-	import type { Lecture } from './types.ts';
+	import { DAY_KEYS, WEEKDAYS } from './core/time.ts';
+	import type { Lecture } from './core/types.ts';
 
 	let { selected = $bindable() }: { selected: Lecture[] } = $props();
 

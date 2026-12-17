@@ -4,7 +4,7 @@ KAIST timetable planner built with SvelteKit 3, Svelte 5 and [nunui](https://www
 
 ## Requirements
 
-- Node.js 22.17 or newer (see `.node-version`)
+- Node.js 22.18 or newer, see `.node-version` (tests and the crawler load TypeScript natively)
 - pnpm
 
 ## Development
@@ -19,8 +19,8 @@ pnpm build        # crawl the current semesters, then build
 
 `pnpm build` runs `crawler_new.js` first. It probes the term in session and the next three terms (dates in Korean
 time), saves `static/{ko,en}/result_*.json` for each term whose catalog KAIST has published, and writes the list and
-the default term to `src/lib/semesters.json`. The default is the latest offered term whose course registration has
-roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never winter); see `src/lib/terms.js`.
+the default term to `src/lib/core/semesters.json`. The default is the latest offered term whose course registration has
+roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never winter); see `src/lib/core/terms.ts`.
 
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.

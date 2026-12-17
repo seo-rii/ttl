@@ -6,13 +6,13 @@
 	import TimeTable from '#lib/TimeTable.svelte';
 	import { messages, settings, termName } from '#lib/settings.svelte.ts';
 	import { compete } from '#lib/config.ts';
-	import semesters from '#lib/semesters.json';
-	import { parseTermKey } from '#lib/terms.js';
-	import { resolveLectures, toggleLecture } from '#lib/lectures.js';
-	import { decodeShare } from '#lib/links.js';
-	import { visibleLectures } from '#lib/catalog.js';
-	import { timeSegments as computeSegments } from '#lib/time.js';
-	import type { Catalog, Lecture } from '#lib/types.ts';
+	import semesters from '#lib/core/semesters.json';
+	import { parseTermKey } from '#lib/core/terms.ts';
+	import { resolveLectures, toggleLecture } from '#lib/core/lectures.ts';
+	import { decodeShare } from '#lib/core/links.ts';
+	import { visibleLectures } from '#lib/core/catalog.ts';
+	import { timeSegments as computeSegments } from '#lib/core/time.ts';
+	import type { Catalog, Lecture } from '#lib/core/types.ts';
 
 	// Written by the crawler at build time from the catalogs KAIST has published.
 	const { selectable } = semesters;

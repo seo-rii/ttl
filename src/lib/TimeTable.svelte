@@ -8,10 +8,10 @@
 	import TableItem from './TableItem.svelte';
 	import AddCustom from './AddCustom.svelte';
 	import { messages, settings, termName } from './settings.svelte.ts';
-	import { sameLecture } from './lectures.js';
-	import { shareUrl as buildShareUrl } from './links.js';
-	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, overlapLevels, slotKey, tableEndHour } from './time.js';
-	import type { Lecture, Segment } from './types.ts';
+	import { sameLecture } from './core/lectures.ts';
+	import { shareUrl as buildShareUrl } from './core/links.ts';
+	import { DAY_KEYS, DAY_START, WEEKDAYS, hasOverlap, overlapLevels, slotKey, tableEndHour } from './core/time.ts';
+	import type { Lecture, Segment } from './core/types.ts';
 
 	interface Props {
 		selected: Lecture[];

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {formatRange, hasOverlap, inSlot, overlapLevels, overlaps, parseSlotKey, slotKey, tableEndHour, timeSegments} from '../src/lib/time.js';
-import {competitionColor, competitionRatio, formatCompetition} from '../src/lib/compete.js';
-import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/links.js';
-import {courseColor} from '../src/lib/palette.js';
-import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/catalog.js';
+import {formatRange, hasOverlap, inSlot, overlapLevels, overlaps, parseSlotKey, slotKey, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
+import {competitionColor, competitionRatio, formatCompetition} from '../src/lib/core/compete.ts';
+import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
+import {courseColor} from '../src/lib/core/palette.ts';
+import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
+import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
 
-/** @type {(date: number, sh: number, sm: number, eh: number, em: number) => import('../src/lib/time.js').TimeSlot} */
-const slot = (date, sh, sm, eh, em) => ({date, sh, sm, eh, em});
+const slot = (date: number, sh: number, sm: number, eh: number, em: number): TimeSlot => ({date, sh, sm, eh, em});
 const mon9 = slot(0, 9, 0, 10, 30);
 const mon10 = slot(0, 10, 0, 11, 0);
 const mon1030 = slot(0, 10, 30, 12, 0);
@@ -92,10 +92,10 @@ test('course colours are stable per section', () => {
 });
 
 test('catalog search, filters and sorting', () => {
-    const deptMap = {1: '수리과학과', 2: '전산학부'};
-    const calculus = {code: 'MAS.10001', old: 'MAS101', group: 'A', dept: 1, title: '미적분학 I', prof: ['홍길동'], type: '기초필수', time: [mon9], cap: 100, reg: 150};
-    const programming = {code: 'CS.10001', old: 'CS101', group: 'A', dept: 2, title: '프로그래밍기초', prof: ['김철수'], type: '기초필수', time: [tue9], cap: 100, reg: 50};
-    const thesis = {code: 'CS.49000', group: '', dept: 2, title: '개별연구', prof: [], time: [], cap: 0, reg: 0};
+    const deptMap: Record<string, string> = {1: '수리과학과', 2: '전산학부'};
+    const calculus: Lecture = {credit: 3, code: 'MAS.10001', old: 'MAS101', group: 'A', dept: 1, title: '미적분학 I', prof: ['홍길동'], type: '기초필수', time: [mon9], cap: 100, reg: 150};
+    const programming: Lecture = {credit: 3, code: 'CS.10001', old: 'CS101', group: 'A', dept: 2, title: '프로그래밍기초', prof: ['김철수'], type: '기초필수', time: [tue9], cap: 100, reg: 50};
+    const thesis: Lecture = {credit: 3, code: 'CS.49000', group: '', dept: 2, title: '개별연구', prof: [], time: [], cap: 0, reg: 0};
     const all = [calculus, programming, thesis];
 
     assert.deepEqual(visibleLectures(all), [calculus, programming]);

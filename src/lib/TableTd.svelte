@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { Lecture } from './types.ts';
+	import type { Lecture } from './core/types.ts';
 
 	interface Props {
 		data: Lecture;
