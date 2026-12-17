@@ -11,10 +11,10 @@
 
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
-	import Card from './Card.svelte';
-	import { messages, settings } from './settings.svelte.ts';
-	import { syllabusUrl } from './core/links.ts';
-	import { getPlanner } from './state/planner.svelte.ts';
+	import Card from '../Card.svelte';
+	import { messages, settings } from '../../settings.svelte.ts';
+	import { syllabusUrl } from '../../core/links.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
 
 	const planner = getPlanner();
 

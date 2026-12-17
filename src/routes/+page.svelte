@@ -2,13 +2,14 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { Button, CircularProgress, IconButton } from 'nunui';
-	import Card from '#lib/Card.svelte';
-	import LectureList from '#lib/LectureList.svelte';
-	import TimeTable from '#lib/TimeTable.svelte';
-	import { messages, settings, termName, type MessageKey } from '#lib/settings.svelte.ts';
+	import AppHeader from '#lib/components/AppHeader.svelte';
+	import Card from '#lib/components/Card.svelte';
+	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
+	import LectureList from '#lib/components/catalog/LectureList.svelte';
+	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
+	import { messages, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
-	import { parseTermKey } from '#lib/core/terms.ts';
 	import { decodeShare } from '#lib/core/links.ts';
 
 	type View = 'shared' | 'table' | 'list';
@@ -51,29 +52,7 @@
 {#if planner.catalog}
 	{@const catalog = planner.catalog}
 	<main>
-		<header>
-			<div class="brand">
-				<h1><span class="prefix">kaist/</span>TTL</h1>
-				{#if !mobile}
-					<span class="version">{l.DB_VER} : {new Date(catalog.version).toLocaleString()}</span>
-				{/if}
-			</div>
-			<div class="credits">
-				made by <a href="https://seorii.page">@seo-rii</a>
-				<IconButton
-					icon={settings.dark ? 'dark_mode' : 'light_mode'}
-					aria-label={l.DARK_MODE}
-					aria-pressed={settings.dark}
-					onclick={() => (settings.dark = !settings.dark)}
-				/>
-				<IconButton
-					icon="translate"
-					aria-label={l.SWITCH_LANGUAGE}
-					lang={settings.locale === 'ko' ? 'en' : 'ko'}
-					onclick={() => (settings.locale = settings.locale === 'ko' ? 'en' : 'ko')}
-				/>
-			</div>
-		</header>
+		<AppHeader version={catalog.version} compact={mobile} />
 		{#if planner.status === 'error'}
 			{@render loadError()}
 		{/if}
@@ -91,16 +70,7 @@
 			{#if !mobile || view === 'list'}
 				<div class="pane list">
 					<section>
-						<div class="terms" role="group" aria-label={l.SEMESTER}>
-							{#each semesters.selectable as value}
-								{@const active = value === planner.semester}
-								{@const option = parseTermKey(value)}
-								<Button small outlined={!active} aria-pressed={active} onclick={() => planner.selectSemester(value)}>
-									{option.year}
-									{termName(option.term, l)}
-								</Button>
-							{/each}
-						</div>
+						<SemesterPicker semesters={semesters.selectable} />
 						<!-- A new semester starts with fresh search and filters. -->
 						{#key planner.semester}
 							<LectureList {mobile} />
@@ -152,45 +122,6 @@
 		align-items: center;
 	}
 
-	header {
-		width: 90%;
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		padding: 12px 0;
-		height: 46px;
-
-		a {
-			color: var(--on-surface);
-		}
-	}
-
-	.brand {
-		display: flex;
-		align-items: baseline;
-		gap: 8px;
-	}
-
-	h1 {
-		margin: 0;
-		font-size: 2.4em;
-		font-weight: inherit;
-	}
-
-	.prefix {
-		font-size: 0.7em;
-	}
-
-	.version {
-		font-size: 1rem;
-	}
-
-	.credits {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-	}
-
 	article {
 		width: 90%;
 		height: calc(90% - 40px);
@@ -224,13 +155,6 @@
 			position: relative;
 			padding: 0 12px 12px 12px;
 		}
-	}
-
-	.terms {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 10px 0 -2px 0;
 	}
 
 	:global(.load-error) {
