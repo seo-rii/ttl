@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Input, SegmentButton } from 'nunui';
+	import { Button, Icon, Input, Ripple, SegmentButton, Select, type SelectOption } from 'nunui';
 	import { messages } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, WEEKDAYS, toMinutes } from '../../core/time.ts';
@@ -7,17 +7,20 @@
 	const planner = getPlanner();
 
 	const initial = { title: '', where: '', sh: 9, sm: 0, eh: 12, em: 0, date: 0 };
-	const hours = Array.from({ length: 18 }, (_, i) => i + 6);
-	const minutes = Array.from({ length: 60 }, (_, i) => i);
+	const hours = timeOptions(6, 23);
+	const endHours = [...hours, { value: 24, label: '24' }];
+	const minutes = timeOptions(0, 59);
 	let entry = $state({ ...initial });
 
 	let l = $derived(messages());
 	let days = $derived(WEEKDAYS.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
 	let valid = $derived(toMinutes(entry.sh, entry.sm) < toMinutes(entry.eh, entry.em));
 
-	function setHour(key: 'sh' | 'eh', hour: number) {
-		entry[key] = hour;
-		if (hour === 24) entry.em = 0;
+	function timeOptions(first: number, last: number) {
+		return Array.from({ length: last - first + 1 }, (_, i) => ({
+			value: first + i,
+			label: String(first + i).padStart(2, '0')
+		}));
 	}
 
 	function add() {
@@ -28,27 +31,39 @@
 	}
 </script>
 
+{#snippet timePart(key: 'sh' | 'sm' | 'eh' | 'em', label: string, options: SelectOption[])}
+	{@const disabled = key === 'em' && entry.eh === 24}
+	<Select
+		block
+		remap
+		{options}
+		{disabled}
+		placeholder={label}
+		bind:value={entry[key]}
+		onselect={({ value }) => {
+			if (key === 'eh' && value === 24) entry.em = 0;
+		}}
+	>
+		{#snippet triggerSnippet(option, _, open)}
+			<span class="digits">
+				<span class="sr-only">{label}</span>
+				{option?.label}
+				{#if !disabled}
+					<Icon icon="arrow_drop_down" size={18} />
+					<Ripple primary active={open} />
+				{/if}
+			</span>
+		{/snippet}
+	</Select>
+{/snippet}
+
 {#snippet clock(end: boolean)}
-	{@const hour = end ? 'eh' : 'sh'}
-	{@const minute = end ? 'em' : 'sm'}
 	<fieldset>
 		<legend>{end ? l.END_TIME : l.START_TIME}</legend>
 		<div class="clock">
-			<select
-				aria-label={end ? l.END_HOUR : l.START_HOUR}
-				bind:value={() => entry[hour], (value: number) => setHour(hour, value)}
-			>
-				{#each hours as h}
-					<option value={h}>{String(h).padStart(2, '0')}</option>
-				{/each}
-				{#if end}<option value={24}>24</option>{/if}
-			</select>
+			{@render timePart(end ? 'eh' : 'sh', end ? l.END_HOUR : l.START_HOUR, end ? endHours : hours)}
 			<span aria-hidden="true">:</span>
-			<select aria-label={end ? l.END_MINUTE : l.START_MINUTE} bind:value={entry[minute]} disabled={entry[hour] === 24}>
-				{#each minutes as m}
-					<option value={m}>{String(m).padStart(2, '0')}</option>
-				{/each}
-			</select>
+			{@render timePart(end ? 'em' : 'sm', end ? l.END_MINUTE : l.START_MINUTE, minutes)}
 		</div>
 	</fieldset>
 {/snippet}
@@ -107,23 +122,29 @@
 
 	.clock {
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		align-items: center;
 		background: var(--primary-light2);
 		border-radius: 10px;
 	}
 
-	select {
-		min-width: 0;
+	.clock :global(.custom-trigger) {
+		--select-min-width: 0;
+	}
+
+	:global(.trigger:focus-visible) .digits {
+		outline: 2px solid var(--primary);
+	}
+
+	.digits {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		min-height: 44px;
-		border: 0;
 		border-radius: 10px;
-		background: transparent;
-		color: var(--on-surface);
 		font-variant-numeric: tabular-nums;
 		font-weight: 500;
 		font-size: 1rem;
-		text-align: center;
 		cursor: pointer;
 	}
 

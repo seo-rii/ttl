@@ -1,153 +1,176 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { Icon } from 'nunui';
+	import { Button, IconButton, Paper, SegmentButton } from 'nunui';
 	import { messages } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, formatClock, parseSlotKey, slotKey } from '../../core/time.ts';
 
 	let { mobile = false }: { mobile?: boolean } = $props();
 	const planner = getPlanner();
+	const triggerId = $props.id();
+
 	let l = $derived(messages());
-	let dialog: HTMLDialogElement;
+	let open = $state(false);
+	let picker = $state<HTMLDivElement>();
 	let day = $state(0);
+	let days = $derived(planner.days.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
 	let slot = $derived(parseSlotKey(planner.slot));
 	let segment = $derived(planner.segments.find(([start]) => start === slot?.start));
 	let dayAndStart = $derived(slot && segment ? `${l[DAY_KEYS[slot.date]]} ${formatClock(segment[0])}` : '');
 	let label = $derived(dayAndStart && segment ? `${dayAndStart} – ${formatClock(segment[1])}` : l.ALL_TIMES);
 	let trigger = $derived(mobile ? dayAndStart || l.TIME : slot ? label : l.TIME_FILTER);
 
-	async function open() {
-		day = slot?.date ?? 0;
-		await tick();
-		dialog.showModal();
-		dialog.querySelector<HTMLInputElement>('input:checked')?.focus();
-		const active = dialog.querySelector('button[aria-pressed="true"]');
-		if (active) active.scrollIntoView({ block: 'nearest' });
-		else dialog.querySelector('.times')?.scrollTo(0, 0);
+	// Paper mounts the picker after opening, outside the scrolling lecture list.
+	$effect(() => {
+		if (!open || !picker) return;
+		const panel = picker;
+		panel.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+		panel.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+		return () => {
+			if (panel.contains(document.activeElement)) document.getElementById(triggerId)?.focus();
+		};
+	});
+
+	function handleKey(event: KeyboardEvent) {
+		if (!open || !picker) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			open = false;
+		} else if (event.key === 'Tab') {
+			const buttons = picker.querySelectorAll<HTMLButtonElement>('button:not([tabindex="-1"])');
+			const first = buttons[0];
+			const last = buttons[buttons.length - 1];
+			if (document.activeElement === (event.shiftKey ? first : last)) {
+				event.preventDefault();
+				(event.shiftKey ? last : first).focus();
+			}
+		}
 	}
 
 	function select(key: string | null) {
 		if (key) planner.toggleSlot(key);
 		else planner.slot = null;
-		dialog.close();
+		open = false;
 	}
 </script>
 
-<button
-	type="button"
-	class="time-filter"
-	class:mobile
-	class:active={!!slot}
-	aria-label="{l.TIME_FILTER}: {label}"
-	aria-haspopup="dialog"
-	onclick={open}
->
-	<Icon icon="schedule" size={18} />
-	{trigger}
-</button>
+<svelte:window onkeydown={handleKey} />
 
-<dialog
-	bind:this={dialog}
+{#snippet target()}
+	<Button
+		id={triggerId}
+		class={mobile && !slot ? 'time-filter light-2' : 'time-filter'}
+		data-mobile={mobile}
+		small
+		round={!mobile}
+		outlined={!mobile && !slot}
+		icon={mobile && slot ? undefined : 'schedule'}
+		aria-haspopup="dialog"
+		aria-expanded={open}
+	>
+		<span class="sr-only">{l.TIME_FILTER}: {label}</span>
+		<span aria-hidden="true">{trigger}</span>
+	</Button>
+{/snippet}
+
+<Paper
+	{target}
+	bind:show={open}
+	{mobile}
+	bc
+	remap
+	dense
+	role="dialog"
 	aria-label={l.PICK_TIME}
-	onclick={(e) => { if (e.target === dialog) dialog.close(); }}
+	aria-modal={mobile}
+	class={mobile ? 'time-picker mobile' : 'time-picker'}
+	onclick={() => (day = slot?.date ?? 0)}
 >
-	<div class="picker">
-		<header>
-			<h2>{l.PICK_TIME}</h2>
-			<button type="button" aria-label={l.CLOSE} onclick={() => dialog.close()}><Icon icon="close" size={22} /></button>
-		</header>
-		<div class="weekdays">
-			{#each planner.days as date}
-				<label>
-					<input type="radio" name="weekday" value={date} bind:group={day} />
-					{l[DAY_KEYS[date]]}
-				</label>
-			{/each}
+	<div class="picker" class:mobile bind:this={picker}>
+		<div class="controls">
+			<header>
+				<h2>{l.PICK_TIME}</h2>
+				<IconButton icon="close" size={34} aria-label={l.CLOSE} onclick={() => (open = false)} />
+			</header>
+			<SegmentButton class="weekdays" full options={days} bind:value={day} showCheck={false} />
 		</div>
 		<div class="times">
 			{#each planner.segments as [start, end]}
 				{@const key = slotKey(day, start)}
-				<button
-					type="button"
-					aria-pressed={planner.slot === key}
-					aria-label="{l[DAY_KEYS[day]]} {formatClock(start)} – {formatClock(end)}"
-					onclick={() => select(key)}
-				>
-					{formatClock(start)} – {formatClock(end)}
-				</button>
+				<Button small outlined={planner.slot !== key} aria-pressed={planner.slot === key} onclick={() => select(key)}>
+					<span class="sr-only">{l[DAY_KEYS[day]]} </span>{formatClock(start)} – {formatClock(end)}
+				</Button>
 			{/each}
 		</div>
-		<button type="button" class="all" onclick={() => select(null)}>{l.ALL_TIMES}</button>
+		<footer>
+			<Button class="all" transparent full onclick={() => select(null)}>{l.ALL_TIMES}</Button>
+		</footer>
 	</div>
-</dialog>
+</Paper>
 
 <style>
-	button, label {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: inherit;
-		background: transparent;
-		border: 0;
-		border-radius: 10px;
-		font-weight: 500;
-		cursor: pointer;
-		min-height: 40px;
-	}
-
-	.time-filter {
-		color: var(--primary);
-		gap: 5px;
-		font-size: 0.84rem;
-		border: 1px solid var(--primary-light6);
-		border-radius: 18px;
-		padding: 0 10px;
+	:global(button.time-filter) {
 		min-height: 30px;
 		white-space: nowrap;
+		font-weight: 500;
 	}
 
-	.time-filter.mobile {
+	:global(button.time-filter[data-mobile='true']) {
 		min-height: 40px;
 		padding-inline: 9px;
-		border: 0;
-		border-radius: 11px;
-		background: var(--primary-light2);
+		font-size: 0.84rem;
 	}
 
-	dialog {
-		box-sizing: border-box;
-		padding: 0;
-		border: none;
-		border-radius: 20px;
-		width: min(440px, 96vw);
-		max-width: none;
-		max-height: none;
-		background: var(--surface);
-		color: var(--on-surface);
-		box-shadow: 0 12px 56px #0003;
+	@container (max-width: 340px) {
+		:global(button.time-filter[data-mobile='true']) {
+			padding-inline: 6px;
+		}
 	}
 
-	dialog::backdrop {
-		background: rgb(12 15 36 / 38%);
+	:global(main.time-picker.mobile) {
+		max-width: 440px;
+		max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+		margin-inline: auto;
+		bottom: max(12px, env(safe-area-inset-bottom));
+	}
+
+	/* Keep Paper's drag handle above the scrolling time buttons. */
+	:global(main.time-picker.mobile > .line) {
+		z-index: 2;
 	}
 
 	.picker {
-		display: flex;
-		flex-direction: column;
+		width: 440px;
+		max-width: 100%;
+		padding-inline: 12px;
 		box-sizing: border-box;
-		max-height: 88dvh;
-		padding: 12px 16px 16px;
-		gap: 12px;
+		font-weight: 500;
+	}
+
+	/* Let Paper own scrolling so dragging the times doesn't dismiss a scrolled sheet. */
+	.controls, footer {
+		position: sticky;
+		z-index: 1;
+		background: var(--surface);
+		padding-block: 8px;
+	}
+
+	.controls {
+		top: 0;
+	}
+
+	.mobile .controls {
+		top: 12px;
+	}
+
+	footer {
+		bottom: 0;
 	}
 
 	header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-	}
-
-	header button {
-		width: 40px;
+		margin-bottom: 6px;
 	}
 
 	h2 {
@@ -156,75 +179,28 @@
 		margin: 0;
 	}
 
-	.weekdays {
-		display: flex;
-		background: var(--primary-light2);
-		border-radius: 12px;
-		padding: 3px;
-	}
-
-	label {
-		position: relative;
-		flex: 1;
-		font-size: 0.9rem;
-	}
-
-	input {
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-
-	label:has(:focus-visible) {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
+	.controls :global(button[role='radio']) {
+		padding-inline: 2px;
 	}
 
 	.times {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 		gap: 6px;
-		padding: 4px;
-		margin: -4px;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		font-size: 0.875rem;
+		padding-block: 4px;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.times button {
-		border: 1px solid var(--primary-light4);
+	.times :global(button) {
 		min-height: 44px;
-	}
-
-	.all, button:hover {
-		background: var(--primary-light3);
-	}
-
-	label:has(:checked), .time-filter.active, .times button[aria-pressed='true'] {
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-
-	@media (max-width: 540px) {
-		dialog {
-			width: 100%;
-			margin: auto 0 0;
-			border-radius: 20px 20px 0 0;
-		}
-
-		.picker {
-			padding-bottom: max(16px, env(safe-area-inset-bottom));
-		}
+		padding-inline: 4px;
+		font-size: 0.875rem;
+		scroll-margin-block: 116px 56px;
 	}
 
 	@media (max-height: 440px) {
-		.picker {
-			gap: 6px;
-			max-height: 96dvh;
-			padding-block: 6px;
+		.controls, footer {
+			padding-block: 4px;
 		}
 	}
 </style>
