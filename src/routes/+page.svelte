@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Button, CircularProgress, Icon } from 'nunui';
+	import { Button, CircularProgress, IconButton } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import Card from '#lib/components/Card.svelte';
 	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
@@ -79,14 +79,17 @@
 			{#if mobile}
 				<nav aria-label={l.VIEWS}>
 					{#each views as tab}
-						<button
-							type="button"
-							onclick={() => (chosenView = tab)}
+						{@const label = l[VIEW_TABS[tab].label]}
+						<IconButton
+							icon={VIEW_TABS[tab].icon}
+							size={36}
+							flat
+							outlined={view !== tab}
+							aria-label={label}
+							title={label}
 							aria-pressed={view === tab}
-						>
-							<Icon icon={VIEW_TABS[tab].icon} size={21} outlined={view !== tab} />
-							{l[VIEW_TABS[tab].label]}
-						</button>
+							onclick={() => (chosenView = tab)}
+						/>
 					{/each}
 				</nav>
 			{/if}
@@ -142,16 +145,23 @@
 		align-items: center;
 
 		&.mobile {
+			--bar-height: 56px;
+			--bar-offset: 14px;
+			--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
 			flex-direction: column;
 			box-sizing: border-box;
-			padding: 0 var(--gutter);
-			gap: 6px;
+			padding: 0 var(--gutter) 6px;
 
 			.pane {
+				box-sizing: border-box;
 				flex: 1;
 				min-height: 0;
 				width: 100%;
 				margin: 0;
+				background: var(--surface);
+				/* Keep the last row and keyboard focus above the floating buttons. */
+				padding-bottom: var(--clearance);
+				scroll-padding-bottom: var(--clearance);
 			}
 
 			section {
@@ -192,45 +202,33 @@
 	}
 
 	nav {
-		flex: none;
-		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: minmax(0, 1fr);
-		gap: 4px;
-		padding: 4px;
-		margin-bottom: 6px;
-		width: min(100%, 620px);
-		box-sizing: border-box;
-		border-radius: 15px;
-		background: var(--surface);
-	}
-
-	nav button {
+		position: absolute;
+		bottom: var(--bar-offset);
+		z-index: 1;
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		min-height: 44px;
-		gap: 7px;
-		padding: 4px;
-		cursor: pointer;
-		border: none;
-		border-radius: 11px;
-		background: transparent;
-		color: var(--on-surface);
-		font-size: 0.9rem;
-		font-weight: 500;
-
-		&[aria-pressed='true'] {
-			background: var(--primary);
-			color: var(--on-primary);
-		}
+		gap: 4px;
+		height: var(--bar-height);
+		padding-inline: 6px;
+		border-radius: 100px;
+		background: color-mix(in srgb, var(--surface) 92%, transparent);
+		backdrop-filter: blur(20px);
+		box-shadow: 0 0 0 1px var(--primary-light2), 0 2px 6px #0001, 0 6px 20px #0002;
 	}
 
-	@media (max-width: 440px) {
-		nav:has(> :nth-child(3)) button {
-			flex-direction: column;
-			gap: 2px;
-			font-size: 0.75rem;
-		}
+	nav :global(button) {
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 44px;
+		cursor: pointer;
+		border-radius: 100px;
+		transition: color 0.2s, background-color 0.2s;
+	}
+
+	nav :global(button[aria-pressed='true']) {
+		background: var(--primary);
+		color: var(--on-primary);
+		--ripple-color: var(--on-primary);
 	}
 </style>
