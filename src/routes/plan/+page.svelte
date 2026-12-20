@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { Icon } from 'nunui';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { Checkbox, LinearProgress, SegmentButton, Select, type SelectOption } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import { departments, minorPrograms, type Course, type Department, type MinorProgram, type Need, type Path, type Profile, type Translate } from '#lib/graduation/model.ts';
@@ -11,6 +12,7 @@
 	import Report from './Report.svelte';
 
 	const settings = getSettings();
+	const compact = new MediaQuery('(max-width: 840px)');
 	let t = $derived<Translate>(settings.locale === 'ko' ? (ko) => ko : (_, en) => en);
 	let profile = $state<Profile>({ ...defaultProfile });
 	let courses = $state.raw<Course[]>([]);
@@ -29,7 +31,31 @@
 		ai: t('AI 특별지정전공', 'Special major in AI'),
 		semiconductor: t('반도체 특별지정전공', 'Special major in semiconductors')
 	});
-	const codes = Object.keys(departments) as Department[];
+	const entryYears = years.map(year => ({ value: year, label: String(year) }));
+	let terms = $derived([
+		{ value: 1, label: t('봄', 'Spring') },
+		{ value: 3, label: t('가을', 'Fall') }
+	]);
+	let majors = $derived((Object.keys(departments) as Department[]).map(code => ({
+		value: code, label: t(departments[code].name, code), searchText: code + ' ' + departments[code].name
+	})));
+	let additional = $derived<SelectOption[]>([
+		...(profile.path === 'minor' ? Object.entries(minorPrograms).map(([code, program]) => ({
+			value: code, label: t(program.ko, program.en), subtitle: t('부전공 프로그램', 'Minor program'),
+			searchText: [code, program.ko, program.en].join(' ')
+		})) : []),
+		...majors.filter(({ value }) => value !== profile.major && value !== 'SSE')
+	]);
+	let curricula = $derived([
+		{ value: '', label: t('입학 시점', 'At admission') },
+		...years.flatMap(year => terms
+			.filter(term => year > profile.year || (year === profile.year && term.value >= profile.term))
+			.map(term => ({ value: year + '_' + term.value, label: year + ' ' + term.label })))
+	]);
+	let searchLabels = $derived({
+		searchPlaceholder: settings.messages.SEARCH,
+		noResultText: t('일치하는 항목이 없습니다.', 'No matches.')
+	});
 
 	async function loadIndex() {
 		failed = false;
@@ -77,6 +103,12 @@
 		profile.secondaryTerm = undefined;
 	}
 
+	function chooseCurriculum(value: string) {
+		const [year, term] = value.split('_');
+		profile.secondaryYear = year ? Number(year) : undefined;
+		profile.secondaryTerm = term ? Number(term) as 1 | 3 : undefined;
+	}
+
 	function chooseMajor(major: Department) {
 		profile.major = major;
 		if (profile.secondary === major) profile.secondary = major === 'CS' ? 'EE' : 'CS';
@@ -114,64 +146,41 @@
 					<span>{t('총학점', 'Credits')} <strong>{report.total}</strong> / {report.totalTarget}</span>
 					<b>{t(report.remaining + '학점 남음', report.remaining + ' credits left')}</b>
 				</div>
-				<div class="track"><span style:width={Math.min(100, 100 * report.total / report.totalTarget) + '%'}></span></div>
+				<LinearProgress
+					progress={report.total / report.totalTarget}
+					aria-label={t('총학점 이수율', 'Total credit progress')}
+					style="--theme: white; margin-top: 6px"
+					color="#93e8d6"
+				/>
 			</div>
 		</div>
-		<div class="inputs">
-			<label>{t('입학연도', 'Entry year')}
-				<select bind:value={profile.year} onchange={resetCurriculum}>
-					{#each years as year}<option value={year}>{year}</option>{/each}
-				</select>
-			</label>
-			<label>{t('입학학기', 'Term')}
-				<select bind:value={profile.term} onchange={resetCurriculum}>
-					<option value={1}>{t('봄', 'Spring')}</option>
-					<option value={3}>{t('가을', 'Fall')}</option>
-				</select>
-			</label>
-			<label>{t('주전공', 'Major')}
-				<select value={profile.major} onchange={(e) => chooseMajor(e.currentTarget.value as Department)}>
-					{#each codes as code}<option value={code}>{t(departments[code].name, code)}</option>{/each}
-				</select>
-			</label>
-			<label>{t('추가전공', 'Program')}
-				<select bind:value={profile.path} onchange={() => profile.minorProgram = undefined}>
-					{#each Object.entries(paths) as [value, label]}<option {value}>{label}</option>{/each}
-				</select>
-			</label>
+		<div class="inputs" class:second>
+			<Select block remap mobile={compact.current} id="entry-year"
+				placeholder={t('입학연도', 'Entry year')} options={entryYears}
+				bind:value={profile.year} onselect={resetCurriculum} />
+			<Select block remap mobile={compact.current} id="entry-term"
+				placeholder={t('입학학기', 'Term')} options={terms}
+				bind:value={profile.term} onselect={resetCurriculum} />
+			<Select block remap mobile={compact.current} id="home-major"
+				placeholder={t('주전공', 'Major')} search {...searchLabels} options={majors}
+				value={profile.major} onselect={({ value }) => chooseMajor(value as Department)} />
+			<Select block remap mobile={compact.current} id="program"
+				placeholder={t('추가전공', 'Program')}
+				options={Object.entries(paths).map(([value, label]) => ({ value, label }))}
+				bind:value={profile.path} onselect={() => profile.minorProgram = undefined} />
 			{#if second}
-				<label>{t('추가 학과·프로그램', 'Department or program')}
-					<select value={profile.minorProgram ?? profile.secondary} onchange={(e) => chooseSecondary(e.currentTarget.value)}>
-						{#if profile.path === 'minor'}
-							<optgroup label={t('부전공 프로그램', 'Minor programs')}>
-								{#each Object.entries(minorPrograms) as [code, program]}
-									<option value={code}>{t(program.ko, program.en)}</option>
-								{/each}
-							</optgroup>
-						{/if}
-						{#each codes.filter(c => c !== profile.major && c !== 'SSE') as code}
-							<option value={code}>{t(departments[code].name, code)}</option>
-						{/each}
-					</select>
-				</label>
-				<label>{t('추가전공 적용 요람', 'Program curriculum')}
-					<select value={profile.secondaryYear ? profile.secondaryYear + '_' + profile.secondaryTerm : ''}
-						onchange={(e) => {
-							const [year, term] = e.currentTarget.value.split('_');
-							profile.secondaryYear = year ? Number(year) : undefined;
-							profile.secondaryTerm = term ? Number(term) as 1 | 3 : undefined;
-						}}>
-						<option value="">{t('입학 시점', 'At admission')}</option>
-						{#each years.filter(year => year >= profile.year) as year}
-							{#if year > profile.year || profile.term === 1}<option value={year + '_1'}>{year} {t('봄', 'Spring')}</option>{/if}
-							<option value={year + '_3'}>{year} {t('가을', 'Fall')}</option>
-						{/each}
-					</select>
-				</label>
+				<Select block remap mobile={compact.current} id="second-major"
+					placeholder={t('추가 학과·프로그램', 'Department or program')} search {...searchLabels}
+					options={additional} value={profile.minorProgram ?? profile.secondary}
+					onselect={({ value }) => chooseSecondary(String(value))} />
+				<Select block remap mobile={compact.current} id="program-curriculum"
+					placeholder={t('추가전공 적용 요람', 'Program curriculum')} search {...searchLabels}
+					options={curricula} value={profile.secondaryYear ? profile.secondaryYear + '_' + profile.secondaryTerm : ''}
+					onselect={({ value }) => chooseCurriculum(String(value))} />
 			{/if}
 			<div class="flags">
-				<label><input type="checkbox" bind:checked={profile.international} />{t('외국인 학생', 'International')}</label>
-				<label><input type="checkbox" bind:checked={profile.talent} />{t('특기입학', 'Special talent')}</label>
+				<Checkbox id="international" label={t('외국인 학생', 'International')} bind:checked={profile.international} />
+				<Checkbox id="talent" label={t('특기입학', 'Special talent')} bind:checked={profile.talent} />
 			</div>
 		</div>
 	</section>
@@ -180,13 +189,17 @@
 	{/if}
 
 	<nav aria-label={t('화면 선택', 'Views')}>
-		<button aria-pressed={!showReport} onclick={() => showReport = false}><Icon icon="library_books" size={18} />{t('이수 과목', 'Courses')} {courses.length}</button>
-		<button aria-pressed={showReport} onclick={() => showReport = true}><Icon icon="fact_check" size={18} />{t('남은 요건', 'Requirements')} {pending}</button>
+		<SegmentButton full showCheck={false} bind:value={showReport}
+			aria-label={t('화면 선택', 'Views')}
+			options={[
+				{ value: false, icon: 'library_books', label: t('이수 과목', 'Courses') + ' ' + courses.length },
+				{ value: true, icon: 'fact_check', label: t('남은 요건', 'Requirements') + ' ' + pending }
+			]} />
 	</nav>
 
 	<div class="panes">
 		<div class="pane picker" class:hidden={showReport}>
-			<CoursePicker bind:this={picker} {t} {index} {failed} retry={loadIndex} {profile} bind:courses />
+			<CoursePicker bind:this={picker} mobile={compact.current} {t} {index} {failed} retry={loadIndex} {profile} bind:courses />
 		</div>
 		<div class="pane" class:hidden={!showReport}>
 			<Report {report} {t} {index} {suggest} {profile} />
@@ -201,7 +214,6 @@
 		--line: color-mix(in srgb, var(--on-surface) 12%, transparent);
 		--muted: color-mix(in srgb, var(--on-surface) 70%, var(--surface));
 		--tint: color-mix(in srgb, var(--secondary) 10%, var(--surface));
-		--field: color-mix(in srgb, var(--surface) 60%, white);
 		--success: light-dark(#007661, #75e2c7);
 		--warn: light-dark(#925000, #ffc886);
 		box-sizing: border-box;
@@ -214,34 +226,9 @@
 		word-break: keep-all;
 		overflow-wrap: anywhere;
 	}
-	.plan :global(*) { box-sizing: border-box; }
-	.plan :global(:where(.pane button)), nav button {
-		border: none;
-		background: none;
-		cursor: pointer;
-		color: inherit;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 5px;
-		padding: 0;
-	}
-	.plan :global(.pane button:disabled) { cursor: default; opacity: .6; }
-	.plan :global(:where(.pane button:hover:not(:disabled))) { background-color: var(--tint); }
-	.plan :global(.pane button:focus-visible) { outline-offset: -2px; }
-	.plan :global(:where(select)), .plan :global(:where(.pane input:not([type=checkbox]))) {
-		min-width: 0;
-		border: 1px solid var(--line);
-		border-radius: 9px;
-		min-height: 40px;
-		padding: 6px 10px;
-		background: light-dark(var(--field), color-mix(in srgb, var(--surface) 96%, white));
-		color: var(--on-surface);
-		font-weight: 450;
-		width: 100%;
-		font-size: .93rem;
-		text-overflow: ellipsis;
-	}
+	.plan :global(.root .trigger:focus-visible) { outline: 2px solid var(--primary); }
+	.plan :global(.field .floating) { white-space: nowrap; }
+	.plan :global(.field .value-input) { text-overflow: ellipsis; }
 	.overview, .pane { background: var(--surface); border-radius: 16px; overflow: hidden; }
 	.overview { margin: 6px 0 16px; }
 	.summary {
@@ -258,37 +245,33 @@
 	.totals { display: flex; align-items: baseline; gap: 6px; justify-content: space-between; color: #e8efff; }
 	strong { font-size: 1.75rem; font-weight: 700; margin-left: 5px; color: white; }
 	.totals b { font-size: 1.05rem; color: #adf4ec; }
-	.track { margin-top: 7px; height: 9px; background: #ffffff40; border-radius: 10px; overflow: hidden; }
-	.track span { display: block; background: #93e8d6; height: 100%; transition: width .25s; }
-	.inputs { display: flex; flex-wrap: wrap; gap: 14px; padding: 16px 22px; align-items: end; }
-	.inputs > label {
+	.inputs {
 		display: grid;
-		flex: 1.5 1 155px;
-		min-width: 0;
-		gap: 3px;
-		font-size: .82rem;
-		color: var(--muted);
-		font-weight: 550;
+		grid-template-columns: 1fr 1fr 2fr 2fr auto;
+		align-items: center;
+		gap: 12px;
+		padding: 18px 22px;
 	}
-	.inputs > label:nth-child(-n+2) { flex: 1 1 86px; }
-	.flags { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: center; min-height: 40px; }
-	.flags label { display: flex; align-items: center; gap: 5px; font-size: .88rem; cursor: pointer; }
-	input[type=checkbox] { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
+	.inputs.second { grid-template-columns: 1fr 1fr repeat(4, 1.65fr); }
+	.flags { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .91rem; }
+	.second .flags { grid-column: 1/-1; }
 	.panes { display: grid; grid-template-columns: minmax(0, .97fr) minmax(0, 1.03fr); gap: 16px; align-items: start; }
 	.picker { position: sticky; top: 10px; }
 	nav { display: none; }
+	@media (max-width: 1040px) {
+		.inputs, .inputs.second { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.flags { grid-column: 1/-1; }
+	}
 	@media (max-width: 840px) {
 		.plan { padding-top: 0; }
 		.summary { grid-template-columns: 1fr; padding: 16px; gap: 8px; }
 		h2 { font-size: 1.35rem; }
 		.summary p { font-size: .83rem; margin-top: 1px; }
 		strong { font-size: 1.35rem; }
-		.track { margin-top: 4px; height: 6px; }
-		.inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
-		.flags { grid-column: 1/-1; min-height: 28px; }
+		.inputs, .inputs.second { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
 		.overview { margin: 0; }
 		nav {
-			display: flex;
+			display: block;
 			position: sticky;
 			top: 0;
 			z-index: 1;
@@ -297,11 +280,12 @@
 			border-radius: 12px;
 			padding: 4px;
 		}
-		nav button { flex: 1; font-size: .91rem; border-radius: 9px; min-height: 40px; font-weight: 600; }
-		nav button[aria-pressed=true] { background: var(--primary); color: var(--on-primary); }
+		nav :global([role='radio']) { padding-inline: 6px; }
 		.panes { display: block; }
 		.picker { position: static; }
 		.hidden { display: none; }
-		.plan :global(:where(select)), .plan :global(:where(.pane input:not([type=checkbox]))) { font-size: 1rem; }
+	}
+	@media (max-width: 360px) {
+		.plan :global(.field .value-input) { padding-inline: .7em .3em; width: calc(100% - 1em); }
 	}
 </style>

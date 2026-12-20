@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Icon, IconButton } from 'nunui';
+	import { Icon, IconButton, Ripple } from 'nunui';
 	import { getSettings } from '../settings.svelte.ts';
 
 	/** `version` is the catalog's crawl time. */
@@ -26,6 +26,7 @@
 		<a class="switch" href={version === undefined ? '/' : '/plan'}>
 			<Icon icon={version === undefined ? 'calendar_view_week' : 'school'} size={18} />
 			{version === undefined ? l.TABLE : (settings.locale === 'ko' ? '졸업 시뮬레이션' : 'Graduation')}
+			<Ripple primary />
 		</a>
 		<span class="byline">made by</span>
 		<a href="https://seorii.page">@seo-rii</a>
@@ -111,10 +112,6 @@
 		background: color-mix(in srgb, var(--surface) 76%, transparent);
 		border-radius: 20px;
 		font-weight: 550;
-	}
-
-	.switch:hover {
-		background: var(--surface);
 	}
 
 	@media (max-width: 540px) {
