@@ -1,0 +1,575 @@
+{
+  "scope": "majors.json의 departments에서 과목 코드로 명시된 값과 키를 ttl에서 검색하기 위한 색인. 설명 문장 안의 예시·과목명만 있는 조건·미확정 AX 자료는 제외했다.",
+  "ttl": {
+    "commit": "43997f430087acc2a151aff33dd5e5cbc8415a45",
+    "files": "static/ko/result_YYYY_T.json",
+    "semesters": 59,
+    "first": "2012_1",
+    "last": "2026_3",
+    "crossCheck": "static/ko/oldmap.json"
+  },
+  "guide": {
+    "aliases": "구 코드를 static/ko/oldmap.json으로 조회하고 실제 분반의 old와 code가 일치한 쌍만 남겼다. 이 대응 자체는 대체 인정 근거가 아니다.",
+    "observed": "과목 코드별로 관측한 구 코드, 부제를 뺀 제목, 학점 조합이다. first와 last는 관측 범위의 양끝이다. 중간 학기 전체에 적용하지 않는다. 학기는 봄 1, 여름 2, 가을 3, 겨울 4다.",
+    "notObserved": "이 버전에서 정확히 일치하는 분반을 찾지 못한 항목은 공식 문서로 보완했다. source는 majors.json의 학과 키, 출처 키, PDF 쪽수 순이다. credit이 null이면 성적표나 추가 공지로 확인한다.",
+    "limits": "학점이 여럿이거나 같은 학기에도 3·4학점이 섞인 경우 해당 수강분의 실제 취득학점을 쓴다. 특강 부제와 재수강은 이 색인으로 구별할 수 없다. 새 코드 미관측 시 임의로 옛 코드와 합치지 않는다."
+  },
+  "aliases": {
+    "AE208": "AE.20008",
+    "AE210": "AE.21000",
+    "AE220": "AE.22000",
+    "AE300": "AE.30000",
+    "AE307": "AE.30007",
+    "AE321": "AE.32001",
+    "AE330": "AE.33000",
+    "AE331": "AE.33001",
+    "AE400": "AE.40000",
+    "AE401": "AE.40001",
+    "AE405": "AE.40005",
+    "AE409": "AE.40009",
+    "AE410": "AE.41000",
+    "AE420": "AE.42000",
+    "AE435": "AE.43005",
+    "AE450": "AE.45000",
+    "AE455": "AE.45005",
+    "AE480": "AE.48000",
+    "AE492": "AE.49902",
+    "AE493": "AE.49903",
+    "ID202": "ID.20002",
+    "ID211": "ID.20011",
+    "ID212": "ID.20012",
+    "ID213": "ID.20013",
+    "ID301": "ID.30001",
+    "ID304": "ID.30004",
+    "ID402": "ID.40002",
+    "ID403": "ID.40003",
+    "ID409": "ID.40009",
+    "ID414": "ID.40014",
+    "ID490": "ID.91000",
+    "MAE210": "MAE.20010",
+    "MAE211": "MAE.20011",
+    "MAE220": "MAE.20020",
+    "MAE221": "MAE.20021",
+    "MAE230": "MAE.20030",
+    "MAE231": "MAE.20031",
+    "MAE250": "MAE.20050",
+    "MAE251": "MAE.20051",
+    "MAE308": "MAE.30008",
+    "MAE309": "MAE.30009",
+    "MAE405": "MAE.40005",
+    "MS212": "MS.20012",
+    "MS311": "MS.30011",
+    "MS321": "MS.30021",
+    "MS322": "MS.30022",
+    "MSB200": "MSB.20000",
+    "MSB204": "MSB.20004",
+    "MSB351": "MSB.30051",
+    "NQE201": "NQE.20001",
+    "NQE202": "NQE.20002",
+    "NQE203": "NQE.20003",
+    "NQE204": "NQE.20004",
+    "NQE301": "NQE.30001",
+    "NQE303": "NQE.30003",
+    "NQE401": "NQE.40001",
+    "NQE402": "NQE.40002",
+    "PH221": "PH.20021",
+    "PH231": "PH.20031",
+    "PH251": "PH.20051",
+    "PH301": "PH.30001",
+    "PH302": "PH.30002",
+    "PH311": "PH.30011",
+    "PH351": "PH.30051",
+    "PH490": "PH.91000",
+    "PH496": "PH.93002"
+  },
+  "observed": {
+    "AE.20008": [{"old": "AE208", "title": "항공우주공학 실험Ⅰ", "credit": 3, "first": "2017_3", "last": "2025_3"}],
+    "AE.21000": [{"old": "AE210", "title": "항공우주 열역학", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.22000": [{"old": "AE220", "title": "공기역학Ⅰ", "credit": 3, "first": "2016_3", "last": "2025_3"}],
+    "AE.23000": [{"old": "AE230", "title": "항공우주 재료역학", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.30000": [{"old": "AE300", "title": "비행역학 프로젝트", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.30007": [{"old": "AE307", "title": "항공우주공학 실험Ⅱ", "credit": 3, "first": "2018_3", "last": "2025_3"}],
+    "AE.32001": [{"old": "AE321", "title": "압축성 공기역학", "credit": 3, "first": "2016_3", "last": "2025_3"}],
+    "AE.33000": [{"old": "AE330", "title": "항공우주 구조역학Ⅰ", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.33001": [{"old": "AE331", "title": "항공우주 구조역학Ⅱ", "credit": 3, "first": "2016_3", "last": "2022_3"}],
+    "AE.40000": [{"old": "AE400", "title": "항공우주 시스템 설계Ⅰ", "credit": 3, "first": "2016_1", "last": "2025_1"}],
+    "AE.40001": [
+      {"old": "AE401", "title": "우주시스템 설계", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "AE401", "title": "항공우주 시스템 설계Ⅱ", "credit": 3, "first": "2016_3", "last": "2025_3"}
+    ],
+    "AE.40005": [{"old": "AE405", "title": "인공위성 시스템", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.40009": [{"old": "AE409", "title": "항공우주응용수학", "credit": 3, "first": "2021_1", "last": "2022_1"}],
+    "AE.41000": [{"old": "AE410", "title": "연소공학", "credit": 3, "first": "2017_1", "last": "2026_1"}],
+    "AE.42000": [{"old": "AE420", "title": "점성공기역학", "credit": 3, "first": "2016_3", "last": "2025_3"}],
+    "AE.43005": [{"old": "AE435", "title": "진동공학 및 기초공탄성", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.45000": [{"old": "AE450", "title": "비행동역학 및 제어", "credit": 3, "first": "2016_3", "last": "2025_3"}],
+    "AE.45005": [{"old": "AE455", "title": "위성항법 시스템", "credit": 3, "first": "2016_1", "last": "2025_1"}],
+    "AE.48000": [{"old": "AE480", "title": "항공우주 응용전자공학", "credit": 3, "first": "2016_1", "last": "2025_3"}],
+    "AE.49902": [{"old": "AE492", "title": "항공우주공학 특강", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "AE.49903": [{"old": "AE493", "title": "항공우주공학 특강Ⅱ", "credit": 2, "first": "2017_1", "last": "2024_1"}],
+    "AE.91000": [{"old": "AE490", "title": "졸업연구", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "BCS.20000": [{"old": "BCS200", "title": "동물 신경해부학 및 신경생리학 실험", "credit": 3, "first": "2023_3", "last": "2025_3"}],
+    "BCS.30020": [{"old": "BCS320", "title": "인간 신경해부학 및 신경생리학 실험", "credit": 3, "first": "2024_3", "last": "2025_3"}],
+    "BCS.40010": [{"old": "BCS410", "title": "생체 데이터분석 및 모델링 실험", "credit": 3, "first": "2025_1", "last": "2026_1"}],
+    "BCS.91000": [{"old": "BCS490", "title": "졸업연구", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "BCS.91100": [{"old": "BCS495", "title": "개별연구", "credit": 1, "first": "2023_1", "last": "2026_2"}],
+    "BCS.93000": [{"old": "BCS496", "title": "세미나(학사): 학과 콜로퀴움", "credit": 1, "first": "2023_1", "last": "2026_1"}],
+    "BS.10022": [{"old": "BS122", "title": "생명의 다양성", "credit": 3, "first": "2020_1", "last": "2025_3"}],
+    "BS.20000": [{"old": "BS200", "title": "생화학실험", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "BS.20002": [{"old": "BS202", "title": "세포생물학", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "BS.20005": [
+      {"old": "BS205", "title": "생화학", "credit": 3, "first": "2024_3", "last": "2025_3"},
+      {"old": "BS205", "title": "생화학 I", "credit": 3, "first": "2012_1", "last": "2023_1"}
+    ],
+    "BS.20008": [
+      {"old": "BS208", "title": "대사의 이해를 통한 신약개발", "credit": 3, "first": "2024_3", "last": "2025_3"},
+      {"old": "BS208", "title": "생화학Ⅱ", "credit": 3, "first": "2012_3", "last": "2023_3"}
+    ],
+    "BS.20009": [{"old": "BS209", "title": "분자생물학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "BS.20023": [{"old": "BS223", "title": "생명공학개론", "credit": 3, "first": "2012_1", "last": "2025_3"}],
+    "BS.30019": [{"old": "BS319", "title": "세포생물학실험", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "BS.40014": [{"old": "BS414", "title": "생태학", "credit": 3, "first": "2022_1", "last": "2026_1"}],
+    "BS.91000": [{"old": "BS490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "BTM.20000": [{"old": "BTM200", "title": "경영학개론", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "BTM.20001": [{"old": "BTM201", "title": "통계분석론", "credit": 3, "first": "2025_1", "last": "2025_1"}],
+    "BTM.20004": [{"old": "BTM204", "title": "기술경영개론", "credit": 3, "first": "2023_3", "last": "2026_1"}],
+    "BTM.30051": [{"old": "BTM351", "title": "기술창업론", "credit": 3, "first": "2023_3", "last": "2025_3"}],
+    "BTM.91000": [{"old": "BTM490", "title": "졸업연구", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "BTM.91100": [{"old": "BTM495", "title": "개별연구", "credit": 1, "first": "2023_1", "last": "2026_1"}],
+    "BTM.93000": [{"old": "BTM496", "title": "S&T Biz 콜로키움", "credit": 1, "first": "2023_1", "last": "2026_1"}],
+    "BTM.93001": [{"old": "BTM491", "title": "CEO 세미나", "credit": 1, "first": "2023_3", "last": "2025_3"}],
+    "BTM.94300": [{"old": "BTM493", "title": "프랙티컴 프로젝트", "credit": 3, "first": "2023_1", "last": "2025_1"}],
+    "BiS.20000": [
+      {"old": "BiS200", "title": "바이오 공학개론", "credit": 3, "first": "2023_1", "last": "2026_1"},
+      {"old": "BiS200", "title": "Bioengineering Fundamentals", "credit": 3, "first": "2012_1", "last": "2022_1"}
+    ],
+    "BiS.22002": [
+      {"old": "BiS222", "title": "분자세포 생물학", "credit": 3, "first": "2022_3", "last": "2025_3"},
+      {"old": "BiS222", "title": "Molecular and Cellular Biology", "credit": 3, "first": "2012_3", "last": "2021_3"}
+    ],
+    "BiS.30001": [
+      {"old": "BiS301", "title": "바이오 공학실험 I", "credit": 4, "first": "2023_1", "last": "2026_1"},
+      {"old": "BiS301", "title": "Bioengineering Laboratory I", "credit": 4, "first": "2012_1", "last": "2022_1"}
+    ],
+    "BiS.33005": [
+      {"old": "BiS335", "title": "바이오통계 및 기계학습", "credit": 3, "first": "2022_3", "last": "2025_3"},
+      {
+        "old": "BiS335",
+        "title": "Biomedical Statistics & Statistical Learning",
+        "credit": 3,
+        "first": "2015_3",
+        "last": "2020_3"
+      }
+    ],
+    "BiS.35000": [
+      {"old": "BiS350", "title": "바이오 공학실험 II", "credit": 4, "first": "2022_3", "last": "2025_3"},
+      {"old": "BiS350", "title": "Bioengineering Laboratory II", "credit": 4, "first": "2012_3", "last": "2021_3"}
+    ],
+    "BiS.42009": [
+      {"old": "BiS429", "title": "뇌기반 기계지능", "credit": 3, "first": "2023_1", "last": "2023_1"},
+      {
+        "old": "BiS429",
+        "title": "Brain-Inspired Machine Intelligence",
+        "credit": 3,
+        "first": "2021_1",
+        "last": "2022_1"
+      }
+    ],
+    "BiS.43008": [
+      {"old": "BiS438", "title": "바이오정보학", "credit": 3, "first": "2022_3", "last": "2025_3"},
+      {"old": "BiS438", "title": "Bioinformatics", "credit": 3, "first": "2012_3", "last": "2021_3"}
+    ],
+    "BiS.91000": [
+      {"old": "BiS490", "title": "졸업연구", "credit": 3, "first": "2022_3", "last": "2026_1"},
+      {"old": "BiS490", "title": "Graduation Research", "credit": 3, "first": "2012_1", "last": "2022_1"}
+    ],
+    "BiS.93000": [
+      {"old": "BiS496", "title": "세미나", "credit": 1, "first": "2022_3", "last": "2026_1"},
+      {"old": "BiS496", "title": "Seminar", "credit": 1, "first": "2012_1", "last": "2022_1"}
+    ],
+    "CBE.20001": [{"old": "CBE201", "title": "분자공학실험", "credit": 3, "first": "2012_3", "last": "2026_3"}],
+    "CBE.20002": [
+      {"old": "CBE202", "title": "생명화학공학 양론", "credit": 3, "first": "2025_1", "last": "2026_1"},
+      {"old": "CBE202", "title": "생명화학공학개론", "credit": 3, "first": "2012_1", "last": "2024_1"}
+    ],
+    "CBE.20003": [{"old": "CBE203", "title": "공업유기화학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CBE.20005": [
+      {"old": "CBE205", "title": "생화공해석", "credit": 3, "first": "2013_1", "last": "2026_1"},
+      {"old": "CBE205", "title": "화공해석", "credit": 3, "first": "2012_1", "last": "2012_1"}
+    ],
+    "CBE.20021": [{"old": "CBE221", "title": "분자열역학과 에너지 시스템", "credit": 3, "first": "2012_3", "last": "2024_3"}],
+    "CBE.30001": [{"old": "CBE301", "title": "생명화학공학실험", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CBE.30011": [
+      {"old": "CBE311", "title": "반응공학", "credit": 3, "first": "2025_1", "last": "2026_1"},
+      {"old": "CBE311", "title": "분자반응공학", "credit": 3, "first": "2012_1", "last": "2024_1"}
+    ],
+    "CBE.30022": [{"old": "CBE322", "title": "생화공열역학", "credit": 3, "first": "2025_3", "last": "2026_3"}],
+    "CBE.40042": [
+      {"old": "CBE442", "title": "생명화학공학 디자인 프로젝트", "credit": 3, "first": "2015_3", "last": "2025_3"},
+      {"old": "CBE442", "title": "최적설계와 경제", "credit": 3, "first": "2012_3", "last": "2014_3"}
+    ],
+    "CBE.91000": [{"old": "CBE490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CBE.93000": [{"old": "CBE496", "title": "세미나", "credit": 1, "first": "2012_1", "last": "2026_3"}],
+    "CE.20001": [
+      {"old": "CE201", "title": "재료 및 구조역학", "credit": 3, "first": "2022_1", "last": "2026_1"},
+      {"old": "CE201", "title": "재료역학", "credit": 3, "first": "2012_1", "last": "2021_1"},
+      {"old": "CE201", "title": "재료역학 I", "credit": 3, "first": "2015_1", "last": "2015_1"}
+    ],
+    "CE.20012": [{"old": "CE212", "title": "환경과 지속가능성 개론", "credit": 3, "first": "2022_1", "last": "2026_1"}],
+    "CE.20030": [
+      {"old": "CE230", "title": "지반공학개론", "credit": 3, "first": "2022_1", "last": "2026_1"},
+      {"old": "CE230", "title": "토질역학 및 실험 Ⅰ", "credit": 3, "first": "2012_1", "last": "2021_1"}
+    ],
+    "CE.20050": [{"old": "CE250", "title": "스마트시티와 디지털 인프라스트럭쳐 개론", "credit": 3, "first": "2022_3", "last": "2026_1"}],
+    "CE.20052": [{"old": "CE252", "title": "건설환경공학 데이터사이언스 개론", "credit": 3, "first": "2022_1", "last": "2025_3"}],
+    "CE.20053": [{"old": "CE253", "title": "사회기반시설물을 위한 센싱기술 개론", "credit": 3, "first": "2022_3", "last": "2025_3"}],
+    "CE.30050": [
+      {"old": "CE350", "title": "모빌리티시스템공학개론", "credit": 3, "first": "2022_1", "last": "2026_1"},
+      {"old": "CE350", "title": "교통시스템 공학개론", "credit": 3, "first": "2012_1", "last": "2021_1"}
+    ],
+    "CE.30071": [
+      {"old": "CE371", "title": "지속가능환경을 위한 화학", "credit": 3, "first": "2023_1", "last": "2024_3"},
+      {"old": "CE371", "title": "환경과학 및 공학", "credit": 3, "first": "2012_1", "last": "2021_1"}
+    ],
+    "CE.91000": [{"old": "CE490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CH.10003": [{"old": "CH103", "title": "일반화학Ⅱ", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "CH.20011": [{"old": "CH211", "title": "물리화학 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CH.20012": [{"old": "CH213", "title": "물리화학Ⅱ", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "CH.20021": [{"old": "CH221", "title": "유기화학 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CH.20022": [{"old": "CH223", "title": "유기화학Ⅱ", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "CH.20031": [{"old": "CH241", "title": "무기화학 I", "credit": 3, "first": "2012_3", "last": "2017_3"}],
+    "CH.20051": [{"old": "CH263", "title": "분석화학개론", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "CH.20071": [
+      {"old": "CH252", "title": "화학전공실험 I", "credit": 2, "first": "2013_3", "last": "2025_3"},
+      {"old": "CH252", "title": "화학실험 I", "credit": 2, "first": "2012_3", "last": "2012_3"}
+    ],
+    "CH.30021": [{"old": "CH325", "title": "생유기화학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CH.30031": [{"old": "CH344", "title": "무기화학Ⅰ", "credit": 3, "first": "2018_1", "last": "2026_1"}],
+    "CH.30032": [{"old": "CH345", "title": "무기화학Ⅱ", "credit": 3, "first": "2018_3", "last": "2025_3"}],
+    "CH.30041": [{"old": "CH381", "title": "생화학Ⅰ", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "CH.30071": [{"old": "CH352", "title": "화학전공실험 II", "credit": 2, "first": "2013_1", "last": "2026_1"}],
+    "CH.30072": [
+      {"old": "CH353", "title": "화학전공실험 III", "credit": 2, "first": "2013_3", "last": "2025_3"},
+      {"old": "CH353", "title": "화학실험 III", "credit": 2, "first": "2012_3", "last": "2012_3"}
+    ],
+    "CH.91000": [{"old": "CH490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CH.91101": [{"old": "CH491", "title": "LRP", "credit": 1, "first": "2012_3", "last": "2025_3"}],
+    "CH.93000": [{"old": "CH492", "title": "학부 콜로퀴움", "credit": 1, "first": "2012_3", "last": "2026_1"}],
+    "CS.10009": [{"old": "CS109", "title": "프로그래밍 실습", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.20004": [{"old": "CS204", "title": "이산구조", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.20006": [{"old": "CS206", "title": "데이타구조", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.20300": [{"old": "CS230", "title": "시스템프로그래밍", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30000": [{"old": "CS300", "title": "알고리즘 개론", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30101": [{"old": "CS311", "title": "전산기조직", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30200": [{"old": "CS320", "title": "프로그래밍언어", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30300": [{"old": "CS330", "title": "운영체제 및 실험", "credit": 4, "first": "2012_3", "last": "2026_3"}],
+    "CS.30500": [{"old": "CS350", "title": "소프트웨어 공학 개론", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30600": [{"old": "CS360", "title": "데이타베이스 개론", "credit": 3, "first": "2012_1", "last": "2026_3"}],
+    "CS.30701": [{"old": "CS371", "title": "딥러닝 개론", "credit": 3, "first": "2023_3", "last": "2026_3"}],
+    "CS.30704": [{"old": "CS374", "title": "인간-컴퓨터 상호작용 개론", "credit": 3, "first": "2017_1", "last": "2026_3"}],
+    "CS.30706": [{"old": "CS376", "title": "기계학습", "credit": 3, "first": "2018_3", "last": "2026_3"}],
+    "CS.30707": [{"old": "CS377", "title": "강화학습 개론", "credit": 3, "first": "2025_1", "last": "2026_3"}],
+    "CS.40008": [{"old": "CS408", "title": "전산학 프로젝트", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "CS.40009": [{"old": "CS409", "title": "산학협업 소프트웨어 프로젝트", "credit": 3, "first": "2016_1", "last": "2022_3"}],
+    "CS.40203": [{"old": "CS423", "title": "확률적 프로그래밍", "credit": 3, "first": "2019_1", "last": "2020_1"}],
+    "CS.40402": [{"old": "CS442", "title": "모바일 컴퓨팅과 응용", "credit": 3, "first": "2012_1", "last": "2024_1"}],
+    "CS.40503": [
+      {"old": "CS453", "title": "소프트웨어 테스팅 자동화 기법", "credit": 3, "first": "2013_3", "last": "2026_1"},
+      {"old": "CS453", "title": "소프트웨어 정형검증기법", "credit": 3, "first": "2012_3", "last": "2012_3"}
+    ],
+    "CS.40504": [{"old": "CS454", "title": "인공 지능 기반 소프트웨어 공학", "credit": 3, "first": "2017_3", "last": "2026_3"}],
+    "CS.40507": [
+      {"old": "CS457", "title": "스마트 환경을 위한 요구공학", "credit": 3, "first": "2018_1", "last": "2026_1"},
+      {"old": "CS457", "title": "웹기반 소프트웨어 개발", "credit": 3, "first": "2012_1", "last": "2017_1"}
+    ],
+    "CS.40509": [
+      {"old": "CS459", "title": "서비스 컴퓨팅 개론", "credit": 3, "first": "2016_3", "last": "2023_3"},
+      {"old": "CS459", "title": "웹 기술과 경영 전략", "credit": 3, "first": "2014_3", "last": "2015_3"},
+      {"old": "CS459", "title": "SOA를 이용한 비즈니스 어플리케이션 개발과 전략", "credit": 3, "first": "2012_3", "last": "2012_3"}
+    ],
+    "CS.40700": [{"old": "CS470", "title": "인공지능개론", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "CS.40701": [{"old": "CS471", "title": "그래프 기계학습 및 마이닝", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "CS.40703": [{"old": "CS473", "title": "소셜 컴퓨팅 개론", "credit": 3, "first": "2018_3", "last": "2026_3"}],
+    "CS.40704": [{"old": "CS474", "title": "텍스트마이닝", "credit": 3, "first": "2013_3", "last": "2021_3"}],
+    "CS.40705": [{"old": "CS475", "title": "자연언어처리를 위한 기계학습", "credit": 3, "first": "2021_1", "last": "2026_3"}],
+    "CS.40709": [{"old": "CS479", "title": "3차원 데이터를 위한 기계 학습", "credit": 3, "first": "2023_3", "last": "2026_1"}],
+    "CS.40802": [{"old": "CS482", "title": "대화형 컴퓨터그래픽스", "credit": 3, "first": "2014_3", "last": "2024_3"}],
+    "CS.40804": [
+      {"old": "CS484", "title": "컴퓨터 비전 개론", "credit": 3, "first": "2018_3", "last": "2025_3"},
+      {"old": "CS484", "title": "영상처리 입문", "credit": 3, "first": "2012_3", "last": "2012_3"}
+    ],
+    "CS.40805": [{"old": "CS485", "title": "컴퓨터비전을 위한 기계학습", "credit": 3, "first": "2023_3", "last": "2025_3"}],
+    "CS.40806": [{"old": "CS486", "title": "웨어러블 사용자 인터페이스", "credit": 3, "first": "2024_1", "last": "2026_1"}],
+    "CS.50605": [{"old": "CS565", "title": "사물인터넷 데이터 사이언스", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "CS.50705": [{"old": "CS575", "title": "인공지능 윤리", "credit": 3, "first": "2022_1", "last": "2026_1"}],
+    "CS.50804": [{"old": "CS584", "title": "인간과 컴퓨터 상호작용", "credit": 3, "first": "2017_3", "last": "2026_1"}],
+    "CS.91000": [{"old": "CS490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "DHS.40039": [{"old": "DHS439", "title": "고급논리", "credit": 3, "first": "2024_3", "last": "2025_3"}],
+    "EE.20001": [{"old": "EE201", "title": "회로이론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.20002": [{"old": "EE202", "title": "신호 및 시스템", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.20004": [
+      {"old": "EE204", "title": "전기자기학 I", "credit": 3, "first": "2019_3", "last": "2026_1"},
+      {"old": "EE204", "title": "전기자기학", "credit": 3, "first": "2012_1", "last": "2019_1"}
+    ],
+    "EE.20009": [
+      {"old": "EE209", "title": "프로그래밍 및 컴퓨터시스템 개론", "credit": 3, "first": "2025_3", "last": "2026_1"},
+      {"old": "EE209", "title": "전자공학을 위한 프로그래밍 구조", "credit": 3, "first": "2012_1", "last": "2025_1"}
+    ],
+    "EE.20010": [{"old": "EE210", "title": "확률과 기초 확률과정", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.20011": [{"old": "EE211", "title": "물리전자개론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.30005": [{"old": "EE305", "title": "전자설계 및 실험", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "EE.30012": [{"old": "EE312", "title": "컴퓨터구조개론", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "EE.30021": [{"old": "EE321", "title": "통신공학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.30081": [{"old": "EE381", "title": "제어시스템공학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.40005": [{"old": "EE405", "title": "전자디자인 랩", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "EE.91000": [{"old": "EE490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "ID.20002": [{"old": "ID202", "title": "발상과 표현", "credit": 3, "first": "2012_2", "last": "2025_3"}],
+    "ID.20011": [
+      {"old": "ID211", "title": "그래픽 디자인", "credit": 3, "first": "2017_1", "last": "2025_3"},
+      {"old": "ID211", "title": "평면디자인", "credit": 3, "first": "2012_1", "last": "2016_1"}
+    ],
+    "ID.20012": [
+      {"old": "ID212", "title": "디자인 스튜디오 I :  심미성 탐색 및 조형", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "ID212", "title": "기초 디자인", "credit": 3, "first": "2017_1", "last": "2025_1"},
+      {"old": "ID212", "title": "입체디자인", "credit": 3, "first": "2012_1", "last": "2016_1"}
+    ],
+    "ID.20013": [
+      {"old": "ID213", "title": "제품 디자인", "credit": 3, "first": "2017_3", "last": "2025_3"},
+      {"old": "ID213", "title": "제품디자인 기초", "credit": 3, "first": "2012_3", "last": "2016_3"}
+    ],
+    "ID.20019": [{"old": "ID219", "title": "컴퓨터 응용 디자인", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ID.30001": [
+      {"old": "ID301", "title": "인터랙티브 제품 디자인", "credit": 3, "first": "2017_1", "last": "2026_1"},
+      {"old": "ID301", "title": "제품디자인요소", "credit": 3, "first": "2012_1", "last": "2016_1"}
+    ],
+    "ID.30004": [
+      {"old": "ID304", "title": "사용자 경험 디자인", "credit": 3, "first": "2017_3", "last": "2025_3"},
+      {"old": "ID304", "title": "제품디자인 프로그램", "credit": 3, "first": "2012_3", "last": "2016_3"}
+    ],
+    "ID.40002": [
+      {"old": "ID402", "title": "디자인 창업", "credit": 3, "first": "2017_3", "last": "2025_3"},
+      {"old": "ID402", "title": "디자인실무론", "credit": 3, "first": "2012_3", "last": "2016_3"}
+    ],
+    "ID.40003": [
+      {"old": "ID403", "title": "인터랙티브 시스템 디자인", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "ID403", "title": "시스템 디자인", "credit": 3, "first": "2017_1", "last": "2025_1"},
+      {"old": "ID403", "title": "제품디자인시스템", "credit": 3, "first": "2012_1", "last": "2016_1"}
+    ],
+    "ID.40009": [
+      {"old": "ID409", "title": "졸업연구 디자인 스튜디오 I", "credit": 3, "first": "2017_1", "last": "2026_1"},
+      {"old": "ID409", "title": "통합디자인 I", "credit": 3, "first": "2012_1", "last": "2016_1"}
+    ],
+    "ID.40014": [
+      {"old": "ID414", "title": "졸업연구 디자인 스튜디오 II", "credit": 3, "first": "2017_3", "last": "2025_3"},
+      {"old": "ID414", "title": "통합디자인 II", "credit": 3, "first": "2012_3", "last": "2016_3"}
+    ],
+    "ID.91000": [{"old": "ID490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "IE.20021": [{"old": "IE221", "title": "생산관리Ⅰ", "credit": 3, "first": "2019_3", "last": "2025_3"}],
+    "IE.20032": [{"old": "IE232", "title": "OR: 추계적 모델", "credit": 3, "first": "2019_3", "last": "2025_3"}],
+    "IE.20041": [{"old": "IE241", "title": "공학통계1", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "IE.20042": [{"old": "IE242", "title": "공학통계 Ⅱ", "credit": 3, "first": "2019_3", "last": "2025_3"}],
+    "IE.20051": [{"old": "IE251", "title": "제조 프로세스 혁신", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "IE.20060": [{"old": "IE260", "title": "데이터 구조 및 분석", "credit": 3, "first": "2018_1", "last": "2026_1"}],
+    "IE.20061": [
+      {"old": "IE261", "title": "산업 데이터사이언스 개론", "credit": 3, "first": "2022_3", "last": "2025_3"},
+      {"old": "IE261", "title": "산업공학정보기술", "credit": 3, "first": "2012_3", "last": "2021_3"}
+    ],
+    "IE.30031": [
+      {"old": "IE331", "title": "OR: 최적화", "credit": 3, "first": "2019_1", "last": "2026_1"},
+      {"old": "IE331", "title": "OR I-최적화", "credit": 3, "first": "2016_1", "last": "2018_1"},
+      {"old": "IE331", "title": "OR I", "credit": 3, "first": "2012_1", "last": "2015_1"}
+    ],
+    "IE.30041": [{"old": "IE341", "title": "공학통계Ⅱ", "credit": 3, "first": "2012_3", "last": "2018_3"}],
+    "IE.30042": [
+      {"old": "IE342", "title": "실험설계와 분석", "credit": 3, "first": "2024_3", "last": "2026_1"},
+      {"old": "IE342", "title": "회귀분석 및 실험계획법", "credit": 3, "first": "2012_1", "last": "2023_3"}
+    ],
+    "IE.30063": [{"old": "IE363", "title": "모델링 및 시뮬레이션 개론", "credit": 3, "first": "2013_1", "last": "2024_3"}],
+    "IE.91000": [{"old": "IE490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "IE.93000": [{"old": "IE496", "title": "학사세미나", "credit": 1, "first": "2012_1", "last": "2026_1"}],
+    "MAE.20010": [{"old": "MAE210", "title": "열역학", "credit": 3, "first": "2012_1", "last": "2015_1"}],
+    "MAE.20011": [{"old": "MAE211", "title": "열역학", "credit": 3, "first": "2012_1", "last": "2015_1"}],
+    "MAE.20020": [{"old": "MAE220", "title": "유체역학", "credit": 3, "first": "2012_3", "last": "2015_3"}],
+    "MAE.20021": [{"old": "MAE221", "title": "유체역학", "credit": 3, "first": "2012_3", "last": "2015_3"}],
+    "MAE.20030": [{"old": "MAE230", "title": "고체역학", "credit": 3, "first": "2012_1", "last": "2015_1"}],
+    "MAE.20031": [{"old": "MAE231", "title": "고체역학", "credit": 3, "first": "2012_1", "last": "2015_1"}],
+    "MAE.20050": [{"old": "MAE250", "title": "동역학", "credit": 3, "first": "2012_3", "last": "2015_3"}],
+    "MAE.20051": [{"old": "MAE251", "title": "동역학", "credit": 3, "first": "2012_3", "last": "2015_3"}],
+    "MAE.30008": [{"old": "MAE308", "title": "항공우주공학실험 I", "credit": 2, "first": "2012_1", "last": "2015_1"}],
+    "MAE.30009": [{"old": "MAE309", "title": "항공우주공학실험 Ⅱ", "credit": 2, "first": "2012_3", "last": "2015_3"}],
+    "MAE.40005": [{"old": "MAE405", "title": "항공우주시스템설계 1", "credit": 3, "first": "2012_1", "last": "2015_1"}],
+    "MAS.10009": [{"old": "MAS109", "title": "선형대수학개론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.10010": [{"old": "MAS110", "title": "데이터과학을 위한 선형대수학", "credit": 3, "first": "2022_1", "last": "2026_1"}],
+    "MAS.20001": [{"old": "MAS201", "title": "응용미분방정식", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.20002": [{"old": "MAS202", "title": "응용해석학", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MAS.20012": [{"old": "MAS212", "title": "선형대수학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.20041": [
+      {"old": "MAS241", "title": "해석학 I", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "MAS241", "title": "해석학 I", "credit": 4, "first": "2012_1", "last": "2026_1"}
+    ],
+    "MAS.20042": [
+      {"old": "MAS242", "title": "해석학Ⅱ", "credit": 3, "first": "2025_3", "last": "2025_3"},
+      {"old": "MAS242", "title": "해석학Ⅱ", "credit": 4, "first": "2012_3", "last": "2025_3"}
+    ],
+    "MAS.20050": [{"old": "MAS250", "title": "확률및통계", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.20075": [{"old": "MAS275", "title": "이산수학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.30011": [
+      {"old": "MAS311", "title": "현대대수학 I", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "MAS311", "title": "현대대수학 I", "credit": 4, "first": "2012_1", "last": "2026_1"}
+    ],
+    "MAS.30012": [{"old": "MAS312", "title": "현대대수학Ⅱ", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MAS.30021": [
+      {"old": "MAS321", "title": "미분기하학개론", "credit": 3, "first": "2025_3", "last": "2025_3"},
+      {"old": "MAS321", "title": "미분기하학개론", "credit": 4, "first": "2012_3", "last": "2025_3"}
+    ],
+    "MAS.30031": [
+      {"old": "MAS331", "title": "위상수학", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "MAS331", "title": "위상수학", "credit": 4, "first": "2012_1", "last": "2026_1"}
+    ],
+    "MAS.30041": [{"old": "MAS341", "title": "복소변수함수론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.30055": [{"old": "MAS355", "title": "수리통계학", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MAS.40030": [{"old": "MAS430", "title": "조합적 위상수학", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MAS.40040": [{"old": "MAS440", "title": "편미분방정식개론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.40091": [{"old": "MAS491", "title": "현대수학의 이해", "credit": 2, "first": "2014_3", "last": "2025_3"}],
+    "MAS.91000": [{"old": "MAS490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MAS.91100": [{"old": "MAS495", "title": "개별연구", "credit": 1, "first": "2012_1", "last": "2026_2"}],
+    "ME.20000": [{"old": "ME200", "title": "기계기초실습", "credit": 3, "first": "2016_1", "last": "2026_3"}],
+    "ME.20003": [{"old": "ME203", "title": "메카트로닉스 시스템설계", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.20005": [{"old": "ME205", "title": "기계공학실험", "credit": 3, "first": "2016_1", "last": "2018_1"}],
+    "ME.20007": [{"old": "ME207", "title": "응용전자공학", "credit": 3, "first": "2019_1", "last": "2026_1"}],
+    "ME.20011": [{"old": "ME211", "title": "열역학", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.20021": [{"old": "ME221", "title": "유체역학", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.20031": [{"old": "ME231", "title": "고체역학", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.20051": [{"old": "ME251", "title": "동역학", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.30001": [{"old": "ME301", "title": "수치해석", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.30003": [{"old": "ME303", "title": "기계공학실험", "credit": 3, "first": "2018_3", "last": "2023_1"}],
+    "ME.30011": [{"old": "ME311", "title": "열전달", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.30030": [{"old": "ME330", "title": "응력해석기초", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.30040": [{"old": "ME340", "title": "공학설계", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.30051": [{"old": "ME351", "title": "진동공학", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.30061": [{"old": "ME361", "title": "시스템 모델링 및 제어", "credit": 3, "first": "2019_3", "last": "2026_3"}],
+    "ME.30070": [{"old": "ME370", "title": "재료와가공의이해", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.40000": [{"old": "ME400", "title": "창의적시스템구현Ⅰ", "credit": 3, "first": "2016_1", "last": "2026_1"}],
+    "ME.40001": [{"old": "ME401", "title": "창의적시스템구현Ⅱ", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.40011": [{"old": "ME411", "title": "에너지 시스템 최적설계", "credit": 3, "first": "2018_3", "last": "2024_3"}],
+    "ME.40053": [{"old": "ME453", "title": "로봇공학개론", "credit": 3, "first": "2016_3", "last": "2026_3"}],
+    "ME.40060": [{"old": "ME460", "title": "자동제어", "credit": 3, "first": "2016_1", "last": "2024_1"}],
+    "ME.91000": [{"old": "ME490", "title": "졸업연구", "credit": 3, "first": "2022_1", "last": "2026_3"}],
+    "MS.20012": [{"old": "MS212", "title": "소재열역학의 이해", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MS.20013": [{"old": "MS213", "title": "결정구조 및 회절", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MS.20016": [
+      {"old": "MS216", "title": "소재의 전기 및 자기적 특성", "credit": 3, "first": "2015_1", "last": "2026_1"},
+      {"old": "MS216", "title": "소재의 전기자기적 특성", "credit": 3, "first": "2012_1", "last": "2014_1"}
+    ],
+    "MS.30010": [
+      {"old": "MS310", "title": "소재양자화학", "credit": 3, "first": "2015_3", "last": "2026_1"},
+      {"old": "MS310", "title": "양자화학개론", "credit": 3, "first": "2012_1", "last": "2014_1"}
+    ],
+    "MS.30011": [{"old": "MS311", "title": "상변화와 미세조직", "credit": 3, "first": "2012_1", "last": "2025_3"}],
+    "MS.30021": [{"old": "MS321", "title": "신소재실험 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MS.30022": [{"old": "MS322", "title": "신소재실험II", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "MS.30060": [
+      {"old": "MS360", "title": "소재의 기계적 물성 및 역학", "credit": 3, "first": "2025_1", "last": "2026_1"},
+      {"old": "MS360", "title": "소재역학", "credit": 3, "first": "2012_1", "last": "2024_1"}
+    ],
+    "MS.91000": [{"old": "MS490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "MSB.20000": [{"old": "MSB200", "title": "경영학개론", "credit": 3, "first": "2012_1", "last": "2022_3"}],
+    "MSB.20004": [{"old": "MSB204", "title": "기술경영개론", "credit": 3, "first": "2014_1", "last": "2022_3"}],
+    "MSB.30051": [{"old": "MSB351", "title": "기술창업론", "credit": 3, "first": "2015_3", "last": "2022_3"}],
+    "NQE.20001": [{"old": "NQE201", "title": "원자핵 및 양자학 개론", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "NQE.20002": [
+      {"old": "NQE202", "title": "핵공학 개론", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "NQE202", "title": "원자력공학 개론 I", "credit": 3, "first": "2012_1", "last": "2025_1"}
+    ],
+    "NQE.20003": [{"old": "NQE203", "title": "원자력 공학 개론II", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "NQE.20004": [{"old": "NQE204", "title": "방사선-물질 상호작용", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "NQE.20081": [{"old": "NQE281", "title": "에너지, 환경 및 물", "credit": 3, "first": "2013_1", "last": "2026_1"}],
+    "NQE.30001": [{"old": "NQE301", "title": "원자로 이론", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "NQE.30003": [{"old": "NQE303", "title": "방사선 계측 실험", "credit": 3, "first": "2012_3", "last": "2026_1"}],
+    "NQE.30005": [{"old": null, "title": "핵융합 기초", "credit": 3, "first": "2026_1", "last": "2026_1"}],
+    "NQE.30042": [{"old": "NQE342", "title": "핵연료주기", "credit": 3, "first": "2019_3", "last": "2020_3"}],
+    "NQE.30051": [
+      {"old": "NQE351", "title": "원자력 및 양자 재료공학 개론", "credit": 3, "first": "2014_3", "last": "2025_3"},
+      {"old": "NQE351", "title": "원자력재료공학 및 실험", "credit": 4, "first": "2013_3", "last": "2013_3"}
+    ],
+    "NQE.30073": [{"old": "NQE373", "title": "방사선 생물학 개론", "credit": 3, "first": "2012_3", "last": "2022_1"}],
+    "NQE.30084": [{"old": null, "title": "플라즈마 이론", "credit": 3, "first": "2026_1", "last": "2026_1"}],
+    "NQE.40001": [
+      {"old": "NQE401", "title": "원자력 시스템 및 실험", "credit": 4, "first": "2026_1", "last": "2026_1"},
+      {"old": "NQE401", "title": "원자력 계통공학 및 실험", "credit": 4, "first": "2012_1", "last": "2025_1"}
+    ],
+    "NQE.40002": [{"old": "NQE402", "title": "원자력 및 양자공학 설계프로젝트", "credit": 3, "first": "2012_1", "last": "2025_3"}],
+    "NQE.40081": [
+      {"old": "NQE481", "title": "핵융합 공학", "credit": 3, "first": "2026_1", "last": "2026_1"},
+      {"old": "NQE481", "title": "핵융합 공학 개론", "credit": 3, "first": "2013_1", "last": "2024_3"}
+    ],
+    "NQE.91000": [{"old": "NQE490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.10052": [{"old": "PH152", "title": "일반물리학실험Ⅱ", "credit": 1, "first": "2012_3", "last": "2026_1"}],
+    "PH.20012": [{"old": "PH212", "title": "수리물리학 II", "credit": 3, "first": "2012_1", "last": "2025_1"}],
+    "PH.20021": [{"old": "PH221", "title": "고전역학 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.20031": [{"old": "PH231", "title": "전자기학 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.20051": [{"old": "PH251", "title": "물리학실험 I", "credit": 2, "first": "2012_1", "last": "2026_1"}],
+    "PH.30001": [{"old": "PH301", "title": "양자역학 I", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.30002": [{"old": "PH302", "title": "양자역학Ⅱ", "credit": 3, "first": "2012_3", "last": "2025_3"}],
+    "PH.30011": [{"old": "PH311", "title": "열물리학", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.30051": [{"old": "PH351", "title": "물리학실험 III", "credit": 2, "first": "2012_1", "last": "2026_1"}],
+    "PH.91000": [{"old": "PH490", "title": "졸업연구", "credit": 3, "first": "2012_1", "last": "2026_1"}],
+    "PH.93002": [{"old": "PH496", "title": "세미나", "credit": 1, "first": "2012_1", "last": "2026_1"}],
+    "SS.20001": [{"old": "SS201", "title": "반도체 시스템 개론", "credit": 3, "first": "2022_3", "last": "2025_3"}],
+    "SS.30001": [{"old": "SS301", "title": "반도체 전기 기초 실험", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "SS.40011": [{"old": "SS411", "title": "집적회로 설계 실습", "credit": 3, "first": "2024_1", "last": "2024_1"}],
+    "SS.91000": [{"old": "SS490", "title": "졸업연구", "credit": 3, "first": "2024_1", "last": "2026_1"}],
+    "SS.93000": [{"old": "SS496", "title": "반도체 콜로키움", "credit": 1, "first": "2023_1", "last": "2026_1"}],
+    "SS.94000": [{"old": "SS498", "title": "삼성 인턴쉽", "credit": 2, "first": "2023_2", "last": "2026_2"}],
+    "TS.20011": [{"old": "TS211", "title": "지성과 문명 강독:인간", "credit": 3, "first": "2021_1", "last": "2026_1"}],
+    "TS.20012": [{"old": "TS212", "title": "지성과 문명 강독:사회", "credit": 3, "first": "2021_3", "last": "2026_3"}],
+    "TS.20021": [
+      {"old": "TS221", "title": "기술을 통한 사회적 혁신실험 (Ⅰ)", "credit": 4, "first": "2023_1", "last": "2026_1"},
+      {"old": "TS221", "title": "기술을 통한 사회적 혁신 실험 Ⅰ:디자인", "credit": 4, "first": "2021_1", "last": "2022_1"}
+    ],
+    "TS.20022": [
+      {"old": "TS222", "title": "기술을 통한 사회적 혁신 실험 (II)", "credit": 4, "first": "2022_3", "last": "2026_3"},
+      {"old": "TS222", "title": "기술을 통한 사회적 혁신 실험 Ⅱ:프로토타입", "credit": 4, "first": "2021_3", "last": "2021_3"}
+    ],
+    "TS.30023": [
+      {"old": "TS323", "title": "기술을 통한 사회적 혁신실험 (III)", "credit": 4, "first": "2023_1", "last": "2026_1"},
+      {"old": "TS323", "title": "기술을 통한 사회혁신 솔루션(Ⅲ): 디자인", "credit": 4, "first": "2022_1", "last": "2022_1"}
+    ],
+    "TS.30024": [{"old": "TS324", "title": "기술을 통한 사회적 혁신실험 (IV)", "credit": 4, "first": "2022_3", "last": "2026_3"}],
+    "TS.30025": [{"old": "TS325", "title": "지성과 문명 강독:우주", "credit": 3, "first": "2022_1", "last": "2026_1"}],
+    "TS.30026": [{"old": "TS326", "title": "지성과 문명 강독: 생명", "credit": 3, "first": "2022_3", "last": "2026_3"}],
+    "TS.40021": [{"old": "TS421", "title": "기술을 통한 사회적 혁신 실험(V)", "credit": 4, "first": "2023_1", "last": "2026_1"}],
+    "TS.40022": [{"old": "TS422", "title": "기술을 통한 사회적 혁신실험(VI)", "credit": 4, "first": "2023_3", "last": "2026_3"}],
+    "TS.40023": [{"old": "TS423", "title": "지성과 문명 강독: 기술", "credit": 3, "first": "2023_3", "last": "2026_3"}],
+    "TS.40024": [{"old": "TS424", "title": "지성과 문명 강독: 예술", "credit": 3, "first": "2023_1", "last": "2026_1"}],
+    "TS.91000": [{"old": "TS490", "title": "졸업연구", "credit": 3, "first": "2023_1", "last": "2026_3"}]
+  },
+  "notObserved": {
+    "AIC.20000": {"title": "AI 컴퓨팅 개론", "credit": 3, "source": "AIC courseList 1"},
+    "AIC.20100": {"title": "기계학습", "credit": 3, "source": "AIC courseList 1"},
+    "AIC.20101": {"title": "딥러닝 개론", "credit": 3, "source": "AIC courseList 1"},
+    "AIC.91000": {"title": "졸업연구", "credit": 3, "source": "AIC courseList 2"},
+    "AIS.20001": {"title": "AI시스템 개론", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20002": {"title": "신호 및 시스템", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20003": {"title": "회로이론", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20004": {"title": "전기자기학 I", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20005": {"title": "프로그래밍 및 컴퓨터 시스템개론", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20006": {"title": "확률과 기초 확률과정", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20007": {"title": "물리전자개론", "credit": 3, "source": "AIS courseList 1"},
+    "AIS.20014": {"title": "AI 기초 및 실습", "credit": null, "source": "AIS requirements 1, departmentGuide"},
+    "AIS.91000": {"title": "졸업연구", "credit": 3, "source": "AIS courseList 1"},
+    "BiS.40026": {"title": "뇌기반 기계지능", "credit": null, "source": "MAS requirements 5"},
+    "CE.40076": {"title": "인공지능과 스마트기술을 이용한 사회기반구조물 및 환경 설계", "credit": 3, "source": "CE courseList 3-4"},
+    "CS.30703": {"title": "인공지능개론", "credit": 3, "source": "CS courseList 2, 5"},
+    "CS.30705": {"title": "컴퓨터 비전 개론", "credit": 3, "source": "CS courseList 2, 5"},
+    "FX.20001": {"title": "AI 철학: 윤리와 법", "credit": 3, "source": "AIF courseList 1"},
+    "FX.20002": {"title": "AI와 미디어의 미래", "credit": 3, "source": "AIF courseList 1"},
+    "FX.20003": {"title": "기술과 자원시스템", "credit": 3, "source": "AIF courseList 1"},
+    "FX.20004": {"title": "행성지능 개론", "credit": 3, "source": "AIF courseList 1"},
+    "FX.91000": {"title": "졸업연구", "credit": 3, "source": "AIF courseList 1"},
+    "MA.20060": {"title": "이산수학", "credit": 3, "source": "CS requirements 7"},
+    "MSB404": {"title": "기술경영개론", "credit": null, "source": "MSB courseList 5"},
+    "SS.40021": {"title": "디지털 시스템 설계 실습", "credit": 3, "source": "SSE courseList 1"},
+    "SS.40031": {"title": "반도체 소자 및 공정 실습", "credit": 3, "source": "SSE courseList 1"}
+  }
+}

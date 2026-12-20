@@ -1,0 +1,555 @@
+{
+  "scope": "KAIST 학사과정. 2005~2026 국문 학사요람에 근거한 일반 경로의 기본값. 연도 양끝 포함. 학번별·전공별 예외와 승인 내역을 함께 대조한다.",
+  "catalogs": {
+    "2005–2006": {
+      "file": "[국문]2006_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740558262"
+    },
+    "2007–2008": {
+      "file": "[국문]2008_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740544598"
+    },
+    "2009–2010": {
+      "file": "[국문]2010_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740535498"
+    },
+    "2011–2012": {
+      "file": "[국문]2012_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740520444"
+    },
+    "2013–2014": {
+      "file": "[국문]2014_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740503987"
+    },
+    "2015–2016": {
+      "file": "[국문]2016_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740477331"
+    },
+    "2017–2018": {
+      "file": "[국문]2018_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740460866"
+    },
+    "2019": {
+      "file": "[국문]2019_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740444598"
+    },
+    "2020": {
+      "file": "[국문]2020_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740428153"
+    },
+    "2021": {
+      "file": "[국문]2021_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740410514"
+    },
+    "2022": {
+      "file": "[국문]2022_학사과정이수요건_교과목이수요건.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740390099"
+    },
+    "2023": {
+      "file": "[국문] 2025 학사과정 교과목 이수요건_.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740377047"
+    },
+    "2024": {
+      "file": "국문_ 2025 학사과정 교과목 이수요건_제2025-7회 업데이트.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740319295"
+    },
+    "2025": {
+      "file": "국문_ 2025 학사과정 교과목 이수요건_제2025-7회 업데이트.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740355662"
+    },
+    "2026": {
+      "file": "국문_ 2026 학사과정 교과목 이수요건_제2026-3회 업데이트.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391739416503"
+    }
+  },
+  "sources": {
+    "bulletin": "https://bulletin.kaist.ac.kr/",
+    "general": {
+      "file": "[국문]2026_학사과정이수요건_교양과목.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391739575400"
+    },
+    "basic": {
+      "file": "[국문]2026_학사과정이수요건_기초과목.pdf",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391739575557"
+    },
+    "pe": "https://ee.kaist.ac.kr/notices/학사과정-체육과목-이수요건-개선-안내-adjustment-of-physical-education-course-requirement/",
+    "peCases": "https://sts.kaist.ac.kr/sts/html/sub5/0501.html?file_id=366&mode=D&no=b072b7b3a50331c36676e9323d58cc4b",
+    "majorSelection": "https://www.kaist.ac.kr/kr/html/edu/03110304.html",
+    "rules": "https://rule.kaist.ac.kr/lmxsrv/law/lawFullContent.do?SEQ=42&SEQ_HISTORY=3917"
+  },
+  "evidence": "연도별 요람 1~3절, 2026 공통 1·5~10·20쪽, 교양 1~2쪽, 기초 1~3쪽, 학칙 제78·81조와 부칙. 세부 쪽수는 2026 공통 PDF 기준. 2023·2024 메뉴에 2025 파일명이 붙어 있으므로 메뉴 연도를 제정일로 해석하지 않는다.",
+  "cohorts": [
+    {
+      "fromYear": 2005,
+      "toYear": 2006,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 7,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": null
+    },
+    {
+      "fromYear": 2007,
+      "toYear": 2007,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 7,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": null
+    },
+    {
+      "fromYear": 2008,
+      "toYear": 2008,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 7,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 26,
+      "basicElectiveCredits": 6
+    },
+    {
+      "fromYear": 2009,
+      "toYear": 2010,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 6,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 26,
+      "basicElectiveCredits": 6
+    },
+    {
+      "fromYear": 2011,
+      "toYear": 2011,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 6,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 26,
+      "basicElectiveCredits": 6
+    },
+    {
+      "fromYear": 2012,
+      "toYear": 2013,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 6,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2014,
+      "toYear": 2015,
+      "totalCredits": 130,
+      "additionalMajorRequired": false,
+      "generalRequiredCredits": 7,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2016,
+      "toYear": 2017,
+      "totalCredits": 136,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 9,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2018,
+      "toYear": 2019,
+      "totalCredits": 136,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 8,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2020,
+      "toYear": 2020,
+      "totalCredits": 136,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 8,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2021,
+      "toYear": 2021,
+      "totalCredits": 136,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 8,
+      "hssCoreRequired": false,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2022,
+      "toYear": 2022,
+      "totalCredits": 136,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 8,
+      "hssCoreRequired": true,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2023,
+      "toYear": 2024,
+      "totalCredits": 138,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 4,
+      "hssCoreRequired": true,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalCredits": 138,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 4,
+      "hssCoreRequired": true,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalCredits": 138,
+      "additionalMajorRequired": true,
+      "generalRequiredCredits": 7,
+      "nominalAU": 4,
+      "hssCoreRequired": true,
+      "basicRequiredCredits": 23,
+      "basicElectiveCredits": 9
+    }
+  ],
+  "degree": {
+    "pages": [1, 9, 10, 20],
+    "minimumGPA": 2.0,
+    "gpaScale": 4.3,
+    "majorFloor": 40,
+    "additionalMajorOptions": ["심화전공", "부전공", "복수전공", "자유융합전공", "지정융합전공", "특별지정전공"],
+    "availability": "지정융합전공은 2026 공통 9절 미운영 표기. 학번·학과별 신청 가능 여부를 확인한다.",
+    "before2016": "심화·자유융합 신청 시 2016학년도 이후 요건을 적용한다. 옛 기준에 추가학점만 더하지 않는다.",
+    "additionalMajorFloor": {"심화전공": 12, "부전공": 18, "복수전공": 40, "자유융합전공": 12, "특별지정전공": 18, "지정융합전공": 24},
+    "individualDesign": "소속 외 서로 다른 2개 이상 학사조직의 전공과목을 이수한다.",
+    "minorOrDoubleCatalog": ["입학 시점", "신청 시점", "현재"],
+    "doubleMajor": {
+      "hssCredits": 12,
+      "basicElectiveCreditsByDepartment": [3, 6],
+      "researchDefault": 0,
+      "maxSharedMajorCreditsFrom2016": 6,
+      "conditions": "복수전공을 실제로 이수해야 한다. 명시된 중복·대체과목만 허용하며 소속과 상대 학과의 별도 조건을 대조한다. 한 과목으로 두 요건을 채워도 총 취득학점에는 한 번만 넣는다. 2015학번까지 구제도에서만 부·복수전공 9학점 한도. 2016년부터 부전공은 6학점 중복 대상에서 제외.",
+      "maxSharedMajorCreditsUnderOldRules": 9
+    },
+    "researchDefault": {"credits": 3, "graduationResearchCredits": 3},
+    "review": "학과별 전공·연구 하한과 지정과목, 부전공·복수전공 경과조치, 평점 예외는 majors.json과 policies.md 참조.",
+    "freeElective": "자유선택은 공통요람 10절과 학과별 지정을 확인한다. 총 졸업학점에서 다른 영역의 최소학점만 뺀 수치를 고정 자유선택 필수량으로 사용하지 않는다."
+  },
+  "activities": {
+    "pages": [1, 5, 6, 7, 8],
+    "unit": "AU",
+    "history": "nominalAU는 2026 요람의 학번별 표를 따르며 체육 전환 전의 명목값이다. 2005~08 당시 표는 8AU로 윤리 및 안전 II 도입 전이다. 2009 봄 이후 윤리 및 안전 II의 1AU 반영 이력을 확인한다.",
+    "physicalEducation": {
+      "throughYear": 2022,
+      "nominalAU": 4,
+      "cases": [
+        {"completedAtLeastAU": 4, "totalCreditIncrease": 0, "conversionCredits": 0},
+        {"completedAU": 2, "totalCreditIncrease": 2, "conversionCredits": 2},
+        {"completedAU": 0, "totalCreditIncrease": 2, "conversionCredits": 0}
+      ],
+      "interpretation": "체육 4AU를 대체하는 경로에서만 총 기준에 2를 더한다. 2AU는 졸업사정에서 자유선택 2학점으로 바꿀 수 있다. 성적표의 수강학점은 그대로 둔다. 1·3AU 등 공지 사례 밖은 개별 확인. 2023학번부터는 체육 AU 의무와 전환을 적용하지 않는다.",
+      "club": "과거 확정된 체육동아리 인정 내역은 기이수 AU에 포함. 폐지 이후 동아리 활동을 새 학점으로 추가하지 않는다."
+    },
+    "service": [{"throughYear": 2006, "au": 4}, {"fromYear": 2007, "toYear": 2010, "au": 2}],
+    "leadership": {
+      "fromYear": 2007,
+      "distinctCourses": 2,
+      "auEach": 1,
+      "groups": [["HSS.10072", "HSS.10073"], ["HSS.10074", "HSS.10175"]],
+      "oneFromEachGroupFromYear": 2025,
+      "limits": "과목당 한 프로그램만 인정. 재수강은 동일 부제. III는 재학 2학기 이내 수강."
+    },
+    "collegeLife": {
+      "fromYear": 2011,
+      "required": [{"semester": 1, "code": "HSS.10195", "au": 1}, {"semester": 2, "code": "HSS.10099", "au": 1}]
+    },
+    "ethics": {
+      "through2017": {"code": "HSS.10070", "au": 1},
+      "from2018": {"au": 0, "record": "졸업관리시스템 이수 여부"},
+      "minimumPerModule": 80,
+      "modules": ["실험실안전", "연구윤리", "인권·성평등"],
+      "additionalModules": [{"fromYear": 2018, "name": "사이버윤리"}, {"fromYear": 2022, "name": "연구기술보안"}],
+      "deadline": [
+        {"throughYear": 2017, "due": "학위수여 기준일 40일 전"},
+        {"fromYear": 2018, "toYear": 2019, "due": "재학 2학기 이내"},
+        {"fromYear": 2020, "toYear": 2020, "due": "첫 학기 중간고사 기간 시작 전"},
+        {"fromYear": 2021, "due": "첫 학기 개강 전"}
+      ]
+    }
+  },
+  "generalRequired": {
+    "pages": [1, 2, 3, 4, 5, 7, 8],
+    "english": [
+      {"throughYear": 2006, "subjects": {"영어 I": 2, "영어 II": 2}},
+      {
+        "fromYear": 2007,
+        "toYear": 2008,
+        "subjects": {"English Communication I": 1, "English Communication II": 1, "English Reading & Writing": 2}
+      },
+      {"fromYear": 2009, "toYear": 2013, "subjects": {"English Communication": 1, "Critical Thinking in English": 2}},
+      {
+        "fromYear": 2014,
+        "subjects": {"HSS.10022": 1, "HSS.10023": 1, "HSS.10024": 1, "HSS.10025": 1},
+        "timing": "정규 4학기 이내 이수. 이후 계절학기만 수강 가능."
+      }
+    ],
+    "oldEnglish": "2006년까지 영어 I·II, 2007~08년 Communication I·Reading & Writing, 2009~13년 Communication·Critical Thinking은 각각 Intermediate English Speaking & Listening과 Intermediate English Reading & Writing으로 대체. 2007~08년 Communication II는 HSS.10022로 대체. 실제 인정학점 확인.",
+    "englishCreditExemptions": {
+      "order": ["Speaking", "Listening", "Writing", "Reading"],
+      "codes": ["HSS.10022", "HSS.10023", "HSS.10024", "HSS.10025"],
+      "toeflFrom2014": [22, 22, 22, 22],
+      "ieltsFromFall2015": [7, 7, 6, 7],
+      "newToeflFrom2026": [4.5, 5, 5, 4.5],
+      "conditions": "영역별 면제 승인 시 각각 S 1학점. 입학 당시 공인시험 또는 신입생 평가, 2015학번부터 영어 2학기(계절 포함) 수강 후 다음 수강신청 2주 전까지 제출한 미수강분도 가능. 구학번은 당시 기준. 2026년 시험 변경의 병행표기 기간과 면제 신청 시점을 확인.",
+      "school": "2013학번부터 영어 원어민 및 영어강의 고교 수료자, 2011~12학번은 영어권 학교 고교 전 과정 수료자, 그 이전은 해당 외국인 학생에 대해 S 인정 여부를 확인한다."
+    },
+    "writing": {
+      "credits": 3,
+      "chooseOne": ["논리적 글쓰기", "비평적 글쓰기", "실용적 글쓰기", "창의적 글쓰기"],
+      "placement": {"A": "수강 면제 및 S 인정", "B": "논술 1과목", "C": "자유선택 글쓰기의 기초 1학점 후 논술 1과목. 구 기초논술 기이수 확인"},
+      "codes": ["HSS.10001", "HSS.10002", "HSS.10003", "HSS.10004"],
+      "preparationCode": "HSS.10008"
+    },
+    "international": {
+      "writingWaived": true,
+      "koreanCredits": 6,
+      "koreanCourses": [
+        {"through": "2018-fall", "both": ["HSS.10006", "HSS.10093"], "from": "2013-spring"},
+        {"term": "2019-spring", "both": null},
+        {"from": "2019-fall", "inOrder": ["HSS.10051", "HSS.10152"]}
+      ],
+      "topik": {"fromYear": 2013, "minimumLevel": 2, "formats": ["PBT", "IBT"]},
+      "camp": "2019 요람 2절은 2019 가을부터 한국어3 전 첫 겨울 캠프 또는 TOPIK 1급 이상을 요구. 2025 봄 입학부터 입학 전 온라인 또는 첫 겨울 캠프 수료가 필수.",
+      "review": [
+        "2019 봄은 표에 명시되지 않음. 2012년까지의 한국어는 당시 요람도 대조. 현재 한국어1·2 수강 불가로 미이수자의 대체 승인 확인.",
+        "한국어4는 7쪽 HSS.10152 및 구 HSS152와 8쪽 HSS.10052 표기가 상충. 후자를 자동 인정하지 않는다.",
+        "2012~2022 요람 2절의 문화체험 리더십 대체는 최신 표에 없어 인정 내역 확인. 한국어 6학점은 실제 교양필수·자유선택 구분대로 반영."
+      ]
+    },
+    "englishPlacement": {
+      "pages": [3, 4],
+      "order": ["Speaking", "Listening", "Writing", "Reading"],
+      "directEntryMinimum": {
+        "toeflIbtFrom2014": [19, 19, 19, 19],
+        "ieltsFromFall2015": [6, 6.5, 5.5, 6.5],
+        "newToeflFrom2026": [4, 4.5, 4.5, 4]
+      },
+      "intermediateAlternatives": ["HSS.10010", "HSS.10010", "HSS.10011", "HSS.10011"],
+      "notes": "교양필수 4과목에 바로 진입할 때의 영역별 최저선. 면제 기준은 별도다. 아래 단계는 배치 결과에 따라 캠프·Basic 및 Intermediate 이수 여부를 확인한다. 2014 이후 Intermediate는 자유선택 각 2학점이다."
+    }
+  },
+  "hss": {
+    "pages": [7, 9],
+    "credits": 21,
+    "fields": ["인문", "사회", "문학과 예술"],
+    "minimumFields": 2,
+    "coursesPerField": 1,
+    "creditsAcrossFields": 6,
+    "doubleMajor": {"credits": 12, "minimumFields": 0},
+    "coreFromSpring2022": {"courses": 1, "credits": 3, "alsoDoubleMajor": true},
+    "englishTaughtFor2007To2010": {"credits": 9, "doubleMajor": 6},
+    "coreByField2026": {
+      "인문": [
+        "HSS.10005",
+        "HSS.10042",
+        "HSS.20003",
+        "HSS.20010",
+        "HSS.20013",
+        "HSS.20018",
+        "HSS.20019",
+        "HSS.20021",
+        "HSS.20060",
+        "HSS.20083",
+        "HSS.20114",
+        "HSS.20126",
+        "HSS.20700",
+        "HSS.30048",
+        "HSS.30049",
+        "HSS.39942",
+        "HSS.40005",
+        "HSS.40039"
+      ],
+      "사회": [
+        "HSS.20029",
+        "HSS.20034",
+        "HSS.20038",
+        "HSS.20048",
+        "HSS.20050",
+        "HSS.20052",
+        "HSS.20055",
+        "HSS.20058",
+        "HSS.20084",
+        "HSS.20095",
+        "HSS.20130",
+        "HSS.30023",
+        "HSS.30039",
+        "HSS.30047",
+        "HSS.32201",
+        "HSS.39943",
+        "HSS.40041"
+      ],
+      "문학과 예술": [
+        "HSS.20017",
+        "HSS.20051",
+        "HSS.20059",
+        "HSS.20065",
+        "HSS.20066",
+        "HSS.20069",
+        "HSS.20074",
+        "HSS.20076",
+        "HSS.20079",
+        "HSS.30041",
+        "HSS.30071",
+        "HSS.30074",
+        "HSS.35300",
+        "HSS.35301",
+        "HSS.39944",
+        "HSS.40038"
+      ]
+    },
+    "extraSocialCoreFall2026": ["HSS.33800", "HSS.33801"],
+    "retroactiveCore": [
+      "HSS.10005",
+      "HSS.20114",
+      "HSS.20066",
+      "HSS.40005",
+      "HSS.20069",
+      "HSS.20003",
+      "HSS.20095",
+      "HSS.20074",
+      "HSS.30071",
+      "HSS.20126",
+      "HSS.20048",
+      "HSS.20050",
+      "HSS.30023",
+      "HSS.30039",
+      "HSS.20017"
+    ],
+    "review": "핵심 3학점은 합계에 포함한다. 2008년까지의 구 계열, 제2외국어 및 소급 분류는 hss.md 참조.",
+    "historical": "2008학번까지는 구 5계열과 현 3계열 중 한 체계에서 서로 다른 두 계열을 검사한다. 2005~08 당시 요람의 계열별 조건과 2026 교양과목 표의 경과조치를 구분한다."
+  },
+  "basic": {
+    "pages": [8, 9],
+    "onePerGroup": [
+      {"name": "물리학 I", "credits": 3, "anyOf": ["PH.10021", "PH.10041", "PH.10061"]},
+      {"name": "물리학 II", "credits": 3, "anyOf": ["PH.10022", "PH.10042", "PH.10062"]},
+      {"name": "물리학실험", "credits": 1, "anyOf": ["PH.10051"], "alsoFromYear": 2020, "additionalChoice": "PH.10052"},
+      {"name": "생물학", "credits": 3, "anyOf": ["BS.10010", "BS.10020"]},
+      {"name": "미적분학 I", "credits": 3, "anyOf": ["MAS.10001", "MAS.10003"]},
+      {"name": "미적분학 II", "credits": 3, "anyOf": ["MAS.10002", "MAS.10004"]},
+      {"name": "화학", "credits": 3, "anyOf": ["CH.10000", "CH.10001", "CH.10005"]},
+      {"name": "화학실험", "credits": 1, "anyOf": ["CH.10002", "CH.10006"]},
+      {
+        "name": "프로그래밍",
+        "credits": 3,
+        "anyOf": ["CS.10001", "CS.10002"],
+        "alsoFromYear": 2026,
+        "additionalChoice": "CS.10003"
+      }
+    ],
+    "additionalRequired": {
+      "fromYear": 2008,
+      "toYear": 2011,
+      "name": "설계와 커뮤니케이션",
+      "credits": 3,
+      "note": "2009년 분리 운영된 시스템설계입문과 설계를 위한 커뮤니케이션 이력 확인.",
+      "code": "ED.10000"
+    },
+    "combinedPhysicsFromSpring2019": [
+      {"code": "PH.10071", "credits": 4, "covers": ["PH.10041", "PH.10051"]},
+      {"code": "PH.10072", "credits": 4, "covers": ["PH.10042", "PH.10052"]}
+    ],
+    "combinedPhysicsNote": "각 구성 과목과 중복수강 금지. PH.10072의 실험 II를 공통 8쪽에서는 기초선택으로 표기한다. 2020학번 이후 기초필수 실험 인정은 이수구분을 확인하고 중복 산입하지 않는다.",
+    "electiveExclusion": {"codes": ["MAS.10009", "MAS.10010"], "maximumCourses": 1, "exception": "2023 봄 이전에 둘 다 수강했으면 각각 기초선택 인정."},
+    "talentAdmission": {"fromYear": 2015, "totalMinimum": 32, "requiredMinimum": 12, "remainder": "기초선택. 복수전공 등 다른 예외와 동시 적용은 확인 필요."},
+    "industrialDesign": {
+      "throughYear": 2011,
+      "omit": ["물리학 II", "미적분학 II"],
+      "requiredCreditsThrough2007": 17,
+      "requiredCredits2008To2011": 20
+    },
+    "review": "2005~07은 당시 요람 3절 기초선택 9와 2026 요람의 2011 이전 6이 상충한다. 해당 학과 및 경과조치 확인. 2008~11 복수전공은 기초과목 표 3학점 기준으로 학과별 확인."
+  },
+  "englishGraduation": {
+    "pages": [10, 11],
+    "testCount": 1,
+    "minimum": {
+      "newToefl": 4.5,
+      "toeflIbt": 83,
+      "toeflPbt": 560,
+      "toeflCbt": 220,
+      "toeic": 720,
+      "teps": 599,
+      "newTeps": 326,
+      "ielts": 6.5
+    },
+    "hearingImpairedWithoutListening": {
+      "newToefl": 2.5,
+      "toeflIbt": 62,
+      "toeflPbt": 372,
+      "toeflCbt": 146,
+      "toeic": 360,
+      "teps": 359,
+      "newTeps": 196,
+      "ielts": 4.8
+    },
+    "legacyTests": {
+      "toeicThrough": "2006-04",
+      "tepsThrough": "2007-02-28",
+      "thresholds": [
+        {
+          "throughYear": 2007,
+          "minimum": {"toeic": 760, "teps": 670},
+          "hearingImpairedWithoutListening": {"toeic": 380, "teps": 402}
+        },
+        {
+          "fromYear": 2008,
+          "minimum": {"toeic": 775, "teps": 690},
+          "hearingImpairedWithoutListening": {"toeic": 387, "teps": 414}
+        }
+      ]
+    },
+    "testDates": {
+      "toeicFrom": "2006-05",
+      "tepsFrom": "2007-03-01",
+      "tepsThrough": "2018-04-07",
+      "newTepsFrom": "2018-05-12",
+      "newToeflFrom": "2026-01-21",
+      "newScaleOnlyFrom": "2028-01-21"
+    },
+    "notes": "영어 과목 면제와 별도로 입학 전 또는 재학 중 취득한 점수 확인. 청각장애 3급 이상·중증은 듣기 제외 기준. TOEFL 병행표기 기간에는 두 척도 중 하나 충족. 구 TOEIC·TEPS는 10쪽 시행일·입학연도 표를 확인한다."
+  }
+}
