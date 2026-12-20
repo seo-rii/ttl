@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { fromLecture, matchCourses, type Offering } from '../src/lib/graduation/catalog.ts';
+import { defaultProfile, outstanding, programKey, simulate } from '../src/lib/graduation/simulator.ts';
+import { parsePlan } from '../src/lib/graduation/storage.ts';
+import { departments, type Course, type Profile } from '../src/lib/graduation/model.ts';
+import type { Catalog } from '../src/lib/core/types.ts';
+
+const taken = (code: string, credit = 3, semester = '2025_1', type = '전공선택'): Course =>
+	({ code, title: code, type, credit, semester, au: 0 });
+function run(courses: Course[], profile: Partial<Profile> = {}) {
+	const report = simulate({ ...defaultProfile, ...profile }, courses, ko => ko);
+	const counted = report.rows.flatMap(row => row.used);
+	assert.equal(counted.length, new Set(counted).size);
+	return { ...report, row: (id: string) => report.rows.find(row => row.id === id)! };
+}
+
+const archive: Catalog = JSON.parse(readFileSync(new URL('../static/ko/result_2025_1.json', import.meta.url), 'utf8'));
+const core = departments.CS.requiredCourses.allOf.map(code => fromLecture(archive.data.find(c => c.code === code)!, '2025_1')!);
+
+test('total and required credit deficits remain independent with real CS courses', () => {
+	const transcript = [...core.slice(0, -1), taken('FREE1', 61, '2023_1', '자유선택'), taken('FREE2', 61, '2024_1', '자유선택')];
+	const before = run(transcript);
+	assert.equal(before.remaining, 1);
+	assert.equal(before.row('required').earned, 15);
+	assert.deepEqual(before.row('required').needs[0].options, ['CS.30300']);
+	const after = run([...transcript, core.at(-1)!]);
+	assert.equal(after.total, 141);
+	assert.equal(after.remaining, 0);
+	assert.equal(outstanding(after.row('required')), false);
+	assert.ok(outstanding(after.row('elective')));
+});
+
+test('CS required courses go to the CS double major before optional MAS cross-credit', () => {
+	for (const courses of [core, [...core].reverse()]) {
+		const report = run(courses, { major: 'MAS', path: 'double', secondary: 'CS' });
+		assert.equal(report.total, 19);
+		assert.equal(report.row('program').earned, 19);
+		assert.equal(report.row('elective').earned, 0);
+		assert.equal(report.row('research').target, 0);
+		assert.equal(report.row('hss').target, 12);
+	}
+	assert.equal(run(core, { major: 'MAS' }).row('elective').earned, 6);
+});
+
+test('older students opting into advanced or flexible majors use the newer degree rules', () => {
+	const before = run([], { year: 2015 });
+	assert.equal(before.totalTarget, 132);
+	assert.equal(before.row('elective').target, 24);
+	for (const path of ['advanced', 'flexible'] as const) {
+		const after = run([], { year: 2015, path });
+		assert.equal(after.totalTarget, 138);
+		assert.equal(after.row('elective').target, 30);
+		assert.ok(after.review.some(message => message.includes('2016')));
+	}
+});
+
+test('repeated courses, combined physics and PE conversion affect totals only once', () => {
+	const pe = { ...taken('HSS.10040', 0, '2019_3', '교양필수(체육)'), au: 2 };
+	const report = run([pe, taken('PH.10071', 4), taken('PH.10041'), taken('PH.10051', 1),
+		taken('CS.40700'), taken('CS.30703', 3, '2026_3'), taken('CS.20004', 4, '2023_3'), core[0]], { year: 2022 });
+	assert.equal(report.total, 12);
+	assert.equal(report.convertedCredits, 2);
+	assert.equal(report.row('basic').earned, 4);
+	assert.equal(report.row('required').earned, 3);
+	assert.equal(report.row('elective').earned, 3);
+	assert.equal(run([pe], { year: 2023 }).total, 0);
+});
+
+test('different topics and research terms are repeatable within the credit limits', () => {
+	const topics = ['A', 'B', 'C', 'A', 'D', 'E'].map(subtitle => ({ ...taken('CS.49900'), subtitle }));
+	assert.equal(run(topics).total, 12);
+	assert.equal(run(topics, { path: 'double' }).total, 12);
+	assert.equal(run([...topics, taken('ME.49901')], { path: 'double' }).total, 15);
+	const urp = ['2023_1', '2024_1', '2025_1'].map(term => taken('URP.91100', 3, term, '개별연구'));
+	assert.equal(run(urp).total, 6);
+});
+
+test('search keeps historical credits, old codes, titles and the selected semester', () => {
+	const variants: Offering[] = [
+		{ ...core[1], english: 'Data Structures', semesters: ['2025_1'] },
+		{ ...core[1], credit: 4, semesters: ['2020_3'] }
+	];
+	for (const q of ['데이터 구조', 'CS206', 'cs.20006', 'CS 20006', 'data structures']) {
+		assert.deepEqual(matchCourses(variants, q, '', '').map(c => c.credit), [3]);
+	}
+	assert.equal(matchCourses(variants, 'CS206', '2020_3', '')[0].credit, 4);
+	assert.deepEqual(matchCourses(variants, '', '2021_3', ''), []);
+	assert.deepEqual(matchCourses(variants, '', '', '', ['CS.30300']), []);
+	assert.equal(fromLecture({ ...archive.data[0], type: '논문연구' }, '2025_1'), null);
+});
+
+test('saved plans reject damaged settings and numeric strings without throwing', () => {
+	const plan = { profile: defaultProfile, courses: core };
+	assert.deepEqual(parsePlan(JSON.stringify(plan)), JSON.parse(JSON.stringify(plan)));
+	assert.equal(parsePlan(JSON.stringify({ ...plan, profile: { ...defaultProfile, year: 2027 } })), null);
+	assert.equal(parsePlan(JSON.stringify({ ...plan, courses: [{ ...core[0], credit: '3' }] })), null);
+	assert.equal(parsePlan('{'), null);
+});
+
+test('a course explicitly moved to AI is no longer assigned to HSS and the preference is local to that path', () => {
+	const ai: Profile = { ...defaultProfile, path: 'ai' };
+	const hss = taken('HSS.20130', 3, '2026_1', '인문사회선택(사회-핵심)');
+	const preferred = { ...hss, preferredProgram: programKey(ai) };
+	const before = run([hss], ai);
+	const after = run([preferred], ai);
+	assert.equal(before.total, after.total);
+	assert.equal(before.row('hss').earned, 3);
+	assert.equal(before.row('program').earned, 0);
+	assert.equal(after.row('hss').earned, 0);
+	assert.equal(after.row('program').earned, 3);
+	assert.equal(run([preferred], { path: 'advanced' }).row('hss').earned, 3);
+});
+
+test('the chosen minor curriculum handles the 2026 fall change separately from admission', () => {
+	const economics: Profile = { ...defaultProfile, path: 'minor', minorProgram: 'ECN', secondaryYear: 2026 };
+	const courses = [taken('BTM.20010'), taken('BTM.20011'), taken('BTM.40011')];
+	const spring = run(courses, { ...economics, secondaryTerm: 1 });
+	const fall = run(courses, { ...economics, secondaryTerm: 3 });
+	assert.equal(spring.row('program').earned, 6);
+	assert.equal(fall.row('program').earned, 9);
+	assert.equal(fall.row('program').target, 18);
+	assert.equal(fall.total, spring.total);
+});
