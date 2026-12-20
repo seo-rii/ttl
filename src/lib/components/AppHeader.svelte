@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { IconButton } from 'nunui';
+	import { Icon, IconButton } from 'nunui';
 	import { getSettings } from '../settings.svelte.ts';
 
 	/** `version` is the catalog's crawl time. */
-	let { version }: { version: number } = $props();
+	let { version }: { version?: number } = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	// Same output on the server and in the browser, whatever their own locale and time zone.
 	let crawled = $derived(
-		new Intl.DateTimeFormat(settings.locale === 'ko' ? 'ko-KR' : 'en-US', {
+		version === undefined ? '' : new Intl.DateTimeFormat(settings.locale === 'ko' ? 'ko-KR' : 'en-US', {
 			dateStyle: 'medium',
 			timeStyle: 'short',
 			timeZone: 'Asia/Seoul'
@@ -20,9 +20,13 @@
 <header>
 	<div class="brand">
 		<h1><span class="prefix">kaist/</span>TTL</h1>
-		<span class="version">{l.DB_VER} : {crawled}</span>
+		{#if version !== undefined}<span class="version">{l.DB_VER} : {crawled}</span>{/if}
 	</div>
 	<div class="credits">
+		<a class="switch" href={version === undefined ? '/' : '/plan'}>
+			<Icon icon={version === undefined ? 'calendar_view_week' : 'school'} size={18} />
+			{version === undefined ? l.TABLE : (settings.locale === 'ko' ? '졸업 시뮬레이션' : 'Graduation')}
+		</a>
 		<span class="byline">made by</span>
 		<a href="https://seorii.page">@seo-rii</a>
 		<IconButton
@@ -95,9 +99,32 @@
 		font-size: 1rem;
 	}
 
-	@media (max-width: 420px) {
-		.byline {
+	.switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		min-height: 34px;
+		padding: 0 10px;
+		margin-right: 8px;
+		text-decoration: none;
+		color: var(--primary);
+		background: color-mix(in srgb, var(--surface) 76%, transparent);
+		border-radius: 20px;
+		font-weight: 550;
+	}
+
+	.switch:hover {
+		background: var(--surface);
+	}
+
+	@media (max-width: 540px) {
+		.switch { padding: 0 7px; margin: 0; }
+		.credits { gap: 0; }
+		.byline, .byline + a {
 			display: none;
 		}
+	}
+	@media (max-width: 360px) {
+		.prefix { display: none; }
 	}
 </style>

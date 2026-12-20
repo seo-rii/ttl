@@ -25,6 +25,28 @@ roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never 
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.
 
+## Graduation planner
+
+Open `/plan` from the timetable header. Choose an admission term, a home department and, if applicable,
+an additional program. The planner supports 2012–2026 entry, 22 home departments, departmental minors and
+double majors, five stand-alone minors, advanced and individually designed majors, and the AI and semiconductor
+special majors. See [the Korean reference and source links](docs/graduation/README.md) for coverage and exceptions.
+
+- Search by title, course number or legacy number. All semesters shows the latest matching offering per course or
+  special topic. Select the actual semester for historical credits and classification, or to import a saved timetable.
+  Remove courses you did not pass. Enter approved exemptions and transfer credits using their transcript equivalents.
+- Expand a requirement for missing groups, alternatives and counted courses. Select a missing group to filter the
+  course list. The total credit shortfall and the individual requirements can overlap.
+- Each course counts once. Home requirements and research take precedence over optional cross-department
+  electives. For eligible courses, use the Selected tab to give the additional program priority. Approved shared
+  credits, GPA, language tests, internship allocations and departmental exceptions need separate verification.
+- The plan stays in the browser under `ttl-graduation-v1`. Timetable import is read-only. Neither the selected
+  courses nor the student's settings are sent to the catalog endpoint.
+
+Both build targets prerender `/plan/catalog.json` from the term archives in `static` and the bulletin data in
+`docs/graduation`. Updating the crawler data alone does not extend the supported admission years. Run
+`node --test tests/graduation*.test.ts` to check the calculation rules independently of Svelte.
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):
