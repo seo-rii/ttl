@@ -147,10 +147,9 @@
 					<b>{t(report.remaining + '학점 남음', report.remaining + ' credits left')}</b>
 				</div>
 				<LinearProgress
+					secondary
 					progress={report.total / report.totalTarget}
 					aria-label={t('총학점 이수율', 'Total credit progress')}
-					style="--theme: white; margin-top: 6px"
-					color="#93e8d6"
 				/>
 			</div>
 		</div>
@@ -230,27 +229,25 @@
 	.plan :global(.field .floating) { white-space: nowrap; }
 	.plan :global(.field .value-input) { text-overflow: ellipsis; }
 	.overview, .pane { background: var(--surface); border-radius: 16px; overflow: hidden; }
-	.overview { margin: 6px 0 16px; }
+	.overview { margin: 6px 0 16px; padding: 18px 22px; }
 	.summary {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 44px;
+		gap: 24px;
 		align-items: center;
-		padding: 24px 26px;
-		background: linear-gradient(115deg, #393b68, #385d82);
-		color: white;
+		margin-bottom: 18px;
 	}
-	h2 { font-weight: 700; font-size: 1.65rem; letter-spacing: -.04em; margin: 0; }
-	.summary p { margin: 4px 0 0; color: #dbe3f9; font-size: .91rem; }
-	.totals { display: flex; align-items: baseline; gap: 6px; justify-content: space-between; color: #e8efff; }
-	strong { font-size: 1.75rem; font-weight: 700; margin-left: 5px; color: white; }
-	.totals b { font-size: 1.05rem; color: #adf4ec; }
+	h2 { font-weight: 650; font-size: 1.5rem; letter-spacing: -.03em; margin: 0; }
+	.summary p { margin: 2px 0 0; color: var(--muted); font-size: .91rem; }
+	.total { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+	.totals { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; justify-content: space-between; color: var(--muted); }
+	strong { font-size: 1.6rem; font-weight: 700; margin-left: 5px; color: var(--on-surface); }
+	.totals b { font-size: 1rem; color: var(--secondary); }
 	.inputs {
 		display: grid;
 		grid-template-columns: 1fr 1fr 2fr 2fr auto;
 		align-items: center;
 		gap: 12px;
-		padding: 18px 22px;
 	}
 	.inputs.second { grid-template-columns: 1fr 1fr repeat(4, 1.65fr); }
 	.flags { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .91rem; }
@@ -264,12 +261,12 @@
 	}
 	@media (max-width: 840px) {
 		.plan { padding-top: 0; }
-		.summary { grid-template-columns: 1fr; padding: 16px; gap: 8px; }
+		.overview { margin: 0; padding: 12px; }
+		.summary { grid-template-columns: 1fr; margin-bottom: 12px; gap: 8px; }
 		h2 { font-size: 1.35rem; }
 		.summary p { font-size: .83rem; margin-top: 1px; }
 		strong { font-size: 1.35rem; }
-		.inputs, .inputs.second { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
-		.overview { margin: 0; }
+		.inputs, .inputs.second { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 		nav {
 			display: block;
 			position: sticky;
