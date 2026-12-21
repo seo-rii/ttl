@@ -360,10 +360,20 @@
 	}
 
 	.chips {
-		margin: 10px 0 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		width: fit-content;
+		margin: 10px auto 0;
+		gap: 6px;
+	}
+
+	.chips :global(button) {
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		gap: 4px;
+		width: 100%;
+		min-height: 32px;
+		font-weight: 500;
+		white-space: nowrap;
 	}
 </style>

@@ -109,16 +109,12 @@
 </Paper>
 
 <style>
-	:global(button.time-filter) {
-		min-height: 30px;
-		white-space: nowrap;
-		font-weight: 500;
-	}
-
 	:global(button.time-filter[data-mobile='true']) {
 		min-height: 40px;
 		padding-inline: 9px;
 		font-size: 0.84rem;
+		font-weight: 500;
+		white-space: nowrap;
 	}
 
 	@container (max-width: 340px) {

@@ -36,6 +36,13 @@
 		border-radius: 8px;
 	}
 
+	@media (min-width: 1100px) {
+		.semesters :global(button[aria-pressed]) {
+			min-height: 32px;
+			padding-inline: calc(8px - var(--border, 0px));
+		}
+	}
+
 	@media (max-width: 540px) {
 		.semesters {
 			gap: 4px;
