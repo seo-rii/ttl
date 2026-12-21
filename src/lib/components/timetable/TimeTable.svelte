@@ -107,7 +107,7 @@
 				<span>{h}</span>
 			{/each}
 		</div>
-		<div class="week">
+		<div class="week" class:desktop={!mobile}>
 			{#if !capturing}
 				{#each days as date}
 					{#each segments as [s, e]}
@@ -125,7 +125,7 @@
 								style:height="{perc(e) - perc(s)}%"
 								style:left="{date * 100 / days.length + 0.4}%"
 							>
-								<Ripple active={planner.slot === key} />
+								{#if mobile}<Ripple active={planner.slot === key} />{/if}
 							</div>
 						{/if}
 					{/each}
@@ -301,13 +301,19 @@
 		width: calc(100% / var(--days) - 0.8%);
 		background: transparent;
 		border-radius: 12px;
-		transition: background 0.1s;
+		transition: background-color 140ms, box-shadow 140ms;
 		overflow: hidden;
 		cursor: pointer;
 
 		&.active {
-			background: var(--primary-light4);
+			background-color: var(--primary-light4);
 			box-shadow: inset 0 0 0 1px var(--primary);
+		}
+	}
+
+	@media (hover: hover) {
+		.desktop .slot:hover:not(.active) {
+			background-color: var(--primary-light2);
 		}
 	}
 

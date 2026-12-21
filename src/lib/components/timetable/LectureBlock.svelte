@@ -61,7 +61,7 @@
 			{#if compete && !capturing}
 				<p class="small badge" style:background={badge}>{l.COMPETITIVE} {formatCompetition(lecture)}</p>
 			{/if}
-			{#if !preview && !capturing}<Ripple primary />{/if}
+			{#if mobile && !preview && !capturing}<Ripple primary />{/if}
 		</div>
 	{/snippet}
 
@@ -70,6 +70,7 @@
 	<div
 		class="block"
 		class:preview
+		class:desktop={!mobile && !capturing}
 		style:background="{color}11"
 		style:top="{top + 0.2}%"
 		style:height="{height - 0.4}%"
@@ -101,6 +102,22 @@
 
 	.preview {
 		opacity: 0.5;
+	}
+
+	.desktop:not(.preview) {
+		animation: appear 180ms ease-out;
+
+		.summary {
+			transition: background-color 140ms;
+		}
+
+		&:hover .summary {
+			background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+		}
+	}
+
+	@keyframes appear {
+		from { opacity: 0.5; transform: scale(.96); }
 	}
 
 	.summary {
