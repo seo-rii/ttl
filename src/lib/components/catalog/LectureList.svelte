@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { quadInOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { Button, Icon, IconButton, Select, Table } from 'nunui';
 	import CourseHistory from './CourseHistory.svelte';
+	import LectureCells from './LectureCells.svelte';
 	import LectureFilters from './LectureFilters.svelte';
-	import LectureRow from './LectureRow.svelte';
 	import MobileLecture from './MobileLecture.svelte';
 	import Paginator from './Paginator.svelte';
 	import { emptyFilters } from './filters.ts';
@@ -61,7 +62,9 @@
 		? pageRows
 		: uniqueLectures([...planner.favorites, ...planner.selected, ...pageRows])
 	);
+	let reorder = $derived({ duration: prefersReducedMotion.current ? 0 : 320, easing: quadInOut });
 	let top: HTMLDivElement;
+	let tableBody = $state<HTMLTableSectionElement>();
 
 	$effect.pre(() => {
 		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot, settings.locale];
@@ -71,6 +74,16 @@
 	$effect(() => {
 		void [page, filtered];
 		if (mobile) top.scrollIntoView({ block: 'nearest' });
+	});
+
+	// Moving a focused row in the DOM can drop keyboard focus onto the document.
+	$effect.pre(() => {
+		if (mobile) return;
+		void rows;
+		const focused = tableBody?.querySelector<HTMLElement>(':focus-visible');
+		if (focused) tick().then(() => {
+			if (focused.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true });
+		});
 	});
 </script>
 
@@ -110,7 +123,7 @@
 	</div>
 	<ul aria-label={l.LECTURE_LIST}>
 		{#each rows as lecture (lectureKey(lecture))}
-			<li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 320, easing: quadInOut }}>
+			<li animate:flip={reorder}>
 				<MobileLecture {lecture} {deptMap} />
 			</li>
 		{:else}
@@ -129,9 +142,28 @@
 		</tr>
 	{/snippet}
 	<Table {header} style="overflow-x: auto" class="lecture-table" aria-label={l.LECTURE_LIST}>
-		<tbody>
+		<tbody bind:this={tableBody}>
 			{#each rows as lecture (lectureKey(lecture))}
-				<LectureRow {lecture} {deptMap} />
+				{@const favorite = planner.isFavorite(lecture)}
+				{@const chosen = planner.isSelected(lecture)}
+				<!-- The title button handles keyboard activation. Only pointer movement should
+				     change the preview when other rows slide past a stationary cursor. -->
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
+				<tr
+					class:favorite
+					class:chosen
+					animate:flip={reorder}
+					onmousemove={() => (planner.preview = lecture)}
+					onmouseleave={() => (planner.preview = null)}
+					onfocusin={() => (planner.preview = lecture)}
+					onfocusout={async ({ currentTarget }) => {
+						await tick();
+						if (planner.preview === lecture && !currentTarget.matches(':focus-within')) planner.preview = null;
+					}}
+					onclick={() => planner.toggle(lecture)}
+				>
+					<LectureCells {lecture} {deptMap} {favorite} {chosen} />
+				</tr>
 			{/each}
 		</tbody>
 	</Table>
@@ -225,6 +257,27 @@
 		min-width: 900px;
 		max-width: none;
 		table-layout: fixed;
+		overflow-anchor: none;
+		isolation: isolate;
+	}
+
+	tbody tr {
+		font-size: 0.92em;
+		cursor: pointer;
+		background-color: var(--surface);
+	}
+
+	tbody tr.chosen, tbody tr.favorite {
+		position: relative;
+		z-index: 1;
+	}
+
+	tr.chosen :global(td) {
+		background-color: var(--secondary-light6);
+	}
+
+	tr.favorite :global(td) {
+		background-color: var(--primary-light6);
 	}
 
 	:global(.lecture-table) th {
