@@ -63,15 +63,6 @@
 
 	/** The name to put on the image while one is being drawn. */
 	let poster = $state<string | null>(null);
-
-	function select(lecture: Lecture, block: HTMLElement) {
-		// With a mouse, a block of your own timetable is removed right away. Its details are on its chip.
-		if (mobile || shared) planner.showDetails(lecture, block);
-		else {
-			planner.pointed = null;
-			planner.remove(lecture);
-		}
-	}
 </script>
 
 <section class:compact aria-label={shared ? l.SHARED_TABLE : l.TABLE}>
@@ -114,9 +105,9 @@
 			{preview}
 			focused={pointed}
 			slots={!shared}
-			onselect={select}
-			label={mobile || shared ? l.COURSE_INFO : l.DROP_COURSE}
-			opens={mobile || shared}
+			onselect={(lecture, block) => planner.showDetails(lecture, block)}
+			label={l.COURSE_INFO}
+			opens
 		/>
 		{#if timeless.length}
 			<div class="timeless enter">
