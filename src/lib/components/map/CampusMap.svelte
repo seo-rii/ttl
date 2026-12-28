@@ -61,6 +61,8 @@
 	let camera = $state.raw<Camera | null>(null);
 	/** The map is following a finger, so it must not lag behind. */
 	let following = $state(false);
+	/** The campus has faded in. */
+	let arrived = $state(false);
 	/** The building whose courses are listed. */
 	let opened = $state<string | null>(null);
 	let hovered = $state<string | null>(null);
@@ -331,7 +333,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div class="map" class:mobile role="group" aria-label={l.CAMPUS_MAP} bind:this={root} bind:clientWidth={width} bind:clientHeight={height} onkeydown={keydown} onwheel={wheel}>
+<div class="map" class:mobile class:arrived role="group" aria-label={l.CAMPUS_MAP} bind:this={root} bind:clientWidth={width} bind:clientHeight={height} onkeydown={keydown} onwheel={wheel}>
 	{#if width}
 		<!-- The tags are the buttons for what a click here does. -->
 		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events, a11y_mouse_events_have_key_events -->
@@ -347,6 +349,7 @@
 			onmouseover={(event) => !following && (hovered = buildingAt(event))}
 			onmouseleave={() => (hovered = null)}
 			onclick={click}
+			onanimationend={() => (arrived = true)}
 		>
 			<div
 				class="campus"
@@ -477,6 +480,7 @@
 		background: var(--map-ground);
 		touch-action: none;
 		user-select: none;
+		animation: fade-in 480ms ease-out;
 
 		&.zoomed {
 			cursor: grab;
@@ -485,6 +489,11 @@
 		&.zoomed.following {
 			cursor: grabbing;
 		}
+	}
+
+	/* What lies on the campus comes after it. */
+	.map:not(.arrived) > :is(.tag, .card, .zoom, .elsewhere) {
+		animation: fade-in 240ms 200ms ease-out backwards;
 	}
 
 	/* The card's header lies over the map, on its own light. */
@@ -635,7 +644,7 @@
 		position: absolute;
 		inset: 0 auto auto 0;
 		transition: transform var(--move);
-		animation: appear 200ms ease-out;
+		animation: fade-in 200ms ease-out;
 
 		&.following {
 			transition: none;
@@ -857,11 +866,5 @@
 
 	.dimmed {
 		opacity: 0.55;
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
-		}
 	}
 </style>
