@@ -37,6 +37,10 @@ export class Planner {
 
 	/** Course previewed in the timetable while it is hovered or focused in the list. */
 	preview: Lecture | null = $state.raw(null);
+	/** Course whose chip or block is hovered or focused. Its blocks light up. */
+	pointed: Lecture | null = $state.raw(null);
+	/** Course whose details are open, and the button that opened them. */
+	details: { lecture: Lecture; anchor: HTMLElement } | null = $state.raw(null);
 	/** Course whose offering history is open in place of the list. */
 	history: Lecture | null = $state.raw(null);
 	/** Time filter for the list, as a `slotKey()`. */
@@ -61,8 +65,7 @@ export class Planner {
 			}
 
 			const controller = new AbortController();
-			this.preview = null;
-			this.history = null;
+			this.#leave();
 			this.status = 'loading';
 			fetchCatalog(locale, semester, { signal: controller.signal }).then(
 				(catalog) => {
@@ -107,8 +110,15 @@ export class Planner {
 		this.status = 'loading';
 		this.semester = semester;
 		this.slot = null;
-		this.history = null;
+		this.#leave();
+	}
+
+	/** Closes whatever is about a course of the catalog that is being replaced. */
+	#leave() {
 		this.preview = null;
+		this.pointed = null;
+		this.details = null;
+		this.history = null;
 	}
 
 	retry() {
@@ -158,6 +168,11 @@ export class Planner {
 	/** Maps saved or shared course identities onto the loaded catalog. */
 	resolve(identities: LectureIdentity[]): Lecture[] | null {
 		return this.catalog ? resolveLectures(identities, this.catalog.data) : null;
+	}
+
+	showDetails(lecture: Lecture, anchor: HTMLElement) {
+		// After this click, or it would count as one outside the details and close them.
+		setTimeout(() => (this.details = { lecture, anchor }));
 	}
 
 	toggleSlot(key: string) {

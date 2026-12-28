@@ -1,14 +1,18 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { CircularProgress, Icon, Ripple } from 'nunui';
-	import Card from '../Card.svelte';
-	import LectureBlock from './LectureBlock.svelte';
+	import { Icon } from 'nunui';
+	import CourseChip from '../CourseChip.svelte';
+	import Dropdown from '../Dropdown.svelte';
+	import RollingNumber from '../RollingNumber.svelte';
+	import Silk from '../Silk.svelte';
+	import Poster from './Poster.svelte';
 	import TableMenu from './TableMenu.svelte';
-	import { downloadImage, qrCode, wait } from './share.ts';
+	import WeekGrid from './WeekGrid.svelte';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { shareUrl } from '../../core/links.ts';
-	import { DAY_KEYS, formatClock, hasOverlap, layoutBlocks, slotKey, tableDays, tableStartHour, tableEndHour } from '../../core/time.ts';
+	import { fill } from '../../string/fill.ts';
+	import { assignHues, courseKey } from '../../core/palette.ts';
+	import { parseTermKey } from '../../core/terms.ts';
+	import { hasOverlap } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -17,353 +21,403 @@
 		/** A shared timetable is read-only and can be copied over the user's own. */
 		shared?: boolean;
 		mobile?: boolean;
+		/** The course list is on screen instead: keep the semester and a one-line summary. */
+		compact?: boolean;
+		semesters?: string[];
+		onsemester?: (semester: string) => void;
 		onapply?: () => void;
 	}
 
-	let { lectures, shared = false, mobile = false, onapply }: Props = $props();
+	let { lectures, shared = false, mobile = false, compact = false, semesters = [], onsemester, onapply }: Props = $props();
 
 	const planner = getPlanner();
-
-	let container = $state<HTMLElement>();
-	/** While capturing, the table renders as a fixed-size poster without interactive parts. */
-	let capturing = $state(false);
-	let name = $state('');
-	let watermarkQr = $state('');
-
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	let preview = $derived(!shared && planner.preview && !planner.isSelected(planner.preview) ? planner.preview : null);
-	let segments = $derived(shared ? [] : planner.segments);
-	let visible = $derived(preview ? [...lectures, preview] : lectures);
-	let layout = $derived(layoutBlocks(visible));
-	let days = $derived(tableDays(visible));
-	let overlapExist = $derived(hasOverlap(lectures));
-	let minHour = $derived(tableStartHour(visible));
-	let maxHour = $derived(tableEndHour(visible));
-	let hours = $derived(Array.from({ length: maxHour - minHour + 1 }, (_, i) => i + minHour));
+
+	let sharedHues = $derived(shared ? assignHues(lectures) : null);
+	const hueOf = (lecture: Lecture) => sharedHues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
+
+	let pointed = $derived(planner.pointed ?? planner.details?.lecture ?? planner.preview);
+	let preview = $derived.by(() => {
+		const lecture = planner.details?.lecture ?? planner.preview;
+		return shared || !lecture || planner.isSelected(lecture) ? null : lecture;
+	});
+
 	let credit = $derived(lectures.reduce((sum, lecture) => sum + (lecture.credit || 0), 0));
 	let au = $derived(lectures.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
 	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
+	let types = $derived.by(() => {
+		const sums = new Map<string, number>();
+		for (const { type, credit } of lectures) if (type && credit) sums.set(type, (sums.get(type) ?? 0) + credit);
+		return [...sums].sort(([, a], [, b]) => b - a);
+	});
+	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
-	function perc(minutes: number) {
-		return ((minutes - minHour * 60) / ((maxHour - minHour) * 60)) * 100;
-	}
+	const semesterName = (key: string) => {
+		const { year, term } = parseTermKey(key);
+		return `${year} ${termName(term, l)}`;
+	};
+	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 
-	async function capture(title: string) {
-		name = title;
-		capturing = true;
-		try {
-			watermarkQr = await qrCode(shareUrl(lectures, planner.semester), settings.dark);
-			await tick();
-			// Let the fixed-size layout and the text fitting settle before drawing.
-			await wait(400);
-			await downloadImage(container!, 'TTL.png');
-		} finally {
-			name = '';
-			capturing = false;
+	/** The name to put on the image while one is being drawn. */
+	let poster = $state<string | null>(null);
+
+	function select(lecture: Lecture, block: HTMLElement) {
+		// With a mouse, a block of your own timetable is removed right away. Its details are on its chip.
+		if (mobile || shared) planner.showDetails(lecture, block);
+		else {
+			planner.pointed = null;
+			planner.remove(lecture);
 		}
 	}
 </script>
 
-<div class="table" class:capturing bind:this={container}
-	style:--days={days.length} style:--hours={maxHour - minHour}>
-	<!-- Kept mounted so the warning is announced when it appears. -->
-	<div role="status">
-		{#if overlapExist && !capturing}
-			<Card tone="secondary" class="warning">
-				<Icon icon="error" />
-				<span>{l.DUPLICATE_WARN}</span>
-			</Card>
+<section class:compact aria-label={shared ? l.SHARED_TABLE : l.TABLE}>
+	<div class="light"><Silk height="224px" fade /></div>
+	<div class="head">
+		{#if shared}
+			<h2>{l.SHARED_TABLE}</h2>
+		{:else}
+			<div class="semester">
+				<Dropdown name={l.CHOOSE_SEMESTER} look="quiet" {options} value={planner.semester} onselect={(value) => onsemester?.(String(value))} />
+			</div>
+		{/if}
+		<span class="sr-only" role="status">{fill(l.TABLE_SUMMARY, { credits: credit, courses })}</span>
+		<div class="figures">
+			<div>
+				<p class="credits" aria-hidden="true">
+					<RollingNumber value={credit} /><span class="unit">{l.CREDIT}</span>
+				</p>
+				<p class="types">
+					{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
+					{#if au}<span>AU <b>{au}</b></span>{/if}
+				</p>
+			</div>
+		</div>
+		<p class="short" aria-hidden="true">{credit}<span class="unit">{l.CREDIT}</span> <span>{fill(l.COURSE_COUNT, { n: courses })}</span></p>
+		<div class="actions">
+			<TableMenu {lectures} {shared} {mobile} oncapture={(name) => (poster = name)} {onapply} />
+		</div>
+	</div>
+	<div class="body">
+		<!-- Kept mounted so the warning is announced when it appears. -->
+		<div role="status">
+			{#if hasOverlap(lectures)}
+				<p class="warning enter"><Icon icon="error" size={18} />{l.DUPLICATE_WARN}</p>
+			{/if}
+		</div>
+		<WeekGrid
+			{lectures}
+			{hueOf}
+			{preview}
+			focused={pointed}
+			slots={!shared}
+			onselect={select}
+			label={mobile || shared ? l.COURSE_INFO : l.DROP_COURSE}
+			opens={mobile || shared}
+		/>
+		{#if timeless.length}
+			<div class="timeless enter">
+				<h3>{l.NO_TIME}</h3>
+				<ul>
+					{#each timeless as lecture (lecture)}
+						<li>
+							<CourseChip
+								title={lecture.title}
+								hue={hueOf(lecture)}
+								aria-haspopup="dialog"
+								onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}
+							/>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 	</div>
-	<div class="heading">
-		<div class="description">
-			<h2 class="title">
-				<Icon icon={shared ? 'share' : 'table'} />
-				{name ? name + l.OF : ''}
-				{shared && !name ? l.SHARED_TABLE : l.TABLE}
-			</h2>
-			<span class="term">{planner.year} {termName(planner.term, l)}</span>
-		</div>
-		<span class="summary">
-			<span class="count">{credit}</span>{l.CREDIT} /
-			{#if au}
-				<span class="count">{au}</span>AU /
-			{/if}
-			<span class="count">{courses}</span>{l.COURSE}
-			{#if !capturing}
-				<TableMenu {lectures} {shared} {mobile} oncapture={capture} {onapply} />
-			{/if}
-		</span>
-	</div>
-	<div class="days" aria-hidden="true">
-		{#each days as date}
-			<div>{l[DAY_KEYS[date]]}</div>
-		{/each}
-	</div>
-	<div class="grid">
-		<div class="hours" aria-hidden="true">
-			{#each hours as h}
-				<span>{h}</span>
-			{/each}
-		</div>
-		<div class="week" class:desktop={!mobile}>
-			{#if !capturing}
-				{#each days as date}
-					{#each segments as [s, e]}
-						{@const key = slotKey(date, s)}
-						{#if s >= minHour * 60 && e <= maxHour * 60}
-							<!-- A mouse shortcut for the time filter in the lecture list, which is keyboard accessible. -->
-							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-							<div
-								class="slot"
-								class:active={planner.slot === key}
-								title="{l[DAY_KEYS[date]]} {formatClock(s)} – {formatClock(e)}"
-								aria-hidden="true"
-								onclick={() => planner.toggleSlot(key)}
-								style:top="{perc(s)}%"
-								style:height="{perc(e) - perc(s)}%"
-								style:left="{date * 100 / days.length + 0.4}%"
-							>
-								{#if mobile}<Ripple active={planner.slot === key} />{/if}
-							</div>
-						{/if}
-					{/each}
-				{/each}
-			{/if}
+</section>
 
-			{#each lectures as lecture, i (lecture)}
-				<LectureBlock
-					{lecture}
-					placements={layout[i]}
-					{minHour}
-					dayCount={days.length}
-					{maxHour}
-					{mobile}
-					{capturing}
-					onremove={shared ? undefined : () => planner.remove(lecture)}
-				/>
-			{/each}
-			{#if preview && !capturing}
-				<LectureBlock lecture={preview} placements={layout[lectures.length]} {minHour} {maxHour} dayCount={days.length} preview />
-			{/if}
-		</div>
-	</div>
-	{#if capturing}
-		<div class="watermark">
-			{#if watermarkQr}<img src={watermarkQr} alt={l.QR_ALT} />{/if}
-			<div>kaist/TTL</div>
-		</div>
-	{/if}
-</div>
-{#if capturing}
-	<div class="full" role="status" aria-busy="true">
-		<p>{l.CAPTURING}</p>
-		<CircularProgress indeterminate aria-hidden="true" />
-	</div>
+{#if poster !== null}
+	<Poster {lectures} {hueOf} name={poster} {credit} {types} onfinish={() => (poster = null)} />
 {/if}
 
 <style>
-	.table {
-		container-type: inline-size;
-		width: 100%;
-		height: 100%;
-		background: var(--surface);
-		border-radius: 12px;
+	/* On a phone the head lies on the page's silk and the grid on a sheet below it.
+	   On a wide screen both are one card with a silk of its own. */
+	section {
 		position: relative;
+		box-sizing: border-box;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		font-size: 1.2em;
-		font-weight: 500;
-		min-height: var(--table-min-height, calc(96px + var(--hours) * 58px));
 
-		:global(.warning) {
-			margin: 12px;
-			display: flex;
-			align-items: center;
-			gap: 6px;
+		&:not(.compact) {
+			flex: 1;
 		}
 	}
 
-	.heading {
-		padding: 12px;
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 4px;
+	.light {
+		display: none;
 	}
 
-	.description {
+	.head {
+		position: relative;
+		z-index: 1;
+		padding: 4px 20px 18px;
+		color: var(--ink);
+		transition: padding var(--move);
+	}
+
+	h2 {
+		margin: -6px 0 0;
+		font-size: 14.5px;
+		font-weight: 650;
+		line-height: 44px;
+	}
+
+	.semester {
+		margin: -6px 0 0 -10px;
+		font-size: 14.5px;
+		font-weight: 650;
+
+		:global(.quiet) {
+			color: var(--ink);
+		}
+	}
+
+	h2,
+	.semester {
+		width: fit-content;
+		max-width: calc(100% - 100px);
+	}
+
+	.figures {
+		display: grid;
+		grid-template-rows: 1fr;
+		transition: grid-template-rows var(--move), opacity var(--fade), transform var(--move);
+
+		> div {
+			min-height: 0;
+			overflow: hidden;
+			padding-right: 92px;
+		}
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.credits {
 		display: flex;
 		align-items: baseline;
-		flex-wrap: wrap;
-		column-gap: 6px;
-	}
-
-	.title {
-		margin: 0;
-		font-size: 1.6em;
-		font-weight: 300;
-		word-break: keep-all;
-		overflow-wrap: anywhere;
-	}
-
-	.term {
-		opacity: 0.7;
-		font-size: 0.7em;
-		font-weight: 300;
-	}
-
-	.summary {
+		margin-left: -0.05em;
+		font-size: 38px;
+		font-weight: 750;
+		line-height: 1;
+		letter-spacing: -0.045em;
 		white-space: nowrap;
-		margin-left: auto;
+	}
+
+	.unit {
+		margin-left: 2px;
+
+		.credits > & {
+			font-size: 0.6em;
+			font-weight: 700;
+		}
+
+		&:lang(en) {
+			margin-left: 0.25em;
+		}
+	}
+
+	.types {
 		display: flex;
-		align-items: center;
-		gap: 2px;
-		font-size: 0.8em;
-		font-weight: 300;
-	}
+		flex-wrap: wrap;
+		gap: 0 10px;
+		min-height: 1.25em;
+		margin-top: 7px;
+		font-size: 13px;
+		font-weight: 550;
+		line-height: 1.25;
+		color: var(--ink-soft);
+		font-variant-numeric: tabular-nums;
 
-	.count {
-		font-size: 1.4em;
-		font-weight: 500;
-	}
-
-	.days {
-		padding: 12px 6px 12px var(--hour-width);
-		display: grid;
-		grid-template-columns: repeat(var(--days), 1fr);
-		text-align: center;
-		position: sticky;
-		top: 0;
-		background: var(--surface);
-		z-index: 1;
-		border-radius: 12px;
-	}
-
-	.grid {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		padding: 12px 6px 24px 0;
-	}
-
-	.hours {
-		width: var(--hour-width);
-		height: calc(100% + 9px);
-		margin: -3px 0 -6px 0;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-direction: column;
-		font-weight: 300;
-		font-size: 0.6em;
-	}
-
-	.week {
-		display: flex;
-		position: relative;
-		flex: 1;
-		height: 100%;
-		background: linear-gradient(to bottom, var(--primary-light2) 1px, transparent 1px) 0 0 / 100% calc(100% / var(--hours));
-	}
-
-	.days,
-	.grid {
-		--hour-width: 60px;
-	}
-
-	@container (max-width: 500px) {
-		.description {
-			flex-direction: column;
-		}
-
-		.title {
-			font-size: 1.1em;
-		}
-
-		.summary {
-			font-size: 0.7em;
-		}
-
-		.days,
-		.grid {
-			--hour-width: 34px;
-		}
-
-		.days {
-			font-size: 0.85em;
+		b {
+			font-weight: 750;
+			color: var(--ink);
 		}
 	}
 
-	.slot {
+	.short {
 		position: absolute;
-		width: calc(100% / var(--days) - 0.8%);
-		background: transparent;
-		border-radius: 12px;
-		transition: background-color 140ms, box-shadow 140ms;
-		overflow: hidden;
-		cursor: pointer;
-
-		&.active {
-			background-color: var(--primary-light4);
-			box-shadow: inset 0 0 0 1px var(--primary);
-		}
-	}
-
-	@media (hover: hover) {
-		.desktop .slot:hover:not(.active) {
-			background-color: var(--primary-light2);
-		}
-	}
-
-	.watermark {
+		top: 0;
+		right: 20px;
 		display: flex;
-		flex-direction: column;
-		align-items: end;
-		margin: 4px 12px 12px 12px;
-		font-weight: 300;
-		position: relative;
-
-		img {
-			width: 80px;
-			height: 80px;
-			margin-right: -6px;
-			position: absolute;
-			top: -80px;
-		}
-
-		div {
-			opacity: 0.6;
-		}
-	}
-
-	.capturing {
-		--table-min-height: 900px;
-		position: fixed;
-		width: 540px !important;
-		height: 960px !important;
-		left: 0 !important;
-		top: 0 !important;
-		border-radius: 0 !important;
-
-		/* Allow for small differences in font metrics when the table is cloned into an SVG. */
-		.title {
-			white-space: nowrap;
-			padding-inline-end: 5px;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-	}
-
-	.full {
-		position: fixed;
-		z-index: 999;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
 		align-items: center;
-		justify-content: center;
-		background: var(--surface);
+		height: 38px;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		opacity: 0;
+		transform: translateY(10px);
+		transition: opacity var(--fade), transform var(--move);
+
+		> :last-child {
+			margin-left: 7px;
+			font-size: 14px;
+			font-weight: 550;
+			color: var(--ink-soft);
+		}
+	}
+
+	.actions {
+		position: absolute;
+		right: 6px;
+		bottom: 12px;
+		transition: opacity var(--fade), visibility 0s;
+	}
+
+	.compact {
+		.figures {
+			grid-template-rows: 0fr;
+			opacity: 0;
+			transform: translateY(-10px);
+		}
+
+		.short {
+			opacity: 1;
+			transform: none;
+		}
+
+		.actions {
+			opacity: 0;
+			visibility: hidden;
+		}
+
+		.head {
+			padding-bottom: 10px;
+		}
+
+		.body {
+			display: none;
+		}
+	}
+
+	/* Clipped rather than hidden, so that focus can never scroll to the glow outside. */
+	.body {
+		position: relative;
+		flex: 1;
+		overflow: clip;
+		padding: 4px 8px calc(110px + env(safe-area-inset-bottom)) 2px;
+		border-radius: 26px 26px 0 0;
+		background: var(--card-solid);
+	}
+
+	.warning {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		padding: 10px 12px 0 18px;
+		font-size: 13.5px;
+		font-weight: 550;
+		color: var(--hot);
+	}
+
+	.timeless {
+		position: relative;
+		padding: 20px 6px 0 14px;
+
+		h3 {
+			margin: 0;
+			padding: 0 4px 8px;
+			font-size: 14.5px;
+			font-weight: 650;
+			letter-spacing: -0.03em;
+		}
+
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+	}
+
+	@media (min-width: 1100px) {
+		section:not(.compact) {
+			flex: 1 1 var(--table-basis, 440px);
+			overflow: clip;
+			border-radius: 28px;
+			background: var(--card);
+			box-shadow: inset 0 0 0 1px var(--card-rim);
+		}
+
+		.light {
+			display: block;
+		}
+
+		.head {
+			/* The lower right corner is free for a switch between kinds of timetables. */
+			padding: 20px 24px 16px;
+		}
+
+		h2 {
+			margin: -8px 0 2px;
+			font-size: 15.5px;
+			line-height: 36px;
+		}
+
+		.semester {
+			margin: -10px 0 0 -10px;
+			font-size: 15.5px;
+		}
+
+		.figures > div {
+			padding-right: 0;
+		}
+
+		.credits {
+			margin-top: 2px;
+			font-size: 46px;
+		}
+
+		.types {
+			margin-top: 10px;
+			font-size: 14px;
+		}
+
+		.short {
+			display: none;
+		}
+
+		.actions {
+			top: 10px;
+			right: 12px;
+			bottom: auto;
+		}
+
+		.body {
+			padding: 0 14px 20px 6px;
+			overflow: visible;
+			border-radius: 0;
+			background: none;
+		}
+
+		.warning {
+			padding: 2px 18px 0;
+			font-size: 14px;
+		}
+
+		.timeless {
+			padding-top: 24px;
+
+			h3 {
+				font-size: 15px;
+			}
+		}
 	}
 </style>

@@ -1,218 +1,245 @@
 <script lang="ts">
-	import { Paper, Ripple } from 'nunui';
-	import { textfit } from 'svelte-textfit';
-	import LectureDetails from './LectureDetails.svelte';
+	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { fade } from 'svelte/transition';
+	import { shortPlace } from '../../core/places.ts';
+	import { courseStyle } from '../../core/palette.ts';
+	import { formatRange } from '../../core/time.ts';
+	import type { Lecture, TimeSlot } from '../../core/types.ts';
 	import { getSettings } from '../../settings.svelte.ts';
-	import { compete } from '../../config.ts';
-	import { competitionColor, competitionRatio, formatCompetition } from '../../core/compete.ts';
-	import { courseColor } from '../../core/palette.ts';
-	import { formatRange, toMinutes, type Placement } from '../../core/time.ts';
-	import type { Lecture } from '../../core/types.ts';
 
-	interface Props {
+	interface Props extends Omit<HTMLButtonAttributes, 'slot'> {
 		lecture: Lecture;
-		/** Where each meeting of the lecture sits in the grid, from `layoutBlocks()`. */
-		placements: Placement[];
-		minHour: number;
-		dayCount: number;
-		/** Last hour row of the grid, used to turn times into percentages. */
-		maxHour: number;
-		/** A translucent, non-interactive preview of a hovered course. */
+		slot: TimeSlot;
+		hue: number;
+		/** The position in the grid, as CSS. */
+		area: string;
+		/** A course that is only being pointed at in the list. */
 		preview?: boolean;
-		mobile?: boolean;
-		/** Rendering for the saved image: no interactive extras. */
-		capturing?: boolean;
-		/** Absent for read-only (shared) timetables. */
-		onremove?: () => void;
 	}
 
-	let { lecture, placements, minHour, maxHour, dayCount, preview = false, mobile = false, capturing = false, onremove }: Props = $props();
+	let { lecture, slot, hue, area, preview = false, ...rest }: Props = $props();
 
 	const settings = getSettings();
-	let l = $derived(settings.messages);
-	let color = $derived(courseColor(lecture));
-	let badge = $derived(competitionColor(competitionRatio(lecture), { base: 'var(--surface)', weight: 50 }));
-
-	function perc(hour: number, minute: number) {
-		return ((toMinutes(hour, minute) - minHour * 60) / ((maxHour - minHour) * 60)) * 100;
-	}
+	let place = $derived(shortPlace(lecture.where) || (lecture.custom ? '' : settings.messages.NO_PLACE));
 </script>
 
-{#each placements as { slot, column, columns }}
-	{@const top = perc(slot.sh, slot.sm)}
-	{@const height = perc(slot.eh, slot.em) - top}
-	{@const left = (slot.date + column / columns) * 100 / dayCount + 0.4}
-	{@const width = 100 / dayCount / columns - 0.8}
-
-	{#snippet summary()}
-		<div class="summary">
-			<p use:textfit={{ height: 36, update: `${width}-${capturing}`, mode: 'multi', max: 16, min: 11 }} class="title">
-				{#if lecture.code}
-					<span class="code">{lecture.code}</span><br />
-				{:else}
-					<span class="spacer"></span>
-				{/if}
-				{lecture.title}
-			</p>
-			{#if lecture.where}
-				<p class="where">{lecture.where}</p>
-			{/if}
-			<p class="small">{formatRange(slot)}</p>
-			{#if compete && !capturing}
-				<p class="small badge" style:background={badge}>{l.COMPETITIVE} {formatCompetition(lecture)}</p>
-			{/if}
-			{#if mobile && !preview && !capturing}<Ripple primary />{/if}
-		</div>
-	{/snippet}
-
-	<!-- On desktop a click removes the course; the details panel has a Remove button for keyboards. -->
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div
-		class="block"
-		class:preview
-		class:desktop={!mobile && !capturing}
-		style:background="{color}11"
-		style:top="{top + 0.2}%"
-		style:height="{height - 0.4}%"
-		style:left="{left}%"
-		style:width="{width}%"
-		aria-hidden={preview || undefined}
-		inert={preview || undefined}
-		onclick={() => !mobile && onremove?.()}
-	>
-		<Paper hover={!mobile} {mobile} bl remap block automove={{ threshold: { vertical: 280 } }} target={summary}>
-			<LectureDetails {lecture} {mobile} {onremove} />
-		</Paper>
-		<div class="bar" style:background="{color}aa"></div>
-	</div>
-{/each}
+<button
+	type="button"
+	class="course course-block"
+	class:preview
+	style="{courseStyle(hue)};{area}"
+	inert={preview || undefined}
+	out:fade={{ duration: prefersReducedMotion.current ? 0 : 200 }}
+	{...rest}
+>
+	<span class="block-stipple" aria-hidden="true"></span>
+	<span class="block-grain" aria-hidden="true"></span>
+	<span class="text">
+		<span class="title">{lecture.title}</span>
+		{#if place}<span class="place">{place}</span>{/if}
+		{#if lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}
+		<span class="time">{formatRange(slot)}</span>
+	</span>
+</button>
 
 <style>
-	.block {
+	button {
 		position: absolute;
 		container-type: size;
-		border-radius: 4px;
+		padding: 0;
+		text-align: start;
+		line-height: 1.2;
 		cursor: pointer;
-
-		:global(.trigger) {
-			width: 100%;
-			height: 100%;
-		}
+		transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--fade);
+		animation: appear var(--move);
 	}
 
-	.preview {
-		opacity: 0.5;
-	}
-
-	.desktop:not(.preview) {
-		animation: appear 180ms ease-out;
-
-		.summary {
-			transition: background-color 140ms;
-		}
-
-		&:hover .summary {
-			background-color: color-mix(in srgb, var(--primary) 8%, transparent);
-		}
-	}
-
-	@keyframes appear {
-		from { opacity: 0.5; transform: scale(.96); }
-	}
-
-	.summary {
-		box-sizing: border-box;
-		height: 100%;
-		overflow: hidden;
-		padding: 3px 4px 3px 8px;
-		font-size: 0.78em;
-		line-height: 1.1;
-	}
-
-	.bar {
+	.text {
 		position: absolute;
-		left: 3px;
-		width: 2px;
-		top: 4px;
-		bottom: 4px;
-		border-radius: 4px;
-	}
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		padding: 9px 5px 8px 10px;
 
-	p {
-		margin: 0 0 2px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		> * {
+			flex: none;
+		}
 	}
 
 	.title {
-		white-space: normal;
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
+		overflow: hidden;
+		font-size: 14.5px;
+		font-weight: 700;
+		letter-spacing: -0.035em;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		hyphens: auto;
 	}
 
-	.code {
-		font-size: clamp(8px, 11cqw, 0.8em);
-		opacity: 0.6;
+	.place {
+		margin-top: 2px;
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		word-break: keep-all;
+		color: var(--course-text-2);
 	}
 
-	.spacer {
-		display: block;
-		margin: 4px 0;
+	.prof,
+	.time {
+		overflow: hidden;
+		font-size: 12.5px;
+		font-weight: 450;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--course-text-3);
 	}
 
-	.where {
-		font-size: clamp(8px, 9cqw, 11px);
-		font-weight: 300;
-		opacity: 0.6;
+	.time {
+		margin-top: auto;
+		font-size: 11.5px;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
 	}
 
-	.small {
-		font-size: 0.6em;
-		font-weight: 300;
-		opacity: 0.6;
-	}
-
-	.badge {
-		border-radius: 2px;
-		display: inline-block;
-		max-width: 100%;
-		box-sizing: border-box;
-		padding: 2px;
+	/* Short classes keep the title and the room; narrow blocks tighten up like on a phone. */
+	@container (height < 118px) {
+		.title {
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
 	}
 
 	@container (height < 88px) {
-		p {
-			margin: 0;
-		}
-
-		.badge {
-			padding-block: 0;
-		}
-	}
-
-	@container (height < 76px) {
-		.badge {
+		.prof {
 			display: none;
 		}
 	}
 
 	@container (height < 66px) {
-		.where,
-		.small {
+		.time {
 			display: none;
 		}
 	}
 
-	@container (width < 80px) {
-		.summary {
-			padding-right: 2px;
+	@container (width < 94px) {
+		.prof {
+			display: none;
 		}
 
-		.small {
-			font-size: 0.55em;
+		.time {
+			letter-spacing: -0.045em;
+		}
+
+		.title:lang(en) {
+			font-size: 13.4px;
+		}
+	}
+
+	@container (width < 94px) and (height > 104px) {
+		.title {
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+		}
+	}
+
+	@container (width < 84px) {
+		.text {
+			gap: 2px;
+			padding: 7px 1px 6px 6px;
+		}
+
+		.title {
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+			font-size: 12.3px;
+			letter-spacing: -0.055em;
+
+			&:lang(en) {
+				font-size: 11.4px;
+			}
+		}
+
+		.place {
+			margin-top: 1px;
+			font-size: 11.2px;
+			font-weight: 550;
+			letter-spacing: -0.03em;
+		}
+
+		.time {
+			display: none;
+		}
+	}
+
+	@container (width < 84px) and (height > 100px) {
+		.title {
+			-webkit-line-clamp: 4;
+			line-clamp: 4;
+		}
+	}
+
+	@container (width < 84px) and (height > 126px) {
+		.title {
+			-webkit-line-clamp: 5;
+			line-clamp: 5;
+		}
+	}
+
+	@container (width < 84px) and (height < 66px) {
+		.title {
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
+	}
+
+	@container (width < 48px) {
+		.text {
+			padding-left: 5px;
+		}
+
+		.title {
+			font-size: 11.5px;
+			letter-spacing: -0.06em;
+			word-break: break-all;
+		}
+
+		.place {
+			display: none;
+		}
+	}
+
+	@container (height < 46px) {
+		.text {
+			padding-block: 4px;
+		}
+
+		.title {
+			-webkit-line-clamp: 1;
+			line-clamp: 1;
+		}
+
+		.place {
+			margin-top: 0;
+		}
+	}
+
+	@container (height < 34px) {
+		.place {
+			display: none;
+		}
+	}
+
+	@keyframes appear {
+		from {
+			opacity: 0;
+			transform: scale(0.86);
 		}
 	}
 </style>

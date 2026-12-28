@@ -1,8 +1,11 @@
 <script lang="ts">
-	import { Button, Icon, Input, Ripple, SegmentButton, Select, type SelectOption } from 'nunui';
+	import { Button, Icon, Input, Ripple, Select, type SelectOption } from 'nunui';
+	import DayPicker from './DayPicker.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { DAY_KEYS, WEEKDAYS, toMinutes } from '../../core/time.ts';
+	import { WEEKDAYS, toMinutes } from '../../core/time.ts';
+
+	let { onadd }: { onadd?: () => void } = $props();
 
 	const planner = getPlanner();
 
@@ -14,7 +17,6 @@
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	let days = $derived(WEEKDAYS.map((date) => ({ value: date, label: l[DAY_KEYS[date]] })));
 	let valid = $derived(toMinutes(entry.sh, entry.sm) < toMinutes(entry.eh, entry.em));
 
 	function timeOptions(first: number, last: number) {
@@ -29,6 +31,7 @@
 		const { title, where, sh, sm, eh, em, date } = entry;
 		planner.addCustom({ title, where, time: [{ sh, sm, eh, em, date }] });
 		entry = { ...initial };
+		onadd?.();
 	}
 </script>
 
@@ -73,7 +76,7 @@
 	<h2>{l.CUSTOM_HEADING}</h2>
 	<Input placeholder={l.CUSTOM_TITLE} bind:value={entry.title} block />
 	<Input placeholder={l.CUSTOM_PLACE} bind:value={entry.where} block />
-	<SegmentButton options={days} bind:value={entry.date} variant="m3" showCheck={false} full />
+	<DayPicker days={WEEKDAYS} bind:value={entry.date} />
 	<div class="range">
 		{@render clock(false)}
 		{@render clock(true)}
@@ -87,19 +90,22 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 12px;
-		width: min(340px, 100vw - 72px);
+		width: min(340px, 100vw - 48px);
 		max-width: 100%;
+		box-sizing: border-box;
 		margin-inline: auto;
+		padding: 12px;
 	}
 
 	h2 {
 		margin: 0;
-		font-size: 1.1rem;
-		font-weight: 500;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: -0.03em;
 	}
 
-	.entry :global(button[role='radio']) {
-		padding-inline: 2px;
+	.entry > :global(button) {
+		min-height: 46px;
 	}
 
 	.range {
@@ -119,14 +125,15 @@
 		padding: 0 0 4px;
 		font-size: 0.875rem;
 		font-weight: 500;
+		color: var(--text-muted);
 	}
 
 	.clock {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 		align-items: center;
-		background: var(--primary-light2);
-		border-radius: 10px;
+		background: var(--fill);
+		border-radius: 14px;
 	}
 
 	.clock :global(.custom-trigger) {
@@ -142,7 +149,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 44px;
-		border-radius: 10px;
+		border-radius: 14px;
 		font-variant-numeric: tabular-nums;
 		font-weight: 500;
 		font-size: 1rem;
@@ -153,6 +160,6 @@
 		margin: 0;
 		font-size: 0.875rem;
 		font-weight: 400;
-		color: var(--primary);
+		color: var(--hot-on-glass);
 	}
 </style>

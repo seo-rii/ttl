@@ -1,289 +1,399 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { flip } from 'svelte/animate';
-	import { quadInOut } from 'svelte/easing';
+	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import { Button, Icon, IconButton, Select, Table } from 'nunui';
+	import CourseChip from '../CourseChip.svelte';
+	import SearchField from '../SearchField.svelte';
 	import CourseHistory from './CourseHistory.svelte';
-	import LectureCells from './LectureCells.svelte';
 	import LectureFilters from './LectureFilters.svelte';
+	import LectureRow from './LectureRow.svelte';
 	import MobileLecture from './MobileLecture.svelte';
-	import Paginator from './Paginator.svelte';
+	import Pager from './Pager.svelte';
 	import { emptyFilters } from './filters.ts';
-	import { getSettings, type MessageKey } from '../../settings.svelte.ts';
+	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { fill } from '../../string/fill.ts';
 	import { lectureKey, uniqueLectures } from '../../core/lectures.ts';
 	import { filterLectures } from '../../core/catalog.ts';
+	import type { Lecture } from '../../core/types.ts';
 
 	let { mobile = false }: { mobile?: boolean } = $props();
 
-	const PAGE_SIZE = 20;
-	/** Header labels and relative column widths. */
-	const COLUMNS: [label: MessageKey | 'LINKS', width: number][] = [
-		['DEPT', 3.2],
-		['CREDIT', 1.8],
-		['CODE', 3.6],
-		['PROF', 2.4],
-		['NAME', 6],
-		['TIME', 4.4],
-		['COMPETITIVE', 4.2],
-		['TYPE', 2.7],
-		['LINKS', 3.8]
-	];
-	const TOTAL_WIDTH = COLUMNS.reduce((sum, [, width]) => sum + width, 0);
+	/** About as many rows as the timetable next to the list is high. */
+	const PAGE_SIZE = 15;
 
 	const planner = getPlanner();
+	const settings = getSettings();
+	let l = $derived(settings.messages);
 
 	let filters = $state(emptyFilters());
 	let page = $state(1);
 
-	const settings = getSettings();
-	let l = $derived(settings.messages);
-	let deptMap = $derived(planner.catalog?.deptMap ?? {});
-	let filtered = $derived(
+	let filtering = $derived(!!(filters.search || filters.type || filters.dept || planner.slot));
+	let found = $derived(
 		filterLectures(planner.catalog?.data ?? [], {
 			query: filters.search,
 			dept: filters.dept,
 			type: filters.type,
 			sortMode: filters.sortMode,
 			slot: planner.slot,
-			deptMap
+			deptMap: planner.catalog?.deptMap ?? {}
 		})
 	);
-	let pageCount = $derived(Math.ceil(filtered.length / PAGE_SIZE));
-	let pageOptions = $derived(Array.from({ length: pageCount }, (_, index) => ({
-		value: index + 1,
-		label: `${index + 1} / ${pageCount}`
-	})));
-	// Pinned courses should not crowd out matching results on a small screen.
-	let searching = $derived(!!(filters.search || filters.type || filters.dept || planner.slot));
-	let pageRows = $derived(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
-	let rows = $derived(mobile && searching
-		? pageRows
-		: uniqueLectures([...planner.favorites, ...planner.selected, ...pageRows])
+	// Courses on the timetable are chips above the list.
+	let others = $derived(found.filter((lecture) => !planner.isSelected(lecture)));
+	let pageCount = $derived(Math.max(1, Math.ceil(others.length / PAGE_SIZE)));
+	let pageRows = $derived(others.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+	// Favourites lead every page, but never crowd out the results of a search.
+	let rows = $derived(
+		filtering
+			? pageRows
+			: uniqueLectures([...planner.favorites.filter((lecture) => !planner.isSelected(lecture)), ...pageRows])
 	);
-	let reorder = $derived({ duration: prefersReducedMotion.current ? 0 : 320, easing: quadInOut });
-	let top: HTMLDivElement;
-	let tableBody = $state<HTMLTableSectionElement>();
+	let reorder = $derived({ duration: prefersReducedMotion.current ? 0 : 320, easing: cubicOut });
+	let list = $state<HTMLUListElement>();
+	let top = $state<HTMLDivElement>();
 
 	$effect.pre(() => {
 		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot, settings.locale];
 		page = 1;
 	});
 
-	$effect(() => {
-		void [page, filtered];
-		if (mobile) top.scrollIntoView({ block: 'nearest' });
-	});
-
-	// Moving a focused row in the DOM can drop keyboard focus onto the document.
+	// Adding the last course of the last page.
 	$effect.pre(() => {
-		if (mobile) return;
-		void rows;
-		const focused = tableBody?.querySelector<HTMLElement>(':focus-visible');
-		if (focused) tick().then(() => {
-			if (focused.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true });
-		});
+		if (page > pageCount) page = pageCount;
 	});
+
+	function turnPage(to: number) {
+		page = to;
+		if (mobile) tick().then(() => top?.scrollIntoView({ block: 'start' }));
+	}
+
+	async function add(lecture: Lecture, event: MouseEvent) {
+		const index = rows.indexOf(lecture);
+		planner.preview = null;
+		planner.toggle(lecture);
+		// The row is gone now. With a keyboard, go on from the one that took its place.
+		if (event.detail) return;
+		await tick();
+		const next = list?.children[Math.min(index, rows.length - 1)];
+		next?.querySelector('button')?.focus();
+	}
 </script>
-
-{#snippet pagination()}
-	{#if pageCount > 1}
-		<div class="pages">
-			<IconButton icon="chevron_left" size={36} aria-label={l.PREV_PAGE} disabled={page === 1} onclick={() => page--} />
-			<Select bind:value={page} options={pageOptions} placeholder={l.PAGES} mobile remap style="--select-min-width: 0">
-				{#snippet triggerSnippet(selected, _, open)}
-					<Button small transparent aria-haspopup="listbox" aria-expanded={open}>
-						<span class="sr-only">{l.PAGES} </span>{selected?.label}
-						<Icon icon={open ? 'arrow_drop_up' : 'arrow_drop_down'} />
-					</Button>
-				{/snippet}
-			</Select>
-			<IconButton icon="chevron_right" size={36} aria-label={l.NEXT_PAGE} disabled={page === pageCount} onclick={() => page++} />
-		</div>
-	{/if}
-{/snippet}
-
-<div bind:this={top}></div>
-{#if !mobile || !planner.history}
-	<div class="toolbar" class:mobile>
-		<LectureFilters bind:filters {mobile} />
-		{#if !mobile}
-			<Paginator maxPage={pageCount} bind:page maxPageShow={8} label={l.PAGES} />
-		{/if}
-	</div>
-{/if}
 
 {#if planner.history}
 	<CourseHistory />
-{:else if mobile}
-	<div class="results">
-		<span role="status">{l.RESULTS} <strong>{filtered.length}</strong></span>
-		{@render pagination()}
-	</div>
-	<ul aria-label={l.LECTURE_LIST}>
-		{#each rows as lecture (lectureKey(lecture))}
-			<li animate:flip={reorder}>
-				<MobileLecture {lecture} {deptMap} />
-			</li>
-		{:else}
-			<li class="empty">{l.NO_LECTURES}</li>
-		{/each}
-	</ul>
-	{@render pagination()}
 {:else}
-	{#snippet header()}
-		<tr>
-			{#each COLUMNS as [label, width]}
-				<th scope="col" style:width="{(width / TOTAL_WIDTH) * 100}%">
-					{label === 'LINKS' ? `${l.SYLLABUS}/OTL` : l[label]}
-				</th>
+	<div class="top" bind:this={top}></div>
+	<div class="search">
+		<SearchField bind:value={filters.search} label={l.SEARCH_COURSES} placeholder={l.SEARCH_HINT} />
+	</div>
+	{#if planner.selected.length}
+		<h2 class="mine">{l.MY_COURSES}</h2>
+		<ul class="chips" aria-label={l.MY_COURSES}>
+			{#each planner.selected as lecture (lecture)}
+				<li animate:flip={reorder}>
+					<CourseChip
+						title={lecture.title}
+						hue={planner.hueOf(lecture)}
+						aria-label={fill(l.COURSE_INFO, { title: lecture.title })}
+						aria-haspopup="dialog"
+						onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}
+						onpointerenter={({ pointerType }) => pointerType === 'mouse' && (planner.pointed = lecture)}
+						onpointerleave={() => (planner.pointed = null)}
+						onfocus={() => (planner.pointed = lecture)}
+						onblur={() => (planner.pointed = null)}
+					/>
+				</li>
 			{/each}
-		</tr>
-	{/snippet}
-	<Table {header} style="overflow-x: auto" class="lecture-table" aria-label={l.LECTURE_LIST}>
-		<tbody bind:this={tableBody}>
+		</ul>
+	{/if}
+	<div class="toolbar">
+		<h2 id="all-courses" tabindex="-1">{l.ALL_COURSES}</h2>
+		<span class="sr-only" role="status">{fill(l.COURSE_COUNT, { n: others.length })}</span>
+		<div class="filters"><LectureFilters bind:filters {mobile} /></div>
+		{#if !mobile}<div class="wide"><Pager bind:page={() => page, turnPage} count={pageCount} /></div>{/if}
+	</div>
+	{#if !rows.length}
+		<p class="none">{l.NO_LECTURES}</p>
+	{:else if mobile}
+		<ul class="cards striped" aria-label={l.LECTURE_LIST} bind:this={list}>
 			{#each rows as lecture (lectureKey(lecture))}
-				{@const favorite = planner.isFavorite(lecture)}
-				{@const chosen = planner.isSelected(lecture)}
-				<!-- The title button handles keyboard activation. Only pointer movement should
-				     change the preview when other rows slide past a stationary cursor. -->
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<tr
-					class:favorite
-					class:chosen
+				<li animate:flip={reorder}><MobileLecture {lecture} /></li>
+			{/each}
+		</ul>
+	{:else}
+		<div class="columns" aria-hidden="true">
+			<span>{l.COURSES}</span><span>{l.PROF}</span><span>{l.TIME}</span><span>{l.TYPE}</span><span>{l.APPLIED_SEATS}</span><span>{l.COMPETITIVE}</span>
+		</div>
+		<ul class="rows striped" aria-label={l.LECTURE_LIST} bind:this={list}>
+			{#each rows as lecture (lectureKey(lecture))}
+				<!-- Only a moving pointer changes the preview, not a row that slides under a resting one. -->
+				<li
 					animate:flip={reorder}
 					onmousemove={() => (planner.preview = lecture)}
 					onmouseleave={() => (planner.preview = null)}
 					onfocusin={() => (planner.preview = lecture)}
-					onfocusout={async ({ currentTarget }) => {
-						await tick();
-						if (planner.preview === lecture && !currentTarget.matches(':focus-within')) planner.preview = null;
-					}}
-					onclick={() => planner.toggle(lecture)}
+					onfocusout={() => (planner.preview = null)}
 				>
-					<LectureCells {lecture} {deptMap} {favorite} {chosen} />
-				</tr>
+					<LectureRow {lecture} onselect={(event) => add(lecture, event)} />
+				</li>
 			{/each}
-		</tbody>
-	</Table>
+		</ul>
+	{/if}
+	{#if mobile && pageCount > 1}
+		<div class="more"><Pager bind:page={() => page, turnPage} count={pageCount} sheet /></div>
+	{/if}
 {/if}
 
 <style>
-	.toolbar {
-		container-type: inline-size;
+	.search {
 		position: sticky;
 		top: 0;
-		background: var(--surface);
-		z-index: 10;
-		padding-top: 12px;
-	}
-
-	.toolbar.mobile {
-		padding-block: 8px;
-	}
-
-	.results, .pages {
+		z-index: 2;
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 4px;
-	}
+		margin: 0 -12px;
+		padding: 14px 12px 0;
+		--fill: var(--card-raised);
 
-	.results {
-		padding-left: 6px;
-		font-size: 0.84rem;
-		font-weight: 400;
-		min-height: 36px;
-		color: var(--primary);
-	}
+		/* The list scrolls away under the field. */
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0 0 50%;
+			background: var(--list-page);
+		}
 
-	.pages {
-		justify-content: center;
-		font-size: 0.82rem;
-		font-weight: 500;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.pages :global(button) {
-		display: grid;
-		grid-auto-flow: column;
-		place-content: center;
-		min-width: 40px;
-		min-height: 40px;
-		color: var(--primary);
-	}
-
-	.pages :global(button[aria-haspopup]) {
-		white-space: nowrap;
-		padding-inline: 6px;
-		gap: 2px;
-	}
-
-	ul {
-		isolation: isolate;
-		overflow-anchor: none;
-		padding: 0;
-		margin: 0;
-		border-top: 1px solid var(--primary-light3);
-		list-style: none;
-	}
-
-	li {
-		background: var(--surface);
-	}
-
-	/* Keep the pinned row legible as it moves over its neighbours. */
-	li:has(:global(button[aria-pressed='true'])) {
-		position: relative;
-		z-index: 1;
-	}
-
-	.empty {
-		text-align: center;
-		padding: 36px 8px;
-		font-weight: 400;
-	}
-
-	@media (max-height: 500px) {
-		.toolbar {
-			position: static;
+		> :global(label) {
+			position: relative;
+			background: var(--card-solid);
 		}
 	}
 
-	/* Table forwards style to its scroll container and class to the table itself. */
-	:global(table.lecture-table) {
-		width: 100%;
-		min-width: 900px;
-		max-width: none;
-		table-layout: fixed;
+	h2 {
+		margin: 0;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+		white-space: nowrap;
+		outline-offset: 4px;
+		border-radius: 4px;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.mine {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.chips {
+		display: flex;
+		gap: 6px;
+		margin: 0 -12px;
+		padding: 12px 12px 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		li {
+			flex: none;
+			display: flex;
+			max-width: 100%;
+		}
+	}
+
+	/* With long labels the filters get a line of their own. */
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px 6px;
+		padding: 14px 0 8px;
+	}
+
+	.toolbar h2 {
+		margin-left: 8px;
+	}
+
+	.filters {
+		--fill: var(--card-raised);
+		min-width: 0;
+		display: flex;
+		gap: 6px;
+
+		> :global(*) {
+			flex: none;
+		}
+
+		> :global(:has(> * > .active .text)) {
+			flex: 0 1 auto;
+			min-width: 0;
+		}
+	}
+
+	.cards {
+		overflow: hidden;
+		border-radius: 22px;
+		background: var(--card-solid);
 		overflow-anchor: none;
-		isolation: isolate;
+
+		li {
+			border-radius: 0;
+		}
 	}
 
-	tbody tr {
-		font-size: 0.92em;
-		cursor: pointer;
-		background-color: var(--surface);
+	.none {
+		margin: 0;
+		padding: 60px 12px;
+		text-align: center;
+		font-size: 15px;
+		color: var(--text-muted);
 	}
 
-	tbody tr.chosen, tbody tr.favorite {
-		position: relative;
-		z-index: 1;
+	.more {
+		display: flex;
+		justify-content: center;
+		padding-top: 14px;
 	}
 
-	tr.chosen :global(td) {
-		background-color: var(--secondary-light6);
+	@media (max-width: 1099.98px) {
+		.wide {
+			display: none;
+		}
 	}
 
-	tr.favorite :global(td) {
-		background-color: var(--primary-light6);
+	@media (min-width: 1100px) {
+		.search {
+			position: relative;
+			margin: 0;
+			padding: 0;
+			--fill: inherit;
+
+			&::before {
+				display: none;
+			}
+
+			> :global(label) {
+				background: var(--fill);
+			}
+		}
+
+		.mine {
+			position: static;
+			width: auto;
+			height: auto;
+			padding: 18px 8px 9px;
+			clip-path: none;
+		}
+
+		.chips {
+			flex-wrap: wrap;
+			gap: 6px 5px;
+			margin: 0;
+			padding: 0 2px;
+			overflow: visible;
+		}
+
+		.toolbar {
+			justify-content: flex-end;
+			padding-top: 20px;
+
+			h2 {
+				margin-right: auto;
+			}
+		}
+
+		.filters {
+			--fill: inherit;
+		}
+
+		.columns,
+		.rows {
+			--prof: 74px;
+			--time: 134px;
+			--type: 76px;
+			--seats: 66px;
+			--ratio: 52px;
+
+			&:lang(en) {
+				--time: 170px;
+				--seats: 82px;
+				--ratio: 74px;
+			}
+		}
+
+		.columns {
+			position: relative;
+			display: flex;
+			align-items: center;
+			height: 28px;
+			padding: 0 74px 0 8px;
+			font-size: 12.5px;
+			font-weight: 450;
+			color: var(--text-muted);
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: auto 8px 0;
+				height: 1px;
+				background: var(--separator);
+			}
+
+			span {
+				flex: none;
+				white-space: nowrap;
+
+				&:nth-child(1) { flex: 1; }
+				&:nth-child(2) { width: var(--prof); }
+				&:nth-child(3) { width: var(--time); }
+				&:nth-child(4) { width: var(--type); }
+				&:nth-child(5) { width: var(--seats); text-align: end; }
+				&:nth-child(6) { width: var(--ratio); text-align: end; }
+			}
+		}
+
+		.rows {
+			overflow-anchor: none;
+
+			li {
+				display: flex;
+				align-items: center;
+				height: 44px;
+				padding: 0 6px 0 8px;
+			}
+		}
+
+		.none {
+			padding-block: 70px;
+		}
 	}
 
-	:global(.lecture-table) th {
-		padding: 12px 4px;
-		text-align: left;
-		font-size: 0.875em;
-		font-weight: 500;
+	/* The rows do the same, see LectureRow. English names need the room earlier. */
+	.columns:lang(en) span:is(:nth-child(2), :nth-child(4)) {
+		display: none;
+	}
+
+	@container (max-width: 660px) {
+		.columns span:is(:nth-child(2), :nth-child(4)),
+		.columns:lang(en) span:nth-child(3) {
+			display: none;
+		}
+	}
+
+	@container (max-width: 480px) {
+		.columns span:nth-child(3) {
+			display: none;
+		}
 	}
 </style>

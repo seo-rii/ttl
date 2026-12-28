@@ -1,13 +1,12 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { cubicOut } from 'svelte/easing';
-	import { Tween, prefersReducedMotion } from 'svelte/motion';
-	import { Button, CircularProgress, Icon, Ripple } from 'nunui';
+	import { Button, CircularProgress, Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
-	import Card from '#lib/components/Card.svelte';
-	import SemesterPicker from '#lib/components/SemesterPicker.svelte';
+	import Silk from '#lib/components/Silk.svelte';
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
+	import LectureDetails from '#lib/components/timetable/LectureDetails.svelte';
 	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
 	import { getSettings, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
@@ -18,10 +17,10 @@
 	let { data }: PageProps = $props();
 
 	type View = 'shared' | 'table' | 'list';
-	const VIEW_TABS: Record<View, { icon: string; label: MessageKey }> = {
-		shared: { icon: 'share', label: 'SHARED_TABLE' },
-		table: { icon: 'calendar_view_week', label: 'TABLE' },
-		list: { icon: 'format_list_bulleted', label: 'LECTURE_LIST' }
+	const VIEW_TABS: Record<View, { icon: string; label: MessageKey; name: MessageKey }> = {
+		shared: { icon: 'share', label: 'SHARED', name: 'SHARED_TABLE' },
+		table: { icon: 'view_week', label: 'TABLE', name: 'TABLE' },
+		list: { icon: 'format_list_bulleted', label: 'COURSES', name: 'LECTURE_LIST' }
 	};
 
 	const settings = getSettings();
@@ -40,16 +39,12 @@
 		const lectures = identities && planner.status === 'ready' && planner.resolve(identities);
 		return lectures && lectures.length ? lectures : null;
 	});
-	let mobile = $derived(innerWidth !== undefined && innerWidth < (shared ? 1300 : 1100));
 	/** On narrow screens only one pane is shown at a time. */
+	let mobile = $derived(innerWidth !== undefined && innerWidth < 1100);
 	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
-	const indicator = new Tween(0, { easing: cubicOut });
-	let position = $derived(Math.min(indicator.current, views.length - 1));
-
-	$effect(() => {
-		indicator.set(views.indexOf(view), { duration: mobile && !prefersReducedMotion.current ? 260 : 0 });
-	});
+	/** Every view keeps its own place on the page. */
+	const scrolled: Partial<Record<View, number>> = {};
 
 	// Read the semester and its share together, including shallow and history navigation.
 	$effect(() => {
@@ -69,9 +64,20 @@
 		goto(url, { state: page.state, shallow: true, replace: true, reset: false });
 	}
 
+	async function show(next: View) {
+		if (next === view) return;
+		scrolled[view] = scrollY;
+		chosenView = next;
+		await tick();
+		scrollTo({ top: scrolled[next] ?? 0, behavior: 'instant' });
+	}
+
 	// Picking a time slot or opening a course history jumps to the list.
 	$effect(() => {
-		if (planner.slot || planner.history) chosenView = 'list';
+		if (planner.slot || planner.history) {
+			chosenView = 'list';
+			if (mobile) scrollTo({ top: 0, behavior: 'instant' });
+		}
 	});
 
 	function applyShared() {
@@ -80,240 +86,238 @@
 </script>
 
 <svelte:window bind:innerWidth />
-{#if planner.catalog && planner.status !== 'error'}
-	{@const catalog = planner.catalog}
-	{@const refreshing = planner.status === 'loading'}
-	<main class:mobile>
-		<AppHeader page="timetable" version={catalog.version} />
+
+<div class="page" data-view={view}>
+	<div class="light"><Silk /></div>
+	<AppHeader page="timetable" version={planner.catalog?.version} />
+	{#if planner.catalog && planner.status !== 'error'}
+		{@const refreshing = planner.status === 'loading'}
 		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
-		<article style:--table-width={shared ? '520px' : '620px'} aria-busy={refreshing}>
-			{#if shared && (!mobile || view === 'shared')}
-				<div class="pane">
+		<main class:shared aria-busy={refreshing}>
+			{#if shared}
+				<div class="pane shared-table">
 					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
 				</div>
 			{/if}
-			{#if !mobile || view === 'table'}
-				<div class="pane" inert={refreshing}>
-					<TimeTable lectures={planner.selected} {mobile} />
-				</div>
-			{/if}
-			<!-- Keep the user's search, expanded lectures and page when switching tabs. -->
-			<div class="pane list" class:current={view === 'list'}>
-				<section>
-					<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
-					<div inert={refreshing}>
-						{#key catalog.semester}
-							<LectureList {mobile} />
-						{/key}
-					</div>
-				</section>
+			<div class="pane table">
+				<TimeTable
+					lectures={planner.selected}
+					{mobile}
+					compact={mobile && view === 'list'}
+					semesters={semesters.selectable}
+					onsemester={selectSemester}
+				/>
 			</div>
-			{#if mobile || innerWidth === undefined}
-				<nav aria-label={l.VIEWS} style:--position={position}>
-					{#each views as tab, index (tab)}
-						{@const label = l[VIEW_TABS[tab].label]}
-						<button
-							type="button"
-							class:highlighted={Math.abs(index - position) < 0.45}
-							aria-label={label}
-							title={label}
-							aria-pressed={view === tab}
-							onclick={() => (chosenView = tab)}
-						>
-							<span class="tab-icon">
-								<Icon icon={VIEW_TABS[tab].icon} size={22} outlined={view !== tab} />
-							</span>
-							<Ripple />
-						</button>
-					{/each}
-				</nav>
+			<!-- Keep the user's search and page when switching views. -->
+			<section class="pane list" aria-label={l.LECTURE_LIST} inert={refreshing}>
+				{#key planner.catalog.semester}
+					<LectureList {mobile} />
+				{/key}
+			</section>
+		</main>
+		{#if mobile || innerWidth === undefined}
+			<nav class="glass views" aria-label={l.VIEWS} style:--count={views.length} style:--index={views.indexOf(view)}>
+				{#each views as tab (tab)}
+					<button type="button" aria-label={l[VIEW_TABS[tab].name]} aria-pressed={view === tab} onclick={() => show(tab)}>
+						<Icon icon={VIEW_TABS[tab].icon} size={21} />
+						{l[VIEW_TABS[tab].label]}
+					</button>
+				{/each}
+			</nav>
+		{/if}
+		{#if planner.details}
+			{@const details = planner.details}
+			{#key details}
+				<LectureDetails
+					lecture={details.lecture}
+					anchor={details.anchor}
+					{mobile}
+					onclose={() => planner.details === details && (planner.details = null)}
+				/>
+			{/key}
+		{/if}
+	{:else}
+		<main class="notice" aria-busy={planner.status === 'loading'}>
+			{#if planner.status === 'error'}
+				<div role="alert">
+					<p>{l.LOAD_FAILED}</p>
+					<Button onclick={() => planner.retry()}>{l.RETRY}</Button>
+				</div>
+			{:else}
+				<CircularProgress indeterminate aria-hidden="true" />
+				<span class="sr-only" role="status">{l.LOADING}</span>
 			{/if}
-		</article>
-	</main>
-{:else}
-	<main class:mobile aria-busy={planner.status === 'loading'}>
-		{#if planner.catalog}
-			<AppHeader page="timetable" version={planner.catalog.version} />
-		{/if}
-		<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
-		{#if planner.status === 'error'}
-			{@render loadError()}
-		{:else}
-			<CircularProgress indeterminate aria-hidden="true" />
-			<span class="sr-only" role="status">{l.LOADING}</span>
-		{/if}
-	</main>
-{/if}
-
-{#snippet loadError()}
-	<div role="alert">
-		<Card tone="secondary" class="load-error">
-			<span>{l.LOAD_FAILED}</span>
-			<Button small onclick={() => planner.retry()}>{l.RETRY}</Button>
-		</Card>
-	</div>
-{/snippet}
+		</main>
+	{/if}
+</div>
 
 <style>
+	/* Phones first: one pane at a time on a sheet over the silk. The server has no viewport width,
+	   so CSS alone chooses what is visible before hydration, although both panes are in the HTML. */
+	.page {
+		position: relative;
+		box-sizing: border-box;
+		min-height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		letter-spacing: -0.015em;
+		/* The head changes its height between views, which must not move a remembered place. */
+		overflow-anchor: none;
+	}
+
+	.light {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(250px + env(safe-area-inset-top));
+		overflow: hidden;
+	}
+
 	main {
-		--content-width: 100%;
-		--gutter: clamp(6px, 2vw, 14px);
-		box-sizing: border-box;
+		position: relative;
+		flex: 1;
 		width: 100%;
-		height: 100%;
-		height: 100dvh;
-		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		align-items: center;
 	}
 
-	article {
-		--bar-height: 44px;
-		--bar-offset: 14px;
-		--clearance: calc(var(--bar-height) + var(--bar-offset) + 6px);
-		box-sizing: border-box;
-		width: var(--content-width);
-		flex: 1;
-		min-height: 0;
-		padding: 0 var(--gutter) 6px;
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
+	.table {
+		display: contents;
 	}
 
-	.pane {
-		box-sizing: border-box;
-		width: 100%;
-		height: 100%;
-		flex: 1;
-		position: relative;
-		min-width: 0;
-		min-height: 0;
-		overflow-y: auto;
-		border-radius: 12px;
-		background: var(--surface);
-		/* Keep the last row and keyboard focus above the floating buttons. */
-		padding-bottom: var(--clearance);
-		scroll-padding-bottom: var(--clearance);
+	[data-view='shared'] .table,
+	[data-view='shared'] .list,
+	[data-view='table'] .shared-table,
+	[data-view='table'] .list,
+	[data-view='list'] .shared-table {
+		display: none;
+	}
 
-		&.list:not(.current) {
+	.list {
+		container-type: inline-size;
+		position: relative;
+		flex: 1;
+		box-sizing: border-box;
+		padding: 0 12px calc(104px + env(safe-area-inset-bottom));
+		border-radius: 26px 26px 0 0;
+		background: var(--list-page);
+	}
+
+	main[aria-busy='true'] > * {
+		opacity: 0.6;
+		transition: opacity var(--fade);
+	}
+
+	.views {
+		--shadow: 0 8px 28px #1a1c2b26;
+		position: fixed;
+		z-index: 5;
+		bottom: calc(22px + env(safe-area-inset-bottom));
+		left: 50%;
+		translate: -50%;
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: repeat(var(--count), 1fr);
+		width: min(var(--tab, 104px) * var(--count), 100vw - 24px);
+		height: 58px;
+		padding: 4px;
+		border-radius: 29px;
+		box-shadow: inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--line), var(--shadow);
+
+		&:lang(en) {
+			--tab: 122px;
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 4px auto 4px 4px;
+			width: calc((100% - 8px) / var(--count));
+			border-radius: 25px;
+			background: var(--primary-soft);
+			transform: translateX(calc(100% * var(--index)));
+			transition: transform var(--move);
+		}
+
+		button {
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 0;
+			border: 0;
+			border-radius: 25px;
+			background: transparent;
+			color: var(--text-muted);
+			font-size: 14.5px;
+			font-weight: 650;
+			white-space: nowrap;
+			cursor: pointer;
+			transition: color var(--fade);
+
+			&[aria-pressed='true'] {
+				color: var(--primary);
+			}
+		}
+	}
+
+	/* Notices rise from above the tabs. */
+	@media (max-width: 1099.98px) {
+		:global(html:root:has(nav.views)) {
+			--snackbar-offset: calc(92px + env(safe-area-inset-bottom));
+		}
+	}
+
+	.notice {
+		display: grid;
+		place-content: center;
+		text-align: center;
+		min-height: 50dvh;
+
+		p {
+			margin: 0 0 14px;
+			font-size: 17px;
+			font-weight: 600;
+		}
+	}
+
+	@media (min-width: 1100px) {
+		.light,
+		.views {
 			display: none;
 		}
 
-		section {
-			position: relative;
-			padding: 0 10px 12px;
+		main:not(.notice) {
+			box-sizing: border-box;
+			max-width: 1440px;
+			flex: none;
+			flex-flow: row wrap;
+			align-items: stretch;
+			gap: 16px;
+			padding: 6px 32px 32px;
 		}
-	}
 
-	/* The server has no viewport width. CSS must choose the first visible pane
-	   before hydration, even though both the timetable and catalog are in the HTML. */
-	@media (min-width: 1100px) {
-		main:not(.mobile) {
-			--content-width: 90%;
-			--gutter: 12px;
-			--table-min-height: 900px;
-
-			article {
-				--clearance: 0px;
-				flex-direction: row;
-				padding: 0 0 var(--gutter);
-			}
-
-			.pane {
-				margin-inline: var(--gutter);
-			}
-
-			.pane:not(.list) {
-				flex: 0 1 var(--table-width);
-			}
-
-			.pane.list {
-				display: block;
-				min-width: 360px;
-			}
-
-			section {
-				padding-inline: 12px;
-			}
-
-			nav {
-				display: none;
-			}
+		.page .table,
+		.page .shared-table {
+			display: contents;
 		}
-	}
 
-	:global(.load-error) {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
+		.page .list {
+			display: block;
+			flex: 1.3 1 var(--list-basis, 540px);
+			min-width: 0;
+			padding: 14px 12px 8px;
+			border-radius: 28px;
+			background: var(--card);
+			box-shadow: inset 0 0 0 1px var(--card-rim);
+		}
 
-	article [inert] {
-		opacity: 0.6;
-	}
-
-	nav {
-		--tab-width: 52px;
-		position: absolute;
-		bottom: var(--bar-offset);
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		height: var(--bar-height);
-		padding-inline: 2px;
-		border-radius: 100px;
-		background: color-mix(in srgb, var(--surface) 92%, transparent);
-		backdrop-filter: blur(20px);
-		box-shadow: 0 0 0 1px var(--primary-light2), 0 2px 6px #0001, 0 6px 20px #0002;
-	}
-
-	nav::before {
-		content: '';
-		position: absolute;
-		inset: 4px auto 4px 4px;
-		width: calc(var(--tab-width) - 4px);
-		transform: translateX(calc(var(--tab-width) * var(--position)));
-		border-radius: inherit;
-		background: var(--primary);
-		pointer-events: none;
-	}
-
-	nav button {
-		position: relative;
-		display: grid;
-		place-items: center;
-		width: var(--tab-width);
-		height: 100%;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--on-surface);
-		--ripple-color: currentColor;
-		--opacity: 0.12;
-		cursor: pointer;
-		border-radius: inherit;
-	}
-
-	nav button.highlighted {
-		color: var(--on-primary);
-	}
-
-	.tab-icon {
-		display: grid;
-		transition: transform 280ms cubic-bezier(0.2, 1.5, 0.4, 1);
-	}
-
-	nav button[aria-pressed='true'] .tab-icon {
-		transform: scale(1.14);
-	}
-
-	nav button:active .tab-icon {
-		transform: scale(0.92);
-		transition-duration: 80ms;
+		/* A shared timetable and your own fit side by side; the list goes below them if it has to. */
+		.shared {
+			--table-basis: 380px;
+			--list-basis: 580px;
+		}
 	}
 </style>
