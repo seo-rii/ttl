@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { fade } from 'svelte/transition';
 	import { CircularProgress, Icon } from 'nunui';
 	import CourseChip from '../CourseChip.svelte';
 	import Dropdown from '../Dropdown.svelte';
@@ -76,7 +78,17 @@
 	});
 	let mode = $derived(modes.some(({ key }) => key === planner.mode) ? planner.mode : 'class');
 
+	/** Counts the times the map gave way to exams, which then get a new grid.
+	    In the old one the classes behind the map would first have to fade out. */
+	let grids = $state(0);
+
+	function show(next: TableMode) {
+		if (mode === 'map' && next !== 'class') grids += 1;
+		planner.mode = next;
+	}
+
 	let headHeight = $state(0);
+	let mapHeight = $state(0);
 
 	let exam = $derived(shared ? null : planner.exam);
 	let examined = $derived(exam ? lectures.filter((lecture) => !lecture.custom).map((lecture) => ({ lecture, time: planner.examOf(lecture, exam) })) : []);
@@ -153,14 +165,48 @@
 			<TableMenu {lectures} {shared} {mobile} oncapture={(name, copy) => capture.start(name, copy, l)} {onapply} />
 		</div>
 	</div>
-	<div class="body" inert={loading}>
+	<div class="body" class:mapped={mode === 'map'} style:--map-height="{mapHeight}px" inert={loading}>
 		{#if modes.length > 1}
 			<div class="modes">
-				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, (next) => (planner.mode = next)} over={mobile && mode === 'map'} />
+				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, show} over={mobile && mode === 'map'} />
 			</div>
 		{/if}
+		<div class="content" class:away={mode === 'map'} inert={mode === 'map'}>
+			<!-- Kept mounted so the warning is announced when it appears. -->
+			<div role="status">
+				{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
+					<p class="warning enter"><Icon icon="error" size={18} />{exam ? l.EXAM_WARN : l.DUPLICATE_WARN}</p>
+				{/if}
+			</div>
+			{#key grids}
+				<WeekGrid
+					{lectures}
+					{exam}
+					{hueOf}
+					{preview}
+					focused={pointed}
+					slots={!shared && !exam}
+					onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
+					label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
+					opens
+				/>
+			{/key}
+			{#if exam && missing.length}
+				{@const pending = missing.some(({ time }) => time)}
+				<div class="timeless enter">
+					<h3 id="exams-missing" tabindex="-1">{pending ? l.EXAMS_MISSING : l.NO_EXAMS}</h3>
+					{#if pending}<span>{l.EXAMS_MISSING_HINT}</span>{/if}
+					{@render chips(missing.map(({ lecture }) => lecture), pending ? l.EXAMS_MISSING : l.NO_EXAMS)}
+				</div>
+			{:else if !exam && timeless.length}
+				<div class="timeless enter">
+					<h3>{l.NO_TIME}</h3>
+					{@render chips(timeless, l.NO_TIME)}
+				</div>
+			{/if}
+		</div>
 		{#if mode === 'map'}
-			<div class="map">
+			<div class="map" bind:clientHeight={mapHeight} out:fade={prefersReducedMotion.current ? { duration: 0 } : { delay: 50, duration: 220 }}>
 				<div>
 					{#await import('../map/CampusMap.svelte')}
 						<span class="wait"><CircularProgress indeterminate aria-hidden="true" /></span>
@@ -180,38 +226,6 @@
 				</div>
 			</div>
 		{/if}
-		<div class="content" class:away={mode === 'map'} inert={mode === 'map'}>
-			<!-- Kept mounted so the warning is announced when it appears. -->
-			<div role="status">
-				{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
-					<p class="warning enter"><Icon icon="error" size={18} />{exam ? l.EXAM_WARN : l.DUPLICATE_WARN}</p>
-				{/if}
-			</div>
-			<WeekGrid
-				{lectures}
-				{exam}
-				{hueOf}
-				{preview}
-				focused={pointed}
-				slots={!shared && !exam}
-				onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
-				label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
-				opens
-			/>
-			{#if exam && missing.length}
-				{@const pending = missing.some(({ time }) => time)}
-				<div class="timeless enter">
-					<h3 id="exams-missing" tabindex="-1">{pending ? l.EXAMS_MISSING : l.NO_EXAMS}</h3>
-					{#if pending}<span>{l.EXAMS_MISSING_HINT}</span>{/if}
-					{@render chips(missing.map(({ lecture }) => lecture), pending ? l.EXAMS_MISSING : l.NO_EXAMS)}
-				</div>
-			{:else if !exam && timeless.length}
-				<div class="timeless enter">
-					<h3>{l.NO_TIME}</h3>
-					{@render chips(timeless, l.NO_TIME)}
-				</div>
-			{/if}
-		</div>
 	</div>
 </section>
 
@@ -404,7 +418,18 @@
 	   the card's head and follows the page, so that the whole campus is in view however long the card is. */
 	.map {
 		position: absolute;
+		z-index: 0;
 		inset: 0;
+
+		/* It goes at the size it had: first the campus, then the ground over what it covered. */
+		.body:not(.mapped) > & {
+			bottom: auto;
+			height: var(--map-height);
+
+			> div {
+				opacity: 0;
+			}
+		}
 
 		&::before {
 			content: '';
@@ -418,11 +443,12 @@
 			position: sticky;
 			top: 0;
 			height: 100%;
+			transition: opacity 120ms ease-out;
 		}
 	}
 
 	@media (max-width: 1099.98px) {
-		.body:has(> .map) {
+		.mapped {
 			min-height: 440px;
 			padding-bottom: 0;
 		}
@@ -438,12 +464,17 @@
 		animation: enter 200ms 400ms backwards;
 	}
 
+	/* Nothing in it rises above the map, nor the map above the head. */
 	.content {
 		position: relative;
+		z-index: 0;
 	}
 
+	/* Still laid out, or its blocks would all make their entrance again when the map goes. */
 	.away {
-		display: none;
+		position: absolute;
+		inset: 0 8px auto 2px;
+		visibility: hidden;
 	}
 
 	.warning {
@@ -547,8 +578,8 @@
 
 		/* Keeps its room, so that the card does not change its size. */
 		.away {
-			display: block;
-			visibility: hidden;
+			position: relative;
+			inset: auto;
 		}
 
 		h2 {
