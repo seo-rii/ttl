@@ -135,10 +135,30 @@ test('room names shrink to the building number and the room', () => {
     assert.equal(shortPlace('(W8) 교육지원동 (W8) 교육지원동 1층'), 'W8');
     assert.equal(shortPlace('(501) 본원캠퍼스기타(기타) 비대면강의(시험장소 별도)'), '비대면강의');
     assert.equal(shortPlace('(E3-2) Information & Electronics B/D'), 'E3-2', 'English catalogs rarely name the room');
-    assert.equal(shortPlace('(9) 9호관 (9509호)강의실-세미나실 겸용'), '9509호');
+    assert.equal(shortPlace('(E11) 창의학습관 \n(303)  (교양분관) 3427'), 'E11', 'the room belongs to the other building');
+    assert.equal(shortPlace('(E7) 의과학연구센터 원격강의실'), 'E7');
     assert.equal(shortPlace('학생회관 앞'), '학생회관 앞', 'a custom entry');
     assert.equal(shortPlace(' '), '');
     assert.equal(shortPlace(undefined), '');
+});
+
+test('a place off the main campus keeps the name of its building', () => {
+    assert.equal(shortPlace('(2) 수펙스경영관 (S144호)강의실-103강의실'), '수펙스경영관 (S144호)강의실-103강의실');
+    assert.equal(shortPlace('(9) 9호관 (9509호)강의실-세미나실 겸용'), '9호관 (9509호)강의실-세미나실 겸용');
+    assert.equal(shortPlace('(501) 본원캠퍼스기타(기타) 세종중앙타운 세종강의실 514호'), '세종중앙타운 세종강의실 514호');
+    assert.equal(shortPlace('(Z03) 청주SB플라자(기타) (3002호)세미나실(기타)'), '청주SB플라자 (3002호)세미나실');
+    assert.equal(shortPlace('(D) Dogok Facility 101호'), 'Dogok Facility 101호');
+    assert.equal(shortPlace('(207)  (도곡캠퍼스) 103호'), '(도곡캠퍼스) 103호');
+    assert.equal(shortPlace('(0)  N11 3105'), 'N11 3105');
+});
+
+test('an online course is short, and "other" is no place', () => {
+    assert.equal(shortPlace('(501) 본원캠퍼스기타(기타) Online'), 'Online');
+    assert.equal(shortPlace('(0) 기타 100% online'), 'online');
+    assert.equal(shortPlace('(0)  원격수업(2/20,2/27,3/13)'), '원격수업');
+    assert.equal(shortPlace('(0) 기타 '), '');
+    assert.equal(shortPlace('(501) 본원캠퍼스기타(기타) '), '');
+    assert.equal(shortPlace('(0) 기타 \n(2) Supex Building 401호'), 'Supex Building 401호');
 });
 
 test('catalog search, filters and sorting', () => {
