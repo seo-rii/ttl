@@ -30,7 +30,7 @@
 	let filters = $state(emptyFilters());
 	let page = $state(1);
 
-	let filtering = $derived(!!(filters.search || filters.type || filters.dept || planner.slot));
+	let filtering = $derived(!!(filters.search || filters.type || filters.dept || filters.fits || planner.slot));
 	let found = $derived(
 		filterLectures(planner.catalog?.data ?? [], {
 			query: filters.search,
@@ -38,6 +38,7 @@
 			type: filters.type,
 			sortMode: filters.sortMode,
 			slot: planner.slot,
+			around: filters.fits ? planner.selected : [],
 			deptMap: planner.catalog?.deptMap ?? {}
 		})
 	);
@@ -56,13 +57,13 @@
 	let top = $state<HTMLDivElement>();
 
 	$effect.pre(() => {
-		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot, settings.locale];
+		void [filters.search, filters.dept, filters.type, filters.fits, filters.sortMode, planner.slot, settings.locale];
 		page = 1;
 	});
 
 	// The search field stays on top, so a new search can start from far down the old results.
 	$effect(() => {
-		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot];
+		void [filters.search, filters.dept, filters.type, filters.fits, filters.sortMode, planner.slot];
 		if (untrack(() => mobile)) top?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 	});
 
@@ -326,13 +327,13 @@
 		.columns,
 		.rows {
 			--prof: 74px;
-			--time: 134px;
+			--time: 148px;
 			--type: 76px;
 			--seats: 66px;
 			--ratio: 52px;
 
 			&:lang(en) {
-				--time: 170px;
+				--time: 208px;
 				--seats: 82px;
 				--ratio: 74px;
 			}

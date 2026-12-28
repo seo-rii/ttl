@@ -1,7 +1,7 @@
 import { sort } from 'fast-sort';
 import { uniqueLectures } from './lectures.ts';
 import { competitionRatio } from './compete.ts';
-import { inSlot } from './time.ts';
+import { conflictsWith, inSlot } from './time.ts';
 import type { Lecture } from './types.ts';
 
 /** Course titles that are never offered for timetable planning. */
@@ -35,6 +35,8 @@ export interface LectureFilters {
 	dept?: string | number | null;
 	type?: string | null;
 	slot?: string | null;
+	/** Leave out the courses that meet at the same time as one of these. */
+	around?: Lecture[];
 	deptMap?: Record<string, string>;
 	sortMode?: number;
 }
@@ -62,14 +64,15 @@ export function matchesSearch(lecture: Lecture, query: string, deptMap: Record<s
 
 export function filterLectures<T extends Lecture>(
 	lectures: T[],
-	{ query = '', dept = null, type = null, slot = null, deptMap = {}, sortMode = 0 }: LectureFilters
+	{ query = '', dept = null, type = null, slot = null, around = [], deptMap = {}, sortMode = 0 }: LectureFilters
 ): T[] {
 	const matched = uniqueLectures(lectures).filter(
 		(lecture) =>
 			matchesSearch(lecture, query, deptMap) &&
 			(!dept || lecture.dept === +dept) &&
 			(!type || (lecture.type || '').startsWith(type)) &&
-			inSlot(lecture, slot)
+			inSlot(lecture, slot) &&
+			!conflictsWith(lecture, around).length
 	);
 	const mode = SORT_MODES[sortMode % SORT_MODES.length];
 	const key = (lecture: T) => (mode.by === 'code' ? lecture.code : competitionRatio(lecture));

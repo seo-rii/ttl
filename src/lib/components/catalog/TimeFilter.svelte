@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { Checkbox } from 'nunui';
 	import Dropdown from '../Dropdown.svelte';
 	import DayPicker from '../timetable/DayPicker.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { DAY_KEYS, formatClock, parseSlotKey, slotKey } from '../../core/time.ts';
 
-	let { mobile = false }: { mobile?: boolean } = $props();
+	/** `fits` leaves out what overlaps with the timetable. */
+	let { fits = $bindable(), mobile = false }: { fits: boolean; mobile?: boolean } = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -13,6 +15,10 @@
 	let slot = $derived(parseSlotKey(planner.slot));
 	/** Follows the chosen time until another day is picked. */
 	let day = $derived(slot?.date ?? 0);
+	let label = $derived(
+		[slot && `${l[DAY_KEYS[slot.date]]} ${formatClock(slot.start)}`, fits && l.NO_OVERLAP].filter(Boolean).join(' · ')
+			|| (mobile ? l.TIME : l.ALL_TIMES)
+	);
 
 	function choose(key: string | null, close: () => void) {
 		if (key) planner.toggleSlot(key);
@@ -23,14 +29,15 @@
 
 <Dropdown
 	name={l.TIME_FILTER}
-	label={slot ? `${l[DAY_KEYS[slot.date]]} ${formatClock(slot.start)}` : mobile ? l.TIME : l.ALL_TIMES}
-	active={!!slot}
+	{label}
+	active={!!slot || fits}
 	end
 	sheet={mobile}
 >
 	{#snippet children(close)}
 		<div class="picker">
 			<h2>{l.PICK_TIME}</h2>
+			<div class="fits"><Checkbox id="fits" label={l.ONLY_FITTING} bind:checked={fits} /></div>
 			<DayPicker days={planner.days} bind:value={day} />
 			<div class="times">
 				<button type="button" class="all" aria-pressed={!slot} onclick={() => choose(null, close)}>{l.ALL_TIMES}</button>
@@ -59,6 +66,12 @@
 		font-size: 17px;
 		font-weight: 700;
 		letter-spacing: -0.03em;
+	}
+
+	.fits {
+		margin: 0 0 10px -4px;
+		font-size: 15px;
+		font-weight: 500;
 	}
 
 	.times {

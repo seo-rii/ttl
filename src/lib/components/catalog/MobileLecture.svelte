@@ -3,6 +3,7 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { meetingSummary } from '../../string/schedule.ts';
+	import { conflictsWith } from '../../core/time.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -11,6 +12,8 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
+	let prof = $derived(lecture.prof?.join(', '));
+	let conflicting = $derived(conflictsWith(lecture, planner.selected).length > 0);
 </script>
 
 <button type="button" aria-haspopup="dialog" onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}>
@@ -19,7 +22,9 @@
 			<span>{lecture.title}</span>
 			{#if planner.isFavorite(lecture)}<Icon icon="favorite" size={16} style="--fill:1" /><span class="sr-only">{l.FAVORITE}</span>{/if}
 		</span>
-		<span class="second">{[meetingSummary(l, lecture), lecture.prof?.join(', ')].filter(Boolean).join(' · ')}</span>
+		<span class="second">
+			{meetingSummary(l, lecture)}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
+		</span>
 	</span>
 	<span class="numbers">
 		<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
@@ -84,6 +89,11 @@
 	.second {
 		font-size: 13.5px;
 		letter-spacing: -0.02em;
+	}
+
+	.conflict {
+		font-size: 12.5px;
+		color: var(--hot);
 	}
 
 	.second,
