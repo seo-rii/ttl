@@ -132,4 +132,10 @@ export default {
     HOURS: '{n}h',
     HOURS_HALF: '{n}.5h',
     MINUTES: '{n} min',
+
+    TABLE_VIEW: 'Timetable view',
+    CLASSES: 'Classes',
+    CLASS_TABLE: 'Class timetable',
+    MAP: 'Map',
+    CAMPUS_MAP: 'Campus map',
 } satisfies typeof ko;

@@ -131,4 +131,10 @@ export default {
     HOURS: '{n}시간',
     HOURS_HALF: '{n}시간 반',
     MINUTES: '{n}분',
+
+    TABLE_VIEW: '시간표 보기 방식',
+    CLASSES: '수업',
+    CLASS_TABLE: '수업 시간표',
+    MAP: '지도',
+    CAMPUS_MAP: '캠퍼스 지도',
 } satisfies Record<string, string>;
