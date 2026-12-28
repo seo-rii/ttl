@@ -7,6 +7,7 @@
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import Silk from '#lib/components/Silk.svelte';
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
+	import ExamTime from '#lib/components/timetable/ExamTime.svelte';
 	import LectureDetails from '#lib/components/timetable/LectureDetails.svelte';
 	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
@@ -129,12 +130,13 @@
 		{#if planner.details}
 			{@const details = planner.details}
 			{#key details}
-				<LectureDetails
-					lecture={details.lecture}
-					anchor={details.anchor}
-					{mobile}
-					onclose={() => planner.details === details && (planner.details = null)}
-				/>
+				{@const { lecture, anchor, exam } = details}
+				{@const onclose = () => planner.details === details && (planner.details = null)}
+				{#if exam}
+					<ExamTime {lecture} {exam} {anchor} {mobile} {onclose} />
+				{:else}
+					<LectureDetails {lecture} {anchor} {mobile} {onclose} />
+				{/if}
 			{/key}
 		{/if}
 	{:else}

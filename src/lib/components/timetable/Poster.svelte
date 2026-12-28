@@ -7,10 +7,14 @@
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
+	import type { Exam } from '../../core/exams.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
 		lectures: Lecture[];
+		/** The exam to draw instead of the classes, and what to say about it. */
+		exam?: Exam | null;
+		summary?: { count: string; when: string; busy: string } | null;
 		hueOf: (lecture: Lecture) => number;
 		/** Whose timetable it is. May be empty. */
 		name: string;
@@ -19,11 +23,12 @@
 		onfinish: () => void;
 	}
 
-	let { lectures, hueOf, name, credit, types, onfinish }: Props = $props();
+	let { lectures, exam = null, summary = null, hueOf, name, credit, types, onfinish }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
+	let title = $derived(exam === 'midterm' ? l.MIDTERM_TABLE : exam === 'final' ? l.FINAL_TABLE : l.TABLE);
 	let qr = $state('');
 	let poster: HTMLDivElement;
 
@@ -50,15 +55,19 @@
 	<header>
 		<div>
 			<p class="term">{planner.year} {termName(planner.term, l)}</p>
-			<h2>{name ? `${name}${l.OF} ${l.TABLE}` : l.TABLE}</h2>
+			<h2>{name ? `${name}${l.OF} ${title}` : title}</h2>
 			<p class="types">
-				<span><b>{credit}</b> {l.CREDIT}</span>
-				{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
+				{#if summary}
+					<span><b>{summary.count}</b></span> <span>{summary.when}</span> <b>{summary.busy}</b>
+				{:else}
+					<span><b>{credit}</b> {l.CREDIT}</span>
+					{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
+				{/if}
 			</p>
 		</div>
 		{#if qr}<img src={qr} alt="" />{/if}
 	</header>
-	<div class="grid"><WeekGrid {lectures} {hueOf} still /></div>
+	<div class="grid"><WeekGrid {lectures} {exam} {hueOf} still /></div>
 	<footer>kaist/TTL</footer>
 </div>
 <div class="cover" role="status">

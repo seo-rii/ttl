@@ -132,7 +132,7 @@
 		</ul>
 	{:else}
 		<div class="columns" aria-hidden="true">
-			<span>{l.COURSES}</span><span>{l.PROF}</span><span>{l.TIME}</span><span>{l.TYPE}</span><span>{l.APPLIED_SEATS}</span><span>{l.COMPETITIVE}</span>
+			<span>{l.COURSES}</span><span>{l.PROF}</span><span>{planner.exam ? l.EXAM : l.TIME}</span><span>{l.TYPE}</span><span>{l.APPLIED_SEATS}</span><span>{l.COMPETITIVE}</span>
 		</div>
 		<ul class="rows striped" aria-label={l.LECTURE_LIST} bind:this={list}>
 			{#each rows as lecture (lectureKey(lecture))}

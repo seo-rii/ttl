@@ -1,12 +1,13 @@
 import { createContext, untrack } from 'svelte';
 import type { Locale, Settings } from '../settings.svelte.ts';
+import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } from '../core/exams.ts';
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { assignHues, courseKey, pickHue } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
-import { tableDays, timeSegments } from '../core/time.ts';
-import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
+import { conflictsWith, formatRange, tableDays, timeSegments } from '../core/time.ts';
+import type { Catalog, Lecture, LectureIdentity, TimeSlot } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
-import { readHues, readSaved, writeHues, writeSaved, type SavedList } from './storage.ts';
+import { readExams, readHues, readSaved, writeExams, writeHues, writeSaved, type SavedList } from './storage.ts';
 
 /** What the timetable's card shows. */
 export type TableMode = 'class' | 'midterm' | 'final' | 'map';
@@ -38,12 +39,14 @@ export class Planner {
 	/** Colours of the selected courses. A shared timetable has its own, from `assignHues()`. */
 	#hues: ReadonlyMap<string, number> = $state.raw(new Map());
 
+	#exams: OwnExams = $state.raw(noOwnExams());
+
 	/** Course previewed in the timetable while it is hovered or focused in the list. */
 	preview: Lecture | null = $state.raw(null);
 	/** Course whose chip or block is hovered or focused. Its blocks light up. */
 	pointed: Lecture | null = $state.raw(null);
-	/** Course whose details are open, and the button that opened them. */
-	details: { lecture: Lecture; anchor: HTMLElement } | null = $state.raw(null);
+	/** Course whose details, or exam time to change, are open, and the button that opened them. */
+	details: { lecture: Lecture; anchor: HTMLElement; exam?: Exam } | null = $state.raw(null);
 	/** Course whose offering history is open in place of the list. */
 	history: Lecture | null = $state.raw(null);
 	/** Time filter for the list, as a `slotKey()`. */
@@ -51,6 +54,8 @@ export class Planner {
 
 	/** The mode chosen for the timetable, which shows the classes if it cannot offer this one. */
 	mode = $state<TableMode>('class');
+	/** The exams that the timetable and the course list show in place of the classes. */
+	exam: Exam | null = $derived((this.mode === 'midterm' || this.mode === 'final') && hasExams(this.term) ? this.mode : null);
 
 	#attempt = $state(0);
 
@@ -96,6 +101,7 @@ export class Planner {
 			this.#hidden[list] = hidden;
 			if (list === 'selected') this.#hues = assignHues([...visible, ...hidden], readHues(catalog.semester));
 		}
+		this.#exams = readExams(catalog.semester);
 		this.catalog = catalog;
 		this.status = 'ready';
 	}
@@ -158,7 +164,38 @@ export class Planner {
 		this.#save('favorites', toggleLecture(this.favorites, lecture));
 	}
 
+	/** When the course has this exam: empty while the time is not known, null if there is none. */
+	examOf(lecture: Lecture, exam: Exam): TimeSlot[] | null {
+		return examOf(lecture, exam, this.#exams);
+	}
+
+	/** The times that a timetable of this exam, or of the classes, has for a course. */
+	timesOf(lecture: Lecture, exam: Exam | null): TimeSlot[] {
+		return exam ? this.examOf(lecture, exam) ?? [] : lecture.time;
+	}
+
+	/** The chosen courses whose exams, or classes, are at the same time as those of this one. */
+	conflictsOf(lecture: Lecture, exam: Exam | null): Lecture[] {
+		return conflictsWith(lecture, this.selected, (item) => this.timesOf(item, exam));
+	}
+
+	/** What the user entered in place of the catalog's time: another time, null for no exam, or nothing. */
+	ownExam(lecture: Lecture, exam: Exam): TimeSlot | null | undefined {
+		return this.#exams[exam].get(courseKey(lecture));
+	}
+
+	/** Enters an exam time, null for no exam, or undefined to go back to the catalog's. */
+	enterExam(lecture: Lecture, exams: readonly Exam[], time: TimeSlot | null | undefined) {
+		if (this.status !== 'ready') return;
+		const [official] = lecture.exam ?? [];
+		const same = time && official && time.date === official.date && formatRange(time) === formatRange(official);
+		this.#exams = enterExam(this.#exams, lecture, exams, same ? undefined : time);
+		writeExams(this.semester, this.#exams);
+	}
+
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
+		// It has no exams, so it would not be seen among them.
+		if (this.exam) this.mode = 'class';
 		this.#save('selected', [...this.selected, { ...entry, custom: true, credit: 0 }]);
 	}
 
@@ -176,10 +213,11 @@ export class Planner {
 		return this.catalog ? resolveLectures(identities, this.catalog.data) : null;
 	}
 
-	showDetails(lecture: Lecture, anchor: HTMLElement) {
+	/** With `exam`, opens the course's time of that exam instead of its details. */
+	showDetails(lecture: Lecture, anchor: HTMLElement, exam?: Exam) {
 		// After this click, or it would count as one outside the details and close them.
 		setTimeout(() => {
-			if (this.status === 'ready') this.details = { lecture, anchor };
+			if (this.status === 'ready') this.details = { lecture, anchor, exam };
 		});
 	}
 

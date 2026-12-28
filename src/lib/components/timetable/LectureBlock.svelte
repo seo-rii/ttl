@@ -14,13 +14,16 @@
 		hue: number;
 		/** The position in the grid, as CSS. */
 		area: string;
+		/** This is the course's exam, whose room and people are not known. */
+		exam?: boolean;
 		/** A course that is only being pointed at in the list. */
 		preview?: boolean;
 	}
 
-	let { lecture, slot, hue, area, preview = false, ...rest }: Props = $props();
+	let { lecture, slot, hue, area, exam = false, preview = false, ...rest }: Props = $props();
 
 	const settings = getSettings();
+	let [start, end] = $derived(formatRange(slot).split('–'));
 	let place = $derived(shortPlace(lecture.where) || (lecture.custom ? '' : settings.messages.NO_PLACE));
 </script>
 
@@ -37,9 +40,13 @@
 	<span class="block-grain" aria-hidden="true"></span>
 	<span class="text">
 		<span class="title">{lecture.title}</span>
-		{#if place}<span class="place">{place}</span>{/if}
-		{#if lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}
-		<span class="time">{formatRange(slot)}</span>
+		{#if exam}
+			<span class="place">{start}–<wbr />{end}</span>
+		{:else}
+			{#if place}<span class="place">{place}</span>{/if}
+			{#if lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}
+			<span class="time">{formatRange(slot)}</span>
+		{/if}
 	</span>
 </button>
 

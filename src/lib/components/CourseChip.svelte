@@ -10,14 +10,17 @@
 		removable?: boolean;
 		/** The course is only being pointed at, not chosen. */
 		preview?: boolean;
+		/** Why the course is set aside. It follows the title, on a chip without colour. */
+		note?: string;
 	}
 
-	let { title, hue, removable = false, preview = false, class: className = '', ...rest }: Props = $props();
+	let { title, hue, removable = false, preview = false, note, class: className = '', ...rest }: Props = $props();
 </script>
 
-<button type="button" class={['course', 'chip', className]} class:removable class:preview style={courseStyle(hue)} {...rest}>
+<button type="button" class={['course', 'chip', className]} class:removable class:preview class:aside={note} style={courseStyle(hue)} {...rest}>
 	<span class="noise" aria-hidden="true"></span>
 	{title}
+	{#if note}<span class="note">{note}</span>{/if}
 	{#if removable}<Icon icon="close" size={16} />{/if}
 </button>
 
@@ -67,6 +70,19 @@
 		&:hover :global(.notranslate) {
 			opacity: 1;
 		}
+	}
+
+	.aside {
+		background: var(--fill);
+		color: var(--text-muted);
+
+		.noise {
+			display: none;
+		}
+	}
+
+	.note {
+		font-weight: 450;
 	}
 
 	.noise {
