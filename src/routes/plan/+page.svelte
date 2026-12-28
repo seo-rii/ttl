@@ -134,7 +134,7 @@
 </svelte:head>
 
 <main class="plan">
-	<AppHeader />
+	<AppHeader page="planner" />
 	<section class="overview">
 		<div class="summary">
 			<div>

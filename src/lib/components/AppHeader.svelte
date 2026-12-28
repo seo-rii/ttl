@@ -1,42 +1,62 @@
 <script lang="ts">
-	import { Icon, IconButton, Ripple } from 'nunui';
+	import { Icon, IconButton } from 'nunui';
 	import { getSettings } from '../settings.svelte.ts';
+	import { fill } from '../string/fill.ts';
 
-	/** `version` is the catalog's crawl time. */
-	let { version }: { version?: number } = $props();
+	interface Props {
+		/** Which page this is; the header links to the other one. */
+		page: 'timetable' | 'planner';
+		/** When the catalog was crawled. Shown on wide screens. */
+		version?: number;
+	}
+
+	let { page, version }: Props = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	// Same output on the server and in the browser, whatever their own locale and time zone.
-	let crawled = $derived(
-		version === undefined ? '' : new Intl.DateTimeFormat(settings.locale === 'ko' ? 'ko-KR' : 'en-US', {
-			dateStyle: 'medium',
-			timeStyle: 'short',
-			timeZone: 'Asia/Seoul'
-		}).format(version)
+	let other = $derived(
+		page === 'planner'
+			? { href: '/', label: l.TABLE, icon: 'calendar_view_week' }
+			: { href: '/plan', label: l.GRADUATION, icon: 'school' }
 	);
+
+	// Same output on the server and in the browser, whatever their own locale and time zone.
+	function format(time: number, options: Intl.DateTimeFormatOptions) {
+		return new Intl.DateTimeFormat(settings.locale === 'ko' ? 'ko-KR' : 'en-US', {
+			...options,
+			timeZone: 'Asia/Seoul'
+		}).format(time);
+	}
 </script>
 
 <header>
 	<div class="brand">
-		<h1><span class="prefix">kaist/</span>TTL</h1>
-		{#if version !== undefined}<span class="version">{l.DB_VER} : {crawled}</span>{/if}
+		<h1><span class="kaist">kaist/</span><span class="ttl">TTL</span></h1>
+		<p>
+			{#if version !== undefined}
+				{@const time = format(version, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}
+				<time datetime={new Date(version).toISOString()} title={format(version, { dateStyle: 'full', timeStyle: 'short' })}>
+					{fill(l.AS_OF, { time })}
+				</time>
+			{/if}
+			<a href="https://seorii.page"><span class="sr-only">{l.MADE_BY} </span>@seo-rii</a>
+		</p>
 	</div>
-	<div class="credits">
-		<a class="switch" href={version === undefined ? '/' : '/plan'}>
-			<Icon icon={version === undefined ? 'calendar_view_week' : 'school'} size={18} />
-			{version === undefined ? l.TABLE : (settings.locale === 'ko' ? '졸업 시뮬레이션' : 'Graduation')}
-			<Ripple primary />
+	<div class="actions">
+		<a class="press" href={other.href}>
+			<Icon icon={other.icon} size={22} outlined />
+			<span>{other.label}</span>
 		</a>
-		<span class="byline">made by</span>
-		<a href="https://seorii.page">@seo-rii</a>
 		<IconButton
-			icon={settings.dark ? 'dark_mode' : 'light_mode'}
+			size={44}
+			icon="dark_mode"
+			outlined={!settings.dark}
 			aria-label={l.DARK_MODE}
 			aria-pressed={settings.dark}
 			onclick={() => settings.toggleDark()}
 		/>
 		<IconButton
+			size={44}
 			icon="translate"
 			aria-label={l.SWITCH_LANGUAGE}
 			lang={settings.locale === 'ko' ? 'en' : 'ko'}
@@ -46,82 +66,138 @@
 </header>
 
 <style>
+	/* On phones the header lies on the page's silk, on wide screens on the plain page. */
 	header {
+		position: relative;
+		z-index: 1;
 		box-sizing: border-box;
-		width: var(--content-width);
-		padding: 0 var(--gutter);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		flex: none;
-		min-height: 48px;
-
-		a {
-			color: var(--on-surface);
-		}
-	}
-
-	.brand {
-		display: flex;
-		align-items: baseline;
-		gap: 8px;
+		width: 100%;
+		min-height: 56px;
+		padding: 0 6px 0 20px;
+		color: var(--ink);
 	}
 
 	h1 {
 		margin: 0;
-		font-size: 1.65rem;
+		font-size: 26.4px;
 		font-weight: 350;
+		line-height: 1.2;
 		letter-spacing: -0.04em;
-	}
-
-	.prefix {
-		font-size: 0.7em;
-	}
-
-	.version {
-		display: var(--version-display, none);
-		font-size: 0.83rem;
-		opacity: 0.8;
-	}
-
-	.credits {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		font-size: 0.85rem;
 		white-space: nowrap;
-	}
 
-	.credits :global(button) {
-		display: grid;
-		place-items: center;
-		width: 40px;
-		height: 44px;
-		font-size: 1rem;
-	}
+		span {
+			/* Room for the last letter, which the negative letter spacing would cut off. */
+			padding-right: 0.08em;
+			margin-right: -0.08em;
+			background: var(--logo-ttl);
+			background-clip: text;
+			color: transparent;
+		}
 
-	.switch {
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		min-height: 34px;
-		padding: 0 10px;
-		margin-right: 8px;
-		text-decoration: none;
-		color: var(--primary);
-		background: color-mix(in srgb, var(--surface) 76%, transparent);
-		border-radius: 20px;
-		font-weight: 550;
-	}
-
-	@media (max-width: 540px) {
-		.switch { padding: 0 7px; margin: 0; }
-		.credits { gap: 0; }
-		.byline, .byline + a {
-			display: none;
+		.kaist {
+			font-size: 0.7em;
+			background-image: var(--logo-kaist);
 		}
 	}
-	@media (max-width: 360px) {
-		.prefix { display: none; }
+
+	p {
+		display: none;
+		margin: 0;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--text-muted);
+
+		a {
+			color: inherit;
+			text-decoration: none;
+
+			&:hover {
+				color: var(--text);
+				text-decoration: underline;
+				text-underline-offset: 3px;
+			}
+		}
+
+		time + a::before {
+			content: '·';
+			display: inline-block;
+			margin-inline: 2px 6px;
+		}
+	}
+
+	.actions {
+		display: flex;
+		align-items: center;
+
+		> a {
+			display: grid;
+			place-items: center;
+			min-width: 44px;
+			height: 44px;
+			border-radius: 22px;
+			text-decoration: none;
+		}
+
+		> a > span:not(:global(.notranslate)) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		:global(button) {
+			--icon-button-scale: 0.5;
+			--ripple-color: currentColor;
+			--opacity: 0.09;
+			color: inherit;
+			line-height: 0;
+		}
+	}
+
+	@media (min-width: 1100px) {
+		header {
+			max-width: 1440px;
+			min-height: 68px;
+			padding: 6px 32px 0;
+			color: var(--text);
+		}
+
+		.brand {
+			display: flex;
+			align-items: baseline;
+			gap: 12px;
+		}
+
+		p {
+			display: block;
+		}
+
+		.actions > a {
+			padding: 0 14px;
+			border-radius: 14px;
+			font-size: 15px;
+			font-weight: 600;
+
+			&:hover {
+				background: var(--fill);
+			}
+
+			:global(.notranslate) {
+				display: none;
+			}
+
+			> span:not(:global(.notranslate)) {
+				position: static;
+				width: auto;
+				height: auto;
+				clip-path: none;
+			}
+		}
 	}
 </style>

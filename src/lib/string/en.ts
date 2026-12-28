@@ -1,15 +1,15 @@
 import type ko from './ko';
 
 export default {
-    DB_VER: 'DB Version',
+    AS_OF: 'As of {time}',
     SPRING: 'Spring',
     SUMMER: 'Summer',
     FALL: 'Fall',
     WINTER: 'Winter',
 
-    TABLE: 'Time Table',
-    SHARED_TABLE: 'Shared Table',
-    LECTURE_LIST: 'Lecture List',
+    TABLE: 'Timetable',
+    SHARED_TABLE: 'Shared timetable',
+    LECTURE_LIST: 'Course list',
 
     DUPLICATE_WARN: 'There are lectures with overlapping times.',
     OF: '\'s',
@@ -29,7 +29,7 @@ export default {
 
     ADD_CUSTOM: 'Add Custom',
     CLOSE: 'Close',
-    EDIT_THIS_TABLE: 'Edit This Table',
+    EDIT_THIS_TABLE: 'Edit this timetable',
     SAVE: 'Save',
     REMOVE: 'Remove',
 
@@ -39,14 +39,14 @@ export default {
     OR_USE_LINK: 'Or copy and share the link below.',
 
     NAME: 'Name',
-    SAVE_IMG: 'Save as Image',
+    SAVE_IMG: 'Save as image',
     ASK_NAME_OPT: 'Enter name. (Optional)',
 
     COMPETITIVE: 'Competitive',
     COMPETITION_SHORT: 'Ratio',
     TIME: 'Time',
     N_APPLY: ' Applied',
-    HISTORY: 'Course History',
+    HISTORY: 'Past offerings',
     SYLLABUS: 'Syllabus',
 
     CLICK_TO_OPEN_SYLLABUS: 'Click to open syllabus.',
@@ -82,7 +82,7 @@ export default {
     FILTERS: 'Filters',
     RESET: 'Reset',
     DONE: 'Done',
-    NO_LECTURES: 'No lectures match these filters.',
+    NO_LECTURES: 'No courses found. Try another search or type.',
     NO_DEPARTMENTS: 'No departments match your search.',
     RESULTS: 'Results',
     SCHEDULE: 'Add to timetable',
@@ -99,4 +99,40 @@ export default {
     SELECTED: 'selected',
     LOAD_FAILED: "Couldn't load the course catalog.",
     RETRY: 'Retry',
+
+    GRADUATION: 'Graduation',
+    MADE_BY: 'Made by',
+    CURRENT_CHOICE: '{name}, now {value}',
+    CHOOSE_SEMESTER: 'Choose a semester',
+
+    COURSES: 'Courses',
+    MY_COURSES: 'My courses',
+    ALL_COURSES: 'All courses',
+    SEARCH_COURSES: 'Search courses',
+    SEARCH_HINT: 'Title, professor or code',
+    CLEAR_SEARCH: 'Clear search',
+    ALL_TYPES: 'All types',
+    ALL_DEPTS: 'All departments',
+    APPLIED: 'Applied',
+    SEATS: 'Seats',
+    APPLIED_SEATS: 'Applied/Seats',
+    PEOPLE: '{n}',
+    UNFAVORITE: 'Remove from favorites',
+    ADD_COURSE: 'Add {title}',
+    DROP_COURSE: 'Remove {title}',
+    COURSE_INFO: 'About {title}',
+    CONFLICTS: 'Overlaps with: {titles}',
+    NO_PLACE: 'Room to be announced',
+    NO_TIME: 'Time to be announced',
+    NO_PROF: 'Professor to be announced',
+
+    EMPTY_TABLE: 'No courses yet',
+    EMPTY_TABLE_HINT: 'Courses you add appear right here',
+    TABLE_SUMMARY: 'Credits: {credits}, courses: {courses}',
+    COURSE_COUNT: 'Courses: {n}',
+    FREE_TIME: '{time} free',
+    NO_CLASS: 'None',
+    HOURS: '{n}h',
+    HOURS_HALF: '{n}.5h',
+    MINUTES: '{n} min',
 } satisfies typeof ko;

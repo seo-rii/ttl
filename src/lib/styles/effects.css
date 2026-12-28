@@ -1,0 +1,335 @@
+/*
+ * Effects shared by the pages and components.
+ *
+ * Course colours: put `course` and `style={courseStyle(hue)}` (core/palette.ts) on one element.
+ * It sets --h (hue), --w (chroma weight) and --s (which way the hue leans), and this file turns
+ * them into the --course-* values for that element and everything inside it.
+ */
+
+.course {
+	--course-text: light-dark(oklch(0.27 calc(0.075 * var(--w)) var(--h)), oklch(0.97 calc(0.02 * var(--w)) var(--h)));
+	/* Two quieter levels of the same ink, for the room and for the professor and time. */
+	--course-text-2: light-dark(oklch(0.27 calc(0.075 * var(--w)) var(--h) / 0.88), oklch(0.97 calc(0.02 * var(--w)) var(--h) / 0.92));
+	--course-text-3: light-dark(oklch(0.27 calc(0.075 * var(--w)) var(--h) / 0.765), oklch(0.97 calc(0.02 * var(--w)) var(--h) / 0.79));
+	--course-line: light-dark(oklch(0.6 calc(0.12 * var(--w)) var(--h)), oklch(0.74 calc(0.11 * var(--w)) var(--h)));
+	--course-dots: light-dark(
+		oklch(0.77 calc(0.09 * var(--w)) calc(var(--h) + 20 * var(--s)) / 0.62),
+		oklch(0.56 calc(0.09 * var(--w)) calc(var(--h) + 20 * var(--s)) / 0.6)
+	);
+
+	--pool-near: light-dark(
+		oklch(0.812 calc(0.08 * var(--w)) calc(var(--h) + 32 * var(--s)) / 0.92),
+		oklch(0.47 calc(0.086 * var(--w)) calc(var(--h) + 32 * var(--s)) / 0.9)
+	);
+	--pool-far: light-dark(
+		oklch(0.872 calc(0.06 * var(--w)) calc(var(--h) - 26 * var(--s)) / 0.8),
+		oklch(0.415 calc(0.074 * var(--w)) calc(var(--h) - 26 * var(--s)) / 0.8)
+	);
+	/* Two soft pools over a quiet gradient. The eased stops leave no visible edge. Every layer
+	   says padding-box so the rim can be added as one more, border-box layer. */
+	--course-face:
+		radial-gradient(
+				125% 84% at 90% 112%,
+				var(--pool-near) 0%,
+				color-mix(in oklch, var(--pool-near) 86%, transparent) 22%,
+				color-mix(in oklch, var(--pool-near) 60%, transparent) 42%,
+				color-mix(in oklch, var(--pool-near) 32%, transparent) 62%,
+				color-mix(in oklch, var(--pool-near) 11%, transparent) 82%,
+				transparent 100%
+			)
+			padding-box,
+		radial-gradient(
+				100% 66% at 0% 106%,
+				var(--pool-far) 0%,
+				color-mix(in oklch, var(--pool-far) 86%, transparent) 22%,
+				color-mix(in oklch, var(--pool-far) 60%, transparent) 42%,
+				color-mix(in oklch, var(--pool-far) 32%, transparent) 62%,
+				color-mix(in oklch, var(--pool-far) 11%, transparent) 82%,
+				transparent 100%
+			)
+			padding-box,
+		linear-gradient(
+				176deg,
+				light-dark(oklch(0.912 calc(0.043 * var(--w)) calc(var(--h) - 6 * var(--s))), oklch(0.36 calc(0.058 * var(--w)) calc(var(--h) - 6 * var(--s)))) 0%,
+				light-dark(oklch(0.902 calc(0.049 * var(--w)) var(--h)), oklch(0.37 calc(0.062 * var(--w)) var(--h))) 50%,
+				light-dark(oklch(0.88 calc(0.057 * var(--w)) var(--h)), oklch(0.395 calc(0.068 * var(--w)) var(--h))) 100%
+			)
+			padding-box;
+	--course-rim: linear-gradient(
+		150deg,
+		light-dark(oklch(0.815 calc(0.09 * var(--w)) calc(var(--h) - 38 * var(--s))), oklch(0.61 calc(0.1 * var(--w)) calc(var(--h) - 38 * var(--s)))) 0%,
+		light-dark(oklch(0.875 calc(0.056 * var(--w)) var(--h)), oklch(0.475 calc(0.08 * var(--w)) var(--h))) 50%,
+		light-dark(oklch(0.75 calc(0.112 * var(--w)) calc(var(--h) + 45 * var(--s))), oklch(0.63 calc(0.115 * var(--w)) calc(var(--h) + 45 * var(--s)))) 100%
+	);
+
+	--course-chip: linear-gradient(
+		160deg,
+		light-dark(oklch(0.87 calc(0.062 * var(--w)) var(--h)), oklch(0.36 calc(0.07 * var(--w)) var(--h))),
+		light-dark(oklch(0.81 calc(0.08 * var(--w)) calc(var(--h) + 28 * var(--s))), oklch(0.385 calc(0.085 * var(--w)) calc(var(--h) + 28 * var(--s))))
+	);
+	--course-chip-rim: linear-gradient(
+		150deg,
+		light-dark(oklch(0.775 calc(0.108 * var(--w)) calc(var(--h) - 38 * var(--s))), oklch(0.66 calc(0.11 * var(--w)) calc(var(--h) - 38 * var(--s)))) 0%,
+		light-dark(oklch(0.825 calc(0.08 * var(--w)) var(--h)), oklch(0.53 calc(0.088 * var(--w)) var(--h))) 50%,
+		light-dark(oklch(0.7 calc(0.13 * var(--w)) calc(var(--h) + 46 * var(--s))), oklch(0.68 calc(0.128 * var(--w)) calc(var(--h) + 46 * var(--s)))) 100%
+	);
+	/* Coloured sand on chips and progress bars; show it through the sand mask. */
+	--course-noise: linear-gradient(
+		150deg,
+		light-dark(oklch(0.7 calc(0.135 * var(--w)) calc(var(--h) - 16 * var(--s))), oklch(0.68 calc(0.12 * var(--w)) calc(var(--h) - 16 * var(--s)))),
+		light-dark(oklch(0.655 calc(0.15 * var(--w)) calc(var(--h) + 40 * var(--s))), oklch(0.7 calc(0.13 * var(--w)) calc(var(--h) + 40 * var(--s))))
+	);
+	/* A flat fill for progress bars. */
+	--course-tint: linear-gradient(
+		160deg,
+		light-dark(oklch(0.87 calc(0.062 * var(--w)) var(--h)), oklch(0.43 calc(0.07 * var(--w)) var(--h))),
+		light-dark(oklch(0.81 calc(0.08 * var(--w)) calc(var(--h) + 28 * var(--s))), oklch(0.48 calc(0.085 * var(--w)) calc(var(--h) + 28 * var(--s))))
+	);
+
+	--course-glow: linear-gradient(
+		150deg,
+		light-dark(oklch(0.8 calc(0.13 * var(--w)) calc(var(--h) - 16 * var(--s))), oklch(0.6 calc(0.145 * var(--w)) calc(var(--h) - 16 * var(--s)))),
+		light-dark(oklch(0.82 calc(0.11 * var(--w)) var(--h)), oklch(0.56 calc(0.14 * var(--w)) var(--h))),
+		light-dark(oklch(0.74 calc(0.15 * var(--w)) calc(var(--h) + 45 * var(--s))), oklch(0.62 calc(0.165 * var(--w)) calc(var(--h) + 45 * var(--s))))
+	);
+	--course-glow-grain: linear-gradient(
+		150deg,
+		light-dark(oklch(0.79 calc(0.14 * var(--w)) calc(var(--h) - 16 * var(--s))), oklch(0.72 calc(0.12 * var(--w)) calc(var(--h) - 16 * var(--s)))),
+		light-dark(oklch(0.79 calc(0.135 * var(--w)) var(--h)), oklch(0.68 calc(0.13 * var(--w)) var(--h))),
+		light-dark(oklch(0.76 calc(0.145 * var(--w)) calc(var(--h) + 45 * var(--s))), oklch(0.72 calc(0.13 * var(--w)) calc(var(--h) + 45 * var(--s))))
+	);
+}
+
+/* A course in the timetable: face, gradient rim, and the two texture layers inside it. */
+.course-block {
+	box-sizing: border-box;
+	overflow: hidden;
+	isolation: isolate;
+	color: var(--course-text);
+	border: var(--block-border, 1.25px) solid transparent;
+	border-radius: var(--block-radius, 12px);
+	background: var(--course-face), var(--course-rim) border-box;
+}
+
+/* A course that is only being pointed at: no rim yet, a dashed outline instead. */
+.course-block.preview {
+	opacity: 0.8;
+	background: var(--course-face);
+	outline: 1.5px dashed var(--course-line);
+	outline-offset: -1.5px;
+}
+
+.block-stipple {
+	position: absolute;
+	inset: auto 0 0;
+	height: 100px;
+	pointer-events: none;
+	background: var(--course-dots);
+	mask: var(--texture-stipple) 0 100% / 256px 100px repeat-x;
+}
+
+.block-grain {
+	position: absolute;
+	inset: 0;
+	border-radius: calc(var(--block-radius, 12px) - 1px);
+	pointer-events: none;
+	background: var(--texture-grain) 0 0 / 128px;
+	mix-blend-mode: soft-light;
+	opacity: var(--block-grain-opacity);
+}
+
+/*
+ * The glow behind the timetable's blocks, as two layers under them:
+ *
+ *   <div class="glow" aria-hidden="true"><div>…one child per block…</div></div>
+ *   <div class="glow sand" aria-hidden="true"><div>…the same children…</div></div>
+ *
+ * Each child is a `course` positioned like its block. Only the sand layer's children get the
+ * glowLean() transform, which makes the spread irregular. Their parent needs overflow: hidden.
+ */
+.glow {
+	position: absolute;
+	inset: -200px;
+	pointer-events: none;
+	opacity: var(--glow-light-opacity);
+}
+
+.glow > * {
+	position: absolute;
+	inset: 200px;
+	filter: blur(60px) saturate(1.4);
+}
+
+.glow > * > * {
+	position: absolute;
+	box-sizing: content-box;
+	margin: -19px;
+	padding: 19px;
+	border-radius: var(--block-radius, 12px);
+	background: var(--course-glow);
+	opacity: 0.74;
+	transition: opacity 480ms ease-out, left var(--move), top var(--move), width var(--move), height var(--move);
+}
+
+.glow > * > .focused {
+	opacity: 1;
+}
+
+.glow.sand {
+	opacity: var(--glow-grain-opacity);
+	mask: var(--texture-sand) 0 0 / 320px, var(--texture-flow) 0 0 / 700px;
+	mask-composite: intersect;
+}
+
+.glow.sand > * {
+	filter: blur(48px) saturate(1.7);
+}
+
+.glow.sand > * > * {
+	margin: -38px;
+	padding: 38px;
+	background: var(--course-glow-grain);
+}
+
+/* The header's light, to put behind a card's top or a phone's header, in this order:
+   silk, silk-stipple, silk-sand (planner only), grain. Their parent clips them. */
+.silk,
+.silk-sand,
+.grain {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.silk {
+	background:
+		radial-gradient(
+			78% 104% at 100% -14%,
+			var(--silk-near) 0%,
+			color-mix(in oklch, var(--silk-near) 97%, transparent) 12%,
+			color-mix(in oklch, var(--silk-near) 89%, transparent) 24%,
+			color-mix(in oklch, var(--silk-near) 76%, transparent) 36%,
+			color-mix(in oklch, var(--silk-near) 60%, transparent) 47%,
+			color-mix(in oklch, var(--silk-near) 43%, transparent) 58%,
+			color-mix(in oklch, var(--silk-near) 27%, transparent) 69%,
+			color-mix(in oklch, var(--silk-near) 14%, transparent) 80%,
+			color-mix(in oklch, var(--silk-near) 5%, transparent) 90%,
+			transparent 100%
+		),
+		radial-gradient(
+			128% 88% at 72% 0%,
+			var(--silk-far) 0%,
+			color-mix(in oklch, var(--silk-far) 97%, transparent) 12%,
+			color-mix(in oklch, var(--silk-far) 89%, transparent) 24%,
+			color-mix(in oklch, var(--silk-far) 76%, transparent) 36%,
+			color-mix(in oklch, var(--silk-far) 60%, transparent) 47%,
+			color-mix(in oklch, var(--silk-far) 43%, transparent) 58%,
+			color-mix(in oklch, var(--silk-far) 27%, transparent) 69%,
+			color-mix(in oklch, var(--silk-far) 14%, transparent) 80%,
+			color-mix(in oklch, var(--silk-far) 5%, transparent) 90%,
+			transparent 100%
+		);
+}
+
+.silk-stipple {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 640px;
+	height: 224px;
+	pointer-events: none;
+	background: var(--silk-stipple);
+	mask: var(--texture-silk) 0 0 / 640px 224px no-repeat;
+}
+
+.silk-sand {
+	background: var(--silk-sand);
+	mask:
+		var(--texture-sand) 0 0 / 320px,
+		var(--texture-flow) 0 0 / 700px,
+		radial-gradient(92% 150% at 100% 0%, #000 0%, #000c 34%, #0007 62%, #0000 100%);
+	mask-composite: intersect;
+}
+
+.grain {
+	background: var(--texture-grain) 0 0 / 128px;
+	mix-blend-mode: overlay;
+	opacity: var(--grain-opacity);
+}
+
+.glass {
+	--hot: var(--hot-on-glass);
+	color: var(--text);
+	background: var(--glass);
+	backdrop-filter: var(--glass-blur);
+	border-radius: var(--glass-radius);
+	box-shadow: var(--glass-shadow);
+}
+
+/* Buttons without a shape of their own. `press` for text, chips and round header buttons, `icon-button`
+   in dense rows, `quiet-button` on the silk header. */
+.press,
+.icon-button,
+.quiet-button {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.press {
+	transition: transform var(--move-fast), background-color var(--fade), color var(--fade), border-radius var(--move-fast);
+}
+
+.press:active {
+	transform: scale(0.95);
+}
+
+.icon-button {
+	transition: transform var(--move-fast), background-color var(--fade);
+}
+
+.icon-button:hover {
+	background-color: var(--fill-strong);
+}
+
+.icon-button:active {
+	transform: scale(0.9);
+}
+
+.quiet-button {
+	transition: background-color var(--fade);
+}
+
+.quiet-button:hover,
+.quiet-button[aria-expanded='true'] {
+	background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* Table rows: every other one tinted, the hovered or focused one stronger. */
+.striped > * {
+	--hot: var(--hot-on-glass);
+	border-radius: 12px;
+	transition: background-color var(--fade);
+}
+
+.striped > :nth-child(even) {
+	background-color: var(--stripe);
+}
+
+.striped > :hover,
+.striped > :focus-within {
+	background-color: var(--fill);
+}
+
+/* Small entrance for content that replaces something else. */
+.enter {
+	animation: enter 420ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}

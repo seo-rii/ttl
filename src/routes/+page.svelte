@@ -84,7 +84,7 @@
 	{@const catalog = planner.catalog}
 	{@const refreshing = planner.status === 'loading'}
 	<main class:mobile>
-		<AppHeader version={catalog.version} />
+		<AppHeader page="timetable" version={catalog.version} />
 		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
 		<article style:--table-width={shared ? '520px' : '620px'} aria-busy={refreshing}>
 			{#if shared && (!mobile || view === 'shared')}
@@ -133,7 +133,7 @@
 {:else}
 	<main class:mobile aria-busy={planner.status === 'loading'}>
 		{#if planner.catalog}
-			<AppHeader version={planner.catalog.version} />
+			<AppHeader page="timetable" version={planner.catalog.version} />
 		{/if}
 		<SemesterPicker semesters={semesters.selectable} onselect={selectSemester} />
 		{#if planner.status === 'error'}
@@ -216,7 +216,6 @@
 		main:not(.mobile) {
 			--content-width: 90%;
 			--gutter: 12px;
-			--version-display: inline;
 			--table-min-height: 900px;
 
 			article {
