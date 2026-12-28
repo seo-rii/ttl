@@ -5,7 +5,9 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
+	import { examDays } from '../../string/exams.ts';
 	import { duration } from '../../string/schedule.ts';
+	import type { Exam } from '../../core/exams.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
 	import {
 		DAY_KEYS, classMinutes, formatClock, formatRange, freeTimes, layoutBlocks, slotKey, tableDays, tableEndHour, tableStartHour
@@ -14,6 +16,8 @@
 
 	interface Props {
 		lectures: Lecture[];
+		/** Show when the courses have this exam instead of their classes. */
+		exam?: Exam | null;
 		hueOf: (lecture: Lecture) => number;
 		/** Shown among the others with a dashed outline. */
 		preview?: Lecture | null;
@@ -30,7 +34,7 @@
 	}
 
 	let {
-		lectures, hueOf, preview = null, focused = null, slots = false, still = false, onselect, label = '{title}', opens = false
+		lectures, exam = null, hueOf, preview = null, focused = null, slots = false, still = false, onselect, label = '{title}', opens = false
 	}: Props = $props();
 
 	const planner = getPlanner();
@@ -38,10 +42,22 @@
 	let l = $derived(settings.messages);
 
 	let visible = $derived(preview ? [...lectures, preview] : lectures);
-	let layout = $derived(layoutBlocks(visible));
-	let days = $derived(tableDays(visible));
-	let start = $derived(tableStartHour(visible));
-	let end = $derived(tableEndHour(visible));
+	const timed = (list: Lecture[]) => list.map((lecture) => ({ time: planner.timesOf(lecture, exam) }));
+	let shown = $derived(timed(lectures));
+	let all = $derived(timed(visible));
+	let layout = $derived(layoutBlocks(all));
+	let days = $derived(tableDays(all));
+	let start = $derived(tableStartHour(all));
+	/** The usual exam hours go on into the evening. */
+	let end = $derived(tableEndHour(all, exam ? 19 : 18));
+	let dates = $derived(exam ? examDays(settings.locale, planner.semester, exam) : []);
+	let empty = $derived.by(() => {
+		if (layout.some((placements) => placements.length)) return null;
+		const courses = lectures.filter((lecture) => !lecture.custom);
+		if (!exam || !courses.length) return visible.length ? null : { title: l.EMPTY_TABLE, hint: l.EMPTY_TABLE_HINT };
+		if (courses.every((lecture) => planner.examOf(lecture, exam) === null)) return { title: l.NO_EXAM, hint: '' };
+		return { title: l.EXAMS_PENDING, hint: l.EXAMS_PENDING_HINT };
+	});
 	let hours = $derived(Array.from({ length: end - start + 1 }, (_, i) => start + i));
 	let leave = $derived({ duration: still || prefersReducedMotion.current ? 0 : 200 });
 
@@ -82,13 +98,13 @@
 	</div>
 {/snippet}
 
-<div class="week" class:still style:--days={days.length} style:--hours={end - start}>
+<div class="week" class:still class:exam style:--days={days.length} style:--hours={end - start}>
 	<div class="days">
 		<span></span>
 		{#each days as date}
-			{@const minutes = classMinutes(lectures, date)}
-			<span>
-				{l[DAY_KEYS[date]]}<span class="total">{minutes ? fill(l.HOURS, { n: +(minutes / 60).toFixed(1) }) : l.NO_CLASS}</span>
+			{@const minutes = classMinutes(shown, date)}
+			<span class:quiet={exam && !minutes}>
+				{l[DAY_KEYS[date]]}<span class="total">{exam ? dates[date] : minutes ? fill(l.HOURS, { n: +(minutes / 60).toFixed(1) }) : l.NO_CLASS}</span>
 			</span>
 		{/each}
 	</div>
@@ -102,8 +118,8 @@
 			<span class="line" aria-hidden="true" style:top="{(hour - start) * 100 / (end - start)}%"></span>
 		{/each}
 		{#each days as date}
-			{#each freeTimes(lectures, date) as [from, to]}
-				<span class="free" style={area(date, from, to)}>{fill(l.FREE_TIME, { time: duration(l, to - from) })}</span>
+			{#each freeTimes(shown, date) as [from, to]}
+				<span class="free" style={area(date, from, to)}>{fill(exam ? l.EXAM_GAP : l.FREE_TIME, { time: duration(l, to - from) })}</span>
 			{/each}
 		{/each}
 		{#if slots}
@@ -131,6 +147,7 @@
 				<LectureBlock
 					{lecture}
 					{slot}
+					exam={!!exam}
 					hue={hueOf(lecture)}
 					area={areaOf(placement)}
 					preview={lecture === preview}
@@ -145,10 +162,10 @@
 				/>
 			{/each}
 		{/each}
-		{#if !visible.length}
+		{#if empty}
 			<div class="empty enter">
-				<strong>{l.EMPTY_TABLE}</strong>
-				<span>{l.EMPTY_TABLE_HINT}</span>
+				<strong>{empty.title}</strong>
+				<span>{empty.hint}</span>
 			</div>
 		{/if}
 	</div>
@@ -174,6 +191,10 @@
 		font-weight: 650;
 		line-height: 1.2;
 		white-space: nowrap;
+	}
+
+	.quiet {
+		color: var(--text-muted);
 	}
 
 	.total {
@@ -259,6 +280,10 @@
 		}
 	}
 
+	.exam {
+		--hour-height: 40px;
+	}
+
 	.still {
 		--hour-height: calc(var(--hours-height) / var(--hours));
 		:global(*) {
@@ -273,6 +298,10 @@
 			--hour-height: 74px;
 			--block-radius: 12px;
 			--block-border: 1.25px;
+
+			&.exam {
+				--hour-height: 56px;
+			}
 
 			.days {
 				padding: 18px 0 14px;

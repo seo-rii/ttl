@@ -10,7 +10,9 @@
 	import WeekGrid from './WeekGrid.svelte';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
+	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
+	import { hasExams } from '../../core/exams.ts';
 	import { assignHues, courseKey } from '../../core/palette.ts';
 	import { parseTermKey } from '../../core/terms.ts';
 	import { hasOverlap } from '../../core/time.ts';
@@ -65,6 +67,9 @@
 	/** What can be shown here, in the order of the switch. A shared timetable has its classes only. */
 	let modes = $derived.by(() => {
 		const offered: { key: TableMode; label: string; name: string }[] = [{ key: 'class', label: l.CLASSES, name: l.CLASS_TABLE }];
+		if (!shared && hasExams(planner.term)) {
+			offered.push({ key: 'midterm', label: l.MID, name: l.MIDTERM_TABLE }, { key: 'final', label: l.FIN, name: l.FINAL_TABLE });
+		}
 		if (!shared) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
 		return offered;
 	});
@@ -72,11 +77,46 @@
 
 	let headHeight = $state(0);
 
+	let exam = $derived(shared ? null : planner.exam);
+	let examined = $derived(exam ? lectures.filter((lecture) => !lecture.custom).map((lecture) => ({ lecture, time: planner.examOf(lecture, exam) })) : []);
+	let sittings = $derived(examined.flatMap(({ time }) => time ?? []));
+	let missing = $derived(examined.filter(({ time }) => !time?.length));
+	/** What the head says about the exams, in place of the credits. */
+	let summary = $derived.by(() => {
+		if (!exam) return null;
+		const place = [settings.locale, planner.semester, exam] as const;
+		const pending = missing.some(({ time }) => time);
+		return {
+			name: exam === 'midterm' ? l.MIDTERM : l.FINAL,
+			count: sittings.length > 1 ? fill(l.EXAM_COUNT, { n: sittings.length }) : sittings.length ? l.ONE_EXAM : examined.length && !pending ? l.NO_EXAM : l.EXAMS_TBA,
+			when: sittings.length ? examSpan(l, ...place, sittings.map(({ date }) => date)) : examPeriod(l, ...place),
+			busy: busyExamDays(l, sittings)
+		};
+	});
+
 	/** The name to put on the image while one is being drawn. */
 	let poster = $state<string | null>(null);
 </script>
 
-<section class:compact aria-label={shared ? l.SHARED_TABLE : l.TABLE}>
+{#snippet chips(list: Lecture[], label: string)}
+	<ul aria-label={label}>
+		{#each list as lecture (lecture)}
+			{@const none = exam && planner.examOf(lecture, exam) === null}
+			<li>
+				<CourseChip
+					title={lecture.title}
+					hue={hueOf(lecture)}
+					note={none ? l.NO_EXAM : undefined}
+					aria-label={exam ? fill(none ? l.CHANGE_EXAM : l.ENTER_EXAM, { title: none ? `${lecture.title}, ${l.NO_EXAM}` : lecture.title }) : undefined}
+					aria-haspopup="dialog"
+					onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget, exam ?? undefined)}
+				/>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+<section class:compact id={shared ? undefined : 'timetable'} tabindex="-1" aria-label={shared ? l.SHARED_TABLE : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}>
 	<div class="light"><Silk height="224px" fade /></div>
 	<div class="head" bind:clientHeight={headHeight}>
 		{#if shared}
@@ -86,19 +126,29 @@
 				<Dropdown name={l.CHOOSE_SEMESTER} look="quiet" {options} value={planner.semester} onselect={(value) => onsemester?.(String(value))} />
 			</div>
 		{/if}
-		<span class="sr-only" role="status">{fill(l.TABLE_SUMMARY, { credits: credit, courses })}</span>
+		<span class="sr-only" role="status">
+			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}
+		</span>
 		<div class="figures">
 			<div>
-				<p class="credits" aria-hidden="true">
-					{#if Number.isInteger(credit)}<RollingNumber value={credit} />{:else}{credit}{/if}<span class="unit">{l.CREDIT}</span>
-				</p>
-				<p class="types">
-					{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
-					{#if au}<span>AU <b>{au}</b></span>{/if}
-				</p>
+				{#if summary}
+					<p class="credits exams enter" aria-hidden="true">{summary.count}</p>
+					<p class="types enter"><span>{summary.when}</span> {#if summary.busy}<b>{summary.busy}</b>{/if}</p>
+				{:else}
+					<p class="credits" aria-hidden="true">
+						{#if Number.isInteger(credit)}<RollingNumber value={credit} />{:else}{credit}{/if}<span class="unit">{l.CREDIT}</span>
+					</p>
+					<p class="types">
+						{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
+						{#if au}<span>AU <b>{au}</b></span>{/if}
+					</p>
+				{/if}
 			</div>
 		</div>
-		<p class="short" aria-hidden="true">{credit}<span class="unit">{l.CREDIT}</span> <span>{fill(l.COURSE_COUNT, { n: courses })}</span></p>
+		<p class="short" aria-hidden="true">
+			{#if summary}{summary.count}{:else}{credit}<span class="unit">{l.CREDIT}</span>{/if}
+			<span>{fill(l.COURSE_COUNT, { n: courses })}</span>
+		</p>
 		<div class="actions" inert={loading}>
 			<TableMenu {lectures} {shared} {mobile} oncapture={(name) => (poster = name)} {onapply} />
 		</div>
@@ -133,35 +183,32 @@
 		<div class="content" class:away={mode === 'map'} inert={mode === 'map'}>
 			<!-- Kept mounted so the warning is announced when it appears. -->
 			<div role="status">
-				{#if hasOverlap(lectures)}
-					<p class="warning enter"><Icon icon="error" size={18} />{l.DUPLICATE_WARN}</p>
+				{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
+					<p class="warning enter"><Icon icon="error" size={18} />{exam ? l.EXAM_WARN : l.DUPLICATE_WARN}</p>
 				{/if}
 			</div>
 			<WeekGrid
 				{lectures}
+				{exam}
 				{hueOf}
 				{preview}
 				focused={pointed}
-				slots={!shared}
-				onselect={(lecture, block) => planner.showDetails(lecture, block)}
-				label={l.COURSE_INFO}
+				slots={!shared && !exam}
+				onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
+				label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
 				opens
 			/>
-			{#if timeless.length}
+			{#if exam && missing.length}
+				{@const pending = missing.some(({ time }) => time)}
+				<div class="timeless enter">
+					<h3 id="exams-missing" tabindex="-1">{pending ? l.EXAMS_MISSING : l.NO_EXAMS}</h3>
+					{#if pending}<span>{l.EXAMS_MISSING_HINT}</span>{/if}
+					{@render chips(missing.map(({ lecture }) => lecture), pending ? l.EXAMS_MISSING : l.NO_EXAMS)}
+				</div>
+			{:else if !exam && timeless.length}
 				<div class="timeless enter">
 					<h3>{l.NO_TIME}</h3>
-					<ul>
-						{#each timeless as lecture (lecture)}
-							<li>
-								<CourseChip
-									title={lecture.title}
-									hue={hueOf(lecture)}
-									aria-haspopup="dialog"
-									onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}
-								/>
-							</li>
-						{/each}
-					</ul>
+					{@render chips(timeless, l.NO_TIME)}
 				</div>
 			{/if}
 		</div>
@@ -169,7 +216,7 @@
 </section>
 
 {#if poster !== null}
-	<Poster {lectures} {hueOf} name={poster} {credit} {types} onfinish={() => (poster = null)} />
+	<Poster {lectures} {exam} {summary} {hueOf} name={poster} {credit} {types} onfinish={() => (poster = null)} />
 {/if}
 
 <style>
@@ -413,11 +460,17 @@
 		padding: 20px 6px 0 14px;
 
 		h3 {
+			display: inline-block;
 			margin: 0;
 			padding: 0 4px 8px;
 			font-size: 14.5px;
 			font-weight: 650;
 			letter-spacing: -0.03em;
+		}
+
+		> span {
+			font-size: 13px;
+			color: var(--text-muted);
 		}
 
 		ul {
@@ -433,6 +486,7 @@
 	@media (min-width: 1100px) {
 		section:not(.compact) {
 			flex: 1 1 var(--table-basis, 440px);
+			container-type: inline-size;
 			overflow: clip;
 			border-radius: 28px;
 			background: var(--card);
@@ -457,6 +511,21 @@
 			top: 56px;
 			right: 20px;
 			padding: 0;
+		}
+
+		/* Next to a shared timetable there is no room beside the figures: a row of its own below them.
+		   The shared one keeps that row free, so that both weeks are level. */
+		@container (max-width: 440px) {
+			.head {
+				padding-bottom: 68px;
+			}
+
+			.modes {
+				--switch-width: 100%;
+				top: auto;
+				left: 20px;
+				margin-top: -56px;
+			}
 		}
 
 		.map {
@@ -499,6 +568,16 @@
 		.credits {
 			margin-top: 2px;
 			font-size: 46px;
+		}
+
+		/* The switch is next to it. */
+		.exams {
+			font-size: 40px;
+			line-height: 46px;
+
+			@container (max-width: 520px) {
+				font-size: 32px;
+			}
 		}
 
 		.types {

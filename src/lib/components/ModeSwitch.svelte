@@ -69,7 +69,7 @@
 
 	@media (min-width: 1100px) {
 		.switch {
-			width: calc(var(--count) * 65px + 6px);
+			width: var(--switch-width, calc(var(--count) * 65px + 6px));
 			height: 40px;
 		}
 	}
