@@ -194,8 +194,8 @@ export class Planner {
 	}
 
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
-		// Only the class timetable shows it.
-		this.mode = 'class';
+		// It has no exams, so it would not be seen among them.
+		if (this.exam) this.mode = 'class';
 		this.#save('selected', [...this.selected, { ...entry, custom: true, credit: 0 }]);
 	}
 
