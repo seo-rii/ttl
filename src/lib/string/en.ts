@@ -38,7 +38,10 @@ export default {
 
     NAME: 'Name',
     SAVE_IMG: 'Save as image',
-    ASK_NAME_OPT: 'Enter name. (Optional)',
+    SET_NAME: 'Set a name',
+    COPY: 'Copy',
+    IMAGE_COPIED: 'Image copied.',
+    COPY_FAILED: 'The image could not be copied. Try saving it instead.',
 
     COMPETITIVE: 'Competitive',
     TIME: 'Time',

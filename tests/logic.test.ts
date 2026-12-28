@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
-import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
+import {decodeShare, encodeShare, imageName, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
 import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
 import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
@@ -133,6 +133,11 @@ test('share links keep catalog identity only and decode defensively', () => {
     assert.equal(decodeShare(btoa('[{"code":"CS101","custom":true}]')), null);
     assert.equal(decodeShare(btoa('[{}]')), null);
     assert.deepEqual(decodeShare(btoa('[{"code":"CS101","group":"A"}]')), [{code: 'CS101', group: 'A'}]);
+});
+
+test('images are named after the time they were made', () => {
+    assert.equal(imageName(new Date(2026, 8, 1, 9, 5, 3)), 'TTL_2026-09-01_09-05-03.png');
+    assert.notEqual(imageName(new Date(2026, 8, 1, 9, 5, 3)), imageName(new Date(2026, 8, 1, 9, 5, 4)));
 });
 
 test('room names shrink to the building number and the room', () => {

@@ -1,5 +1,8 @@
-import { toPng } from 'html-to-image';
+import { toBlob } from 'html-to-image';
+import { addSnackbar } from 'nunui';
 import qrcode from 'qrcode';
+import { imageName } from '../../core/links.ts';
+import type { Messages } from '../../settings.svelte.ts';
 
 /** An image of a QR code for `url`. Always dark on white, as not every scanner reads inverted codes. */
 export async function qrCode(url: string) {
@@ -7,12 +10,39 @@ export async function qrCode(url: string) {
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-/** Renders a DOM node to a PNG, at twice its size or more, and downloads it. */
-export async function downloadImage(node: HTMLElement, filename: string) {
+/** Renders a DOM node to a PNG, at twice its size or more. */
+export async function renderImage(node: HTMLElement) {
+	const image = await toBlob(node, { pixelRatio: Math.max(2, devicePixelRatio) });
+	if (!image) throw new Error('The browser made no image');
+	return image;
+}
+
+function download(image: Blob) {
 	const link = document.createElement('a');
-	link.download = filename;
-	link.href = await toPng(node, { pixelRatio: Math.max(2, devicePixelRatio) });
+	link.download = imageName(new Date());
+	link.href = URL.createObjectURL(image);
 	link.click();
+	setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+export const canCopyImages = () => 'ClipboardItem' in globalThis && !!navigator.clipboard;
+
+/**
+ * Downloads an image that is still being drawn, or copies it, and tells the user how that went.
+ * Call this while the click is being handled: Safari refuses the clipboard to anything later.
+ */
+export async function deliverImage(image: Promise<Blob>, copy: boolean, l: Messages) {
+	try {
+		if (copy) {
+			await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+			addSnackbar({ text: l.IMAGE_COPIED });
+		} else {
+			download(await image);
+		}
+	} catch (error) {
+		console.error(error);
+		addSnackbar({ text: copy ? l.COPY_FAILED : l.SAVE_FAILED });
+	}
 }
 
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
