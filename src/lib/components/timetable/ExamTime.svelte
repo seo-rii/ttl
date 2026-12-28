@@ -313,7 +313,6 @@
 	}
 
 	.sheet {
-		--hot: light-dark(#c93a4c, #ff8b97);
 		--row: 46px;
 		--row-size: 16px;
 		box-sizing: border-box;

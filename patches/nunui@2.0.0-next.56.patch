@@ -345,10 +345,36 @@ index 3088d85507e4ffeb275e36b75a329275cf3907ef..46c3f6d374ac34836b4e31a8d6b11787
  			pointer-events: auto;
  		}
 diff --git a/dist/paper/PaperMobile.svelte b/dist/paper/PaperMobile.svelte
-index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76f15d4edc 100644
+index f1b198355c342dd3b527151cc5e9bc9029d9159e..14d5b16b730e3be59d2d41a423dac5daa0723061 100644
 --- a/dist/paper/PaperMobile.svelte
 +++ b/dist/paper/PaperMobile.svelte
-@@ -188,7 +188,9 @@
+@@ -82,7 +82,7 @@
+ 				if (!panel) return;
+ 				e.stopPropagation();
+ 				if (!run) return;
+-				if (panel.scrollTop > 0) {
++				if (scroller && scroller.scrollTop > 0) {
+ 					run = false;
+ 					return;
+ 				}
+@@ -117,6 +117,7 @@
+ 
+ 	const vx = $derived(dx > 0 ? Math.pow(dx, 0.3) : -Math.pow(-dx, 0.3));
+ 
++	let scroller = $state<HTMLDivElement | null>(null);
+ 	let root = $state<HTMLDivElement | null>(null);
+ 	let scrim = $state<HTMLDivElement | null>(null);
+ 
+@@ -177,7 +178,7 @@
+ 		<div class="line">
+ 			<div class="handle"></div>
+ 		</div>
+-		<Render {children} />
++		<div class="scroll" bind:this={scroller}><Render {children} /></div>
+ 	</main>
+ </div>
+ 
+@@ -188,7 +189,9 @@
  		left: 0;
  		right: 0;
  		bottom: 0;
@@ -359,7 +385,7 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76
  		z-index: 2;
  		opacity: 0;
  		transition: opacity 0.2s;
-@@ -201,33 +203,38 @@
+@@ -201,36 +204,48 @@
  
  	.line {
  		width: 100%;
@@ -368,11 +394,10 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76
  		display: flex;
  		align-items: center;
  		justify-content: center;
- 		position: sticky;
- 		top: 0;
+-		position: sticky;
+-		top: 0;
 -		background: var(--surface);
-+		background: var(--sheet-background, var(--surface));
-+		z-index: var(--sheet-handle-z-index, auto);
++		flex: none;
  
  		& .handle {
 -			height: 4px;
@@ -388,15 +413,27 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76
  		}
  	}
  
++	/* Scrolls below the handle, so that nothing has to cover it on a translucent sheet. */
++	.scroll {
++		min-height: 0;
++		padding-bottom: var(--sheet-padding-bottom, 0px);
++		overflow-y: auto;
++		overscroll-behavior: contain;
++	}
++
  	main {
 -		box-shadow: 0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent);
 -		background: var(--surface);
 -		animation: show 0.15s cubic-bezier(0, 0.75, 0.25, 1);
++		display: flex;
++		flex-direction: column;
 +		box-shadow: var(
 +			--sheet-shadow,
 +			0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent)
 +		);
 +		background: var(--sheet-background, var(--surface));
++		-webkit-backdrop-filter: var(--sheet-backdrop, none);
++		backdrop-filter: var(--sheet-backdrop, none);
 +		animation: show var(--sheet-enter, 0.15s cubic-bezier(0, 0.75, 0.25, 1));
  		position: fixed;
 -		bottom: 12px;
@@ -408,8 +445,11 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76
 +		left: var(--sheet-inset, 12px);
 +		right: var(--sheet-inset, 12px);
 +		max-height: var(--sheet-max-height, calc(100% - 24px));
-+		padding-bottom: var(--sheet-padding-bottom, 0px);
 +		border-radius: var(--sheet-radius, 12px);
  		z-index: 3;
- 		overflow-y: auto;
- 		overscroll-behavior: contain;
+-		overflow-y: auto;
+-		overscroll-behavior: contain;
++		overflow: hidden;
+ 
+ 		&.tr {
+ 			transform: translate(var(--dx), var(--delta));

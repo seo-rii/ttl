@@ -249,7 +249,6 @@
 	}
 
 	.sheet {
-		--hot: light-dark(#c93a4c, #ff8b97);
 		box-sizing: border-box;
 		width: 100%;
 		max-width: 560px;

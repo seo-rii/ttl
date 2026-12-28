@@ -62,6 +62,8 @@ html:root {
 	--glass-blur: blur(32px) saturate(1.9);
 	--glass-rim: light-dark(#ffffff8c, #ffffff12);
 	--glass-solid: color-mix(in srgb, var(--menu) 92%, transparent);
+	/* Sheets hold more text than menus, and the page behind them is already dimmed. */
+	--glass-sheet: light-dark(#ffffffb8, #262838b0);
 	--glass-shadow: inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--line), 0 14px 36px #14162a33;
 	--glass-radius: 20px;
 	--scrim: light-dark(#14162a2e, #0006);
@@ -144,6 +146,7 @@ html:root[data-theme='dark'] {
 	html:root {
 		--glass: var(--menu);
 		--glass-solid: var(--menu);
+		--glass-sheet: var(--menu);
 	}
 }
 
@@ -151,6 +154,7 @@ html:root[data-theme='dark'] {
 	html:root {
 		--glass: var(--menu);
 		--glass-solid: var(--menu);
+		--glass-sheet: var(--menu);
 		--glass-blur: none;
 		--scrim-blur: none;
 	}
@@ -164,12 +168,12 @@ html:root {
 	--paper-radius: var(--glass-radius);
 	--paper-enter: 260ms linear(0, 0.083, 0.27, 0.49, 0.697, 0.863, 0.982, 1.054, 1.088, 1.094, 1.084, 1.065, 1.044, 1.025, 1.01, 1);
 
-	/* Sheets hold more text than menus, so they are opaque and blur the page instead. The first
-	   shadow continues the sheet below the screen edge while it is dragged or springs. */
-	--sheet-background: var(--menu);
+	/* The first shadow continues the sheet below the screen edge while it is dragged or springs. */
+	--sheet-background: var(--glass-sheet);
+	--sheet-backdrop: var(--glass-blur);
 	--sheet-inset: 0px;
 	--sheet-radius: 30px 30px 0 0;
-	--sheet-shadow: 0 60px 0 10px var(--menu), 0 -10px 40px #14162a29;
+	--sheet-shadow: inset 0 1px 0 var(--glass-rim), 0 60px 0 10px var(--glass-sheet), 0 -10px 40px #14162a29;
 	--sheet-max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 	--sheet-padding-bottom: env(safe-area-inset-bottom);
 	--sheet-enter: 420ms var(--spring);
@@ -180,7 +184,6 @@ html:root {
 	--sheet-handle-height: 5px;
 	--sheet-handle-color: var(--fill-strong);
 	--sheet-handle-opacity: 1;
-	--sheet-handle-z-index: 1;
 
 	/* A dialog inside a blurred scrim cannot blur the page a second time, hence the solid glass. */
 	--dialog-background: var(--glass-solid);
