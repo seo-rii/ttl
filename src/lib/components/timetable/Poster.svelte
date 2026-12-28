@@ -21,13 +21,13 @@
 		types: [type: string, credit: number][];
 	}
 
-	let { lectures, exam = null, summary = null, hueOf, name, credit, types, ondraw, onfail }: Props = $props();
+	let { lectures, exam = null, summary = null, hueOf, name, qr, credit, types, ondraw, onfail }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let title = $derived(exam === 'midterm' ? l.MIDTERM_TABLE : exam === 'final' ? l.FINAL_TABLE : l.TABLE);
-	let qr = $state('');
+	let code = $state('');
 	let poster: HTMLDivElement;
 
 	// Mounted for one image.
@@ -36,7 +36,7 @@
 	});
 
 	async function draw() {
-		qr = await qrCode(shareUrl(lectures, planner.semester));
+		if (qr) code = await qrCode(shareUrl(lectures, planner.semester));
 		await tick();
 		await document.fonts.ready;
 		// Let the textures load before they are copied into the image.
@@ -60,7 +60,7 @@
 				{/if}
 			</p>
 		</div>
-		{#if qr}<img src={qr} alt="" />{/if}
+		{#if code}<img src={code} alt="" />{/if}
 	</header>
 	<div class="grid"><WeekGrid {lectures} {exam} {hueOf} still /></div>
 	<footer>kaist/TTL</footer>

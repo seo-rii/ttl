@@ -162,7 +162,7 @@
 			<span>{fill(l.COURSE_COUNT, { n: courses })}</span>
 		</p>
 		<div class="actions" inert={loading}>
-			<TableMenu {lectures} {shared} {mobile} oncapture={(name, copy) => capture.start(name, copy, l)} {onapply} />
+			<TableMenu {lectures} {shared} {mobile} oncapture={(options, copy) => capture.start(options, copy, l)} {onapply} />
 		</div>
 	</div>
 	<div class="body" class:mapped={mode === 'map'} style:--map-height="{mapHeight}px" inert={loading}>

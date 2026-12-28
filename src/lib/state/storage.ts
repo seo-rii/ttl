@@ -63,3 +63,20 @@ export function writeExams(semester: string, own: OwnExams) {
 		console.warn(`Could not save exam times for ${semester}`, error);
 	}
 }
+
+/** Whether the last image was to have a QR code, as the next one then will. */
+export function readImageQr() {
+	try {
+		return localStorage.getItem('image-qr') !== 'false';
+	} catch {
+		return true;
+	}
+}
+
+export function writeImageQr(on: boolean) {
+	try {
+		localStorage.setItem('image-qr', String(on));
+	} catch (error) {
+		console.warn('Could not save the choice for images', error);
+	}
+}

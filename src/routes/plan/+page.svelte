@@ -164,7 +164,7 @@
 						</Dropdown>
 					{/if}
 				</div>
-				<div class="share"><ShareMenu {planner} {shared} sheet={compact} oncapture={(name, copy) => capture.start(name, copy, settings.messages)} /></div>
+				<div class="share"><ShareMenu {planner} {shared} sheet={compact} oncapture={(options, copy) => capture.start(options, copy, settings.messages)} /></div>
 				<div class="progress">
 					<Wave value={report.total / report.totalTarget} label={t('총학점 이수율', 'Total credit progress')} />
 				</div>

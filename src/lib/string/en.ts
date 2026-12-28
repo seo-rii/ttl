@@ -40,6 +40,8 @@ export default {
     NAME: 'Name',
     SAVE_IMG: 'Save as image',
     SET_NAME: 'Set a name',
+    QR_ON_IMAGE: 'Include a QR code',
+    NO_QR_ON_IMAGE: 'There is too much here for a QR code.',
     COPY: 'Copy',
     IMAGE_COPIED: 'Image copied.',
     COPY_FAILED: 'The image could not be copied. Try saving it instead.',
