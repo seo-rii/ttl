@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { addSnackbar, CircularProgress } from 'nunui';
+	import { CircularProgress } from 'nunui';
 	import Silk from '../Silk.svelte';
 	import WeekGrid from './WeekGrid.svelte';
-	import { downloadImage, qrCode, wait } from './share.ts';
+	import { qrCode, renderImage, wait } from './share.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
@@ -20,10 +20,11 @@
 		name: string;
 		credit: number;
 		types: [type: string, credit: number][];
-		onfinish: () => void;
+		ondraw: (image: Blob) => void;
+		onfail: (error: unknown) => void;
 	}
 
-	let { lectures, exam = null, summary = null, hueOf, name, credit, types, onfinish }: Props = $props();
+	let { lectures, exam = null, summary = null, hueOf, name, credit, types, ondraw, onfail }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -32,12 +33,9 @@
 	let qr = $state('');
 	let poster: HTMLDivElement;
 
-	// Mounted for one image: draw it, download it, go away.
+	// Mounted for one image.
 	$effect(() => {
-		draw().catch((error) => {
-			console.error(error);
-			addSnackbar({ text: l.SAVE_FAILED });
-		}).finally(onfinish);
+		draw().then(ondraw, onfail);
 	});
 
 	async function draw() {
@@ -46,7 +44,7 @@
 		await document.fonts.ready;
 		// Let the textures load before they are copied into the image.
 		await wait(300);
-		await downloadImage(poster, 'TTL.png');
+		return renderImage(poster);
 	}
 </script>
 

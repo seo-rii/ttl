@@ -64,3 +64,10 @@ export function decodeShare(hash: string | null | undefined): LectureIdentity[] 
 export function shareUrl(lectures: LectureIdentity[], semester: string) {
 	return `${SITE_URL}/?semester=${encodeURIComponent(semester)}#${encodeShare(lectures)}`;
 }
+
+/** The file name of an image made at this local time, so that no two images get the same one. */
+export function imageName(date: Date) {
+	const join = (separator: string, ...parts: number[]) => parts.map((part) => String(part).padStart(2, '0')).join(separator);
+	const day = join('-', date.getFullYear(), date.getMonth() + 1, date.getDate());
+	return `TTL_${day}_${join('-', date.getHours(), date.getMinutes(), date.getSeconds())}.png`;
+}

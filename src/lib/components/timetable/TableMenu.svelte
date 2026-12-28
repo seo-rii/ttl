@@ -12,8 +12,8 @@
 		lectures: Lecture[];
 		shared?: boolean;
 		mobile?: boolean;
-		/** Save the timetable as an image, titled with the optional name. */
-		oncapture: (name: string) => void;
+		/** Save or copy the timetable as an image, titled with the optional name. */
+		oncapture: (name: string, copy: boolean) => void;
 		/** Copy a shared timetable over the user's own. */
 		onapply?: () => void;
 	}
@@ -37,7 +37,7 @@
 			<div class="wide">
 				<Dropdown name={l.SAVE_IMG} look="quiet" icon="image" end>
 					{#snippet children(close)}
-						<SaveImage onsave={(name) => { close(); oncapture(name); }} />
+						<SaveImage onsave={(name, copy) => { close(); oncapture(name, copy); }} />
 					{/snippet}
 				</Dropdown>
 			</div>

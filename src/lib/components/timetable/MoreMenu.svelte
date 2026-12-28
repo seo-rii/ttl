@@ -9,7 +9,7 @@
 		shared: boolean;
 		mobile: boolean;
 		close: () => void;
-		oncapture: (name: string) => void;
+		oncapture: (name: string, copy: boolean) => void;
 		onedit: () => void;
 	}
 
@@ -24,7 +24,7 @@
 	async function show(next: typeof form) {
 		form = next;
 		await tick();
-		body.querySelector('input')?.focus({ preventScroll: true });
+		(body.querySelector('input') ?? body.querySelector('button'))?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -34,7 +34,7 @@
 
 <div bind:this={body}>
 	{#if form === 'save'}
-		<SaveImage onsave={(name) => { close(); oncapture(name); }} />
+		<SaveImage onsave={(name, copy) => { close(); oncapture(name, copy); }} />
 	{:else if form === 'custom'}
 		<AddCustom onadd={close} />
 	{:else}

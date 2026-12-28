@@ -36,7 +36,10 @@ export default {
 
     NAME: '이름',
     SAVE_IMG: '이미지로 저장',
-    ASK_NAME_OPT: '이름을 입력하세요. (선택)',
+    SET_NAME: '이름 설정',
+    COPY: '복사',
+    IMAGE_COPIED: '이미지를 복사했어요.',
+    COPY_FAILED: '이미지를 복사하지 못했어요. 저장을 이용해 주세요.',
 
     COMPETITIVE: '경쟁률',
     TIME: '시간',
