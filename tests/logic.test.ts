@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {formatRange, hasOverlap, inSlot, layoutBlocks, overlapLevels, overlaps, parseSlotKey, slotKey, tableDays, tableStartHour, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
-import {competitionColor, competitionRatio, formatCompetition} from '../src/lib/core/compete.ts';
+import {classMinutes, conflictsWith, formatRange, freeTimes, hasOverlap, inSlot, layoutBlocks, meetings, overlapLevels, overlaps, parseSlotKey, slotKey, tableDays, tableStartHour, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
+import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
 import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
-import {courseColor} from '../src/lib/core/palette.ts';
+import {shortPlace} from '../src/lib/core/places.ts';
 import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
 import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
 
@@ -14,7 +14,7 @@ const mon1030 = slot(0, 10, 30, 12, 0);
 const tue9 = slot(1, 9, 0, 10, 30);
 
 test('time ranges are formatted with padded minutes', () => {
-    assert.equal(formatRange(slot(0, 9, 5, 10, 30)), '9:05 - 10:30');
+    assert.equal(formatRange(slot(0, 9, 5, 10, 30)), '9:05–10:30');
 });
 
 test('slots overlap only on the same day and when the ranges intersect', () => {
@@ -23,6 +23,25 @@ test('slots overlap only on the same day and when the ranges intersect', () => {
     assert.equal(overlaps(mon9, mon1030), false, 'back-to-back classes do not collide');
     assert.equal(overlaps(mon9, tue9), false);
     assert.ok(overlaps(slot(0, 9, 0, 12, 0), mon10), 'containment collides');
+});
+
+test('days with the same times are listed together', () => {
+    const wed1030 = slot(2, 10, 30, 12, 0);
+    assert.deepEqual(meetings({time: [mon1030, wed1030, tue9]}), [{days: [0, 2], range: '10:30–12:00'}, {days: [1], range: '9:00–10:30'}]);
+    assert.deepEqual(meetings({time: []}), []);
+});
+
+test('courses that meet at the same time are in conflict, but not with themselves', () => {
+    const a = {time: [mon9, tue9]}, b = {time: [mon10]}, c = {time: [mon1030]};
+    assert.deepEqual(conflictsWith(a, [a, b, c]), [b]);
+    assert.deepEqual(conflictsWith({time: []}, [a, b]), []);
+});
+
+test('a day adds up its classes and names the breaks between them', () => {
+    const day = [{time: [mon9]}, {time: [mon10]}, {time: [slot(0, 12, 0, 13, 0)]}, {time: [slot(0, 16, 0, 17, 0)]}, {time: [tue9]}];
+    assert.equal(classMinutes(day, 0), 240, 'overlapping time counts once');
+    assert.deepEqual(freeTimes(day, 0), [[660, 720]], 'the three hours from 13:00 are too long to be a break');
+    assert.deepEqual(freeTimes(day, 1), []);
 });
 
 test('overlap levels place colliding slots side by side', () => {
@@ -71,16 +90,15 @@ test('slot keys round-trip and filter lectures in session', () => {
 
 test('competition ratio and label', () => {
     assert.equal(competitionRatio({cap: 0, reg: 10}), 0);
-    assert.equal(formatCompetition({cap: 40, reg: 60}), '1.5');
-    assert.equal(formatCompetition({cap: 100, reg: 1}), '<0.1');
-    assert.equal(formatCompetition({cap: 100, reg: 0}), ' - ');
+    assert.equal(formatCompetition({cap: 40, reg: 60}), '1.5:1');
+    assert.equal(formatCompetition({cap: 100, reg: 1}), '<0.1:1');
+    assert.equal(formatCompetition({cap: 100, reg: 0}), '–');
 });
 
-test('competition colour blends towards the base colour', () => {
-    const options = {base: 'var(--surface)', weight: 50};
-    assert.equal(competitionColor(0, options), 'var(--surface)');
-    assert.equal(competitionColor(1.5, options), 'color-mix(in srgb, color-mix(in srgb, #f9f871, #f97171 50%), var(--surface) 50%)');
-    assert.equal(competitionColor(3, options), 'color-mix(in srgb, #f97171, var(--surface) 50%)');
+test('courses with half as many applicants again as seats are crowded', () => {
+    assert.equal(isCrowded({cap: 40, reg: 59}), false);
+    assert.equal(isCrowded({cap: 40, reg: 60}), true);
+    assert.equal(isCrowded({cap: 0, reg: 60}), false, 'without a number of seats');
 });
 
 test('syllabus and OTL links', () => {
@@ -109,10 +127,18 @@ test('share links keep catalog identity only and decode defensively', () => {
     assert.deepEqual(decodeShare(btoa('[{"code":"CS101","group":"A"}]')), [{code: 'CS101', group: 'A'}]);
 });
 
-test('course colours are stable per section', () => {
-    const a = {code: 'MAS.10001', group: 'A'};
-    assert.equal(courseColor(a), courseColor({...a}));
-    assert.match(courseColor({custom: true, title: 'Study'}), /^#[0-9A-F]{6}$/);
+test('room names shrink to the building number and the room', () => {
+    assert.equal(shortPlace('(E11) 창의학습관 (401호)강의실'), 'E11 401호');
+    assert.equal(shortPlace('(N1) 김병호김삼열IT융합빌딩 (201호)강의실-이융 강의실(계단식 강의실)'), 'N1 201호');
+    assert.equal(shortPlace('(W1-3) 응용공학동 (2501-3호)강의실-공동강의실'), 'W1-3 2501-3호');
+    assert.equal(shortPlace('(E6-1) 자연과학동 공동강의실(1501)'), 'E6-1 1501');
+    assert.equal(shortPlace('(W8) 교육지원동 (W8) 교육지원동 1층'), 'W8');
+    assert.equal(shortPlace('(501) 본원캠퍼스기타(기타) 비대면강의(시험장소 별도)'), '비대면강의');
+    assert.equal(shortPlace('(E3-2) Information & Electronics B/D'), 'E3-2', 'English catalogs rarely name the room');
+    assert.equal(shortPlace('(9) 9호관 (9509호)강의실-세미나실 겸용'), '9509호');
+    assert.equal(shortPlace('학생회관 앞'), '학생회관 앞', 'a custom entry');
+    assert.equal(shortPlace(' '), '');
+    assert.equal(shortPlace(undefined), '');
 });
 
 test('catalog search, filters and sorting', () => {

@@ -1,0 +1,281 @@
+/*
+ * Design tokens. Colours use light-dark(), which follows the page's color-scheme, so one
+ * declaration serves html[data-theme] and "follow the system" and is already right in
+ * server-rendered HTML. Numbers cannot go through light-dark(); they are repeated below for
+ * the two dark selectors.
+ *
+ * nunui's ThemeProvider writes its palette to a plain :root rule. html:root outranks it.
+ */
+html:root {
+	color-scheme: light;
+
+	/* Surfaces, from the page up. Cards are translucent; use the solid one under scrolling content. */
+	--page: light-dark(#e9edf8, #0e0f17);
+	--card: light-dark(#fffc, #171923c7);
+	--card-solid: light-dark(#fff, #1b1d28);
+	--card-rim: light-dark(#ffffffb3, #ffffff12);
+	--card-raised: light-dark(#ffffffe6, #1c1e2ae6);
+	--list-page: light-dark(#eceef9, #11121b);
+	--menu: light-dark(#fff, #262838);
+
+	/* Neutral fills on any surface, and the tint behind every other table row. */
+	--fill: light-dark(#5f6cb814, #aab2f017);
+	--fill-strong: light-dark(#5f6cb826, #aab2f02b);
+	--stripe: light-dark(#5f6cb80c, #aab2f00a);
+	--track: light-dark(#2f337024, #ffffff30);
+	--thumb: light-dark(#fff, #3b3e4c);
+	--thumb-shadow: 0 1px 3px light-dark(#1a1c2b1f, #0006);
+	--line: light-dark(#1a1c2b12, #ffffff12);
+	--separator: light-dark(#1a1c2b1c, #ffffff1c);
+
+	/* Text. --ink is for text on the silk header. */
+	--text: light-dark(#1a1c2b, #f1f2f7);
+	--text-soft: light-dark(#3f4358, #cdd0de);
+	--text-muted: light-dark(#5b6075, #a9aec1);
+	--icon-muted: light-dark(#848aa0, #868ca1);
+	--ink: light-dark(#25285c, #fff);
+	--ink-soft: light-dark(#474b7d, #d5d9f7);
+	--title-weight: 500;
+
+	/* Accents. --hot marks more applicants than seats; glass needs its darker variant. */
+	--primary-soft: light-dark(#e9eafa, #2c2e4b);
+	--primary-bright: light-dark(#7f97dc, #7f9bea);
+	--hot: light-dark(#c93a4c, #ff8b97);
+	--hot-on-glass: light-dark(#b52c40, #ff8b97);
+
+	/* nunui's palette. It mixes its tints from --surface, so that one has to stay opaque. */
+	--theme: light-dark(#4a4e94, #b3b8f5);
+	--primary: light-dark(#4a4e94, #b3b8f5);
+	--secondary: light-dark(#3a5fae, #9fb9f6);
+	--surface: var(--card-solid);
+	--on-primary: light-dark(#fff, #17183a);
+	--on-theme: var(--on-primary);
+	--on-secondary: light-dark(#fff, #17183a);
+	--on-surface: var(--text);
+	--weight: 400;
+
+	--logo-kaist: linear-gradient(94deg, light-dark(#575f8b, #9aa2c8), light-dark(#4f5786, #a6acd4));
+	--logo-ttl: linear-gradient(94deg, light-dark(#2a55c2, #9dbdff) 2%, light-dark(#5546be, #b8b4ff) 52%, light-dark(#7d3fb5, #dcb2fb) 98%);
+
+	/* Glass: menus and popovers over the page. --glass-solid stands in where blurring cannot work. */
+	--glass: light-dark(#ffffff8f, #26283894);
+	--glass-blur: blur(32px) saturate(1.9);
+	--glass-rim: light-dark(#ffffff8c, #ffffff12);
+	--glass-solid: color-mix(in srgb, var(--menu) 92%, transparent);
+	--glass-shadow: inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--line), 0 14px 36px #14162a33;
+	--glass-radius: 20px;
+	--scrim: light-dark(#14162a2e, #0006);
+	--scrim-blur: blur(8px);
+
+	/* Duration and easing together. The springs overshoot slightly, so keep them off opacity. */
+	--move-fast: 350ms linear(0, 0.083, 0.27, 0.49, 0.697, 0.863, 0.982, 1.054, 1.088, 1.094, 1.084, 1.065, 1.044, 1.025, 1.01, 1, 0.994, 0.991, 0.991, 0.992, 0.994, 0.996, 1);
+	--spring: linear(0, 0.055, 0.179, 0.33, 0.481, 0.617, 0.731, 0.821, 0.89, 0.939, 0.972, 0.994, 1.006, 1.013, 1.015, 1.015, 1.013, 1.011, 1.009, 1.007, 1.005, 1.003, 1);
+	--move: 420ms var(--spring);
+	--move-slow: 570ms var(--spring);
+	--fade: 200ms cubic-bezier(0.3, 0.9, 0.3, 1);
+
+	--texture-grain: url('../assets/textures/grain.png');
+	--texture-sand: url('../assets/textures/sand.png');
+	--texture-flow: url('../assets/textures/flow.webp');
+	--texture-stipple: url('../assets/textures/stipple.png');
+	--texture-silk: url('../assets/textures/hstip.png');
+
+	--silk-near: light-dark(oklch(0.835 0.08 268), oklch(0.43 0.112 270));
+	--silk-far: light-dark(oklch(0.925 0.034 274), oklch(0.3 0.06 274));
+	--silk-stipple: light-dark(oklch(0.73 0.115 268 / 0.62), oklch(0.6 0.15 270 / 0.6));
+	--silk-sand: light-dark(oklch(0.68 0.13 268), oklch(0.66 0.15 270));
+	--page-near: light-dark(oklch(0.95 0.018 284), oklch(0.2 0.026 284));
+	--page-far: light-dark(oklch(0.945 0.02 252), oklch(0.195 0.024 252));
+	--page-base: light-dark(oklch(0.955 0.012 268), oklch(0.18 0.016 270));
+	--progress-glow: light-dark(oklch(0.72 0.12 268), oklch(0.6 0.15 270));
+
+	/* How strongly each texture shows. */
+	--grain-opacity: 0.3;
+	--block-grain-opacity: 0.42;
+	--chip-noise-opacity: 0.42;
+	--glow-light-opacity: 0.31;
+	--glow-grain-opacity: 1;
+	--progress-glow-opacity: 0.17;
+	--bar-glow-opacity: 0.32;
+	--bar-grain-opacity: 0.8;
+	--bar-noise-opacity: 0.85;
+}
+
+html:root[data-theme='dark'] {
+	color-scheme: dark;
+	--grain-opacity: 0.22;
+	--block-grain-opacity: 0.24;
+	--chip-noise-opacity: 0.34;
+	--glow-light-opacity: 0.168;
+	--glow-grain-opacity: 0.429;
+	--bar-glow-opacity: 0.28;
+	--bar-grain-opacity: 0.6;
+	--bar-noise-opacity: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+	html:root:not([data-theme]) {
+		color-scheme: dark;
+		--grain-opacity: 0.22;
+		--block-grain-opacity: 0.24;
+		--chip-noise-opacity: 0.34;
+		--glow-light-opacity: 0.168;
+		--glow-grain-opacity: 0.429;
+		--bar-glow-opacity: 0.28;
+		--bar-grain-opacity: 0.6;
+		--bar-noise-opacity: 0.6;
+	}
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+	html:root {
+		--glass: var(--menu);
+		--glass-solid: var(--menu);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	html:root {
+		--glass: var(--menu);
+		--glass-solid: var(--menu);
+		--glass-blur: none;
+		--scrim-blur: none;
+	}
+}
+
+/* The variables our nunui patch adds, so every popup of the site shares one look. */
+html:root {
+	--paper-background: var(--glass);
+	--paper-backdrop: var(--glass-blur);
+	--paper-shadow: var(--glass-shadow);
+	--paper-radius: var(--glass-radius);
+	--paper-enter: 260ms linear(0, 0.083, 0.27, 0.49, 0.697, 0.863, 0.982, 1.054, 1.088, 1.094, 1.084, 1.065, 1.044, 1.025, 1.01, 1);
+
+	/* Sheets hold more text than menus, so they are opaque and blur the page instead. The first
+	   shadow continues the sheet below the screen edge while it is dragged or springs. */
+	--sheet-background: var(--menu);
+	--sheet-inset: 0px;
+	--sheet-radius: 30px 30px 0 0;
+	--sheet-shadow: 0 60px 0 10px var(--menu), 0 -10px 40px #14162a29;
+	--sheet-max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	--sheet-padding-bottom: env(safe-area-inset-bottom);
+	--sheet-enter: 420ms var(--spring);
+	--sheet-scrim: var(--scrim);
+	--sheet-scrim-backdrop: var(--scrim-blur);
+	--sheet-handle-area: 25px;
+	--sheet-handle-width: 36px;
+	--sheet-handle-height: 5px;
+	--sheet-handle-color: var(--fill-strong);
+	--sheet-handle-opacity: 1;
+	--sheet-handle-z-index: 1;
+
+	/* A dialog inside a blurred scrim cannot blur the page a second time, hence the solid glass. */
+	--dialog-background: var(--glass-solid);
+	--dialog-shadow: var(--glass-shadow);
+	--dialog-radius: 28px;
+	--dialog-padding: 22px;
+	--dialog-gap: 76px;
+	--dialog-color: var(--text-soft);
+	--dialog-scrim: var(--scrim);
+	--dialog-scrim-backdrop: var(--scrim-blur);
+
+	--snackbar-background: var(--glass);
+	--snackbar-backdrop: var(--glass-blur);
+	--snackbar-shadow: var(--glass-shadow);
+	--snackbar-radius: 22px;
+	--snackbar-offset: calc(8px + env(safe-area-inset-bottom));
+
+	--select-options-padding: 4px;
+	--select-option-margin: 1px 0;
+	--select-option-padding: 11px 12px 11px 14px;
+	--select-option-radius: 16px;
+	--select-option-hover-background: var(--fill-strong);
+	--select-option-selected-background: var(--primary-soft);
+	--select-option-selected-color: var(--primary);
+	--select-search-background: transparent;
+	--select-search-border: 0;
+	--select-search-padding: 4px 4px 0;
+
+	--field-background: var(--fill);
+	--field-border: 0;
+	--field-radius: 14px;
+	--field-plain-radius: 16px;
+	--field-focus-background: var(--fill);
+	--field-focus-border: 0;
+
+	--button-radius: 16px;
+	--button-hover-shadow: none;
+	--icon-button-weight: 400;
+}
+
+/* Rows already change colour when active; nunui's ripple on top of that would double it. */
+[role='listbox'] [role='option'] {
+	--opacity: 0.06;
+	font-weight: 550;
+}
+
+html {
+	background: var(--page);
+}
+
+/* The page itself: two very faint pools of colour drifting behind everything, and grain. Phones
+   show only cards and the silk header, so they are spared the animation. */
+@media (min-width: 1100px) {
+	body::before,
+	body::after {
+		content: '';
+		position: fixed;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	body::before {
+		inset: -8%;
+		background:
+			radial-gradient(
+				70% 80% at 4% 6%,
+				var(--page-near) 0%,
+				color-mix(in oklch, var(--page-near) 86%, transparent) 22%,
+				color-mix(in oklch, var(--page-near) 60%, transparent) 42%,
+				color-mix(in oklch, var(--page-near) 32%, transparent) 62%,
+				color-mix(in oklch, var(--page-near) 11%, transparent) 82%,
+				transparent 100%
+			),
+			radial-gradient(
+				70% 90% at 100% 100%,
+				var(--page-far) 0%,
+				color-mix(in oklch, var(--page-far) 86%, transparent) 22%,
+				color-mix(in oklch, var(--page-far) 60%, transparent) 42%,
+				color-mix(in oklch, var(--page-far) 32%, transparent) 62%,
+				color-mix(in oklch, var(--page-far) 11%, transparent) 82%,
+				transparent 100%
+			),
+			var(--page-base);
+		animation: page-drift 34s ease-in-out infinite alternate;
+	}
+
+	body::after {
+		inset: 0;
+		background: var(--texture-grain) 0 0 / 128px;
+		mix-blend-mode: overlay;
+		opacity: var(--grain-opacity);
+	}
+}
+
+@keyframes page-drift {
+	to {
+		transform: translate(2.5%, -2%) scale(1.08);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+		scroll-behavior: auto !important;
+	}
+}

@@ -1,0 +1,415 @@
+diff --git a/dist/button/Button.svelte b/dist/button/Button.svelte
+index 0c080d1a2269f8aa8581a4a99e906ee4112d12df..ca88f455dd96ceafc1ebbe38403fe0984545e296 100644
+--- a/dist/button/Button.svelte
++++ b/dist/button/Button.svelte
+@@ -110,7 +110,7 @@
+ 		color: var(--on-theme);
+ 		border: none;
+ 		padding: calc(10px - var(--border, 0px)) calc(20px - var(--border, 0px));
+-		border-radius: 12px;
++		border-radius: var(--button-radius, 12px);
+ 		cursor: pointer;
+ 		transition:
+ 			background 0.3s,
+@@ -152,7 +152,10 @@
+ 
+ 		&:not(.t):not(.o):hover:not(:active):not(:disabled),
+ 		&:not(.t):not(.o):active:not(:active):not(:disabled) {
+-			box-shadow: color-mix(in srgb, var(--on-surface), transparent 70%) 0 4px 8px 0;
++			box-shadow: var(
++				--button-hover-shadow,
++				color-mix(in srgb, var(--on-surface), transparent 70%) 0 4px 8px 0
++			);
+ 		}
+ 
+ 		&:active {
+diff --git a/dist/button/IconButton.svelte b/dist/button/IconButton.svelte
+index 2685b4efaa68980040f8143ec8e9c0e140092dd4..14da3891a660c91a3641a631e91e02ea7cfaab55 100644
+--- a/dist/button/IconButton.svelte
++++ b/dist/button/IconButton.svelte
+@@ -136,9 +136,9 @@
+ 						transform 0.2s;
+ 
+ 					& :global(*) {
+-						font-size: calc(var(--size) * 0.7);
+-						line-height: calc(var(--size) * 0.7);
+-						--weight: 300;
++						font-size: calc(var(--size) * var(--icon-button-scale, 0.7));
++						line-height: calc(var(--size) * var(--icon-button-scale, 0.7));
++						--weight: var(--icon-button-weight, 300);
+ 					}
+ 
+ 					&.flat {
+diff --git a/dist/form/Input.svelte b/dist/form/Input.svelte
+index e6b1687bebdf95d48a1c2d9568536ca60c9a9967..710690e6c1c5937a7007d32684b20a7014140065 100644
+--- a/dist/form/Input.svelte
++++ b/dist/form/Input.svelte
+@@ -146,9 +146,9 @@
+ 	main {
+ 		position: relative;
+ 		display: inline-flex;
+-		background: var(--theme-light1);
+-		border-bottom: 1px solid var(--theme-light4);
+-		border-radius: 4px 4px 0 0;
++		background: var(--field-background, var(--theme-light1));
++		border-bottom: var(--field-border, 1px solid var(--theme-light4));
++		border-radius: var(--field-radius, 4px 4px 0 0);
+ 		align-items: center;
+ 
+ 		&.block {
+@@ -157,7 +157,7 @@
+ 
+ 		&.plain {
+ 			border-bottom: none;
+-			border-radius: 6px;
++			border-radius: var(--field-plain-radius, 6px);
+ 		}
+ 	}
+ 
+@@ -177,14 +177,14 @@
+ 	}
+ 
+ 	.background {
+-		background: var(--theme-light2);
+-		border-bottom: 1px solid var(--theme);
++		background: var(--field-focus-background, var(--theme-light2));
++		border-bottom: var(--field-focus-border, 1px solid var(--theme));
+ 		position: absolute;
+ 		top: 0;
+ 		left: 0;
+ 		width: 100%;
+ 		height: 100%;
+-		border-radius: 4px 4px 0 0;
++		border-radius: var(--field-radius, 4px 4px 0 0);
+ 		opacity: 0;
+ 		transform: scaleX(0);
+ 		transform-origin: left;
+@@ -223,12 +223,12 @@
+ 
+ 	main.plain :is(input, textarea) {
+ 		border-bottom: none;
+-		border-radius: 6px;
++		border-radius: var(--field-plain-radius, 6px);
+ 	}
+ 
+ 	main.plain .background {
+ 		border-bottom: none;
+-		border-radius: 6px;
++		border-radius: var(--field-plain-radius, 6px);
+ 	}
+ 
+ 	main :is(input, textarea):focus ~ label,
+diff --git a/dist/form/Select.svelte b/dist/form/Select.svelte
+index aefb49ae55b915c01e3551de9d3b151d96e963dd..b7a6363d996ef38930bf7e0450391faa9ffc1d47 100644
+--- a/dist/form/Select.svelte
++++ b/dist/form/Select.svelte
+@@ -376,9 +376,9 @@
+ 		align-items: center;
+ 		width: 100%;
+ 		min-width: var(--select-min-width);
+-		background: var(--theme-light1);
+-		border-bottom: 1px solid var(--theme-light4);
+-		border-radius: 4px 4px 0 0;
++		background: var(--field-background, var(--theme-light1));
++		border-bottom: var(--field-border, 1px solid var(--theme-light4));
++		border-radius: var(--field-radius, 4px 4px 0 0);
+ 		cursor: pointer;
+ 		transition:
+ 			border-color 0.2s ease,
+@@ -391,14 +391,14 @@
+ 	}
+ 
+ 	.background {
+-		background: var(--theme-light2);
+-		border-bottom: 1px solid var(--theme);
++		background: var(--field-focus-background, var(--theme-light2));
++		border-bottom: var(--field-focus-border, 1px solid var(--theme));
+ 		position: absolute;
+ 		top: 0;
+ 		left: 0;
+ 		width: 100%;
+ 		height: 100%;
+-		border-radius: 4px 4px 0 0;
++		border-radius: var(--field-radius, 4px 4px 0 0);
+ 		opacity: 0;
+ 		transform: scaleX(0);
+ 		transform-origin: left;
+diff --git a/dist/form/SelectBody.svelte b/dist/form/SelectBody.svelte
+index fd017fcc271d97d274854b726e3365ba7bdbafb7..6d9add3ae83142563ed6dacb9f9573e47e18b761 100644
+--- a/dist/form/SelectBody.svelte
++++ b/dist/form/SelectBody.svelte
+@@ -450,7 +450,7 @@
+ 		box-sizing: border-box;
+ 		flex: 1 1 auto;
+ 		min-height: 0;
+-		padding: 4px 0;
++		padding: var(--select-options-padding, 4px 0);
+ 		overflow-x: hidden;
+ 		overflow-y: auto;
+ 		overscroll-behavior: contain;
+@@ -466,9 +466,9 @@
+ 
+ 	.panel :global(.options .item.option) {
+ 		box-sizing: border-box;
+-		margin: 2px 4px;
+-		padding: 10px 12px;
+-		border-radius: 8px;
++		margin: var(--select-option-margin, 2px 4px);
++		padding: var(--select-option-padding, 10px 12px);
++		border-radius: var(--select-option-radius, 8px);
+ 		gap: 12px;
+ 		flex-shrink: 0;
+ 		color: var(--on-surface);
+@@ -482,9 +482,9 @@
+ 
+ 	.panel :global(.options > .option) {
+ 		box-sizing: border-box;
+-		margin: 2px 4px;
+-		padding: 10px 12px;
+-		border-radius: 8px;
++		margin: var(--select-option-margin, 2px 4px);
++		padding: var(--select-option-padding, 10px 12px);
++		border-radius: var(--select-option-radius, 8px);
+ 		flex-shrink: 0;
+ 		color: var(--on-surface);
+ 		outline: none;
+@@ -497,12 +497,19 @@
+ 	.panel :global(.options > .option:hover),
+ 	.panel :global(.options > .option.active),
+ 	.panel :global(.options > .option:focus-visible) {
+-		background: color-mix(in srgb, var(--on-surface), transparent 92%);
++		background: var(
++			--select-option-hover-background,
++			color-mix(in srgb, var(--on-surface), transparent 92%)
++		);
+ 	}
+ 
+ 	.panel :global(.options .item.option.selected),
+ 	.panel :global(.options > .option.selected) {
+-		background: color-mix(in srgb, var(--on-surface), transparent 88%);
++		color: var(--select-option-selected-color, var(--on-surface));
++		background: var(
++			--select-option-selected-background,
++			color-mix(in srgb, var(--on-surface), transparent 88%)
++		);
+ 	}
+ 
+ 	.panel :global(.options .item.option.disabled),
+diff --git a/dist/form/SelectSearch.svelte b/dist/form/SelectSearch.svelte
+index a465506bd35e689d35b9846acf94d75a013090e7..4e5e51cb207b3291256b22a5bb42346e8b37e5d5 100644
+--- a/dist/form/SelectSearch.svelte
++++ b/dist/form/SelectSearch.svelte
+@@ -29,9 +29,12 @@
+ 
+ <style>
+ 	.root {
+-		padding: 8px;
+-		background: var(--surface);
+-		border-bottom: 1px solid color-mix(in srgb, var(--on-surface), transparent 88%);
++		padding: var(--select-search-padding, 8px);
++		background: var(--select-search-background, var(--surface));
++		border-bottom: var(
++			--select-search-border,
++			1px solid color-mix(in srgb, var(--on-surface), transparent 88%)
++		);
+ 	}
+ 
+ 	.root.sticky {
+diff --git a/dist/notify/DialogContainer.svelte b/dist/notify/DialogContainer.svelte
+index f899c1e3543faf0a6b6d60e018786326965c3957..387442afb974413609965ddcaa7fca1b5208b745 100644
+--- a/dist/notify/DialogContainer.svelte
++++ b/dist/notify/DialogContainer.svelte
+@@ -187,7 +187,9 @@
+ 		top: 0;
+ 		left: 0;
+ 		right: 0;
+-		background: rgba(0, 0, 0, 0.5);
++		background: var(--dialog-scrim, rgba(0, 0, 0, 0.5));
++		-webkit-backdrop-filter: var(--dialog-scrim-backdrop, none);
++		backdrop-filter: var(--dialog-scrim-backdrop, none);
+ 		display: grid;
+ 		place-items: center;
+ 		z-index: 1001;
+@@ -195,13 +197,16 @@
+ 
+ 	.dialog {
+ 		grid-area: 1 / 1;
+-		padding: 18px;
+-		background: var(--primary-light1);
+-		border-radius: 12px;
+-		box-shadow: color-mix(in srgb, var(--on-surface), transparent 80%) 0 2px 5px 0;
++		padding: var(--dialog-padding, 18px);
++		background: var(--dialog-background, var(--primary-light1));
++		border-radius: var(--dialog-radius, 12px);
++		box-shadow: var(
++			--dialog-shadow,
++			color-mix(in srgb, var(--on-surface), transparent 80%) 0 2px 5px 0
++		);
+ 		justify-content: center;
+-		min-width: min(calc(100svw - 48px), var(--mw, 500px));
+-		max-width: calc(100svw - 48px);
++		min-width: min(calc(100svw - var(--dialog-gap, 48px)), var(--mw, 500px));
++		max-width: calc(100svw - var(--dialog-gap, 48px));
+ 		max-height: calc(100svh - 56px);
+ 		overflow-y: auto;
+ 		position: relative;
+@@ -223,7 +228,7 @@
+ 	}
+ 
+ 	.text {
+-		color: color-mix(in srgb, var(--primary-dark3), transparent 20%);
++		color: var(--dialog-color, color-mix(in srgb, var(--primary-dark3), transparent 20%));
+ 	}
+ 
+ 	.act {
+diff --git a/dist/notify/SnackbarContainer.svelte b/dist/notify/SnackbarContainer.svelte
+index 2953f090eeb7209864b6905f65287924238597ea..bc36410a840283415f9a9c758cb7d811fa8b390c 100644
+--- a/dist/notify/SnackbarContainer.svelte
++++ b/dist/notify/SnackbarContainer.svelte
+@@ -70,7 +70,7 @@
+ <style>
+ 	main {
+ 		position: fixed;
+-		bottom: 0;
++		bottom: var(--snackbar-offset, 0);
+ 		left: 0;
+ 		right: 0;
+ 		display: flex;
+@@ -83,9 +83,14 @@
+ 
+ 	article {
+ 		padding: 12px;
+-		background: var(--primary-light1);
+-		border-radius: 8px;
+-		box-shadow: color-mix(in srgb, var(--on-surface), transparent 80%) 0 2px 5px 0;
++		background: var(--snackbar-background, var(--primary-light1));
++		-webkit-backdrop-filter: var(--snackbar-backdrop, none);
++		backdrop-filter: var(--snackbar-backdrop, none);
++		border-radius: var(--snackbar-radius, 8px);
++		box-shadow: var(
++			--snackbar-shadow,
++			color-mix(in srgb, var(--on-surface), transparent 80%) 0 2px 5px 0
++		);
+ 		display: flex;
+ 		align-items: center;
+ 		justify-content: space-between;
+diff --git a/dist/paper/Paper.svelte b/dist/paper/Paper.svelte
+index 7c54c51e426b3d3606566aba33bf3fd1db469571..400a02f7501d964e5e957e46d5333a7334386924 100644
+--- a/dist/paper/Paper.svelte
++++ b/dist/paper/Paper.svelte
+@@ -270,11 +270,11 @@
+ 	}
+ 
+ 	.d {
+-		padding: 4px;
++		padding: var(--paper-padding, 4px);
+ 	}
+ 
+ 	.m {
+-		padding: 12px;
++		padding: var(--sheet-padding, 12px);
+ 	}
+ 
+ 	.dense {
+diff --git a/dist/paper/PaperDesktop.svelte b/dist/paper/PaperDesktop.svelte
+index 3088d85507e4ffeb275e36b75a329275cf3907ef..46c3f6d374ac34836b4e31a8d6b1178735fdff18 100644
+--- a/dist/paper/PaperDesktop.svelte
++++ b/dist/paper/PaperDesktop.svelte
+@@ -369,11 +369,16 @@
+ 
+ <style>
+ 	main {
+-		box-shadow: 0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent);
+-		background: var(--surface);
++		box-shadow: var(
++			--paper-shadow,
++			0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent)
++		);
++		background: var(--paper-background, var(--surface));
++		-webkit-backdrop-filter: var(--paper-backdrop, none);
++		backdrop-filter: var(--paper-backdrop, none);
+ 		width: max-content;
+ 		position: absolute;
+-		border-radius: 12px;
++		border-radius: var(--paper-radius, 12px);
+ 		translate: var(--paper-translate-x, 0) var(--paper-translate-y, 0);
+ 
+ 		z-index: var(--paper-z-index, 3);
+@@ -383,7 +388,7 @@
+ 		pointer-events: none;
+ 
+ 		&.ready {
+-			animation: show 0.15s cubic-bezier(0, 0.75, 0.25, 1);
++			animation: show var(--paper-enter, 0.15s cubic-bezier(0, 0.75, 0.25, 1));
+ 			opacity: 1;
+ 			pointer-events: auto;
+ 		}
+diff --git a/dist/paper/PaperMobile.svelte b/dist/paper/PaperMobile.svelte
+index f1b198355c342dd3b527151cc5e9bc9029d9159e..d04c08c5cabe362ff3df9150acd84f76f15d4edc 100644
+--- a/dist/paper/PaperMobile.svelte
++++ b/dist/paper/PaperMobile.svelte
+@@ -188,7 +188,9 @@
+ 		left: 0;
+ 		right: 0;
+ 		bottom: 0;
+-		background: rgba(0, 0, 0, 0.5);
++		background: var(--sheet-scrim, rgba(0, 0, 0, 0.5));
++		-webkit-backdrop-filter: var(--sheet-scrim-backdrop, none);
++		backdrop-filter: var(--sheet-scrim-backdrop, none);
+ 		z-index: 2;
+ 		opacity: 0;
+ 		transition: opacity 0.2s;
+@@ -201,33 +203,38 @@
+ 
+ 	.line {
+ 		width: 100%;
+-		height: 12px;
++		height: var(--sheet-handle-area, 12px);
+ 		display: flex;
+ 		align-items: center;
+ 		justify-content: center;
+ 		position: sticky;
+ 		top: 0;
+-		background: var(--surface);
++		background: var(--sheet-background, var(--surface));
++		z-index: var(--sheet-handle-z-index, auto);
+ 
+ 		& .handle {
+-			height: 4px;
+-			width: 48px;
+-			border-radius: 2px;
+-			background: var(--on-surface);
+-			opacity: 0.5;
++			height: var(--sheet-handle-height, 4px);
++			width: var(--sheet-handle-width, 48px);
++			border-radius: calc(var(--sheet-handle-height, 4px) / 2);
++			background: var(--sheet-handle-color, var(--on-surface));
++			opacity: var(--sheet-handle-opacity, 0.5);
+ 		}
+ 	}
+ 
+ 	main {
+-		box-shadow: 0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent);
+-		background: var(--surface);
+-		animation: show 0.15s cubic-bezier(0, 0.75, 0.25, 1);
++		box-shadow: var(
++			--sheet-shadow,
++			0 0 10px color-mix(in srgb, var(--on-surface) 16%, transparent)
++		);
++		background: var(--sheet-background, var(--surface));
++		animation: show var(--sheet-enter, 0.15s cubic-bezier(0, 0.75, 0.25, 1));
+ 		position: fixed;
+-		bottom: 12px;
+-		left: 12px;
+-		right: 12px;
+-		max-height: calc(100% - 24px);
+-		border-radius: 12px;
++		bottom: var(--sheet-inset, 12px);
++		left: var(--sheet-inset, 12px);
++		right: var(--sheet-inset, 12px);
++		max-height: var(--sheet-max-height, calc(100% - 24px));
++		padding-bottom: var(--sheet-padding-bottom, 0px);
++		border-radius: var(--sheet-radius, 12px);
+ 		z-index: 3;
+ 		overflow-y: auto;
+ 		overscroll-behavior: contain;

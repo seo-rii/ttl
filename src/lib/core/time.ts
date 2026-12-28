@@ -22,7 +22,17 @@ export function formatClock(minutes: number) {
 }
 
 export function formatRange(slot: TimeSlot) {
-	return `${formatClock(toMinutes(slot.sh, slot.sm))} - ${formatClock(toMinutes(slot.eh, slot.em))}`;
+	return `${formatClock(toMinutes(slot.sh, slot.sm))}–${formatClock(toMinutes(slot.eh, slot.em))}`;
+}
+
+/** The meetings of a lecture, with the days that share a time put together: Mon and Wed, 10:30–12:00. */
+export function meetings({ time }: Timed): { days: number[]; range: string }[] {
+	const byRange = new Map<string, number[]>();
+	for (const slot of time) {
+		const range = formatRange(slot);
+		byRange.set(range, [...(byRange.get(range) ?? []), slot.date]);
+	}
+	return [...byRange].map(([range, days]) => ({ days, range }));
 }
 
 export function overlaps(a: TimeSlot, b: TimeSlot) {
@@ -67,6 +77,37 @@ export function layoutBlocks(lectures: Timed[]): Placement[][] {
 
 export function hasOverlap(lectures: Timed[]) {
 	return overlapLevels(lectures).some(([, columns]) => columns > 1);
+}
+
+/** The selected lectures that meet at the same time as this one. */
+export function conflictsWith<T extends Timed>(lecture: Timed, selected: T[]): T[] {
+	return selected.filter((other) => other !== lecture && other.time.some((a) => lecture.time.some((b) => overlaps(a, b))));
+}
+
+/** When a day is taken, in minutes, with overlapping and back-to-back classes merged. */
+function busyTimes(lectures: Timed[], date: number): Segment[] {
+	const busy: Segment[] = [];
+	const slots = lectures.flatMap((lecture) => lecture.time).filter((slot) => slot.date === date);
+	for (const slot of slots.sort((a, b) => toMinutes(a.sh, a.sm) - toMinutes(b.sh, b.sm))) {
+		const start = toMinutes(slot.sh, slot.sm), end = toMinutes(slot.eh, slot.em);
+		const last = busy.at(-1);
+		if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+		else busy.push([start, end]);
+	}
+	return busy;
+}
+
+export function classMinutes(lectures: Timed[], date: number) {
+	return busyTimes(lectures, date).reduce((sum, [start, end]) => sum + end - start, 0);
+}
+
+/** Breaks between two classes of a day that are worth pointing out: half an hour to two hours. */
+export function freeTimes(lectures: Timed[], date: number): Segment[] {
+	const busy = busyTimes(lectures, date);
+	return busy
+		.slice(1)
+		.map(([start], i): Segment => [busy[i][1], start])
+		.filter(([start, end]) => end - start >= 30 && end - start <= 120);
 }
 
 /** Expand the grid for early classes and for a weekend meeting when one is selected. */

@@ -1,19 +1,22 @@
 <script lang="ts">
 	import { Button, Input, Select } from 'nunui';
-	import { termName, getSettings } from '#lib/settings.svelte.ts';
-	import { courseKey, courseTypes, englishType, normalize, type CourseIndex } from '#lib/graduation/catalog.ts';
-	import { canonical, type Course, type Profile, type Translate } from '#lib/graduation/model.ts';
+	import { courseKey, courseTypes, englishType, normalize } from '#lib/graduation/catalog.ts';
+	import { canonical, type Course } from '#lib/graduation/model.ts';
 	import { years } from '#lib/graduation/storage.ts';
+	import type { Planner } from './planner.svelte.ts';
 
-	let { t, index, query, term, mobile, selected, profile, onadd }: {
-		t: Translate; index?: CourseIndex; query: string; term: string; mobile: boolean; selected: Map<string, Course>;
-		profile: Profile; onadd: (course: Course) => void;
+	let { planner, query, mobile, onadd }: {
+		planner: Planner;
+		/** What was searched for. It fills in the form when it is a course code. */
+		query: string;
+		mobile: boolean;
+		onadd: (course: Course) => void;
 	} = $props();
+	let { t } = $derived(planner);
 
-	const settings = getSettings();
 	function findCourse(input: string) {
 		const key = normalize(input);
-		return index?.offerings.find(c => normalize(c.code) === key || (c.old && normalize(c.old) === key));
+		return planner.index?.offerings.find(c => normalize(c.code) === key || (c.old && normalize(c.old) === key));
 	}
 	// Seed once so later catalog updates never overwrite an edited entry.
 	// svelte-ignore state_referenced_locally
@@ -25,11 +28,11 @@
 	let credit = $state<number | ''>(record?.credit ?? '');
 	let au = $state(record?.au ?? 0);
 	// svelte-ignore state_referenced_locally
-	let semester = $state(term || profile.year + '_' + profile.term);
+	let semester = $state(planner.term);
 
 	let semesters = $derived(years.flatMap(year => [4, 3, 2, 1].map(part => ({
 		value: year + '_' + part,
-		label: year + ' ' + termName(part, settings.messages)
+		label: planner.termLabel(year + '_' + part)
 	}))));
 	const additionalTypes: Record<string, string> = {
 		'교양필수(체육)': 'Physical education',
@@ -53,7 +56,7 @@
 	let course = $derived<Course>({
 		code: resolved, title: title.trim(), semester, type, credit: Number(credit), au: Number(au), subtitle: title.match(/<(.+)>/)?.[1]
 	});
-	let duplicate = $derived(selected.has(courseKey(course)));
+	let duplicate = $derived(planner.taken.has(courseKey(course)));
 	// Button forwards type to the native element, but its props only declare generic HTML attributes.
 	const submitButton = { type: 'submit', full: true };
 </script>
@@ -62,7 +65,7 @@
 	e.preventDefault();
 	if (course.code && course.title && !duplicate) onadd(course);
 }}>
-	<p>{t('성적표의 인정 학점과 이수구분을 사용하세요. 특강은 과목명 뒤에 <부제>를 적으세요.',
+	<p>{t('성적표에 적힌 학점과 이수구분을 넣어 주세요. 특강은 과목명 뒤에 <부제>를 적어요.',
 		'Use approved credits and type from your transcript. Append <subtitle> to special topics.')}</p>
 	<div class="identity">
 		<Input block required placeholder={t('과목번호', 'Course code')} bind:value={code} />
@@ -75,24 +78,24 @@
 		<Input block required type="number" min="0" max="9" placeholder="AU" bind:value={au} />
 	</div>
 	{#if duplicate}
-		<p role="alert">{t('이미 선택한 과목입니다. 변경하려면 기존 기록을 삭제하세요.', 'Already selected. Remove the earlier record to replace it.')}</p>
+		<p role="alert">{t('이미 담은 과목이에요. 바꾸려면 먼저 빼 주세요.', 'Already in the plan. Remove it first to replace it.')}</p>
 	{:else if resolved && code.trim() !== resolved}
 		<p>{code.trim()} → {resolved}</p>
 	{/if}
-	<Button {...submitButton} disabled={duplicate || !course.code || !course.title}>{t('이수 과목 추가', 'Add completed course')}</Button>
+	<Button {...submitButton} disabled={duplicate || !course.code || !course.title}>{t('과목 담기', 'Add course')}</Button>
 </form>
 
 <style>
 	form, .identity, .credits {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 12px;
+		gap: 10px;
 	}
 
-	form { padding: 16px; }
+	form { padding: 6px 4px 16px; }
 	.identity { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
 	.credits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	form :global(main.block > div) { min-width: 0; }
-	p { font-size: .88rem; color: var(--muted); margin: 0; }
-	p[role="alert"] { color: var(--warn); }
+	p { margin: 0 4px 2px; font-size: 14px; line-height: 1.45; color: var(--text-muted); word-break: keep-all; }
+	p[role="alert"] { color: var(--hot); }
 </style>

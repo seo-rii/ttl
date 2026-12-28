@@ -4,16 +4,14 @@
 	import { Settings, setSettings } from '#lib/settings.svelte.ts';
 	import type { LayoutProps } from './$types';
 	import GA from './GA.svelte';
+	import '#lib/styles/theme.css';
+	import '#lib/styles/effects.css';
 
 	let { data, children }: LayoutProps & { children: Snippet } = $props();
 
 	// One instance per request/visitor, seeded with what the server rendered.
 	// svelte-ignore state_referenced_locally
 	setSettings(new Settings(data.preferences, data.detected));
-
-	// ThemeProvider gets the light palette; the dark palette overrides it in CSS below, so the
-	// server-rendered page is already in the right theme, including "follow the system".
-	const light = { primary: '#4e4f78', secondary: '#386d92', surface: '#eff2f6', onSurface: '#13131f', onPrimary: '#eff2f6', onSecondary: '#13131f' };
 </script>
 
 <svelte:head>
@@ -23,7 +21,8 @@
 </svelte:head>
 
 <GA />
-<ThemeProvider {...light}>
+<!-- The palette is in theme.css. ThemeProvider brings the snackbars, dialogs and ripples. -->
+<ThemeProvider>
 	{@render children()}
 </ThemeProvider>
 
@@ -37,44 +36,9 @@
 		color: var(--on-primary) !important;
 	}
 
-	:global(html) {
-		color-scheme: light;
-		background: lab(89.301 0.3207 -4.443);
-		--weight: 300;
-	}
-
-	/* Keep nunui's surface colour on the cards and expose the page background. */
+	/* The page background is drawn behind the body; see theme.css. */
 	:global(html > body) {
 		background: transparent;
-	}
-
-	/* The prerendered ThemeProvider style stays light on initial hydration. */
-	:global(html[data-theme='dark']) {
-		--theme: #bfc1ea;
-		--primary: #bfc1ea;
-		--secondary: #9dc5e6;
-		--surface: #1e202a;
-		--on-primary: #13131f;
-		--on-theme: #13131f;
-		--on-secondary: #fff;
-		--on-surface: #fff;
-		color-scheme: dark;
-		background: lab(19.037 1.6185 -8.435);
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme])) {
-			--theme: #bfc1ea;
-			--primary: #bfc1ea;
-			--secondary: #9dc5e6;
-			--surface: #1e202a;
-			--on-primary: #13131f;
-			--on-theme: #13131f;
-			--on-secondary: #fff;
-			--on-surface: #fff;
-			color-scheme: dark;
-			background: lab(19.037 1.6185 -8.435);
-		}
 	}
 
 	:global(button, input, select, textarea) {
@@ -85,13 +49,11 @@
 		height: 100%;
 		margin: 0;
 		padding: 0;
-		font: normal 250 16px 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+		font: normal 400 16px 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+		letter-spacing: -0.015em;
 		scroll-behavior: smooth;
 		color: var(--on-surface);
-		--nav: 64px;
-
 		transition: background-color 0.3s ease, color 0.3s ease;
-		--hl-linear: linear-gradient(120deg, var(--secondary-light2) 20%, var(--secondary-light3) 140%);
 	}
 
 	:global(:focus-visible) {
@@ -110,16 +72,5 @@
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
 		border: 0;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		:global(*),
-		:global(*::before),
-		:global(*::after) {
-			animation-duration: 0.01ms !important;
-			animation-iteration-count: 1 !important;
-			transition-duration: 0.01ms !important;
-			scroll-behavior: auto !important;
-		}
 	}
 </style>

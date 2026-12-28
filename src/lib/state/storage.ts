@@ -1,4 +1,5 @@
 import type { LectureIdentity } from '../core/types.ts';
+import { HUES } from '../core/palette.ts';
 
 /** Which saved list. The suffixes are the storage keys used since the first release. */
 const SUFFIX = { selected: 'data', favorites: 'fav' } as const;
@@ -21,5 +22,26 @@ export function writeSaved(semester: string, list: SavedList, lectures: LectureI
 		localStorage.setItem(semester + SUFFIX[list], JSON.stringify(lectures));
 	} catch (error) {
 		console.warn(`Could not save ${list} for ${semester}`, error);
+	}
+}
+
+/**
+ * Course colours of a semester, by `courseKey()`. They are saved apart from the lists, whose format
+ * is as old as the site, so that removing a course never recolours the others after a reload.
+ */
+export function readHues(semester: string): Map<string, number> {
+	try {
+		const parsed: unknown = JSON.parse(localStorage.getItem(semester + 'hue') || '{}');
+		return new Map(Object.entries(parsed ?? {}).filter(([, hue]) => HUES.includes(hue)));
+	} catch {
+		return new Map();
+	}
+}
+
+export function writeHues(semester: string, hues: ReadonlyMap<string, number>) {
+	try {
+		localStorage.setItem(semester + 'hue', JSON.stringify(Object.fromEntries(hues)));
+	} catch (error) {
+		console.warn(`Could not save course colours for ${semester}`, error);
 	}
 }

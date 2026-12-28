@@ -1,0 +1,24 @@
+import type { Messages } from '../settings.svelte.ts';
+import { DAY_KEYS, meetings } from '../core/time.ts';
+import type { TimeSlot } from '../core/types.ts';
+import { fill } from './fill.ts';
+
+/** When a course meets, one line per distinct time: "월·수 10:30–12:00". */
+export function meetingLines(l: Messages, lecture: { time: TimeSlot[] }): string[] {
+	return meetings(lecture).map(({ days, range }) => `${days.map((day) => l[DAY_KEYS[day]]).join('·')} ${range}`);
+}
+
+/** The same on a single line: "월·수 10:30–12:00 +1". */
+export function meetingSummary(l: Messages, lecture: { time: TimeSlot[] }): string {
+	const [first, ...others] = meetingLines(l, lecture);
+	return first ? first + (others.length ? ` +${others.length}` : '') : l.NO_TIME;
+}
+
+/** "1시간 반", "2시간", "45분" or "1시간 15분". */
+export function duration(l: Messages, minutes: number): string {
+	const hours = Math.floor(minutes / 60);
+	const rest = minutes % 60;
+	if (!hours) return fill(l.MINUTES, { n: rest });
+	if (!rest) return fill(l.HOURS, { n: hours });
+	return rest === 30 ? fill(l.HOURS_HALF, { n: hours }) : `${fill(l.HOURS, { n: hours })} ${fill(l.MINUTES, { n: rest })}`;
+}
