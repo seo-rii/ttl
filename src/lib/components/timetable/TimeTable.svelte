@@ -8,7 +8,7 @@
 	import Poster from './Poster.svelte';
 	import TableMenu from './TableMenu.svelte';
 	import WeekGrid from './WeekGrid.svelte';
-	import { deliverImage } from './share.ts';
+	import { Capture } from './capture.svelte.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
@@ -95,15 +95,7 @@
 		};
 	});
 
-	/** The image that is being drawn, with the name to put on it. */
-	let poster = $state.raw<{ name: string; ondraw: (image: Blob) => void; onfail: (error: unknown) => void } | null>(null);
-
-	function capture(name: string, copy: boolean) {
-		const image = new Promise<Blob>((ondraw, onfail) => (poster = { name, ondraw, onfail }));
-		const finish = () => (poster = null);
-		image.then(finish, finish);
-		deliverImage(image, copy, l);
-	}
+	const capture = new Capture();
 </script>
 
 {#snippet chips(list: Lecture[], label: string)}
@@ -158,7 +150,7 @@
 			<span>{fill(l.COURSE_COUNT, { n: courses })}</span>
 		</p>
 		<div class="actions" inert={loading}>
-			<TableMenu {lectures} {shared} {mobile} oncapture={capture} {onapply} />
+			<TableMenu {lectures} {shared} {mobile} oncapture={(name, copy) => capture.start(name, copy, l)} {onapply} />
 		</div>
 	</div>
 	<div class="body" inert={loading}>
@@ -223,8 +215,8 @@
 	</div>
 </section>
 
-{#if poster}
-	<Poster {lectures} {exam} {summary} {hueOf} {credit} {types} {...poster} />
+{#if capture.drawing}
+	<Poster {lectures} {exam} {summary} {hueOf} {credit} {types} {...capture.drawing} />
 {/if}
 
 <style>

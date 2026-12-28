@@ -299,6 +299,11 @@ export class Planner {
 		const au = courses.reduce((sum, course) => sum + course.au, 0);
 		return [credit || !au ? this.amount(credit) : '', au ? this.amount(au, 'AU') : ''].filter(Boolean).join(' ');
 	}
+
+	/** One number for a term, where there is no room for two. */
+	brief(courses: readonly Course[]) {
+		return this.credits(courses.some((course) => course.credit) ? courses.map((course) => ({ ...course, au: 0 })) : courses);
+	}
 }
 
 /** What is left of a requirement, in words, and whether that is good news. */

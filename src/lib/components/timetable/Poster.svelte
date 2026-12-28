@@ -3,6 +3,7 @@
 	import { CircularProgress } from 'nunui';
 	import Silk from '../Silk.svelte';
 	import WeekGrid from './WeekGrid.svelte';
+	import type { Drawing } from './capture.svelte.ts';
 	import { qrCode, renderImage, wait } from './share.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -10,18 +11,14 @@
 	import type { Exam } from '../../core/exams.ts';
 	import type { Lecture } from '../../core/types.ts';
 
-	interface Props {
+	interface Props extends Drawing {
 		lectures: Lecture[];
 		/** The exam to draw instead of the classes, and what to say about it. */
 		exam?: Exam | null;
 		summary?: { count: string; when: string; busy: string } | null;
 		hueOf: (lecture: Lecture) => number;
-		/** Whose timetable it is. May be empty. */
-		name: string;
 		credit: number;
 		types: [type: string, credit: number][];
-		ondraw: (image: Blob) => void;
-		onfail: (error: unknown) => void;
 	}
 
 	let { lectures, exam = null, summary = null, hueOf, name, credit, types, ondraw, onfail }: Props = $props();

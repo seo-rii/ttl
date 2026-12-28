@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
 
-	let { value, label }: { value: number; label: string } = $props();
+	let { value, label, still = false }: {
+		value: number;
+		label: string;
+		/** Without movement, for an image. */
+		still?: boolean;
+	} = $props();
 
 	/** Ends of the line in the viewBox, leaving room for its round caps. */
 	const INSET = 6;
@@ -31,7 +36,7 @@
 		if (!line || !root) return;
 		const path = line;
 		const size = scale;
-		if (prefersReducedMotion.current) {
+		if (still || prefersReducedMotion.current) {
 			position = goal;
 			path.setAttribute('d', wave(goal, 0, size));
 			return;

@@ -8,10 +8,12 @@
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import RollingNumber from '#lib/components/RollingNumber.svelte';
 	import Silk from '#lib/components/Silk.svelte';
+	import { Capture } from '#lib/components/timetable/capture.svelte.ts';
 	import { decodePlan } from '#lib/graduation/share.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import CourseAdder from './CourseAdder.svelte';
 	import Notes from './Notes.svelte';
+	import Poster from './Poster.svelte';
 	import Requirements from './Requirements.svelte';
 	import Settings from './Settings.svelte';
 	import SharedCourses from './SharedCourses.svelte';
@@ -40,6 +42,7 @@
 	let hideMet = $state(false);
 	let adder = $state<CourseAdder>();
 	let list = $state<SharedCourses>();
+	const capture = new Capture();
 
 	let about = $derived(describeProfile(planner.profile, t).join(wide.current ? '\u2003\u2002' : ', '));
 	let left = $derived(planner.amount(report.remaining));
@@ -161,7 +164,7 @@
 						</Dropdown>
 					{/if}
 				</div>
-				<div class="share"><ShareMenu {planner} {shared} sheet={compact} /></div>
+				<div class="share"><ShareMenu {planner} {shared} sheet={compact} oncapture={(name, copy) => capture.start(name, copy, settings.messages)} /></div>
 				<div class="progress">
 					<Wave value={report.total / report.totalTarget} label={t('총학점 이수율', 'Total credit progress')} />
 				</div>
@@ -209,6 +212,10 @@
 		</nav>
 	{/if}
 </main>
+
+{#if capture.drawing}
+	<Poster {planner} {...capture.drawing} />
+{/if}
 
 <style>
 	/* On phones the page is one screen: the silk header on top, then a sheet that scrolls inside. */
