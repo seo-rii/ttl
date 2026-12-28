@@ -1,0 +1,2232 @@
+[
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "E",
+        "prof": [
+            "한재호"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "F",
+        "prof": [
+            "한재호"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.30011",
+        "old": "MAS311",
+        "title": "Modern Algebra I",
+        "group": "A",
+        "prof": [
+            "임보해"
+        ],
+        "where": "E6-1 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "A",
+        "prof": [
+            "권순식"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "B",
+        "prof": [
+            "권순식"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "G",
+        "prof": [
+            "변재형"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "H",
+        "prof": [
+            "변재형"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "K",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "E11 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "L",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "E11 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.20041",
+        "old": "MAS241",
+        "title": "Analysis 1",
+        "group": "A",
+        "prof": [
+            "김용정"
+        ],
+        "where": "E11 309",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "A",
+        "prof": [
+            "강문진"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "B",
+        "prof": [
+            "강문진"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.40055",
+        "old": "MAS455",
+        "title": "Linear Model",
+        "group": "",
+        "prof": [
+            "전현호"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.50011",
+        "old": "MAS511",
+        "title": "Algebra I",
+        "group": "",
+        "prof": [
+            "백상훈"
+        ],
+        "where": "E6-1 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10002",
+        "old": "MAS102",
+        "title": "Calculus II",
+        "group": "A",
+        "prof": [
+            "김용정"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10002",
+        "old": "MAS102",
+        "title": "Calculus II",
+        "group": "B",
+        "prof": [
+            "김용정"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.20010",
+        "old": "MAS210",
+        "title": "Introduction to Number Theory",
+        "group": "",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "E6-1 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.20075",
+        "old": "MAS275",
+        "title": "Discrete Mathematics",
+        "group": "",
+        "prof": [
+            "김재훈"
+        ],
+        "where": "E11 301",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.49900",
+        "old": "MAS480",
+        "title": "Topics in Mathematics<Riemann Surfaces>",
+        "group": "A",
+        "prof": [
+            "박진현"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.60051",
+        "old": "MAS651",
+        "title": "Theory of Stochastic Processes",
+        "group": "",
+        "prof": [
+            "황강욱"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "C",
+        "prof": [
+            "김동환"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "D",
+        "prof": [
+            "김동환"
+        ],
+        "where": "E11 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "E",
+        "prof": [
+            "박지원"
+        ],
+        "where": "E11 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "F",
+        "prof": [
+            "박지원"
+        ],
+        "where": "E11 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "I",
+        "prof": [
+            "최범준"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "J",
+        "prof": [
+            "최범준"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "M",
+        "prof": [
+            "STAFF"
+        ],
+        "where": "E11 401",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "Calculus 1",
+        "group": "N",
+        "prof": [
+            "STAFF"
+        ],
+        "where": "E11 401",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20050",
+        "old": "MAS250",
+        "title": "Probability and Statistics",
+        "group": "A",
+        "prof": [
+            "전현호"
+        ],
+        "where": "E11 412",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20050",
+        "old": "MAS250",
+        "title": "Probability and Statistics",
+        "group": "B",
+        "prof": [
+            "김일문"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.40040",
+        "old": "MAS440",
+        "title": "Introduction to Partial Differential Equations",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "E11 301",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.60021",
+        "old": "MAS621",
+        "title": "Riemannian Geometry",
+        "group": "",
+        "prof": [
+            "응우옌"
+        ],
+        "where": "E6-1 3433",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10003",
+        "old": "MAS103",
+        "title": "Advanced Calculus I",
+        "group": "A",
+        "prof": [
+            "강완모"
+        ],
+        "where": "E11 410",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Required",
+        "code": "MAS.10003",
+        "old": "MAS103",
+        "title": "Advanced Calculus I",
+        "group": "B",
+        "prof": [
+            "강완모"
+        ],
+        "where": "E11 410",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.30011",
+        "old": "MAS311",
+        "title": "Modern Algebra I",
+        "group": "B",
+        "prof": [
+            "민현기"
+        ],
+        "where": "E11 302",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.50055",
+        "old": "MAS555",
+        "title": "Advanced Statistics",
+        "group": "",
+        "prof": [
+            "하우석"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "Introduction to Linear Algebra",
+        "group": "A",
+        "prof": [
+            "김완수"
+        ],
+        "where": "E11 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "Introduction to Linear Algebra",
+        "group": "B",
+        "prof": [
+            "김완수"
+        ],
+        "where": "E11 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "Introduction to Linear Algebra",
+        "group": "C",
+        "prof": [
+            "이기선"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "Introduction to Linear Algebra",
+        "group": "D",
+        "prof": [
+            "이기선"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.20012",
+        "old": "MAS212",
+        "title": "Linear Algebra",
+        "group": "",
+        "prof": [
+            "배명진"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.40020",
+        "old": "MAS420",
+        "title": "Analysis on Manifolds",
+        "group": "",
+        "prof": [
+            "최서영"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.50031",
+        "old": "MAS531",
+        "title": "Algebraic Topology 1",
+        "group": "",
+        "prof": [
+            "김우진"
+        ],
+        "where": "E11 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "Linear Algebra for Data Science",
+        "group": "A",
+        "prof": [
+            "김재경"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "Linear Algebra for Data Science",
+        "group": "B",
+        "prof": [
+            "김재경"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "Linear Algebra for Data Science",
+        "group": "C",
+        "prof": [
+            "김우진"
+        ],
+        "where": "E11 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "Linear Algebra for Data Science",
+        "group": "D",
+        "prof": [
+            "김우진"
+        ],
+        "where": "E11 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.30041",
+        "old": "MAS341",
+        "title": "Complex Variables I",
+        "group": "",
+        "prof": [
+            "김완수"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 4949,
+        "type": "General Required",
+        "code": "CC.50011",
+        "old": "CC511",
+        "title": "Probability and Statistics",
+        "group": "",
+        "prof": [
+            "박철우"
+        ],
+        "where": "E11 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.60045",
+        "old": "MAS645",
+        "title": "Theory of Partial Differential Equations",
+        "group": "",
+        "prof": [
+            "배명진"
+        ],
+        "where": "E6-1 3435",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "C",
+        "prof": [
+            "임미경"
+        ],
+        "where": "E11 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Basic Elective",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "Differential Equations and Applications",
+        "group": "D",
+        "prof": [
+            "임미경"
+        ],
+        "where": "E11 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.20041",
+        "old": "MAS241",
+        "title": "Analysis 1",
+        "group": "B",
+        "prof": [
+            "이민주"
+        ],
+        "where": "E6-1 3435",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Major Elective",
+        "code": "MAS.30031",
+        "old": "MAS331",
+        "title": "Topology",
+        "group": "",
+        "prof": [
+            "남경식"
+        ],
+        "where": "E11 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Elective(Graduate)",
+        "code": "MAS.50040",
+        "old": "MAS540",
+        "title": "Real Analysis",
+        "group": "",
+        "prof": [
+            "김동한"
+        ],
+        "where": "E2-1 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Seminar",
+        "code": "MAS.93101",
+        "old": "MAS967",
+        "title": "How to teach mathematics I (M.S.)",
+        "group": "",
+        "prof": [
+            "학과장"
+        ],
+        "where": "E6-1 2412",
+        "time": [
+            {
+                "date": 2,
+                "sh": 17,
+                "sm": 0,
+                "eh": 18,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Seminar",
+        "code": "MAS.93201",
+        "old": "MAS987",
+        "title": "How to teach Mathematics I (Ph.D.)",
+        "group": "",
+        "prof": [
+            "학과장"
+        ],
+        "where": "E6-1 2412",
+        "time": [
+            {
+                "date": 2,
+                "sh": 17,
+                "sm": 0,
+                "eh": 18,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Seminar",
+        "code": "MAS.93100",
+        "old": "MAS966",
+        "title": "Colloquium (M.S.)",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "",
+        "time": [
+            {
+                "date": 3,
+                "sh": 16,
+                "sm": 15,
+                "eh": 17,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "Seminar",
+        "code": "MAS.93200",
+        "old": "MAS986",
+        "title": "Colloquium (Ph.D.)",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "",
+        "time": [
+            {
+                "date": 3,
+                "sh": 16,
+                "sm": 15,
+                "eh": 17,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    }
+]

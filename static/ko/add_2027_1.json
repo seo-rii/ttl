@@ -1,0 +1,2232 @@
+[
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "E",
+        "prof": [
+            "한재호"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "F",
+        "prof": [
+            "한재호"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.30011",
+        "old": "MAS311",
+        "title": "현대대수학 I",
+        "group": "A",
+        "prof": [
+            "임보해"
+        ],
+        "where": "자연 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "A",
+        "prof": [
+            "권순식"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "B",
+        "prof": [
+            "권순식"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "G",
+        "prof": [
+            "변재형"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "H",
+        "prof": [
+            "변재형"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "K",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "창의 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "L",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "창의 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.20041",
+        "old": "MAS241",
+        "title": "해석학 I",
+        "group": "A",
+        "prof": [
+            "김용정"
+        ],
+        "where": "창의 309",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "A",
+        "prof": [
+            "강문진"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "B",
+        "prof": [
+            "강문진"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.40055",
+        "old": "MAS455",
+        "title": "선형모형",
+        "group": "",
+        "prof": [
+            "전현호"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.50011",
+        "old": "MAS511",
+        "title": "대수학 I",
+        "group": "",
+        "prof": [
+            "백상훈"
+        ],
+        "where": "자연 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10002",
+        "old": "MAS102",
+        "title": "미적분학Ⅱ",
+        "group": "A",
+        "prof": [
+            "김용정"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10002",
+        "old": "MAS102",
+        "title": "미적분학Ⅱ",
+        "group": "B",
+        "prof": [
+            "김용정"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.20010",
+        "old": "MAS210",
+        "title": "정수론 개론",
+        "group": "",
+        "prof": [
+            "홈슨"
+        ],
+        "where": "자연 3435",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.20075",
+        "old": "MAS275",
+        "title": "이산수학",
+        "group": "",
+        "prof": [
+            "김재훈"
+        ],
+        "where": "창의 301",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.49900",
+        "old": "MAS480",
+        "title": "수학특강<리만 곡면>",
+        "group": "A",
+        "prof": [
+            "박진현"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.60051",
+        "old": "MAS651",
+        "title": "확률과정론",
+        "group": "",
+        "prof": [
+            "황강욱"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 0,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 2,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "C",
+        "prof": [
+            "김동환"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "D",
+        "prof": [
+            "김동환"
+        ],
+        "where": "창의 304",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "E",
+        "prof": [
+            "박지원"
+        ],
+        "where": "창의 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "F",
+        "prof": [
+            "박지원"
+        ],
+        "where": "창의 403",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "I",
+        "prof": [
+            "최범준"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "J",
+        "prof": [
+            "최범준"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "M",
+        "prof": [
+            "STAFF"
+        ],
+        "where": "창의 401",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10001",
+        "old": "MAS101",
+        "title": "미적분학 I",
+        "group": "N",
+        "prof": [
+            "STAFF"
+        ],
+        "where": "창의 401",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20050",
+        "old": "MAS250",
+        "title": "확률및통계",
+        "group": "A",
+        "prof": [
+            "전현호"
+        ],
+        "where": "창의 412",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20050",
+        "old": "MAS250",
+        "title": "확률및통계",
+        "group": "B",
+        "prof": [
+            "김일문"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.40040",
+        "old": "MAS440",
+        "title": "편미분방정식개론",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "창의 301",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.60021",
+        "old": "MAS621",
+        "title": "리만기하학",
+        "group": "",
+        "prof": [
+            "응우옌"
+        ],
+        "where": "자연 3433",
+        "time": [
+            {
+                "date": 0,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 2,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10003",
+        "old": "MAS103",
+        "title": "고급미적분학 I",
+        "group": "A",
+        "prof": [
+            "강완모"
+        ],
+        "where": "창의 410",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 10,
+                "sm": 0,
+                "eh": 11,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초필수",
+        "code": "MAS.10003",
+        "old": "MAS103",
+        "title": "고급미적분학 I",
+        "group": "B",
+        "prof": [
+            "강완모"
+        ],
+        "where": "창의 410",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.30011",
+        "old": "MAS311",
+        "title": "현대대수학 I",
+        "group": "B",
+        "prof": [
+            "민현기"
+        ],
+        "where": "창의 302",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.50055",
+        "old": "MAS555",
+        "title": "고급통계학",
+        "group": "",
+        "prof": [
+            "하우석"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 9,
+                "sm": 0,
+                "eh": 10,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "선형대수학개론",
+        "group": "A",
+        "prof": [
+            "김완수"
+        ],
+        "where": "창의 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "선형대수학개론",
+        "group": "B",
+        "prof": [
+            "김완수"
+        ],
+        "where": "창의 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "선형대수학개론",
+        "group": "C",
+        "prof": [
+            "이기선"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10009",
+        "old": "MAS109",
+        "title": "선형대수학개론",
+        "group": "D",
+        "prof": [
+            "이기선"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.20012",
+        "old": "MAS212",
+        "title": "선형대수학",
+        "group": "",
+        "prof": [
+            "배명진"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.40020",
+        "old": "MAS420",
+        "title": "다양체해석학",
+        "group": "",
+        "prof": [
+            "최서영"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.50031",
+        "old": "MAS531",
+        "title": "대수적위상수학 1",
+        "group": "",
+        "prof": [
+            "김우진"
+        ],
+        "where": "창의 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 10,
+                "sm": 30,
+                "eh": 11,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "데이터과학을 위한 선형대수학",
+        "group": "A",
+        "prof": [
+            "김재경"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "데이터과학을 위한 선형대수학",
+        "group": "B",
+        "prof": [
+            "김재경"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "데이터과학을 위한 선형대수학",
+        "group": "C",
+        "prof": [
+            "김우진"
+        ],
+        "where": "창의 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.10010",
+        "old": "MAS110",
+        "title": "데이터과학을 위한 선형대수학",
+        "group": "D",
+        "prof": [
+            "김우진"
+        ],
+        "where": "창의 301",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.30041",
+        "old": "MAS341",
+        "title": "복소변수함수론",
+        "group": "",
+        "prof": [
+            "김완수"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 4949,
+        "type": "공통필수",
+        "code": "CC.50011",
+        "old": "CC511",
+        "title": "확률및통계학",
+        "group": "",
+        "prof": [
+            "박철우"
+        ],
+        "where": "창의 311",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.60045",
+        "old": "MAS645",
+        "title": "편미분방정식론",
+        "group": "",
+        "prof": [
+            "배명진"
+        ],
+        "where": "자연 3435",
+        "time": [
+            {
+                "date": 1,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            },
+            {
+                "date": 3,
+                "sh": 13,
+                "sm": 0,
+                "eh": 14,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "C",
+        "prof": [
+            "임미경"
+        ],
+        "where": "창의 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 11,
+                "sm": 0,
+                "eh": 12,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "기초선택",
+        "code": "MAS.20001",
+        "old": "MAS201",
+        "title": "응용미분방정식",
+        "group": "D",
+        "prof": [
+            "임미경"
+        ],
+        "where": "창의 412",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 4,
+                "sh": 14,
+                "sm": 0,
+                "eh": 15,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.20041",
+        "old": "MAS241",
+        "title": "해석학 I",
+        "group": "B",
+        "prof": [
+            "이민주"
+        ],
+        "where": "자연 3435",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "전공선택",
+        "code": "MAS.30031",
+        "old": "MAS331",
+        "title": "위상수학",
+        "group": "",
+        "prof": [
+            "남경식"
+        ],
+        "where": "창의 303",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 4,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "선택(석/박사)",
+        "code": "MAS.50040",
+        "old": "MAS540",
+        "title": "실변수함수론",
+        "group": "",
+        "prof": [
+            "김동한"
+        ],
+        "where": "산경 1225",
+        "time": [
+            {
+                "date": 1,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            },
+            {
+                "date": 3,
+                "sh": 14,
+                "sm": 30,
+                "eh": 15,
+                "em": 45
+            }
+        ],
+        "exam": [],
+        "credit": 3,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "세미나",
+        "code": "MAS.93101",
+        "old": "MAS967",
+        "title": "수학교수법Ⅰ(석사)",
+        "group": "",
+        "prof": [
+            "학과장"
+        ],
+        "where": "자연 2412",
+        "time": [
+            {
+                "date": 2,
+                "sh": 17,
+                "sm": 0,
+                "eh": 18,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "세미나",
+        "code": "MAS.93201",
+        "old": "MAS987",
+        "title": "수학교수법 I (박사)",
+        "group": "",
+        "prof": [
+            "학과장"
+        ],
+        "where": "자연 2412",
+        "time": [
+            {
+                "date": 2,
+                "sh": 17,
+                "sm": 0,
+                "eh": 18,
+                "em": 0
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "세미나",
+        "code": "MAS.93100",
+        "old": "MAS966",
+        "title": "콜로퀴엄(석사)",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "",
+        "time": [
+            {
+                "date": 3,
+                "sh": 16,
+                "sm": 15,
+                "eh": 17,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    },
+    {
+        "dept": 833,
+        "type": "세미나",
+        "code": "MAS.93200",
+        "old": "MAS986",
+        "title": "콜로퀴엄(박사)",
+        "group": "",
+        "prof": [
+            "강문진"
+        ],
+        "where": "",
+        "time": [
+            {
+                "date": 3,
+                "sh": 16,
+                "sm": 15,
+                "eh": 17,
+                "em": 15
+            }
+        ],
+        "exam": [],
+        "credit": 1,
+        "kcode": null,
+        "au": 0,
+        "cap": 0,
+        "reg": 0
+    }
+]
