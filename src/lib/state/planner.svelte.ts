@@ -4,8 +4,8 @@ import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } fro
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { assignHues, courseKey, pickHue } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
-import { conflictsWith, formatRange, tableDays, timeSegments } from '../core/time.ts';
-import type { Catalog, Lecture, LectureIdentity, TimeSlot } from '../core/types.ts';
+import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '../core/time.ts';
+import type { Catalog, Lecture, LectureIdentity, TimeRange, TimeSlot } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { readExams, readHues, readSaved, writeExams, writeHues, writeSaved, type SavedList } from './storage.ts';
 
@@ -30,7 +30,8 @@ export class Planner {
 	year = $derived(parseTermKey(this.catalog?.semester ?? this.semester).year);
 	term = $derived(parseTermKey(this.catalog?.semester ?? this.semester).term);
 	status: 'loading' | 'ready' | 'error' = $state('loading');
-	segments = $derived(this.catalog ? timeSegments(this.catalog.data, 0) : []);
+	/** The rows of the time filter: when this term's classes meet. */
+	periods = $derived(classPeriods(this.catalog?.data ?? [], this.term));
 	days = $derived(tableDays(this.catalog?.data ?? []));
 
 	selected: Lecture[] = $state.raw([]);
@@ -49,8 +50,8 @@ export class Planner {
 	details: { lecture: Lecture; anchor: HTMLElement; exam?: Exam } | null = $state.raw(null);
 	/** Course whose offering history is open in place of the list. */
 	history: Lecture | null = $state.raw(null);
-	/** Time filter for the list, as a `slotKey()`. */
-	slot: string | null = $state(null);
+	/** Time filter for the list. */
+	slot: TimeRange | null = $state.raw(null);
 
 	/** The mode chosen for the timetable, which shows the classes if it cannot offer this one. */
 	mode = $state<TableMode>('class');
@@ -221,9 +222,10 @@ export class Planner {
 		});
 	}
 
-	toggleSlot(key: string) {
+	/** Filters by this time, or by none if it is the one already chosen. */
+	toggleSlot(range: TimeRange | null) {
 		this.history = null;
-		this.slot = this.slot === key ? null : key;
+		this.slot = sameRange(this.slot, range) ? null : range;
 	}
 }
 
