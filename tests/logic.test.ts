@@ -3,7 +3,7 @@ import test from 'node:test';
 import {classMinutes, conflictsWith, formatRange, freeTimes, hasOverlap, inSlot, layoutBlocks, meetings, overlapLevels, overlaps, parseSlotKey, slotKey, tableDays, tableStartHour, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
 import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
-import {shortPlace} from '../src/lib/core/places.ts';
+import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
 import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
 import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
 
@@ -150,6 +150,14 @@ test('a place off the main campus keeps the name of its building', () => {
     assert.equal(shortPlace('(D) Dogok Facility 101호'), 'Dogok Facility 101호');
     assert.equal(shortPlace('(207)  (도곡캠퍼스) 103호'), '(도곡캠퍼스) 103호');
     assert.equal(shortPlace('(0)  N11 3105'), 'N11 3105');
+});
+
+test('the nicknames of buildings mean the buildings', () => {
+    assert.equal(fullPlace('창의 311'), '(E11) 창의학습관 (311호)');
+    assert.equal(fullPlace('자연 3435\n산경 1225호'), '(E6-1) 자연과학동 (3435호)\n(E2-1) 산업경영학동 (1225호)');
+    assert.equal(shortPlace('창의 311'), 'E11 311호');
+    for (const place of ['(E11) 창의학습관 (311호)', '창의학습관 311', '창의 라운지', '창원대강의실']) assert.equal(fullPlace(place), place);
+    assert.equal(fullPlace(undefined), '');
 });
 
 test('an online course is short, and "other" is no place', () => {

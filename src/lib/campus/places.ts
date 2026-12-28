@@ -1,3 +1,4 @@
+import { fullPlace } from '../core/places.ts';
 import { BUILDINGS } from './drawing.ts';
 
 export interface Place {
@@ -21,7 +22,7 @@ function parsePlace(line: string): Place | null {
 
 /** Where on the map a course meets: one place for every line of the catalog that names another one. */
 export function placesOf(where: string | null | undefined): Place[] {
-	const places = (where ?? '').split('\n').map(parsePlace).filter((place) => place !== null);
+	const places = fullPlace(where).split('\n').map(parsePlace).filter((place) => place !== null);
 	return places.filter(({ code, room }, i) => places.findIndex((other) => other.code === code && other.room === room) === i);
 }
 

@@ -8,6 +8,7 @@
 	import { compete } from '../../config.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
+	import { fullPlace } from '../../core/places.ts';
 	import { conflictsWith } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -36,7 +37,7 @@
 	let chosen = $derived(planner.isSelected(lecture));
 	let favorite = $derived(planner.isFavorite(lecture));
 	let times = $derived(meetingLines(l, lecture));
-	let where = $derived(lecture.where?.trim() || (lecture.custom ? '' : l.NO_PLACE));
+	let where = $derived(fullPlace(lecture.where) || (lecture.custom ? '' : l.NO_PLACE));
 	let prof = $derived(lecture.prof?.join(', ') || (lecture.custom ? '' : l.NO_PROF));
 	let credit = $derived(`${lecture.type ?? ''} ${lecture.credit}${settings.locale === 'ko' ? '' : ' '}${l.CREDIT}`.trim() + (lecture.au ? ` / ${lecture.au} AU` : ''));
 	let dept = $derived(lecture.dept === undefined ? undefined : planner.catalog?.deptMap[lecture.dept]);
