@@ -1,4 +1,5 @@
 import type { LectureIdentity } from '../core/types.ts';
+import { noOwnExams, parseExams, serializeExams, type OwnExams } from '../core/exams.ts';
 import { HUES } from '../core/palette.ts';
 
 /** Which saved list. The suffixes are the storage keys used since the first release. */
@@ -43,5 +44,22 @@ export function writeHues(semester: string, hues: ReadonlyMap<string, number>) {
 		localStorage.setItem(semester + 'hue', JSON.stringify(Object.fromEntries(hues)));
 	} catch (error) {
 		console.warn(`Could not save course colours for ${semester}`, error);
+	}
+}
+
+/** Exam times of a semester that the user entered. */
+export function readExams(semester: string): OwnExams {
+	try {
+		return parseExams(JSON.parse(localStorage.getItem(semester + 'exam') || '{}'));
+	} catch {
+		return noOwnExams();
+	}
+}
+
+export function writeExams(semester: string, own: OwnExams) {
+	try {
+		localStorage.setItem(semester + 'exam', JSON.stringify(serializeExams(own)));
+	} catch (error) {
+		console.warn(`Could not save exam times for ${semester}`, error);
 	}
 }

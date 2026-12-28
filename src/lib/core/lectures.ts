@@ -48,7 +48,7 @@ export function resolveLectures<T extends LectureIdentity>(saved: LectureIdentit
 	return uniqueLectures(resolved.filter((lecture): lecture is T => lecture !== undefined));
 }
 
-function validSlot(slot: TimeSlot) {
+export function validSlot(slot: TimeSlot) {
 	if (!slot) return false;
 	const { date, sh, sm, eh, em } = slot;
 	return [date, sh, sm, eh, em].every(Number.isInteger)

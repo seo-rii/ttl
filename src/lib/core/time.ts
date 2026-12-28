@@ -79,9 +79,10 @@ export function hasOverlap(lectures: Timed[]) {
 	return overlapLevels(lectures).some(([, columns]) => columns > 1);
 }
 
-/** The selected lectures that meet at the same time as this one. */
-export function conflictsWith<T extends Timed>(lecture: Timed, selected: T[]): T[] {
-	return selected.filter((other) => other !== lecture && other.time.some((a) => lecture.time.some((b) => overlaps(a, b))));
+/** The selected lectures that meet at the same time as this one, or have another kind of time in common. */
+export function conflictsWith<T extends Timed>(lecture: T, selected: T[], timesOf = (item: T) => item.time): T[] {
+	const times = timesOf(lecture);
+	return selected.filter((other) => other !== lecture && timesOf(other).some((a) => times.some((b) => overlaps(a, b))));
 }
 
 /** When a day is taken, in minutes, with overlapping and back-to-back classes merged. */
