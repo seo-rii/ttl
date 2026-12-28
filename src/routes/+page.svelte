@@ -202,6 +202,8 @@
 		padding: 0 12px calc(104px + env(safe-area-inset-bottom));
 		border-radius: 26px 26px 0 0;
 		background: var(--list-page);
+		/* The search field that stays on top has a background of its own, which must keep these corners. */
+		overflow: clip;
 	}
 
 	main[aria-busy='true'] > * {
@@ -312,6 +314,7 @@
 			border-radius: 28px;
 			background: var(--card);
 			box-shadow: inset 0 0 0 1px var(--card-rim);
+			overflow: visible;
 		}
 
 		/* A shared timetable and your own fit side by side; the list goes below them if it has to. */
