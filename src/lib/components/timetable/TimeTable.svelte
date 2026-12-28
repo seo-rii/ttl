@@ -419,6 +419,7 @@
 			position: absolute;
 			inset: 0;
 			background: var(--map-ground);
+			animation: fade-in 320ms ease-out;
 		}
 
 		> div {
@@ -431,7 +432,7 @@
 	@media (max-width: 1099.98px) {
 		.body:has(> .map) {
 			min-height: 440px;
-			padding-block: 0;
+			padding-bottom: 0;
 		}
 	}
 

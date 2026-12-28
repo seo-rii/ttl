@@ -4,7 +4,7 @@
 		/** `name` says in full what the short label stands for. */
 		modes: { key: Mode; label: string; name: string }[];
 		value: Mode;
-		/** Lies over the map, where it needs a background of its own. */
+		/** Lies over the map, where it needs a surface of its own under the track. */
 		over?: boolean;
 	}
 
@@ -29,11 +29,11 @@
 		height: 42px;
 		padding: 3px;
 		border-radius: 21px;
-		background: var(--switch-track, var(--fill));
+		background: linear-gradient(var(--switch-track, var(--fill)) 0 0);
 		transition: background-color var(--fade);
 
 		&.over {
-			background: var(--glass);
+			background-color: var(--glass);
 			backdrop-filter: var(--glass-blur);
 		}
 	}
