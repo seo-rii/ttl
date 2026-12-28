@@ -22,7 +22,7 @@
 	<span class="name">
 		<span class="title" aria-hidden="true">{lecture.title}</span>
 		<span class="sr-only">{fill(l.ADD_COURSE, { title: lecture.title })},</span>
-		<span class="second"><span class="when">{times} · </span>{[prof, type].filter(Boolean).join(' · ')}</span>
+		<span class="second"><span class="when">{`${times} · `}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
 	</span>
 	<span class="prof">{prof}</span>
 	<span class="time" title={lecture.time.length ? meetingLines(l, lecture).join('\n') : undefined}>{times}</span>
