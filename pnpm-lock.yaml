@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   nunui@2.0.0-next.56:
-    hash: 5b76fd940313ffd7d2ecb821d0a882c8011b25f0dfe5a44713180956cd2bcec3
+    hash: b2c91f77e722c9287c30e9401481ffc68bd5c6e3d4f1820062d3c29c3a166ac1
     path: patches/nunui@2.0.0-next.56.patch
 
 importers:
@@ -24,7 +24,7 @@ importers:
         version: 3.3.2
       nunui:
         specifier: 2.0.0-next.56
-        version: 2.0.0-next.56(patch_hash=5b76fd940313ffd7d2ecb821d0a882c8011b25f0dfe5a44713180956cd2bcec3)(svelte@5.59.2)
+        version: 2.0.0-next.56(patch_hash=b2c91f77e722c9287c30e9401481ffc68bd5c6e3d4f1820062d3c29c3a166ac1)(svelte@5.59.2)
       qrcode:
         specifier: ^1.5.3
         version: 1.5.3
@@ -2352,7 +2352,7 @@ snapshots:
   normalize-path@3.0.0:
     optional: true
 
-  nunui@2.0.0-next.56(patch_hash=5b76fd940313ffd7d2ecb821d0a882c8011b25f0dfe5a44713180956cd2bcec3)(svelte@5.59.2):
+  nunui@2.0.0-next.56(patch_hash=b2c91f77e722c9287c30e9401481ffc68bd5c6e3d4f1820062d3c29c3a166ac1)(svelte@5.59.2):
     dependencies:
       autosize: 6.0.1
       svelte: 5.59.2
