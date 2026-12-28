@@ -2,8 +2,8 @@
 	import { Icon } from 'nunui';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { examLine } from '../../string/exams.ts';
 	import { meetingSummary } from '../../string/schedule.ts';
-	import { conflictsWith } from '../../core/time.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -13,7 +13,8 @@
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let prof = $derived(lecture.prof?.join(', '));
-	let conflicting = $derived(conflictsWith(lecture, planner.selected).length > 0);
+	let times = $derived(planner.exam ? examLine(l, planner.examOf(lecture, planner.exam)) : meetingSummary(l, lecture));
+	let conflicting = $derived(planner.conflictsOf(lecture, planner.exam).length > 0);
 </script>
 
 <button type="button" aria-haspopup="dialog" onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}>
@@ -23,7 +24,7 @@
 			{#if planner.isFavorite(lecture)}<Icon icon="favorite" size={16} style="--fill:1" /><span class="sr-only">{l.FAVORITE}</span>{/if}
 		</span>
 		<span class="second">
-			{meetingSummary(l, lecture)}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
+			{times}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
 		</span>
 	</span>
 	<span class="numbers">

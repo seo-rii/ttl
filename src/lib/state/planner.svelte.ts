@@ -4,7 +4,7 @@ import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } fro
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { assignHues, courseKey, pickHue } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
-import { formatRange, tableDays, timeSegments } from '../core/time.ts';
+import { conflictsWith, formatRange, tableDays, timeSegments } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity, TimeSlot } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { readExams, readHues, readSaved, writeExams, writeHues, writeSaved, type SavedList } from './storage.ts';
@@ -172,6 +172,11 @@ export class Planner {
 	/** The times that a timetable of this exam, or of the classes, has for a course. */
 	timesOf(lecture: Lecture, exam: Exam | null): TimeSlot[] {
 		return exam ? this.examOf(lecture, exam) ?? [] : lecture.time;
+	}
+
+	/** The chosen courses whose exams, or classes, are at the same time as those of this one. */
+	conflictsOf(lecture: Lecture, exam: Exam | null): Lecture[] {
+		return conflictsWith(lecture, this.selected, (item) => this.timesOf(item, exam));
 	}
 
 	/** What the user entered in place of the catalog's time: another time, null for no exam, or nothing. */

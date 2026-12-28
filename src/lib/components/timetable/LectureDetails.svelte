@@ -5,12 +5,13 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
+	import { examLine, examSummary } from '../../string/exams.ts';
 	import { meetingLines } from '../../string/schedule.ts';
 	import { compete } from '../../config.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
+	import { EXAMS, hasExams } from '../../core/exams.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
-	import { conflictsWith } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -36,7 +37,16 @@
 	let credit = $derived(`${lecture.type ?? ''} ${lecture.credit}${settings.locale === 'ko' ? '' : ' '}${l.CREDIT}`.trim() + (lecture.au ? ` / ${lecture.au} AU` : ''));
 	let dept = $derived(lecture.dept === undefined ? undefined : planner.catalog?.deptMap[lecture.dept]);
 	let code = $derived([lecture.code, lecture.group].filter(Boolean).join(' '));
-	let conflicts = $derived(conflictsWith(lecture, planner.selected));
+	let conflicts = $derived(planner.conflictsOf(lecture, null));
+	/** The exam on the timetable, or both, which are at the same time unless the user entered another one. */
+	let exams = $derived(!hasExams(planner.term) || lecture.custom ? [] : planner.exam ? [planner.exam] : EXAMS);
+	let examLines = $derived.by(() => {
+		const known = exams.filter((exam) => planner.exam || planner.examOf(lecture, exam)?.length !== 0);
+		const [first, second] = known.map((exam) => examLine(l, planner.examOf(lecture, exam)));
+		if (first === second) return [first];
+		return known.map((exam) => `${exam === 'midterm' ? l.MIDTERM : l.FINAL} ${examSummary(l, planner.examOf(lecture, exam))}`);
+	});
+	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam))));
 	let syllabus = $derived(
 		lecture.kcode
 			? syllabusUrl({ year: planner.year, term: planner.term, kcode: lecture.kcode, dept: lecture.dept, group: lecture.group })
@@ -73,7 +83,7 @@
 					<h2>{lecture.title}</h2>
 					{#each times as line}<p class="time">{line}</p>{:else}<p class="time">{l.NO_TIME}</p>{/each}
 					{#if where}<p>{where}</p>{/if}
-					{#if lecture.exam?.length}<p>{l.EXAM} {meetingLines(l, { time: lecture.exam }).join(', ')}</p>{/if}
+					{#each examLines as line}<p>{line}</p>{/each}
 					{#if !lecture.custom}
 						<p>{credit} · {prof}</p>
 						<p>{[dept, code].filter(Boolean).join(' · ')}</p>
@@ -91,6 +101,9 @@
 			{#if mobile}<MiniWeek preview={chosen ? null : lecture} />{/if}
 			{#if conflicts.length}
 				<p class="conflict">{fill(l.CONFLICTS, { titles: conflicts.map(({ title }) => title).join(', ') })}</p>
+			{/if}
+			{#if examConflicts.size}
+				<p class="conflict">{fill(l.EXAM_CONFLICTS, { titles: [...examConflicts].map(({ title }) => title).join(', ') })}</p>
 			{/if}
 			<div class="actions">
 				{#if syllabus}{@render link(syllabus, 'description', l.SYLLABUS)}{/if}

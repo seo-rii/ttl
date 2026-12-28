@@ -2,9 +2,9 @@
 	import { Icon } from 'nunui';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { examLine, examSummary } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
-	import { conflictsWith } from '../../core/time.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -16,26 +16,27 @@
 	let favorite = $derived(planner.isFavorite(lecture));
 	let prof = $derived(lecture.prof?.join(', '));
 	let type = $derived(`${lecture.type ?? ''} ${lecture.credit}`.trim());
-	let times = $derived(meetingSummary(l, lecture));
-	let conflicts = $derived(conflictsWith(lecture, planner.selected));
+	let exam = $derived(planner.exam && planner.examOf(lecture, planner.exam));
+	let times = $derived(planner.exam ? examSummary(l, exam) : meetingSummary(l, lecture));
+	let conflicts = $derived(planner.conflictsOf(lecture, planner.exam));
 	let timeTitle = $derived([
-		...(lecture.time.length ? meetingLines(l, lecture) : []),
-		...(conflicts.length ? [fill(l.CONFLICTS, { titles: conflicts.map(({ title }) => title).join(', ') })] : [])
+		...(!planner.exam && lecture.time.length ? meetingLines(l, lecture) : []),
+		...(conflicts.length ? [fill(planner.exam ? l.EXAM_CONFLICTS : l.CONFLICTS, { titles: conflicts.map(({ title }) => title).join(', ') })] : [])
 	].join('\n'));
 </script>
 
-{#snippet when()}
-	{times}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
+{#snippet when(text: string)}
+	{text}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
 {/snippet}
 
 <button type="button" class="row" onclick={onselect}>
 	<span class="name">
 		<span class="title" aria-hidden="true">{lecture.title}</span>
 		<span class="sr-only">{fill(l.ADD_COURSE, { title: lecture.title })},</span>
-		<span class="second"><span class="when">{@render when()}{' · '}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
+		<span class="second"><span class="when">{@render when(planner.exam ? examLine(l, exam) : times)}{' · '}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
 	</span>
 	<span class="prof">{prof}</span>
-	<span class="time" title={timeTitle || undefined}>{@render when()}</span>
+	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>{@render when(times)}</span>
 	<span class="type" title={lecture.type}>{type}</span>
 	<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
 	<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
@@ -132,6 +133,10 @@
 		margin-left: 2px;
 		font-size: 12px;
 		color: var(--hot);
+	}
+
+	.unknown {
+		color: inherit;
 	}
 
 	.type {

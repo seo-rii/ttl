@@ -11,10 +11,11 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let lectures = $derived(preview ? [...planner.selected, preview] : planner.selected);
-	let days = $derived(tableDays(lectures));
-	let start = $derived(tableStartHour(lectures) * 60);
-	let length = $derived(tableEndHour(lectures) * 60 - start);
-	let layout = $derived(layoutBlocks(lectures));
+	let timed = $derived(lectures.map((lecture) => ({ time: planner.timesOf(lecture, planner.exam) })));
+	let days = $derived(tableDays(timed));
+	let start = $derived(tableStartHour(timed) * 60);
+	let length = $derived(tableEndHour(timed) * 60 - start);
+	let layout = $derived(layoutBlocks(timed));
 </script>
 
 <div class="mini" style:--days={days.length} aria-hidden="true">
