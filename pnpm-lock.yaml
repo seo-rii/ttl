@@ -28,9 +28,6 @@ importers:
       qrcode:
         specifier: ^1.5.3
         version: 1.5.3
-      svelte-textfit:
-        specifier: ^1.1.4
-        version: 1.1.4(svelte@5.59.2)
       xlsx:
         specifier: ^0.18.5
         version: 0.18.5
@@ -1294,11 +1291,6 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0
 
-  svelte-textfit@1.1.4:
-    resolution: {integrity: sha512-V9M+MVtbMgVUOVL5e+aBfbu+WC9ov6gLXxHB1LRaeUXbCL6LoKEMzCPg1txG7U/1J4exG46eI8HDt3T3bwd22w==}
-    peerDependencies:
-      svelte: ^3.32.3
-
   svelte@5.59.2:
     resolution: {integrity: sha512-XsSgJYzoRJ1GfD5IOJorwRy77eIEv8I1p+3wDQGkDIEbVd8BFXCy4PTQ8diPtuazRRHq6IWidBg2m3rDrqNtcA==}
     engines: {node: '>=18'}
@@ -2523,10 +2515,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - picomatch
-
-  svelte-textfit@1.1.4(svelte@5.59.2):
-    dependencies:
-      svelte: 5.59.2
 
   svelte@5.59.2:
     dependencies:
