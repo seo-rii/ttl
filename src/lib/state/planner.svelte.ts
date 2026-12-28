@@ -1,11 +1,12 @@
 import { createContext, untrack } from 'svelte';
 import type { Locale, Settings } from '../settings.svelte.ts';
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
+import { assignHues, courseKey, pickHue } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { tableDays, timeSegments } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
-import { readSaved, writeSaved, type SavedList } from './storage.ts';
+import { readHues, readSaved, writeHues, writeSaved, type SavedList } from './storage.ts';
 
 type LoadedCatalog = Catalog & { semester: string; locale: Locale };
 
@@ -31,6 +32,8 @@ export class Planner {
 	selected: Lecture[] = $state.raw([]);
 	favorites: Lecture[] = $state.raw([]);
 	#hidden: Record<SavedList, LectureIdentity[]> = { selected: [], favorites: [] };
+	/** Colours of the selected courses. A shared timetable has its own, from `assignHues()`. */
+	#hues: ReadonlyMap<string, number> = $state.raw(new Map());
 
 	/** Course previewed in the timetable while it is hovered or focused in the list. */
 	preview: Lecture | null = $state.raw(null);
@@ -82,6 +85,7 @@ export class Planner {
 			const { visible, hidden } = restoreLectures(readSaved(catalog.semester, list), catalog.data);
 			this[list] = visible;
 			this.#hidden[list] = hidden;
+			if (list === 'selected') this.#hues = assignHues([...visible, ...hidden], readHues(catalog.semester));
 		}
 		this.catalog = catalog;
 		this.status = 'ready';
@@ -90,7 +94,12 @@ export class Planner {
 	#save(list: SavedList, lectures: Lecture[]) {
 		if (this.status !== 'ready') return;
 		this[list] = lectures;
-		writeSaved(this.semester, list, [...lectures, ...this.#hidden[list]]);
+		const saved = [...lectures, ...this.#hidden[list]];
+		writeSaved(this.semester, list, saved);
+		if (list === 'selected') {
+			this.#hues = assignHues(saved, this.#hues);
+			writeHues(this.semester, this.#hues);
+		}
 	}
 
 	selectSemester(semester: string) {
@@ -112,6 +121,11 @@ export class Planner {
 
 	isFavorite(lecture: LectureIdentity) {
 		return this.favorites.some((item) => sameLecture(item, lecture));
+	}
+
+	/** The hue of a selected course, or the one a course would get if it were added now. */
+	hueOf(lecture: Lecture): number {
+		return this.#hues.get(courseKey(lecture)) ?? pickHue(this.#hues.values());
 	}
 
 	/** Adds or removes a course. Choosing a course also clears the time filter. */
@@ -136,6 +150,8 @@ export class Planner {
 	replace(lectures: Lecture[]) {
 		if (this.status !== 'ready') return;
 		this.#hidden.selected = [];
+		// Start over, so the courses keep the colours they were shown in.
+		this.#hues = new Map();
 		this.#save('selected', lectures);
 	}
 
