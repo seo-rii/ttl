@@ -98,12 +98,12 @@
 
 	.glow {
 		position: absolute;
-		inset: 3px auto -9px -4px;
+		inset: 5px auto 0 -2px;
 		width: calc(var(--progress) * 100%);
 		border-radius: 17px;
 		background: var(--progress-glow);
 		opacity: var(--progress-glow-opacity);
-		filter: blur(16px);
+		filter: blur(9px);
 		transition: width var(--move-slow);
 	}
 </style>

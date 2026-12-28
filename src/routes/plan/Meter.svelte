@@ -23,11 +23,11 @@
 	.glow {
 		position: absolute;
 		left: 0;
-		top: 2px;
-		height: 22px;
-		border-radius: 11px;
+		top: 1px;
+		height: 13px;
+		border-radius: 7px;
 		background: var(--course-glow-grain);
-		filter: blur(12px);
+		filter: blur(7px);
 		opacity: var(--bar-glow-opacity);
 		pointer-events: none;
 		transition: width var(--move-slow);
@@ -35,14 +35,14 @@
 
 	.sand {
 		position: absolute;
-		inset: -36px;
+		inset: -24px;
 		opacity: var(--bar-grain-opacity);
 		pointer-events: none;
 		mask: var(--texture-sand) 0 0 / 320px;
 
 		> span {
 			position: absolute;
-			inset: 36px;
+			inset: 24px;
 		}
 
 		.glow {
