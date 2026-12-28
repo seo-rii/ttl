@@ -8,6 +8,9 @@ import type { Catalog, Lecture, LectureIdentity } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { readHues, readSaved, writeHues, writeSaved, type SavedList } from './storage.ts';
 
+/** What the timetable's card shows. */
+export type TableMode = 'class' | 'midterm' | 'final' | 'map';
+
 type LoadedCatalog = Catalog & { semester: string; locale: Locale };
 
 /**
@@ -45,6 +48,9 @@ export class Planner {
 	history: Lecture | null = $state.raw(null);
 	/** Time filter for the list, as a `slotKey()`. */
 	slot: string | null = $state(null);
+
+	/** The mode chosen for the timetable, which shows the classes if it cannot offer this one. */
+	mode = $state<TableMode>('class');
 
 	#attempt = $state(0);
 

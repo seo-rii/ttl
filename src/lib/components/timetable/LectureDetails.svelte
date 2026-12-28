@@ -63,8 +63,13 @@
 		return () => {
 			const focused = document.activeElement;
 			if (focused !== document.body && !content.contains(focused)) return;
-			// The row is gone from the list once its course is on the timetable.
-			(anchor.isConnected ? anchor : document.getElementById('all-courses'))?.focus({ preventScroll: true });
+			const opener = anchor;
+			opener.focus({ preventScroll: true });
+			// The row is gone from the list once its course is on the timetable, and a course that was
+			// taken off leaves the map together with its details.
+			setTimeout(() => {
+				if (!opener.isConnected) document.getElementById('all-courses')?.focus({ preventScroll: true });
+			});
 		};
 	});
 

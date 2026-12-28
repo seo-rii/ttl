@@ -45,10 +45,21 @@ export function assignHues(
 	return hues;
 }
 
+/** Which way round the colour wheel the light is from a hue. */
+const lean = (hue: number) => ((LIGHT_HUE - hue + 540) % 360 - 180 < 0 ? -1 : 1);
+
 /** Inline style for an element with the class `course`; styles/effects.css makes the colours. */
 export function courseStyle(hue: number): string {
-	const lean = (LIGHT_HUE - hue + 540) % 360 - 180 < 0 ? -1 : 1;
-	return `--h:${hue};--w:${CHROMA_WEIGHT[hue] ?? 1};--s:${lean}`;
+	return `--h:${hue};--w:${CHROMA_WEIGHT[hue] ?? 1};--s:${lean(hue)}`;
+}
+
+type Tone = readonly [lightness: number, chroma: number];
+
+/** One colour of a course, for what mixes several of them. `turn` leans the hue towards the light. */
+export function courseTone(hue: number, light: Tone, dark: Tone, turn = 0): string {
+	const colour = ([lightness, chroma]: Tone) =>
+		`oklch(${lightness} ${(chroma * (CHROMA_WEIGHT[hue] ?? 1)).toFixed(4)} ${(hue + turn * lean(hue) + 360) % 360})`;
+	return `light-dark(${colour(light)}, ${colour(dark)})`;
 }
 
 /** Pushes one patch of the timetable's glow a little out of place, always the same way. */

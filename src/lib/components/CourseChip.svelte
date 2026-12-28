@@ -8,12 +8,14 @@
 		hue: number;
 		/** Pressing the chip removes the course: show an ×. Pass an aria-label that says so. */
 		removable?: boolean;
+		/** The course is only being pointed at, not chosen. */
+		preview?: boolean;
 	}
 
-	let { title, hue, removable = false, class: className = '', ...rest }: Props = $props();
+	let { title, hue, removable = false, preview = false, class: className = '', ...rest }: Props = $props();
 </script>
 
-<button type="button" class={['course', 'chip', className]} class:removable style={courseStyle(hue)} {...rest}>
+<button type="button" class={['course', 'chip', className]} class:removable class:preview style={courseStyle(hue)} {...rest}>
 	<span class="noise" aria-hidden="true"></span>
 	{title}
 	{#if removable}<Icon icon="close" size={16} />{/if}
@@ -47,6 +49,11 @@
 		&:active {
 			transform: scale(0.96);
 		}
+	}
+
+	.preview {
+		outline: 1.5px dashed var(--course-line);
+		outline-offset: -1.5px;
 	}
 
 	.removable {

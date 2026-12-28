@@ -25,6 +25,14 @@ roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never 
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.
 
+## Campus map
+
+The switch on the timetable's card swaps the timetable for a map of the main campus (`src/lib/campus`). It marks the
+buildings of the selected courses and of the course being pointed at in the list. Select a building to list its courses.
+Courses without a building on the map, such as online ones, are listed below it. The map is redrawn from the
+[campus map of OTL](https://otl.sparcs.org/campus_map.svg) as plain coordinates and loads nothing from elsewhere. A shared
+timetable has no map.
+
 ## Graduation planner
 
 Open `/plan` from the timetable header. Choose an admission term, a home department and, if applicable,

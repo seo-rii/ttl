@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { BUILDINGS, HEIGHT, WIDTH } from '../src/lib/campus/drawing.ts';
+import { NAMES } from '../src/lib/campus/names.ts';
+import { placesOf, visits } from '../src/lib/campus/places.ts';
+import { BOXES, CODE_LABELS, SHAPES, spreadLabels, type Box } from '../src/lib/campus/shapes.ts';
+import {
+	centreOf, holdCampus, mapPoint, overlapArea, placeTags, reveal, toFrame, wholeCampus, zoomTo
+} from '../src/lib/campus/view.ts';
+import type { Lecture } from '../src/lib/core/types.ts';
+
+const desktop = { width: 605, height: 874, side: 14, top: 138, bottom: 80 };
+const phone = { width: 390, height: 666, side: 10, top: 66, bottom: 136 };
+
+test('reads the building and room from the catalog and from custom entries', () => {
+	assert.deepEqual(placesOf('(E3-1) 정보전자공학동 (1501호)강의실-데이터'), [{ code: 'E3-1', room: '1501호' }]);
+	assert.deepEqual(placesOf('(E11) Creative Learning B/D 304'), [{ code: 'E11', room: '304' }]);
+	assert.deepEqual(placesOf('(E6-0) 중앙부 (1322호)강의실'), [{ code: 'E6', room: '1322호' }]);
+	assert.deepEqual(placesOf('(E11) 창의학습관 터만홀'), [{ code: 'E11', room: '' }]);
+	assert.deepEqual(placesOf('n1 102호'), [{ code: 'N1', room: '102호' }]);
+	assert.deepEqual(placesOf('(N7) 기계공학동 2424\n(N7) 기계공학동 1418\n(N7) 기계공학동 2424'), [
+		{ code: 'N7', room: '2424' },
+		{ code: 'N7', room: '1418' }
+	]);
+});
+
+test('leaves out places that are not on the main campus', () => {
+	for (const where of [null, undefined, '', ' ', '(501) 본원캠퍼스기타 비대면강의', '(0) 기타 ', '(L) Main Building Lecture Wing L301', '(Z02) 여의도캠퍼스', 'E3-1동 근처', 'E99 101']) {
+		assert.deepEqual(placesOf(where), [], String(where));
+	}
+	assert.deepEqual(placesOf('(E11) 창의학습관 310\n(0) 기타 '), [{ code: 'E11', room: '310' }]);
+});
+
+test('collects the courses of each building once', () => {
+	const a = { where: '(N7) 기계공학동 2424\n(N7) 기계공학동 1418' }, b = { where: '(N7) 기계공학동 1418\n(E11) 창의학습관 101' };
+	const found = visits([a, b, { where: null }]);
+	assert.deepEqual([...found.keys()], ['N7', 'E11']);
+	assert.deepEqual(found.get('N7'), [{ lecture: a, room: '2424, 1418' }, { lecture: b, room: '1418' }]);
+});
+
+test('every campus building of every catalog is on the map', () => {
+	const codes = new Set(BUILDINGS.map(({ code }) => code));
+	const missing = new Set<string>();
+	for (const locale of ['ko', 'en']) {
+		for (const file of readdirSync(`static/${locale}`).filter((name) => name.startsWith('result_'))) {
+			const { data } = JSON.parse(readFileSync(`static/${locale}/${file}`, 'utf8')) as { data: Lecture[] };
+			for (const { where } of data) {
+				for (const [, code] of (where ?? '').matchAll(/^\s*\(([ENW]\d+(?:-\d+)?)\)/gm)) {
+					if (!codes.has(code.replace(/-0$/, ''))) missing.add(code);
+				}
+			}
+		}
+	}
+	assert.deepEqual([...missing], []);
+});
+
+test('buildings are drawn once, inside the map, and named ones exist', () => {
+	const codes = BUILDINGS.flatMap(({ code }) => code ?? []);
+	assert.equal(new Set(codes).size, codes.length);
+	for (const code of Object.keys(NAMES)) assert.ok(BOXES.has(code), code);
+	for (const { code, box, parts } of SHAPES) {
+		assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= WIDTH && box[3] <= HEIGHT, code);
+		for (const { roof, walls } of parts) {
+			assert.match(roof, /^M[^N]+Z$/);
+			assert.ok(walls.some(Boolean));
+		}
+	}
+});
+
+test('labels do not touch once they are shown', () => {
+	const labels = spreadLabels(CODE_LABELS, ({ text }) => !text.includes('-'));
+	assert.equal(new Set(labels.map(({ text }) => text)).size, labels.length);
+	for (const zoom of [0.198, 0.29, 0.54, 1, 1.5]) {
+		const boxes = labels.filter((label) => label.zoom <= zoom).map(({ x, y, width, height }): Box =>
+			[x * zoom - width / 2, y * zoom - height / 2, x * zoom + width / 2, y * zoom + height / 2]);
+		boxes.forEach((box, i) => boxes.slice(i + 1).forEach((other) => assert.ok(overlapArea(box, other) < 0.001)));
+	}
+});
+
+test('the whole campus is in view at rest', () => {
+	for (const frame of [desktop, phone, { ...phone, width: 320, height: 420 }, { ...desktop, width: 900 }]) {
+		const view = wholeCampus(frame);
+		for (const box of BOXES.values()) {
+			const [left, top, right, bottom] = toFrame(view, box);
+			assert.ok(left >= frame.side && right <= frame.width - frame.side && top >= frame.top && bottom <= frame.height - frame.bottom);
+		}
+	}
+});
+
+test('zooming keeps the point under the pointer and returns to the whole campus', () => {
+	const rest = wholeCampus(desktop), at = centreOf(desktop);
+	const target = mapPoint(rest, at);
+	const near = zoomTo(rest.zoom * 2, target, at, desktop)!;
+	const [x, y] = mapPoint(near, at);
+	assert.ok(Math.hypot(x - target[0], y - target[1]) < 0.001);
+	assert.equal(zoomTo(rest.zoom, target, at, desktop), null);
+	assert.equal(zoomTo(9, target, at, desktop)!.zoom, 1.5);
+});
+
+test('the campus cannot be dragged out of the frame', () => {
+	const near = { ...wholeCampus(desktop), zoom: 1 };
+	const far = holdCampus({ ...near, x: 9999, y: -9999 }, desktop);
+	assert.deepEqual(holdCampus(far, desktop), far);
+	assert.ok(far.x < 100 && far.y > -2448);
+	const box = BOXES.get('W1-3')!;
+	const [left, top, right, bottom] = toFrame(reveal(far, box, desktop), box);
+	assert.ok(left >= 50 - 0.001 && right <= 555.001 && top >= desktop.top - 0.001 && bottom <= desktop.height - desktop.bottom + 0.001);
+});
+
+test('tags stay in the frame and off each other', () => {
+	const view = wholeCampus(desktop);
+	const buildings = ['E3-1', 'E3-5', 'N1', 'W1-3', 'E11', 'N4'].map((code) => toFrame(view, BOXES.get(code)!));
+	const boxes = placeTags(buildings.map((building) => ({ building, width: 170, height: 34 })), buildings, desktop);
+	boxes.forEach((box, i) => {
+		assert.ok(box[0] >= 12 && box[2] <= desktop.width - 12 && box[1] >= desktop.top - 8 && box[3] <= desktop.height - desktop.bottom);
+		boxes.slice(i + 1).forEach((other) => assert.equal(overlapArea(box, other), 0));
+	});
+	const taken = boxes[0];
+	const moved = placeTags(buildings.map((building) => ({ building, width: 170, height: 34 })), buildings, desktop, [taken]);
+	assert.equal(moved.length, buildings.length);
+	for (const box of moved) assert.equal(overlapArea(box, taken), 0);
+});

@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { Icon } from 'nunui';
+	import { CircularProgress, Icon } from 'nunui';
 	import CourseChip from '../CourseChip.svelte';
 	import Dropdown from '../Dropdown.svelte';
+	import ModeSwitch from '../ModeSwitch.svelte';
 	import RollingNumber from '../RollingNumber.svelte';
 	import Silk from '../Silk.svelte';
 	import Poster from './Poster.svelte';
 	import TableMenu from './TableMenu.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import { getSettings, termName } from '../../settings.svelte.ts';
-	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { assignHues, courseKey } from '../../core/palette.ts';
 	import { parseTermKey } from '../../core/terms.ts';
@@ -61,13 +62,23 @@
 	};
 	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 
+	/** What can be shown here, in the order of the switch. A shared timetable has its classes only. */
+	let modes = $derived.by(() => {
+		const offered: { key: TableMode; label: string; name: string }[] = [{ key: 'class', label: l.CLASSES, name: l.CLASS_TABLE }];
+		if (!shared) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
+		return offered;
+	});
+	let mode = $derived(modes.some(({ key }) => key === planner.mode) ? planner.mode : 'class');
+
+	let headHeight = $state(0);
+
 	/** The name to put on the image while one is being drawn. */
 	let poster = $state<string | null>(null);
 </script>
 
 <section class:compact aria-label={shared ? l.SHARED_TABLE : l.TABLE}>
 	<div class="light"><Silk height="224px" fade /></div>
-	<div class="head">
+	<div class="head" bind:clientHeight={headHeight}>
 		{#if shared}
 			<h2>{l.SHARED_TABLE}</h2>
 		{:else}
@@ -93,39 +104,67 @@
 		</div>
 	</div>
 	<div class="body" inert={loading}>
-		<!-- Kept mounted so the warning is announced when it appears. -->
-		<div role="status">
-			{#if hasOverlap(lectures)}
-				<p class="warning enter"><Icon icon="error" size={18} />{l.DUPLICATE_WARN}</p>
-			{/if}
-		</div>
-		<WeekGrid
-			{lectures}
-			{hueOf}
-			{preview}
-			focused={pointed}
-			slots={!shared}
-			onselect={(lecture, block) => planner.showDetails(lecture, block)}
-			label={l.COURSE_INFO}
-			opens
-		/>
-		{#if timeless.length}
-			<div class="timeless enter">
-				<h3>{l.NO_TIME}</h3>
-				<ul>
-					{#each timeless as lecture (lecture)}
-						<li>
-							<CourseChip
-								title={lecture.title}
-								hue={hueOf(lecture)}
-								aria-haspopup="dialog"
-								onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}
-							/>
-						</li>
-					{/each}
-				</ul>
+		{#if modes.length > 1}
+			<div class="modes">
+				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, (next) => (planner.mode = next)} over={mobile && mode === 'map'} />
 			</div>
 		{/if}
+		{#if mode === 'map'}
+			<div class="map">
+				<div>
+					{#await import('../map/CampusMap.svelte')}
+						<span class="wait"><CircularProgress indeterminate aria-hidden="true" /></span>
+					{:then { default: CampusMap }}
+						<CampusMap
+							{lectures}
+							{preview}
+							{pointed}
+							{mobile}
+							top={mobile ? 66 : Math.max(138, headHeight - 12)}
+							bottom={mobile ? 92 : 14}
+							ondetails={(lecture, anchor) => planner.showDetails(lecture, anchor)}
+						/>
+					{:catch}
+						<p class="wait" role="alert">{l.LOAD_FAILED}</p>
+					{/await}
+				</div>
+			</div>
+		{/if}
+		<div class="content" class:away={mode === 'map'} inert={mode === 'map'}>
+			<!-- Kept mounted so the warning is announced when it appears. -->
+			<div role="status">
+				{#if hasOverlap(lectures)}
+					<p class="warning enter"><Icon icon="error" size={18} />{l.DUPLICATE_WARN}</p>
+				{/if}
+			</div>
+			<WeekGrid
+				{lectures}
+				{hueOf}
+				{preview}
+				focused={pointed}
+				slots={!shared}
+				onselect={(lecture, block) => planner.showDetails(lecture, block)}
+				label={l.COURSE_INFO}
+				opens
+			/>
+			{#if timeless.length}
+				<div class="timeless enter">
+					<h3>{l.NO_TIME}</h3>
+					<ul>
+						{#each timeless as lecture (lecture)}
+							<li>
+								<CourseChip
+									title={lecture.title}
+									hue={hueOf(lecture)}
+									aria-haspopup="dialog"
+									onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget)}
+								/>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		</div>
 	</div>
 </section>
 
@@ -308,6 +347,57 @@
 		background: var(--card-solid);
 	}
 
+	.modes {
+		position: relative;
+		z-index: 2;
+		padding: 8px 8px 8px 14px;
+	}
+
+	/* On a phone the map is what is left of the screen under the head. On a wide screen it lies under
+	   the card's head and follows the page, so that the whole campus is in view however long the card is. */
+	.map {
+		position: absolute;
+		inset: 0;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: var(--map-ground);
+		}
+
+		> div {
+			position: sticky;
+			top: 0;
+			height: 100%;
+		}
+	}
+
+	@media (max-width: 1099.98px) {
+		.body:has(> .map) {
+			min-height: 440px;
+			padding-block: 0;
+		}
+	}
+
+	.wait {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		padding: 0 20px;
+		text-align: center;
+		animation: enter 200ms 400ms backwards;
+	}
+
+	.content {
+		position: relative;
+	}
+
+	.away {
+		display: none;
+	}
+
 	.warning {
 		display: flex;
 		align-items: center;
@@ -354,8 +444,41 @@
 		}
 
 		.head {
-			/* The lower right corner is free for a switch between kinds of timetables. */
 			padding: 20px 24px 16px;
+		}
+
+		/* In the lower right corner of the head. */
+		.modes {
+			--switch-track: light-dark(#ffffff7a, #ffffff14);
+			--switch-thumb: light-dark(#fff, #ffffff2e);
+			--switch-text: var(--ink);
+			--switch-muted: var(--ink-soft);
+			position: absolute;
+			top: 56px;
+			right: 20px;
+			padding: 0;
+		}
+
+		.map {
+			/* Within the card's rim. */
+			inset: 1px;
+			border-radius: 27px;
+			overflow: clip;
+
+			&::before {
+				mask: linear-gradient(transparent 64px, #000 142px);
+			}
+
+			> div {
+				min-height: 560px;
+				height: min(100%, 100dvh - 90px);
+			}
+		}
+
+		/* Keeps its room, so that the card does not change its size. */
+		.away {
+			display: block;
+			visibility: hidden;
 		}
 
 		h2 {
@@ -394,6 +517,7 @@
 		}
 
 		.body {
+			position: static;
 			padding: 0 14px 20px 6px;
 			overflow: visible;
 			border-radius: 0;
