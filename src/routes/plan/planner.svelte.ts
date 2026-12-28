@@ -3,7 +3,8 @@ import { courseKey, normalize, specialTopic, type CourseIndex, type Offering } f
 import { canonical, type Course, type Need, type Profile, type Requirement, type Translate } from '#lib/graduation/model.ts';
 import { categorizer, listCourses } from '#lib/graduation/planner.ts';
 import { defaultProfile, outstanding, simulate } from '#lib/graduation/simulator.ts';
-import { importTimetable, parsePlan, storageKey } from '#lib/graduation/storage.ts';
+import { planUrl } from '#lib/graduation/share.ts';
+import { importTimetable, parsePlan, storageKey, type Plan } from '#lib/graduation/storage.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
 import { readSaved } from '#lib/state/storage.ts';
 import { untrack } from 'svelte';
@@ -21,7 +22,10 @@ export function hueOf(category: string) {
 	return HUE[category] ?? 258;
 }
 
-/** Everything the planner page knows: the saved plan, what follows from it, and what is on screen. */
+/**
+ * Everything the planner page knows: a plan, what follows from it, and what is on screen. A plan is
+ * only ever saved after `load()`, so one that is just put in with `open()` leaves the storage alone.
+ */
 export class Planner {
 	#settings: Settings;
 	profile = $state<Profile>({ ...defaultProfile });
@@ -100,14 +104,29 @@ export class Planner {
 					this.storage = 'error';
 					return;
 				}
-				this.profile = plan.profile;
-				this.courses = plan.courses;
-				this.#term = plan.courses.map((course) => course.semester).sort().at(-1) ?? '';
+				this.open(plan);
 			}
 			this.storage = 'ready';
 		} catch {
 			this.storage = 'error';
 		}
+	}
+
+	/** Puts in a plan and goes to its last term. */
+	open({ profile, courses }: Plan) {
+		this.profile = profile;
+		this.courses = courses;
+		this.#term = courses.map((course) => course.semester).sort().at(-1) ?? '';
+	}
+
+	/** The plan as plain data. */
+	get plan(): Plan {
+		return { profile: $state.snapshot(this.profile) as Profile, courses: this.courses };
+	}
+
+	/** A link that holds the whole plan. */
+	link() {
+		return planUrl(this.plan, this.index?.offerings ?? []);
 	}
 
 	async loadIndex() {
@@ -169,6 +188,30 @@ export class Planner {
 					this.courses = [];
 					closeDialog();
 					this.#undoable(t('담은 과목을 모두 뺐어요', 'All courses removed'), before);
+				} }
+			]
+		});
+	}
+
+	/** Takes over a shared plan. Asks first if there are courses it would replace. */
+	replace(plan: Plan, onreplace: () => void) {
+		const { t, plan: before } = this;
+		const take = () => {
+			this.open(plan);
+			onreplace();
+			this.#notify(t('공유받은 계획을 내 계획으로 가져왔어요', 'The shared plan is now yours'), () => this.open(before));
+		};
+		if (!before.courses.length) return take();
+		addDialog({
+			icon: 'file_copy',
+			title: t('내 계획 바꾸기', 'Replace my plan'),
+			text: t('지금 담은 ' + before.courses.length + '과목과 내 정보를 공유받은 계획으로 바꿀까요?',
+				'Replace your ' + before.courses.length + (before.courses.length === 1 ? ' course' : ' courses') + ' and settings with the shared plan?'),
+			actions: [
+				{ text: t('취소', 'Cancel'), onclick: closeDialog },
+				{ text: t('바꾸기', 'Replace'), onclick: () => {
+					closeDialog();
+					take();
 				} }
 			]
 		});

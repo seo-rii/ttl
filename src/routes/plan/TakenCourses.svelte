@@ -8,7 +8,12 @@
 	import type { Planner } from './planner.svelte.ts';
 
 	/** Courses that were added, whatever the term. Without `courses`, the whole plan by term. */
-	let { planner, courses }: { planner: Planner; courses?: Course[] } = $props();
+	let { planner, courses, readonly = false }: {
+		planner: Planner;
+		courses?: Course[];
+		/** Someone else's plan: only the list. */
+		readonly?: boolean;
+	} = $props();
 
 	const settings = getSettings();
 	let { t, profile } = $derived(planner);
@@ -18,7 +23,7 @@
 		? [{ term: '', courses: saved }]
 		: [...new Set(saved.map((course) => course.semester))].sort().reverse()
 			.map((term) => ({ term, courses: saved.filter((course) => course.semester === term) })));
-	let hasPreference = $derived(saved.some((course) => canPreferProgram(profile, course, t)));
+	let hasPreference = $derived(!readonly && saved.some((course) => canPreferProgram(profile, course, t)));
 </script>
 
 {#if hasPreference}
@@ -27,7 +32,9 @@
 {#each terms as { term, courses } (term)}
 	{#if term}
 		<h4>
-			<button type="button" class="press" onclick={() => planner.goTo(term)}>{planner.termLabel(term)}</button>
+			{#if readonly}{planner.termLabel(term)}{:else}
+				<button type="button" class="press" onclick={() => planner.goTo(term)}>{planner.termLabel(term)}</button>
+			{/if}
 			<span>{planner.credits(courses)}</span>
 		</h4>
 	{/if}
@@ -40,11 +47,13 @@
 						<span class="title">{title}</span>
 						<span>{[course.code, course.old, planner.credits([course]), !term && planner.termLabel(course.semester)].filter(Boolean).join(' · ')}</span>
 					</div>
-					<button type="button" class="icon-button" aria-label={fill(settings.messages.DROP_COURSE, { title })} onclick={() => planner.remove(course)}>
-						<Icon icon="close" size={18} />
-					</button>
+					{#if !readonly}
+						<button type="button" class="icon-button" aria-label={fill(settings.messages.DROP_COURSE, { title })} onclick={() => planner.remove(course)}>
+							<Icon icon="close" size={18} />
+						</button>
+					{/if}
 				</div>
-				{#if canPreferProgram(profile, course, t)}
+				{#if !readonly && canPreferProgram(profile, course, t)}
 					<div class="prefer">
 						<Checkbox checked={course.preferredProgram === programKey(profile)}
 							label={t('추가전공에 먼저 반영', 'Count towards the additional program first')}
@@ -57,7 +66,7 @@
 {:else}
 	<p class="empty">{t('아직 담은 과목이 없어요', 'No courses yet')}</p>
 {/each}
-{#if !courses && saved.length}
+{#if !readonly && !courses && saved.length}
 	<div class="clear">
 		<button type="button" class="press" onclick={() => planner.clear()}>{t('모두 빼기', 'Remove all')}</button>
 	</div>
