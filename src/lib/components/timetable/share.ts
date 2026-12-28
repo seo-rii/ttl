@@ -4,9 +4,21 @@ import qrcode from 'qrcode';
 import { imageName } from '../../core/links.ts';
 import type { Messages } from '../../settings.svelte.ts';
 
-/** An image of a QR code for `url`. Always dark on white, as not every scanner reads inverted codes. */
+/** The size of a version 21 code. In a larger one the modules are too small for a phone to tell apart. */
+const MAX_MODULES = 101;
+
+/**
+ * An image of a QR code for `url`, or an empty string if the URL is too long for a code that can be
+ * scanned. Always dark on white, as not every scanner reads inverted codes.
+ */
 export async function qrCode(url: string) {
-	const svg = await qrcode.toString(url, { type: 'svg', errorCorrectionLevel: 'L', margin: 4 });
+	const options = { errorCorrectionLevel: 'L' } as const;
+	try {
+		if (qrcode.create(url, options).modules.size > MAX_MODULES) return '';
+	} catch {
+		return ''; // Longer than any code can be.
+	}
+	const svg = await qrcode.toString(url, { ...options, type: 'svg', margin: 4 });
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
