@@ -13,6 +13,8 @@
 		label?: string;
 		/** `pill` for filters, `quiet` for a heading that opens a menu and takes its parent's font. */
 		look?: 'pill' | 'quiet';
+		/** Show only this icon on the button. `name` then says what it opens. */
+		icon?: string;
 		/** The filter is in use. */
 		active?: boolean;
 		/** Line the menu up with the button's right edge. */
@@ -34,6 +36,7 @@
 		value = $bindable(null),
 		label,
 		look = 'pill',
+		icon,
 		active = false,
 		end = false,
 		sheet = false,
@@ -93,18 +96,24 @@
 			type="button"
 			class={look === 'pill' ? 'press pill' : 'quiet-button quiet'}
 			class:active
-			aria-label={fill(l.CURRENT_CHOICE, { name, value: text })}
+			class:round={icon}
+			title={icon && name}
+			aria-label={text ? fill(l.CURRENT_CHOICE, { name, value: text }) : name}
 			aria-haspopup={children ? 'dialog' : 'listbox'}
 			aria-expanded={open}
 			onkeydown={openWithArrow}
 			bind:this={button}
 		>
-			<span class="text">{text}</span>
-			<span class="arrow"><Icon icon="keyboard_arrow_down" size={look === 'pill' ? 18 : 20} /></span>
+			{#if icon}
+				<Icon {icon} size={look === 'pill' ? 20 : 23} />
+			{:else}
+				<span class="text">{text}</span>
+				<span class="arrow"><Icon icon="keyboard_arrow_down" size={look === 'pill' ? 18 : 20} /></span>
+			{/if}
 		</button>
 	{/snippet}
 
-	<div class="body" class:sheet role="presentation" bind:this={body} onkeydown={leave}>
+	<div class="body" class:sheet class:search role="presentation" bind:this={body} onkeydown={leave}>
 		{#if children}
 			{@render children(close)}
 		{:else}
@@ -162,6 +171,18 @@
 		border-radius: 13px;
 	}
 
+	.round {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		padding: 0;
+
+		&.quiet {
+			width: 44px;
+			border-radius: 50%;
+		}
+	}
+
 	.text {
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -190,14 +211,34 @@
 		font-size: 16px;
 	}
 
+	/* The search has one line: its label works like a placeholder instead of moving up. */
+	.body.search {
+		:global(main input) {
+			padding: 0.8em 1em;
+		}
+
+		:global(main label),
+		:global(main input:focus ~ label) {
+			transform: translate(0.8em, 0.72em);
+		}
+
+		:global(main input:not(:placeholder-shown) ~ label) {
+			opacity: 0;
+		}
+	}
+
 	@media (min-width: 1100px) {
 		.pill {
 			height: 32px;
 			border-radius: 16px;
 		}
 
-		.quiet {
+		.quiet:not(.round) {
 			height: 40px;
+		}
+
+		.pill.round {
+			width: 32px;
 		}
 	}
 </style>

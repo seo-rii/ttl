@@ -333,3 +333,8 @@
 		transform: translateY(8px);
 	}
 }
+
+/* nunui's icons read --fill as "filled" (1) or "outlined" (0). Here it is a colour, so set it anew. */
+.notranslate {
+	--fill: 0;
+}
