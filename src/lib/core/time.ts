@@ -1,4 +1,4 @@
-import type { Segment, TimeSlot } from './types.ts';
+import type { Segment, TimeRange, TimeSlot } from './types.ts';
 
 /** The timetable normally starts at 09:00. */
 export const DAY_START = 9 * 60;
@@ -126,31 +126,35 @@ export function tableEndHour(lectures: Timed[], minimum = 18) {
 	return Math.max(minimum, ...lectures.flatMap((lecture) => lecture.time).map((slot) => (slot.em ? slot.eh + 1 : slot.eh)));
 }
 
-/** Splits the day into the distinct segments that lecture start/end times create. */
-export function timeSegments(lectures: Timed[], start = DAY_START): Segment[] {
-	const boundaries = new Set<number>();
-	for (const slot of lectures.flatMap((lecture) => lecture.time)) {
-		boundaries.add(toMinutes(slot.sh, slot.sm));
-		boundaries.add(toMinutes(slot.eh, slot.em));
-	}
-	const sorted = [...boundaries].filter((minute) => minute >= start).sort((a, b) => a - b);
-	return sorted.slice(1).map((end, i) => [sorted[i], end]);
+/** When classes usually start: in spring and fall, and in the shorter summer and winter terms. */
+const REGULAR_STARTS = [540, 630, 720, 780, 870, 960, 1050, 1140];
+const SHORT_STARTS = [540, 660, 780, 900, 1020, 1140];
+
+/** The class periods of a term, without those in which no lecture meets. Classes before 9:00 get one more. */
+export function classPeriods(lectures: Timed[], term: number): Segment[] {
+	const slots = lectures.flatMap((lecture) => lecture.time);
+	const first = Math.min(...slots.map((slot) => toMinutes(slot.sh, slot.sm)));
+	const last = Math.max(...slots.map((slot) => toMinutes(slot.eh, slot.em)));
+	const starts = term % 2 ? REGULAR_STARTS : SHORT_STARTS;
+	const bounds = [...(first < DAY_START ? [first] : []), ...starts, last];
+	return bounds
+		.slice(1)
+		.map((end, i): Segment => [bounds[i], end])
+		.filter(([start, end]) => inRange({ time: slots }, { date: null, start, end }));
 }
 
-export function slotKey(date: number, start: number) {
-	return `${date}-${start}`;
+/** A whole day, for `TimeRange`. */
+export const WHOLE_DAY: Segment = [0, 24 * 60];
+
+export function sameRange(a: TimeRange | null, b: TimeRange | null) {
+	return a?.date === b?.date && a?.start === b?.start && a?.end === b?.end;
 }
 
-export function parseSlotKey(key: string | null | undefined): { date: number; start: number } | null {
-	const match = /^(\d+)-(\d+)$/.exec(key || '');
-	return match ? { date: +match[1], start: +match[2] } : null;
-}
-
-/** Whether the lecture is in session at the start of the given segment. No slot matches everything. */
-export function inSlot(lecture: Timed, key: string | null | undefined) {
-	const slot = parseSlotKey(key);
-	if (!slot) return true;
+/** Whether a part of the lecture is in this range. No range matches everything. */
+export function inRange(lecture: Timed, range: TimeRange | null) {
+	if (!range) return true;
 	return lecture.time.some(
-		(t) => t.date === slot.date && toMinutes(t.sh, t.sm) <= slot.start && toMinutes(t.eh, t.em) > slot.start
+		({ date, sh, sm, eh, em }) =>
+			(range.date === null || range.date === date) && toMinutes(sh, sm) < range.end && toMinutes(eh, em) > range.start
 	);
 }

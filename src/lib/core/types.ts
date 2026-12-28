@@ -40,5 +40,12 @@ export interface Catalog {
 /** `[start, end]` in minutes since midnight. */
 export type Segment = [start: number, end: number];
 
+/** A part of the week to look for courses in, in minutes since midnight. Any day if `date` is null. */
+export interface TimeRange {
+	date: number | null;
+	start: number;
+	end: number;
+}
+
 /** `YYYY_T`, T = 1 spring, 2 summer, 3 fall, 4 winter. */
 export type TermKey = `${number}_${1 | 2 | 3 | 4}`;

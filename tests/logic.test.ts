@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {classMinutes, conflictsWith, formatRange, freeTimes, hasOverlap, inSlot, layoutBlocks, meetings, overlapLevels, overlaps, parseSlotKey, slotKey, tableDays, tableStartHour, tableEndHour, timeSegments} from '../src/lib/core/time.ts';
+import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
 import {decodeShare, encodeShare, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
@@ -66,7 +66,7 @@ test('the grid fits early and weekend meetings without changing the default week
     assert.equal(tableStartHour(lectures), 6);
     assert.deepEqual(tableDays(lectures), [0, 1, 2, 3, 4, 5]);
     assert.deepEqual(tableDays([{time: [slot(6, 12, 0, 13, 0)]}]), [0, 1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(timeSegments(lectures, 0)[0], [375, 450]);
+    assert.deepEqual(classPeriods(lectures, 1)[0], [375, 540]);
 });
 
 test('the table extends past 18:00 only when a lecture needs it', () => {
@@ -75,17 +75,25 @@ test('the table extends past 18:00 only when a lecture needs it', () => {
     assert.equal(tableEndHour([{time: [slot(0, 18, 0, 19, 30)]}]), 20);
 });
 
-test('time segments split the day at every lecture boundary after 9:00', () => {
-    const lectures = [{time: [slot(0, 8, 0, 9, 0), mon9]}, {time: [mon10]}];
-    assert.deepEqual(timeSegments(lectures), [[540, 600], [600, 630], [630, 660]]);
+test('class periods follow the term and leave out hours without classes', () => {
+    const lectures = [{time: [mon9]}, {time: [slot(2, 14, 30, 17, 0)]}, {time: [slot(4, 19, 0, 21, 45)]}];
+    assert.deepEqual(classPeriods(lectures, 3), [[540, 630], [870, 960], [960, 1050], [1140, 1305]]);
+    assert.deepEqual(classPeriods(lectures, 4), [[540, 660], [780, 900], [900, 1020], [1140, 1305]]);
+    assert.deepEqual(classPeriods([], 1), []);
 });
 
-test('slot keys round-trip and filter lectures in session', () => {
-    assert.deepEqual(parseSlotKey(slotKey(3, 600)), {date: 3, start: 600});
-    assert.equal(parseSlotKey('garbage'), null);
-    assert.ok(inSlot({time: [mon9]}, slotKey(0, 600)));
-    assert.equal(inSlot({time: [mon9]}, slotKey(0, 630)), false, 'a class ending at 10:30 is not in the 10:30 slot');
-    assert.ok(inSlot({time: []}, null), 'no slot means no filter');
+test('a time range covers one period, a whole day or a time of every day', () => {
+    const lecture = {time: [mon9, slot(2, 13, 0, 16, 0)]};
+    assert.ok(inRange(lecture, {date: 0, start: 540, end: 630}));
+    assert.equal(inRange(lecture, {date: 0, start: 630, end: 720}), false, 'a class ending at 10:30 is not in the period from 10:30');
+    assert.ok(inRange(lecture, {date: 2, start: 870, end: 960}), 'a long class is in each of its periods');
+    assert.ok(inRange(lecture, {date: null, start: 780, end: 870}));
+    assert.equal(inRange(lecture, {date: 1, start: WHOLE_DAY[0], end: WHOLE_DAY[1]}), false);
+    assert.ok(inRange({time: []}, null), 'no range means no filter');
+    assert.ok(sameRange(null, null));
+    assert.ok(sameRange({date: null, start: 540, end: 630}, {date: null, start: 540, end: 630}));
+    assert.equal(sameRange({date: null, start: 540, end: 630}, {date: 0, start: 540, end: 630}), false);
+    assert.equal(sameRange(null, {date: null, start: 540, end: 630}), false);
 });
 
 test('competition ratio and label', () => {
@@ -183,7 +191,6 @@ test('catalog search, filters and sorting', () => {
     assert.equal(matchesSearch(programming, '적분', deptMap), false);
 
     assert.deepEqual(filterLectures([calculus, programming], {dept: '2', deptMap}), [programming]);
-    assert.deepEqual(filterLectures([calculus, programming], {slot: slotKey(0, 540)}), [calculus]);
     assert.deepEqual(filterLectures([calculus, programming], {around: [calculus]}), [programming, calculus], 'a course does not overlap itself');
     assert.deepEqual(filterLectures([calculus, programming], {around: [{...programming, time: [mon10]}]}), [programming]);
     assert.deepEqual(filterLectures([calculus, programming], {sortMode: 0}), [programming, calculus]);

@@ -10,7 +10,7 @@
 	import type { Exam } from '../../core/exams.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
 	import {
-		DAY_KEYS, classMinutes, formatClock, formatRange, freeTimes, layoutBlocks, slotKey, tableDays, tableEndHour, tableStartHour
+		DAY_KEYS, classMinutes, formatClock, formatRange, freeTimes, layoutBlocks, tableDays, tableEndHour, tableStartHour
 	} from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -57,6 +57,13 @@
 		if (!exam || !courses.length) return visible.length ? null : { title: l.EMPTY_TABLE, hint: l.EMPTY_TABLE_HINT };
 		if (courses.every((lecture) => planner.examOf(lecture, exam) === null)) return { title: l.NO_EXAM, hint: '' };
 		return { title: l.EXAMS_PENDING, hint: l.EXAMS_PENDING_HINT };
+	});
+	/** What the time filter of the course list covers here, on each of its days. */
+	let picked = $derived.by(() => {
+		const range = planner.slot;
+		if (!range) return [];
+		const from = Math.max(range.start, start * 60), to = Math.min(range.end, end * 60);
+		return from < to ? days.filter((date) => range.date === null || range.date === date).map((date) => ({ date, from, to })) : [];
 	});
 	let hours = $derived(Array.from({ length: end - start + 1 }, (_, i) => start + i));
 	let leave = $derived({ duration: still || prefersReducedMotion.current ? 0 : 200 });
@@ -123,19 +130,20 @@
 			{/each}
 		{/each}
 		{#if slots}
+			{#each picked as { date, from, to }}
+				<span class="picked" aria-hidden="true" style={area(date, from, to)}></span>
+			{/each}
 			{#each days as date}
-				{#each planner.segments as [from, to]}
-					{@const key = slotKey(date, from)}
-					{#if from >= start * 60 && to <= end * 60}
+				{#each planner.periods as [from, to]}
+					{#if from >= start * 60 && from < end * 60}
 						<!-- A mouse shortcut for the time filter of the course list, which works with a keyboard. -->
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 						<div
 							class="slot"
-							class:active={planner.slot === key}
 							title="{l[DAY_KEYS[date]]} {formatClock(from)}–{formatClock(to)}"
 							aria-hidden="true"
-							onclick={() => planner.toggleSlot(key)}
-							style={area(date, from, to)}
+							onclick={() => planner.toggleSlot({ date, start: from, end: to })}
+							style={area(date, from, Math.min(to, end * 60))}
 						></div>
 					{/if}
 				{/each}
@@ -242,22 +250,26 @@
 		color: var(--text-muted);
 	}
 
-	.slot {
+	.slot,
+	.picked {
 		position: absolute;
-		border-radius: 10px;
-		cursor: pointer;
-		transition: background-color var(--fade), box-shadow var(--fade);
+		border-radius: var(--block-radius);
+	}
 
-		&.active {
-			background: color-mix(in srgb, var(--primary) 13%, transparent);
-			box-shadow: inset 0 0 0 1.25px var(--primary);
-		}
+	.slot {
+		cursor: pointer;
+		transition: background-color var(--fade);
 
 		@media (hover: hover) {
-			&:hover:not(.active) {
+			&:hover {
 				background: var(--fill);
 			}
 		}
+	}
+
+	.picked {
+		background: color-mix(in srgb, var(--primary-bright) 15%, transparent);
+		box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--primary-bright) 70%, transparent);
 	}
 
 	.empty {

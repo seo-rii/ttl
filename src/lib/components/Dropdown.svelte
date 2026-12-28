@@ -80,7 +80,7 @@
 	function leave(event: KeyboardEvent) {
 		if (event.defaultPrevented) return;
 		if (event.key === 'Tab') {
-			const stops = body?.querySelectorAll<HTMLElement>('button:not(:disabled), input, a, [tabindex="0"]') ?? [];
+			const stops = body?.querySelectorAll<HTMLElement>('button:not(:disabled, [tabindex="-1"]), input, a, [tabindex="0"]') ?? [];
 			// Only the ends of the menu lead out of it.
 			if (stops.length && document.activeElement !== stops[event.shiftKey ? 0 : stops.length - 1]) return;
 		} else if (event.key !== 'Escape') return;

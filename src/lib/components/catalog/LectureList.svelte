@@ -16,6 +16,7 @@
 	import { fill } from '../../string/fill.ts';
 	import { lectureKey, uniqueLectures } from '../../core/lectures.ts';
 	import { filterLectures } from '../../core/catalog.ts';
+	import { inRange } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	let { mobile = false }: { mobile?: boolean } = $props();
@@ -31,19 +32,18 @@
 	let page = $state(1);
 
 	let filtering = $derived(!!(filters.search || filters.type || filters.dept || filters.fits || planner.slot));
-	let found = $derived(
+	// Courses on the timetable are chips above the list.
+	let matching = $derived(
 		filterLectures(planner.catalog?.data ?? [], {
 			query: filters.search,
 			dept: filters.dept,
 			type: filters.type,
 			sortMode: filters.sortMode,
-			slot: planner.slot,
 			around: filters.fits ? planner.selected : [],
 			deptMap: planner.catalog?.deptMap ?? {}
-		})
+		}).filter((lecture) => !planner.isSelected(lecture))
 	);
-	// Courses on the timetable are chips above the list.
-	let others = $derived(found.filter((lecture) => !planner.isSelected(lecture)));
+	let others = $derived(matching.filter((lecture) => inRange(lecture, planner.slot)));
 	let pageCount = $derived(Math.max(1, Math.ceil(others.length / PAGE_SIZE)));
 	let pageRows = $derived(others.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
 	// Favourites lead every page, but never crowd out the results of a search.
@@ -119,7 +119,7 @@
 	<div class="toolbar">
 		<h2 id="all-courses" tabindex="-1">{l.ALL_COURSES}</h2>
 		<span class="sr-only" role="status">{fill(l.COURSE_COUNT, { n: others.length })}</span>
-		<div class="filters"><LectureFilters bind:filters {mobile} /></div>
+		<div class="filters"><LectureFilters bind:filters courses={matching} {mobile} /></div>
 		{#if !mobile}<div class="wide"><Pager bind:page={() => page, turnPage} count={pageCount} /></div>{/if}
 	</div>
 	{#if !rows.length}

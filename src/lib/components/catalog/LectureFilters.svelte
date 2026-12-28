@@ -6,8 +6,16 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { COURSE_TYPES, SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
+	import type { Lecture } from '../../core/types.ts';
 
-	let { filters = $bindable(), mobile = false }: { filters: Filters; mobile?: boolean } = $props();
+	interface Props {
+		filters: Filters;
+		/** What the other filters leave to choose from by time. */
+		courses: Lecture[];
+		mobile?: boolean;
+	}
+
+	let { filters = $bindable(), courses, mobile = false }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -48,7 +56,7 @@
 	minWidth="240px"
 	sheet={mobile}
 />
-<TimeFilter bind:fits={filters.fits} {mobile} />
+<TimeFilter bind:fits={filters.fits} {courses} {mobile} />
 <Dropdown
 	name={l.SORT_BY}
 	icon="swap_vert"
