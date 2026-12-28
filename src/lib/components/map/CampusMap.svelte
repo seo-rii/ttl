@@ -252,7 +252,9 @@
 
 	function wheel(event: WheelEvent) {
 		const step = event.deltaY * (event.deltaMode ? 16 : 1);
-		if (!step || (step > 0 && !camera) || (event.target as Element).closest('[role=dialog]')) return;
+		if (!step || (event.target as Element).closest('[role=dialog]')) return;
+		// The page scrolls first: down past the whole campus, and back up again. A scroll that has begun goes on.
+		if (!event.cancelable || (!camera && (step > 0 || (window.scrollY > 0 && !event.ctrlKey)))) return;
 		event.preventDefault();
 		const at = position(event);
 		// A trackpad sends many small steps, which the map can follow as they are.
