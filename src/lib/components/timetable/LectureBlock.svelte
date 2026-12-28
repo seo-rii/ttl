@@ -62,16 +62,21 @@
 		animation: appear var(--move);
 	}
 
+	/* What does not fit below the title wraps into a second column, which is out of sight. */
 	.text {
 		position: absolute;
 		inset: 0;
 		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		padding: 9px 5px 8px 10px;
+		flex-flow: column wrap;
+		align-content: flex-start;
+		column-gap: 24px;
+		overflow: clip;
+		padding: 8px 5px 7px 10px;
 
 		> * {
 			flex: none;
+			box-sizing: border-box;
+			width: 100%;
 		}
 	}
 
@@ -81,8 +86,9 @@
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
 		overflow: hidden;
-		font-size: 14.5px;
+		font-size: 14px;
 		font-weight: 700;
+		line-height: 1.18;
 		letter-spacing: -0.035em;
 		word-break: keep-all;
 		overflow-wrap: anywhere;
@@ -90,8 +96,8 @@
 	}
 
 	.place {
-		margin-top: 2px;
-		font-size: 12.5px;
+		margin-top: 4px;
+		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		word-break: keep-all;
@@ -101,71 +107,34 @@
 	.prof,
 	.time {
 		overflow: hidden;
-		font-size: 12.5px;
+		font-size: 12px;
 		font-weight: 450;
 		white-space: nowrap;
 		text-overflow: ellipsis;
 		color: var(--course-text-3);
 	}
 
+	.prof {
+		margin-top: 1px;
+	}
+
 	.time {
 		margin-top: auto;
-		font-size: 11.5px;
+		padding-top: 5px;
+		font-size: 11px;
 		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Short classes keep the title and the room; narrow blocks tighten up like on a phone. */
-	@container (height < 118px) {
-		.title {
-			-webkit-line-clamp: 2;
-			line-clamp: 2;
-		}
-	}
-
-	@container (height < 88px) {
-		.prof {
-			display: none;
-		}
-	}
-
-	@container (height < 66px) {
-		.time {
-			display: none;
-		}
-	}
-
+	/* Narrow blocks, like on a phone. */
 	@container (width < 94px) {
-		.prof {
-			display: none;
-		}
-
-		.time {
-			letter-spacing: -0.045em;
-		}
-
-		.title:lang(en) {
-			font-size: 13.4px;
-		}
-	}
-
-	@container (width < 94px) and (height > 104px) {
-		.title {
-			-webkit-line-clamp: 3;
-			line-clamp: 3;
-		}
-	}
-
-	@container (width < 84px) {
 		.text {
-			gap: 2px;
-			padding: 7px 1px 6px 6px;
+			padding: 7px 1px 6px 7px;
 		}
 
 		.title {
-			-webkit-line-clamp: 3;
-			line-clamp: 3;
 			font-size: 12.3px;
+			line-height: 1.2;
 			letter-spacing: -0.055em;
 
 			&:lang(en) {
@@ -174,51 +143,89 @@
 		}
 
 		.place {
-			margin-top: 1px;
-			font-size: 11.2px;
+			margin-top: 3px;
+			font-size: 11px;
 			font-weight: 550;
-			letter-spacing: -0.03em;
+			letter-spacing: -0.035em;
+		}
+
+		.prof {
+			font-size: 11px;
 		}
 
 		.time {
-			display: none;
+			font-size: 10.5px;
+			letter-spacing: -0.045em;
 		}
 	}
 
-	@container (width < 84px) and (height > 100px) {
+	@container (width < 94px) and (height > 100px) {
 		.title {
 			-webkit-line-clamp: 4;
 			line-clamp: 4;
 		}
 	}
 
-	@container (width < 84px) and (height > 126px) {
+	@container (width < 94px) and (height > 126px) {
 		.title {
 			-webkit-line-clamp: 5;
 			line-clamp: 5;
 		}
 	}
 
-	@container (width < 84px) and (height < 66px) {
+	@container (width < 70px) {
+		.time {
+			display: none;
+		}
+	}
+
+	@container (width < 62px) {
+		.text {
+			padding: 6px 0 4px 5px;
+		}
+
 		.title {
-			-webkit-line-clamp: 2;
-			line-clamp: 2;
+			line-height: 1.16;
+		}
+
+		.place,
+		.prof {
+			font-size: 10.8px;
+			letter-spacing: -0.05em;
 		}
 	}
 
 	@container (width < 48px) {
-		.text {
-			padding-left: 5px;
-		}
-
 		.title {
 			font-size: 11.5px;
 			letter-spacing: -0.06em;
 			word-break: break-all;
 		}
 
-		.place {
+		.place,
+		.prof {
 			display: none;
+		}
+	}
+
+	@container (height < 74px) {
+		.title {
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
+	}
+
+	@container (height < 60px) {
+		.text {
+			padding-block: 5px 1px;
+		}
+
+		.title {
+			line-height: 1.15;
+		}
+
+		.place {
+			margin-top: 2px;
 		}
 	}
 
@@ -227,19 +234,15 @@
 			padding-block: 4px;
 		}
 
-		.title {
-			-webkit-line-clamp: 1;
-			line-clamp: 1;
-		}
-
 		.place {
 			margin-top: 0;
 		}
 	}
 
-	@container (height < 34px) {
-		.place {
-			display: none;
+	@container (height < 37px) {
+		.title {
+			-webkit-line-clamp: 1;
+			line-clamp: 1;
 		}
 	}
 
