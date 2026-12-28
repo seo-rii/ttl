@@ -87,11 +87,16 @@ html:root {
 	--page-near: light-dark(oklch(0.95 0.018 284), oklch(0.2 0.026 284));
 	--page-far: light-dark(oklch(0.945 0.02 252), oklch(0.195 0.024 252));
 	--page-base: light-dark(oklch(0.955 0.012 268), oklch(0.18 0.016 270));
+	--map-ground: light-dark(oklch(0.972 0.009 275), oklch(0.205 0.016 274));
 	--progress-glow: light-dark(oklch(0.72 0.12 268), oklch(0.6 0.15 270));
 
 	/* How strongly each texture shows. */
 	--grain-opacity: 0.3;
 	--block-grain-opacity: 0.42;
+	--map-light-opacity: 0.5;
+	--map-sand-opacity: 1;
+	--map-dust-opacity: 0.3;
+	--map-grain-opacity: 0.34;
 	--chip-noise-opacity: 0.42;
 	--glow-light-opacity: 0.31;
 	--glow-grain-opacity: 1;
@@ -105,6 +110,10 @@ html:root[data-theme='dark'] {
 	color-scheme: dark;
 	--grain-opacity: 0.22;
 	--block-grain-opacity: 0.24;
+	--map-light-opacity: 0.32;
+	--map-sand-opacity: 0.75;
+	--map-dust-opacity: 0.34;
+	--map-grain-opacity: 0.22;
 	--chip-noise-opacity: 0.34;
 	--glow-light-opacity: 0.168;
 	--glow-grain-opacity: 0.429;
@@ -118,6 +127,10 @@ html:root[data-theme='dark'] {
 		color-scheme: dark;
 		--grain-opacity: 0.22;
 		--block-grain-opacity: 0.24;
+		--map-light-opacity: 0.32;
+		--map-sand-opacity: 0.75;
+		--map-dust-opacity: 0.34;
+		--map-grain-opacity: 0.22;
 		--chip-noise-opacity: 0.34;
 		--glow-light-opacity: 0.168;
 		--glow-grain-opacity: 0.429;

@@ -138,4 +138,13 @@ export default {
     CLASS_TABLE: 'Class timetable',
     MAP: 'Map',
     CAMPUS_MAP: 'Campus map',
+    OFF_MAP: 'Not on the map',
+    ZOOM_IN: 'Zoom in',
+    ZOOM_OUT: 'Zoom out',
+    EOEUN_HILL: 'Eoeun Hill',
+    GUSEONG_HILL: 'Guseong Hill',
+    DUCK_POND: 'Duck Pond',
+    CENTRAL_ROAD: 'Jungang-ro',
+    MAIN_GATE: 'Main Gate',
+    EAST_GATE: 'East Gate',
 } satisfies typeof ko;
