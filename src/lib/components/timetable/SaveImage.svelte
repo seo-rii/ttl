@@ -45,7 +45,7 @@
 		<button type="button" class="press name" onclick={askName}><Icon icon="edit" size={18} />{l.SET_NAME}</button>
 	{/if}
 	{#if codable}
-		<div class="qr"><Checkbox label={l.QR_ON_IMAGE} bind:checked={() => qr, (on) => writeImageQr((qr = on))} /></div>
+		<div class="qr" class:naming><Checkbox label={l.QR_ON_IMAGE} bind:checked={() => qr, (on) => writeImageQr((qr = on))} /></div>
 	{:else}
 		<p>{l.NO_QR_ON_IMAGE}</p>
 	{/if}
@@ -95,7 +95,7 @@
 		font-weight: 550;
 		color: var(--text-soft);
 
-		:global(main) + & {
+		&.naming {
 			margin-top: 6px;
 		}
 	}
