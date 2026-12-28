@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Icon, Paper } from 'nunui';
+	import { Icon } from 'nunui';
+	import CoursePopover from './CoursePopover.svelte';
 	import MiniWeek from './MiniWeek.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -14,7 +15,7 @@
 
 	interface Props {
 		lecture: Lecture;
-		/** The button that opened this. A popover sits next to it, and it gets the focus back. */
+		/** The button that opened this. */
 		anchor: HTMLElement;
 		/** Show a bottom sheet instead of a popover. */
 		mobile?: boolean;
@@ -26,13 +27,6 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-
-	let open = $state(true);
-	let body = $state<HTMLDivElement>();
-	// The popover belongs to a place on the page, which stays right while the page scrolls.
-	// svelte-ignore state_referenced_locally
-	const box = anchor.getBoundingClientRect();
-	const place = `left:${box.left + scrollX}px;top:${box.top + scrollY}px;width:${box.width}px;height:${box.height}px`;
 
 	let chosen = $derived(planner.isSelected(lecture));
 	let favorite = $derived(planner.isFavorite(lecture));
@@ -49,54 +43,6 @@
 			: undefined
 	);
 	let otl = $derived(otlUrl(lecture));
-
-	$effect(() => {
-		if (open) return;
-		// After the closing animation.
-		const timer = setTimeout(onclose, 200);
-		return () => clearTimeout(timer);
-	});
-
-	$effect(() => {
-		if (!body) return;
-		const content = body;
-		content.focus({ preventScroll: true });
-		return () => {
-			const focused = document.activeElement;
-			if (focused !== document.body && !content.contains(focused)) return;
-			const opener = anchor;
-			opener.focus({ preventScroll: true });
-			// The row is gone from the list once its course is on the timetable, and a course that was
-			// taken off leaves the map together with its details.
-			setTimeout(() => {
-				if (!opener.isConnected) document.getElementById('all-courses')?.focus({ preventScroll: true });
-			});
-		};
-	});
-
-	function handleKey(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			open = false;
-		} else if (event.key === 'Tab') {
-			const stops = [...(body?.querySelectorAll<HTMLElement>('a, button') ?? [])];
-			const last = stops.length - 1;
-			const at = stops.indexOf(document.activeElement as HTMLElement);
-			if (event.shiftKey ? at > 0 : at < last) return;
-			event.preventDefault();
-			stops[event.shiftKey ? last : 0]?.focus();
-		}
-	}
-
-	function choose() {
-		planner.toggle(lecture);
-		open = false;
-	}
-
-	function showHistory() {
-		open = false;
-		planner.history = lecture;
-	}
 </script>
 
 {#snippet link(href: string, icon: string, title: string)}
@@ -119,24 +65,9 @@
 	</button>
 {/snippet}
 
-<!-- Paper opens next to its parent. It moves what it shows to the end of the body, so nothing but
-     an empty box is ever inert here. -->
-<div class="anchor" style={place} inert>
-	<Paper
-		bl
-		remap
-		block
-		dense
-		{mobile}
-		bind:show={open}
-		automove={{ threshold: { vertical: 400, horizontal: 290 }, ratio: 1 }}
-		role="dialog"
-		aria-modal={mobile}
-		aria-label={fill(l.COURSE_INFO, { title: lecture.title })}
-		class={mobile ? 'course-sheet' : undefined}
-	>
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="details" class:sheet={mobile} tabindex="-1" bind:this={body} onkeydown={handleKey}>
+<CoursePopover label={fill(l.COURSE_INFO, { title: lecture.title })} {anchor} next={() => document.getElementById('all-courses')} {mobile} {onclose}>
+	{#snippet children(close)}
+		<div class="details" class:sheet={mobile}>
 			<div class="heading">
 				<div>
 					<h2>{lecture.title}</h2>
@@ -164,34 +95,24 @@
 			<div class="actions">
 				{#if syllabus}{@render link(syllabus, 'description', l.SYLLABUS)}{/if}
 				{#if lecture.code}
-					<button type="button" class="action" onclick={showHistory}><Icon icon="history" size={20} />{l.HISTORY}</button>
+					<button type="button" class="action" onclick={() => { close(); planner.history = lecture; }}><Icon icon="history" size={20} />{l.HISTORY}</button>
 				{/if}
 				{#if otl}{@render link(otl, 'open_in_new', 'OTL')}{/if}
 				{#if !mobile && !lecture.custom}{@render heart()}{/if}
 				{#if !mobile}
-					<button type="button" class="action choose" class:chosen onclick={choose}>
+					<button type="button" class="action choose" class:chosen onclick={() => { planner.toggle(lecture); close(); }}>
 						<Icon icon={chosen ? 'close' : 'add'} size={20} />{chosen ? l.UNSCHEDULE : l.SCHEDULE}
 					</button>
 				{/if}
 			</div>
 			{#if mobile}
-				<button type="button" class="press main" class:chosen onclick={choose}>{chosen ? l.UNSCHEDULE : l.SCHEDULE}</button>
+				<button type="button" class="press main" class:chosen onclick={() => { planner.toggle(lecture); close(); }}>{chosen ? l.UNSCHEDULE : l.SCHEDULE}</button>
 			{/if}
 		</div>
-	</Paper>
-</div>
+	{/snippet}
+</CoursePopover>
 
 <style>
-	.anchor {
-		position: absolute;
-		pointer-events: none;
-	}
-
-	/* The page behind an open sheet stays where it is. */
-	:global(html:has(> body > .course-sheet:not(.hide))) {
-		overflow: hidden;
-	}
-
 	.details {
 		--hot: var(--hot-on-glass);
 		width: 288px;
@@ -199,7 +120,6 @@
 		font-size: 14px;
 		line-height: 1.35;
 		letter-spacing: -0.02em;
-		outline: 0;
 	}
 
 	.heading {
