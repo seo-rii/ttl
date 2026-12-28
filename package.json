@@ -39,5 +39,10 @@
 	},
 	"engines": {
 		"node": ">=22.18"
+	},
+	"pnpm": {
+		"patchedDependencies": {
+			"nunui@2.0.0-next.56": "patches/nunui@2.0.0-next.56.patch"
+		}
 	}
 }
