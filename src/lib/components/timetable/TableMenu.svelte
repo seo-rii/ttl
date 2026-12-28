@@ -5,6 +5,7 @@
 	import MoreMenu from './MoreMenu.svelte';
 	import SaveImage from './SaveImage.svelte';
 	import ShareLink from './ShareLink.svelte';
+	import type { ImageOptions } from './capture.svelte.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { shareUrl } from '../../core/links.ts';
@@ -14,8 +15,8 @@
 		lectures: Lecture[];
 		shared?: boolean;
 		mobile?: boolean;
-		/** Save or copy the timetable as an image, titled with the optional name. */
-		oncapture: (name: string, copy: boolean) => void;
+		/** Save or copy the timetable as an image. */
+		oncapture: (options: ImageOptions, copy: boolean) => void;
 		/** Copy a shared timetable over the user's own. */
 		onapply?: () => void;
 	}
@@ -25,6 +26,7 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
+	let url = $derived(shareUrl(lectures, planner.semester));
 
 	function closeShare() {
 		const url = new URL(location.href);
@@ -40,18 +42,18 @@
 			<div class="wide">
 				<Dropdown name={l.SAVE_IMG} look="quiet" icon="image" end>
 					{#snippet children(close)}
-						<SaveImage onsave={(name, copy) => { close(); oncapture(name, copy); }} />
+						<SaveImage {url} onsave={(options, copy) => { close(); oncapture(options, copy); }} />
 					{/snippet}
 				</Dropdown>
 			</div>
 		{/if}
 		<Dropdown name={l.SHARE} look="quiet" icon="ios_share" end sheet={mobile}>
-			{#snippet children()}<ShareLink url={shareUrl(lectures, planner.semester)} />{/snippet}
+			{#snippet children()}<ShareLink {url} />{/snippet}
 		</Dropdown>
 	{/if}
 	<Dropdown name={l.MORE} look="quiet" icon="more_vert" end sheet={mobile}>
 		{#snippet children(close)}
-			<MoreMenu {shared} {mobile} {close} {oncapture} onedit={() => { onapply?.(); closeShare(); }} />
+			<MoreMenu {shared} {mobile} {url} {close} {oncapture} onedit={() => { onapply?.(); closeShare(); }} />
 		{/snippet}
 	</Dropdown>
 	{#if shared}

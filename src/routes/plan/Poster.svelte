@@ -13,7 +13,7 @@
 	import { describeProfile } from './paths.ts';
 	import { hueOf, standing, type Planner } from './planner.svelte.ts';
 
-	let { planner, name, ondraw, onfail }: Drawing & { planner: Planner } = $props();
+	let { planner, name, qr, ondraw, onfail }: Drawing & { planner: Planner } = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -33,7 +33,7 @@
 		}
 		return columns;
 	});
-	let qr = $state('');
+	let code = $state('');
 	let poster: HTMLDivElement;
 
 	// Mounted for one image.
@@ -42,7 +42,7 @@
 	});
 
 	async function draw() {
-		qr = await qrCode(await planner.link());
+		if (qr) code = await qrCode(await planner.link());
 		await tick();
 		await document.fonts.ready;
 		// Let the textures load before they are copied into the image.
@@ -63,7 +63,7 @@
 			</p>
 			<p class="left">{report.remaining ? t('졸업까지 ' + left + ' 남았어요', left + ' to graduation') : t('졸업 학점을 다 채웠어요', 'All credits complete')}</p>
 		</div>
-		{#if qr}<img src={qr} alt="" />{/if}
+		{#if code}<img src={code} alt="" />{/if}
 	</header>
 	<div class="progress"><Wave still value={report.total / report.totalTarget} label="" /></div>
 	<ul class="requirements">

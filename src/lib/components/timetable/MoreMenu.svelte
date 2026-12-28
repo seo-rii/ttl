@@ -3,17 +3,20 @@
 	import { tick } from 'svelte';
 	import AddCustom from './AddCustom.svelte';
 	import SaveImage from './SaveImage.svelte';
+	import type { ImageOptions } from './capture.svelte.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 
 	interface Props {
 		shared: boolean;
 		mobile: boolean;
+		/** The share link of the timetable. */
+		url: string;
 		close: () => void;
-		oncapture: (name: string, copy: boolean) => void;
+		oncapture: (options: ImageOptions, copy: boolean) => void;
 		onedit: () => void;
 	}
 
-	let { shared, mobile, close, oncapture, onedit }: Props = $props();
+	let { shared, mobile, url, close, oncapture, onedit }: Props = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -24,7 +27,7 @@
 	async function show(next: typeof form) {
 		form = next;
 		await tick();
-		(body.querySelector('input') ?? body.querySelector('button'))?.focus({ preventScroll: true });
+		body.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -34,7 +37,7 @@
 
 <div bind:this={body}>
 	{#if form === 'save'}
-		<SaveImage onsave={(name, copy) => { close(); oncapture(name, copy); }} />
+		<SaveImage {url} onsave={(options, copy) => { close(); oncapture(options, copy); }} />
 	{:else if form === 'custom'}
 		<AddCustom onadd={close} />
 	{:else}

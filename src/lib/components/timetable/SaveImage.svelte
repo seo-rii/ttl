@@ -1,17 +1,34 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { Button, Icon, Input } from 'nunui';
-	import { canCopyImages } from './share.ts';
+	import { Button, Checkbox, Icon, Input } from 'nunui';
+	import { canCopyImages, qrCode } from './share.ts';
+	import type { ImageOptions } from './capture.svelte.ts';
 	import { getSettings } from '../../settings.svelte.ts';
+	import { readImageQr, writeImageQr } from '../../state/storage.ts';
 
-	/** Saves the image, or copies it, with the optional name in its title. */
-	let { onsave }: { onsave: (name: string, copy: boolean) => void } = $props();
+	let { url, onsave }: {
+		/** What a QR code on the image leads to. */
+		url: string | Promise<string>;
+		/** Saves the image, or copies it. */
+		onsave: (options: ImageOptions, copy: boolean) => void;
+	} = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let name = $state('');
 	let naming = $state(false);
+	let qr = $state(readImageQr());
+	/** Whether a QR code can hold the link. */
+	let codable = $state(true);
 	let body: HTMLDivElement;
+
+	$effect(() => {
+		let current = true;
+		Promise.resolve(url).then(qrCode).then((image) => current && (codable = !!image));
+		return () => (current = false);
+	});
+
+	const save = (copy: boolean) => onsave({ name, qr }, copy);
 
 	async function askName() {
 		naming = true;
@@ -23,15 +40,20 @@
 <div class="save" bind:this={body}>
 	<h2>{l.SAVE_IMG}</h2>
 	{#if naming}
-		<Input bind:value={name} placeholder={l.NAME} block onsubmit={() => onsave(name, false)} />
+		<Input bind:value={name} placeholder={l.NAME} block onsubmit={() => save(false)} />
 	{:else}
 		<button type="button" class="press name" onclick={askName}><Icon icon="edit" size={18} />{l.SET_NAME}</button>
 	{/if}
+	{#if codable}
+		<div class="qr"><Checkbox label={l.QR_ON_IMAGE} bind:checked={() => qr, (on) => writeImageQr((qr = on))} /></div>
+	{:else}
+		<p>{l.NO_QR_ON_IMAGE}</p>
+	{/if}
 	<div class="actions">
 		{#if canCopyImages()}
-			<button type="button" class="press copy" onclick={() => onsave(name, true)}><Icon icon="content_copy" size={18} />{l.COPY}</button>
+			<button type="button" class="press copy" onclick={() => save(true)}><Icon icon="content_copy" size={18} />{l.COPY}</button>
 		{/if}
-		<Button full onclick={() => onsave(name, false)}>{l.SAVE}</Button>
+		<Button full onclick={() => save(false)}>{l.SAVE}</Button>
 	</div>
 </div>
 
@@ -64,6 +86,25 @@
 		padding: 0 8px 0 0;
 		font-weight: 550;
 		color: var(--text-soft);
+	}
+
+	/* In line with the button above it. */
+	.qr {
+		margin-left: -4px;
+		font-size: 15px;
+		font-weight: 550;
+		color: var(--text-soft);
+
+		:global(main) + & {
+			margin-top: 6px;
+		}
+	}
+
+	p {
+		margin: 6px 0;
+		font-size: 13.5px;
+		line-height: 1.4;
+		color: var(--text-muted);
 	}
 
 	.actions {
