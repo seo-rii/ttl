@@ -19,6 +19,7 @@ test('reads the building and room from the catalog and from custom entries', () 
 	assert.deepEqual(placesOf('(E6-0) 중앙부 (1322호)강의실'), [{ code: 'E6', room: '1322호' }]);
 	assert.deepEqual(placesOf('(E11) 창의학습관 터만홀'), [{ code: 'E11', room: '' }]);
 	assert.deepEqual(placesOf('n1 102호'), [{ code: 'N1', room: '102호' }]);
+	assert.deepEqual(placesOf('창의 311'), [{ code: 'E11', room: '311호' }]);
 	assert.deepEqual(placesOf('(N7) 기계공학동 2424\n(N7) 기계공학동 1418\n(N7) 기계공학동 2424'), [
 		{ code: 'N7', room: '2424' },
 		{ code: 'N7', room: '1418' }
@@ -53,6 +54,15 @@ test('every campus building of every catalog is on the map', () => {
 		}
 	}
 	assert.deepEqual([...missing], []);
+});
+
+test('every place of the timetables added by hand is on the map', () => {
+	for (const locale of ['ko', 'en']) {
+		for (const file of readdirSync(`static/${locale}`).filter((name) => name.startsWith('add_'))) {
+			const lectures: Lecture[] = JSON.parse(readFileSync(`static/${locale}/${file}`, 'utf8'));
+			for (const { where } of lectures) if (where?.trim()) assert.ok(placesOf(where).length, `${file}: ${where}`);
+		}
+	}
 });
 
 test('buildings are drawn once, inside the map, and named ones exist', () => {

@@ -1,3 +1,11 @@
+/** Buildings as the mathematics department's timetables name them, which are added to the catalog by hand. */
+const NICKNAMES: Record<string, string> = { 창의: '(E11) 창의학습관', 자연: '(E6-1) 자연과학동', 산경: '(E2-1) 산업경영학동' };
+
+/** Writes out a place like the rest of the catalog: "창의 311" is "(E11) 창의학습관 (311호)". */
+export function fullPlace(where: string | null | undefined): string {
+	return (where ?? '').trim().replace(/^[ \t]*(창의|자연|산경)[ \t]*(\d{3,4}(?:-\d+)?)호?/gm, (_, name, room) => `${NICKNAMES[name]} (${room}호)`);
+}
+
 /** What a catalog puts before a place that has no code of its own: "(501) 본원캠퍼스기타(기타) …". */
 const FILLER = /^(?:본원캠퍼스기타)?\s*(?:\(기타\)|기타(?=\s|$))?\s*/;
 const ONLINE = /(?:비대면|원격)\s*(?:강의|수업)(?!실)|온라인|online/i;
@@ -20,5 +28,5 @@ function shortLine(line: string): string {
  * tells nobody where to go, or nothing if that is only "other".
  */
 export function shortPlace(where: string | null | undefined): string {
-	return (where ?? '').split('\n').map(shortLine).find(Boolean) ?? '';
+	return fullPlace(where).split('\n').map(shortLine).find(Boolean) ?? '';
 }
