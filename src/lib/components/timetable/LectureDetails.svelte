@@ -98,7 +98,7 @@
 					<div><dt>{l.SEATS}</dt><dd>{fill(l.PEOPLE, { n: lecture.cap ?? 0 })}</dd></div>
 				</dl>
 			{/if}
-			{#if mobile}<MiniWeek preview={chosen ? null : lecture} />{/if}
+			{#if mobile}<MiniWeek {lecture} />{/if}
 			{#if conflicts.length}
 				<p class="conflict">{fill(l.CONFLICTS, { titles: conflicts.map(({ title }) => title).join(', ') })}</p>
 			{/if}
