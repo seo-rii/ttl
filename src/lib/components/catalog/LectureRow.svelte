@@ -4,6 +4,7 @@
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
+	import { conflictsWith } from '../../core/time.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -16,16 +17,25 @@
 	let prof = $derived(lecture.prof?.join(', '));
 	let type = $derived(`${lecture.type ?? ''} ${lecture.credit}`.trim());
 	let times = $derived(meetingSummary(l, lecture));
+	let conflicts = $derived(conflictsWith(lecture, planner.selected));
+	let timeTitle = $derived([
+		...(lecture.time.length ? meetingLines(l, lecture) : []),
+		...(conflicts.length ? [fill(l.CONFLICTS, { titles: conflicts.map(({ title }) => title).join(', ') })] : [])
+	].join('\n'));
 </script>
+
+{#snippet when()}
+	{times}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
+{/snippet}
 
 <button type="button" class="row" onclick={onselect}>
 	<span class="name">
 		<span class="title" aria-hidden="true">{lecture.title}</span>
 		<span class="sr-only">{fill(l.ADD_COURSE, { title: lecture.title })},</span>
-		<span class="second"><span class="when">{`${times} · `}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
+		<span class="second"><span class="when">{@render when()}{' · '}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
 	</span>
 	<span class="prof">{prof}</span>
-	<span class="time" title={lecture.time.length ? meetingLines(l, lecture).join('\n') : undefined}>{times}</span>
+	<span class="time" title={timeTitle || undefined}>{@render when()}</span>
 	<span class="type" title={lecture.type}>{type}</span>
 	<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
 	<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
@@ -116,6 +126,12 @@
 		letter-spacing: -0.02em;
 		color: var(--text-soft);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.conflict {
+		margin-left: 2px;
+		font-size: 12px;
+		color: var(--hot);
 	}
 
 	.type {
