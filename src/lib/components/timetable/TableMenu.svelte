@@ -6,6 +6,8 @@
 	import SaveImage from './SaveImage.svelte';
 	import ShareLink from './ShareLink.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
+	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { shareUrl } from '../../core/links.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -20,6 +22,7 @@
 
 	let { lectures, shared = false, mobile = false, oncapture, onapply }: Props = $props();
 
+	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 
@@ -43,7 +46,7 @@
 			</div>
 		{/if}
 		<Dropdown name={l.SHARE} look="quiet" icon="ios_share" end sheet={mobile}>
-			{#snippet children()}<ShareLink {lectures} />{/snippet}
+			{#snippet children()}<ShareLink url={shareUrl(lectures, planner.semester)} />{/snippet}
 		</Dropdown>
 	{/if}
 	<Dropdown name={l.MORE} look="quiet" icon="more_vert" end sheet={mobile}>

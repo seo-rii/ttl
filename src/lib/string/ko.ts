@@ -33,6 +33,7 @@ export default {
     COPIED: '복사되었습니다.',
     SHARE_BELOW_QR: '아래 QR코드를 공유하세요.',
     OR_USE_LINK: '또는 아래 링크를 복사해서 공유하세요.',
+    QR_TOO_LONG: 'QR 코드로 읽기에는 내용이 너무 많아요. 아래 링크를 복사해서 공유하세요.',
 
     NAME: '이름',
     SAVE_IMG: '이미지로 저장',

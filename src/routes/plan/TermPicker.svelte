@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import type { Course } from '#lib/graduation/model.ts';
 	import { getSettings, termName } from '#lib/settings.svelte.ts';
 	import type { Planner } from './planner.svelte.ts';
 
@@ -15,10 +14,6 @@
 	let { t } = $derived(planner);
 
 	const coursesIn = (term: string) => planner.courses.filter((course) => course.semester === term);
-	/** Cells have room for one number. The label says both. */
-	function brief(courses: Course[]) {
-		return courses.length ? planner.credits(courses.some((course) => course.credit) ? courses.map((course) => ({ ...course, au: 0 })) : courses) : '–';
-	}
 	let years = $derived.by(() => {
 		const terms = [...(planner.index?.semesters ?? []), ...planner.courses.map((course) => course.semester)].map((term) => Number(term.split('_')[0]));
 		const taken = planner.courses.map((course) => Number(course.semester.split('_')[0]));
@@ -68,7 +63,7 @@
 								onclick={() => {
 									planner.goTo(term);
 									close();
-								}}>{brief(courses)}</button>
+								}}>{courses.length ? planner.brief(courses) : '–'}</button>
 						{/each}
 					</div>
 				{/each}

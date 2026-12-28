@@ -63,6 +63,10 @@ special majors. See [the Korean reference and source links](docs/graduation/READ
   electives. For eligible courses, use the list of all added courses (in the term menu) to give the additional program
   priority. Approved shared credits, GPA, language tests, internship allocations and departmental exceptions need
   separate verification.
+- Save the plan as an image, or share it with a link or QR code. The link carries the settings and courses after the
+  `#`, which browsers do not send to the server: catalog courses as codes, others with their details. A plan of about
+  50 courses fits a QR code that phones can read; beyond that limit only the link is offered. A shared plan opens next to
+  the visitor's own, which changes only when they choose to copy the shared one over it.
 - The plan stays in the browser under `ttl-graduation-v1`. Timetable import is read-only. Neither the selected
   courses nor the student's settings are sent to the catalog endpoint.
 

@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import qrcode from 'qrcode';
+import { fromLecture, type Offering } from '../src/lib/graduation/catalog.ts';
+import type { Course, Profile } from '../src/lib/graduation/model.ts';
+import { decodePlan, encodePlan, planUrl } from '../src/lib/graduation/share.ts';
+import { defaultProfile, programKey, simulate } from '../src/lib/graduation/simulator.ts';
+import type { Plan } from '../src/lib/graduation/storage.ts';
+import type { Catalog } from '../src/lib/core/types.ts';
+
+const terms = ['2021_1', '2021_3', '2022_1', '2022_3', '2023_1', '2023_3', '2024_1', '2024_3', '2025_1'];
+const offerings: Offering[] = terms.flatMap((term) => {
+	const { data }: Catalog = JSON.parse(readFileSync(new URL(`../static/ko/result_${term}.json`, import.meta.url), 'utf8'));
+	return data.flatMap((lecture) => {
+		const course = fromLecture(lecture, term);
+		if (!course) return [];
+		const { semester, ...record } = course;
+		return [{ ...record, semesters: [semester] }];
+	});
+});
+
+/** Courses as the planner saves them: undefined properties are gone. */
+const saved = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+function pick(term: string, ...codes: string[]): Course[] {
+	return codes.map((code) => {
+		const { semesters, ...record } = offerings.find((offering) => offering.code === code && offering.semesters[0] === term)!;
+		return { ...record, semester: term };
+	});
+}
+const byHand = (code: string, title: string, type: string, credit: number, semester = '2025_3'): Course =>
+	({ code, title, type, credit, au: 0, semester, subtitle: title.match(/<(.+)>/)?.[1] });
+
+const double: Profile = { ...defaultProfile, year: 2021, path: 'double', secondary: 'EE' };
+/** Four years: 45 courses of the catalog with four special topics, and three that are not in it. */
+const large: Plan = {
+	profile: double,
+	courses: [
+		...pick('2021_1', 'PH.10041', 'PH.10051', 'MAS.10001', 'CS.10001', 'HSS.10022', 'CH.10001', 'CH.10002', 'HSS.10195'),
+		...pick('2021_3', 'PH.10042', 'MAS.10002', 'MAS.10009', 'BS.10020', 'CS.20006'),
+		...pick('2022_1', 'CS.20004', 'CS.20300', 'MAS.20001', 'EE.20001', 'HSS.10023'),
+		...pick('2022_3', 'CS.30000', 'CS.30101', 'EE.20002', 'EE.20004', 'HSS.10040'),
+		...pick('2023_1', 'CS.30401', 'CS.30200', 'EE.20010', 'EE.20011', 'CS.30300'),
+		...pick('2023_3', 'CS.30600', 'CS.30706', 'EE.30003', 'CS.40802', 'CS.49900'),
+		...pick('2024_1', 'CS.40700', 'EE.30012', 'CS.40402', 'EE.30005', 'EE.49904'),
+		...pick('2024_3', 'CS.40705', 'EE.30004', 'EE.40032', 'CS.49900'),
+		...pick('2025_1', 'CS.30704', 'EE.30081', 'CS.49900'),
+		byHand('EXCH101', '교환학생 인정: 분산 시스템의 이론과 실제', '전공선택', 3),
+		byHand('EXCH102', '교환학생 인정: 유럽 현대미술사', '인문사회선택(문학예술-일반)', 2),
+		byHand('INT.49500', '현장실습 및 인턴십', '인턴십', 3, '2025_2')
+	]
+};
+
+const roundTrip = async (plan: Plan, records = offerings) => decodePlan('#' + await encodePlan(plan, records), records);
+
+/** A hash with any content, for links the site did not make. */
+async function forge(content: unknown) {
+	const stream = new Blob([typeof content === 'string' ? content : JSON.stringify(content)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+	const bits = [...new Uint8Array(await new Response(stream).arrayBuffer())].map((byte) => byte.toString(2).padStart(8, '0')).join('');
+	return '1' + bits.replace(/.{1,5}/g, (five) => parseInt(five.padEnd(5, '0'), 2).toString(32));
+}
+const about = [2023, 1, 'CS', 'undecided', '', '', 0, 0];
+
+test('a shared plan comes back with the same courses and the same result', async () => {
+	const plan = await roundTrip(large);
+	assert.ok(plan);
+	assert.deepEqual(plan.missing, []);
+	assert.deepEqual(plan.profile, large.profile);
+	assert.deepEqual(saved(plan.courses), saved(large.courses));
+	const report = (courses: Course[]) => saved(simulate(double, courses, (ko) => ko));
+	assert.deepEqual(report(plan.courses), report(large.courses));
+});
+
+test('a full plan fits a QR code that a phone can read', async () => {
+	const url = await planUrl(large, offerings);
+	assert.match(url, /^https:\/\/ttl\.seorii\.page\/plan#1[\dA-V]+$/);
+	const { version } = qrcode.create(url, { errorCorrectionLevel: 'L' });
+	assert.ok(version <= 16, `version ${version}, ${url.length} characters`);
+});
+
+test('courses are shared by code only when the catalog brings back the same record', async () => {
+	const [course] = pick('2025_1', 'CS.20004');
+	const changed = [{ ...course, credit: 4 }, { ...course, title: '이산구조 (인정)' }, { ...course, semester: '2020_4' }, { ...course, type: '자유선택', old: null }];
+	for (const own of changed) assert.deepEqual((await roundTrip({ profile: defaultProfile, courses: [own] }))?.courses.map(({ title, type, credit, semester }) =>
+		({ title, type, credit, semester })), [{ title: own.title, type: own.type, credit: own.credit, semester: own.semester }]);
+	// Without a catalog every course carries its own data, so sharing works before it has loaded.
+	assert.deepEqual(saved((await roundTrip(large, []))?.courses), saved(large.courses));
+});
+
+test('special topics with one code in one term stay apart', async () => {
+	const topics = offerings.filter(({ code, semesters }) => code === 'CS.49900' && semesters[0] === '2025_1');
+	assert.ok(new Set(topics.map(({ title }) => title)).size > 1);
+	const courses = topics.map(({ semesters, ...topic }) => ({ ...topic, semester: '2025_1' }));
+	assert.deepEqual(saved((await roundTrip({ profile: defaultProfile, courses }))?.courses), saved(courses));
+});
+
+test('only what the plan needs is in the link', async () => {
+	const profile: Profile = { ...defaultProfile, secondary: 'MAS', path: 'advanced', secondaryYear: 2024, secondaryTerm: 1 };
+	const course = { ...pick('2025_1', 'CS.20004')[0], preferredProgram: 'CS/double/MAS', note: 'private' };
+	const plan = await roundTrip({ profile, courses: [course] });
+	assert.deepEqual(plan?.profile, { ...defaultProfile, path: 'advanced' }, 'choices of another kind of program are left out');
+	assert.equal(plan.courses[0].preferredProgram, undefined, 'as is a preference for a program that was given up');
+	assert.ok(!('note' in plan.courses[0]));
+});
+
+test('programs, curricula, flags and preferences are kept', async () => {
+	const profiles: Profile[] = [
+		{ ...double, secondaryYear: 2023, secondaryTerm: 3, international: true },
+		{ ...defaultProfile, path: 'minor', minorProgram: 'DHS', talent: true },
+		{ ...defaultProfile, major: 'EE', secondary: 'CS', path: 'ai' }
+	];
+	for (const profile of profiles) {
+		const courses = [pick('2025_1', 'CS.30704')[0], byHand('X1', '이름 <부제>', '전공선택', 1.5)]
+			.map((course) => ({ ...course, preferredProgram: programKey(profile) }));
+		const plan = await roundTrip({ profile, courses });
+		assert.deepEqual(plan?.profile, profile);
+		assert.deepEqual(saved(plan.courses), saved(courses));
+	}
+	assert.deepEqual(await roundTrip({ profile: defaultProfile, courses: [] }), { profile: defaultProfile, courses: [], missing: [] });
+});
+
+test('a course the catalog lost is named, not invented', async () => {
+	const plan = await decodePlan(await encodePlan({ profile: defaultProfile, courses: pick('2025_1', 'CS.20004', 'CS.30000') }, offerings),
+		offerings.filter(({ code }) => code !== 'CS.30000'));
+	assert.deepEqual(plan?.courses.map(({ code }) => code), ['CS.20004']);
+	assert.deepEqual(plan.missing, ['CS.30000']);
+});
+
+test('damaged links open nothing', async () => {
+	const hash = await encodePlan(large, offerings);
+	const timetable = btoa(JSON.stringify([{ code: 'CS.20004', group: 'A', dept: 4421 }]));
+	for (const broken of ['', '#', '1', '#1', timetable, '2' + hash.slice(1), hash.slice(0, -20), hash.slice(0, 40), '1!' + hash, '1' + 'A'.repeat(50_000)]) {
+		assert.equal(await decodePlan(broken, offerings), null, broken.slice(0, 30));
+	}
+	assert.ok(await decodePlan(hash.toLowerCase(), offerings), 'capitals are only for the QR code');
+});
+
+test('forged links open nothing', async () => {
+	const course = ['X1', '2025_1', '이름', '전공선택', 3, 0, '', 0];
+	const replaced = (at: number, value: unknown) => [about, {}, [course.with(at, value as string)]];
+	assert.ok(await decodePlan(await forge([about, { '2025_1': 'CS20004' }, [course]]), offerings));
+	for (const content of [
+		'', 'null', '{}', '[]', '[[],{},[]]', [about], [about, null, []], [about, {}, null], [about, {}, [null]],
+		[about.with(0, 1990), {}, []], [about.with(2, 'XX'), {}, []], [about.with(2, 'constructor'), {}, []], [about.with(3, '__proto__'), {}, []],
+		[about.with(3, 'double').with(4, 'toString'), {}, []], [about.with(3, 'double').with(5, '1990_1'), {}, []],
+		[about, { '2025_1': 'CS20004<b>' }, []], [about, { '2025_1': 5 }, []], [about, { '2025_1': ['CS20004'] }, []],
+		replaced(0, ''), replaced(0, {}), replaced(1, '0001_1'), replaced(1, '2025_5'), replaced(2, 7), replaced(2, null), replaced(3, []),
+		replaced(4, -1), replaced(4, 1e9), replaced(4, '3'), replaced(4, null), replaced(5, 1e9), replaced(6, 5),
+		[about, {}, Array.from({ length: 501 }, (_, i) => course.with(0, 'X' + i))],
+		// A few hundred bytes that would unpack to far more than any plan.
+		'[' + ' '.repeat(5_000_000) + ']'
+	]) assert.equal(await decodePlan(await forge(content), offerings), null, JSON.stringify(content).slice(0, 80));
+});
+
+test('repeated courses in a link are opened once', async () => {
+	const own = ['X1', '2025_1', '이름', '전공선택', 3, 0, '', 0];
+	const plan = await decodePlan(await forge([about, { '2025_1': 'CS20004CS20004' }, [own, own, own.with(1, '2025_3')]]), offerings);
+	assert.deepEqual(plan?.courses.map(({ code }) => code), ['CS.20004', 'X1']);
+});

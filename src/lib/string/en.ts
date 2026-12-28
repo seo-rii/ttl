@@ -35,6 +35,7 @@ export default {
     COPIED: 'Copied.',
     SHARE_BELOW_QR: 'Share below QR code.',
     OR_USE_LINK: 'Or copy and share the link below.',
+    QR_TOO_LONG: 'There is too much here for a readable QR code. Copy and share the link below.',
 
     NAME: 'Name',
     SAVE_IMG: 'Save as image',

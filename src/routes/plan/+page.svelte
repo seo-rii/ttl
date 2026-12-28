@@ -1,59 +1,100 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { Icon } from 'nunui';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { addSnackbar, CircularProgress, Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import RollingNumber from '#lib/components/RollingNumber.svelte';
 	import Silk from '#lib/components/Silk.svelte';
-	import { departments, minorPrograms } from '#lib/graduation/model.ts';
+	import { Capture } from '#lib/components/timetable/capture.svelte.ts';
+	import { decodePlan } from '#lib/graduation/share.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import CourseAdder from './CourseAdder.svelte';
 	import Notes from './Notes.svelte';
+	import Poster from './Poster.svelte';
 	import Requirements from './Requirements.svelte';
 	import Settings from './Settings.svelte';
+	import SharedCourses from './SharedCourses.svelte';
+	import ShareMenu from './ShareMenu.svelte';
 	import TermPicker from './TermPicker.svelte';
 	import Wave from './Wave.svelte';
-	import { pathNames } from './paths.ts';
+	import { describeProfile } from './paths.ts';
 	import { Planner } from './planner.svelte.ts';
 
 	const settings = getSettings();
-	const planner = new Planner(settings);
+	/** The visitor's own plan, and the one from a share link. Only the first is ever saved. */
+	const own = new Planner(settings);
+	const guest = new Planner(settings);
 	const wide = new MediaQuery('(min-width: 1100px)', true);
 	let compact = $derived(!wide.current);
-	let { t, report, profile } = $derived(planner);
+	/** The share link's hash. It never reaches the server, so it is read after hydration. */
+	let hash = $state('');
+	let opened = $state(false);
+	/** Courses of the shared plan that the catalog does not have. */
+	let missing = $state<string[]>([]);
+	let shared = $derived(hash !== '');
+	let planner = $derived(shared ? guest : own);
+	let { t, report } = $derived(planner);
 	/** Phones show one of the two halves at a time. */
 	let adding = $state(false);
 	let hideMet = $state(false);
-	let adder: CourseAdder;
+	let adder = $state<CourseAdder>();
+	let list = $state<SharedCourses>();
+	const capture = new Capture();
 
-	let about = $derived.by(() => {
-		const { year, term, major, path, secondary, minorProgram } = profile;
-		const names = pathNames(profile, t);
-		const second = minorProgram ? t(minorPrograms[minorProgram].ko, minorPrograms[minorProgram].en) : t(departments[secondary].name, secondary);
-		return [
-			t(year + (term === 1 ? ' 봄' : ' 가을') + ' 입학', (term === 1 ? 'Spring ' : 'Fall ') + year + ' entry'),
-			t(departments[major].name, major),
-			path === 'undecided' ? t('추가전공 ' + names.undecided, year < 2016 ? 'No program' : 'Program undecided')
-				: path === 'minor' || path === 'double' ? second + ' ' + t(names[path], names[path].toLowerCase()) : names[path]
-		].join(wide.current ? '\u2003\u2002' : ', ');
-	});
+	let about = $derived(describeProfile(planner.profile, t).join(wide.current ? '\u2003\u2002' : ', '));
 	let left = $derived(planner.amount(report.remaining));
 	let done = $derived(report.remaining === 0);
 
-	onMount(() => planner.load());
+	onMount(() => own.load());
+
+	// Also after going back or forward to a link, or away from it.
+	$effect(() => {
+		({ hash } = page.shallow?.url ?? page.url);
+	});
+
+	$effect(() => {
+		const { index } = own;
+		opened = false;
+		if (!hash || !index) return;
+		let current = true;
+		decodePlan(hash, index.offerings).then((plan) => {
+			if (!current) return;
+			if (!plan) {
+				hash = '';
+				addSnackbar({ text: t('공유 링크가 잘못됐거나 일부가 빠졌어요', 'This share link is damaged or incomplete') });
+				return;
+			}
+			({ missing } = plan);
+			guest.index = index;
+			guest.show('');
+			guest.open(plan);
+			adding = false;
+			opened = true;
+		});
+		return () => (current = false);
+	});
+
+	function close() {
+		adding = false;
+		const url = new URL(location.href);
+		url.hash = '';
+		goto(url, { shallow: true, reset: false });
+	}
 
 	async function select(id: string) {
 		planner.show(planner.filter === id && !compact ? '' : id);
 		adding = true;
 		await tick();
 		// On phones the pressed card is gone now, so focus moves to the list it opened.
-		adder.open(compact);
+		(adder ?? list)?.open(compact);
 	}
 
 	async function listTaken() {
 		await tick();
-		adder.showTaken();
+		adder?.showTaken();
 	}
 </script>
 
@@ -62,75 +103,119 @@
 </svelte:head>
 
 <main class="plan" class:adding>
-	<div class="backdrop"><Silk height="270px" sand /></div>
+	<div class="backdrop"><Silk sand /></div>
 	<AppHeader page="planner" />
 
-	<div class="top">
-		<section class="summary" aria-label={t('졸업 시뮬레이션', 'Graduation planner')}>
-			<div class="light"><Silk sand /></div>
-			<h2>
-				<span class="sr-only" role="status">
-					{done ? t('졸업 학점을 다 채웠어요', 'All credits complete') : t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}
-				</span>
-				<span class="sentence" aria-hidden="true">
-					{#if done}{t('졸업 학점을 다 채웠어요', 'All credits complete')}
-					{:else if Number.isInteger(report.remaining)}
-						{t('졸업까지 ', '')}<RollingNumber value={report.remaining} places={3} />{t('학점 남았어요', (report.remaining === 1 ? ' credit' : ' credits') + ' to graduation')}
-					{:else}{t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}{/if}
-				</span>
-			</h2>
-			<p>
-				{#if planner.courses.length}
-					{t(report.totalTarget + '학점 중 ' + report.total + '학점을 들었고, 요건 ' + planner.rows.length + '개 중 ' + planner.met + '개를 채웠어요',
-						report.total + ' of ' + report.totalTarget + ' credits taken, ' + planner.met + ' of ' + planner.rows.length + ' requirements met')}
-				{:else}
-					{t('들은 과목을 담으면 남은 요건을 계산해요', 'Add the courses you took to see what remains')}
-				{/if}
-			</p>
-			<div class="about">
-				<div class="notes">
-					<Dropdown look="quiet" end name={t('확인할 점', 'Notes')} label={t('확인할 점', 'Notes') + (report.review.length ? ' ' + report.review.length : '')}>
-						<div class="popup"><Notes {planner} /></div>
-					</Dropdown>
-				</div>
-				<Dropdown look="quiet" end={!compact} sheet={compact} name={t('내 정보', 'About me')} label={about}>
-					<Settings {planner} sheet={compact} bind:hideMet />
-				</Dropdown>
-			</div>
-			<div class="progress">
-				<Wave value={report.total / report.totalTarget} label={t('총학점 이수율', 'Total credit progress')} />
-			</div>
-		</section>
-		<div class="term">
-			<TermPicker {planner} sheet={compact} onlist={listTaken} />
-			<p>{t('졸업까지', 'To graduation')} <b>{left}</b></p>
+	{#if shared}
+		<div class="shared">
+			<h2>{t('공유받은 졸업 계획', 'Shared graduation plan')}<span>{t('내 계획은 그대로 있어요', 'Your own plan is untouched')}</span></h2>
+			{#if opened}
+				<button type="button" class="press" onclick={() => own.replace(guest.plan, close)}>{t('내 계획으로 가져오기', 'Copy to my plan')}</button>
+			{/if}
+			<button type="button" class="quiet-button" aria-label={settings.messages.CLOSE} title={settings.messages.CLOSE} onclick={close}>
+				<Icon icon="close" size={23} />
+			</button>
 		</div>
-	</div>
-	{#if planner.storage === 'error'}
-		<p class="alert" role="alert">{t('저장 공간을 쓸 수 없거나 저장된 데이터가 손상돼서, 바꾼 내용이 저장되지 않아요.', 'Storage is unavailable or damaged. Changes will not be saved.')}</p>
 	{/if}
-
-	<div class="panes">
-		<div class="adder"><div class="panel"><CourseAdder {planner} {compact} bind:this={adder} /></div></div>
-		<section class="requirements" aria-label={t('졸업요건', 'Requirements')}>
-			<Requirements {planner} {hideMet} onselect={select} />
-			<div class="aside">
-				<h2>{t('확인할 점', 'Notes')}</h2>
-				<Notes {planner} />
+	{#if shared && !opened}
+		<div class="opening" role={own.failed ? 'alert' : 'status'}>
+			{#if own.failed}
+				<p>{settings.messages.LOAD_FAILED}</p>
+				<button type="button" class="press" onclick={() => own.loadIndex()}>{settings.messages.RETRY}</button>
+			{:else}
+				<CircularProgress indeterminate aria-hidden="true" />
+				<p>{t('공유받은 계획을 여는 중이에요', 'Opening the shared plan')}</p>
+			{/if}
+		</div>
+	{:else}
+		<div class="top">
+			<section class="summary" aria-label={t('졸업 시뮬레이션', 'Graduation planner')}>
+				<div class="light"><Silk sand /></div>
+				<h2>
+					<span class="sr-only" role="status">
+						{done ? t('졸업 학점을 다 채웠어요', 'All credits complete') : t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}
+					</span>
+					<span class="sentence" aria-hidden="true">
+						{#if done}{t('졸업 학점을 다 채웠어요', 'All credits complete')}
+						{:else if Number.isInteger(report.remaining)}
+							{t('졸업까지 ', '')}<RollingNumber value={report.remaining} places={3} />{t('학점 남았어요', (report.remaining === 1 ? ' credit' : ' credits') + ' to graduation')}
+						{:else}{t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}{/if}
+					</span>
+				</h2>
+				<p>
+					{#if planner.courses.length}
+						{t(report.totalTarget + '학점 중 ' + report.total + '학점을 들었고, 요건 ' + planner.rows.length + '개 중 ' + planner.met + '개를 채웠어요',
+							report.total + ' of ' + report.totalTarget + ' credits taken, ' + planner.met + ' of ' + planner.rows.length + ' requirements met')}
+					{:else}
+						{t('들은 과목을 담으면 남은 요건을 계산해요', 'Add the courses you took to see what remains')}
+					{/if}
+				</p>
+				<div class="about">
+					<div class="notes">
+						<Dropdown look="quiet" end name={t('확인할 점', 'Notes')} label={t('확인할 점', 'Notes') + (report.review.length ? ' ' + report.review.length : '')}>
+							<div class="popup"><Notes {planner} /></div>
+						</Dropdown>
+					</div>
+					{#if shared}
+						<p>{about}</p>
+					{:else}
+						<Dropdown look="quiet" end={!compact} sheet={compact} name={t('내 정보', 'About me')} label={about}>
+							<Settings {planner} sheet={compact} bind:hideMet />
+						</Dropdown>
+					{/if}
+				</div>
+				<div class="share"><ShareMenu {planner} {shared} sheet={compact} oncapture={(name, copy) => capture.start(name, copy, settings.messages)} /></div>
+				<div class="progress">
+					<Wave value={report.total / report.totalTarget} label={t('총학점 이수율', 'Total credit progress')} />
+				</div>
+			</section>
+			<div class="term">
+				{#if shared}
+					<h2>{planner.credits(planner.courses)}</h2>
+				{:else}
+					<TermPicker {planner} sheet={compact} onlist={listTaken} />
+				{/if}
+				<p>{t('졸업까지', 'To graduation')} <b>{left}</b></p>
 			</div>
-		</section>
-	</div>
+		</div>
+		{#if shared && missing.length}
+			<p class="alert" role="alert">{t('지금 과목 목록에 없어서 빠진 과목이 있어요', 'Left out, as the course list does not have them')}: {missing.join(', ')}</p>
+		{/if}
+		{#if own.storage === 'error'}
+			<p class="alert" role="alert">{t('저장 공간을 쓸 수 없거나 저장된 데이터가 손상돼서, 바꾼 내용이 저장되지 않아요.', 'Storage is unavailable or damaged. Changes will not be saved.')}</p>
+		{/if}
 
-	<nav class="glass" aria-label={settings.messages.VIEWS}>
-		<span class="indicator" aria-hidden="true"></span>
-		<button type="button" aria-pressed={!adding} onclick={() => (adding = false)}>
-			<Icon icon="check" size={20} />{t('남은 요건', 'Requirements')}
-		</button>
-		<button type="button" aria-pressed={adding} onclick={() => (adding = true)}>
-			<Icon icon="add" size={20} />{t('과목 추가', 'Add courses')}
-		</button>
-	</nav>
+		<div class="panes">
+			<div class="adder">
+				<div class="panel">
+					{#if shared}<SharedCourses {planner} bind:this={list} />{:else}<CourseAdder {planner} {compact} bind:this={adder} />{/if}
+				</div>
+			</div>
+			<section class="requirements" aria-label={t('졸업요건', 'Requirements')}>
+				<Requirements {planner} hideMet={hideMet && !shared} onselect={select} />
+				<div class="aside">
+					<h2>{t('확인할 점', 'Notes')}</h2>
+					<Notes {planner} />
+				</div>
+			</section>
+		</div>
+
+		<nav class="glass" aria-label={settings.messages.VIEWS}>
+			<span class="indicator" aria-hidden="true"></span>
+			<button type="button" aria-pressed={!adding} onclick={() => (adding = false)}>
+				<Icon icon="check" size={20} />{t('남은 요건', 'Requirements')}
+			</button>
+			<button type="button" aria-pressed={adding} onclick={() => (adding = true)}>
+				{#if shared}<Icon icon="format_list_bulleted" size={20} />{t('들은 과목', 'Courses')}
+				{:else}<Icon icon="add" size={20} />{t('과목 추가', 'Add courses')}{/if}
+			</button>
+		</nav>
+	{/if}
 </main>
+
+{#if capture.drawing}
+	<Poster {planner} {...capture.drawing} />
+{/if}
 
 <style>
 	/* On phones the page is one screen: the silk header on top, then a sheet that scrolls inside. */
@@ -149,6 +234,15 @@
 		display: none;
 	}
 
+	/* Fades out where the sheet starts lower than usual, below an alert, or not at all while a shared plan opens. */
+	.backdrop {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 270px;
+		background: var(--page);
+		mask-image: linear-gradient(#000 60%, transparent);
+	}
+
 	.top {
 		/* No z-index: in a stacking context of its own, the grain could not blend with the page. */
 		position: relative;
@@ -156,11 +250,89 @@
 		color: var(--ink);
 	}
 
+	/* Whose plan this is, above everything that is about it. */
+	.shared {
+		position: relative;
+		flex: none;
+		display: flex;
+		align-items: center;
+		padding: 0 6px 4px 20px;
+		color: var(--ink);
+
+		h2 {
+			flex: 1;
+			padding: 0;
+			font-size: 14.5px;
+			font-weight: 650;
+			letter-spacing: -0.03em;
+
+			span {
+				display: none;
+				margin-left: 9px;
+				font-size: 14.5px;
+				font-weight: 500;
+				letter-spacing: -0.015em;
+				color: var(--text-muted);
+			}
+		}
+
+		.press {
+			flex: none;
+			height: 36px;
+			padding: 0 14px;
+			border-radius: 18px;
+			background: var(--primary);
+			color: var(--on-primary);
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: -0.03em;
+		}
+
+		.quiet-button {
+			flex: none;
+			display: grid;
+			place-items: center;
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			border-radius: 50%;
+		}
+	}
+
+	.opening {
+		position: relative;
+		flex: 1;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 14px;
+		color: var(--text-muted);
+
+		p {
+			margin: 0;
+		}
+
+		button {
+			height: 40px;
+			padding: 0 16px;
+			border-radius: 20px;
+			background: var(--primary-soft);
+			color: var(--primary);
+			font-weight: 600;
+		}
+	}
+
 	.summary {
-		padding: 0 20px;
+		display: grid;
+		grid-template: 'sentence sentence' 'about about' 'progress share' / minmax(0, 1fr) auto;
+		padding: 0 6px 0 20px;
 
 		> p {
 			display: none;
+		}
+
+		> h2 {
+			grid-area: sentence;
 		}
 	}
 
@@ -180,19 +352,38 @@
 	}
 
 	.about {
-		margin-left: -10px;
+		grid-area: about;
+		min-width: 0;
+		margin: 0 10px 0 -10px;
 		font-size: 14px;
 		font-weight: 550;
 		color: var(--ink-soft);
 		font-variant-numeric: tabular-nums;
+		word-break: keep-all;
 
+		/* A minor's long name takes a second line rather than leaving the header. */
 		:global(button.quiet) {
-			height: 36px;
+			height: auto;
+			min-height: 36px;
+			padding-block: 4px;
+			text-align: left;
+			white-space: normal;
+		}
+
+		p {
+			margin: 0;
+			padding: 8px 10px;
 		}
 	}
 
 	.progress {
-		padding: 6px 0 20px;
+		grid-area: progress;
+		padding: 6px 8px 20px 0;
+	}
+
+	.share {
+		grid-area: share;
+		margin: -2px 0 0;
 	}
 
 	.term {
@@ -205,6 +396,13 @@
 		font-weight: 700;
 		letter-spacing: -0.035em;
 		font-variant-numeric: tabular-nums;
+
+		h2 {
+			padding: 0 10px;
+			font: inherit;
+			line-height: 44px;
+			letter-spacing: inherit;
+		}
 
 		p {
 			flex: none;
@@ -428,14 +626,27 @@
 			display: none;
 		}
 
+		.shared {
+			margin: 0 32px;
+			padding: 0 8px 4px 28px;
+			color: var(--text);
+
+			h2 {
+				font-size: 16px;
+
+				span {
+					display: inline;
+				}
+			}
+		}
+
 		.top {
 			margin: 6px 32px 0;
 		}
 
 		.summary {
 			position: relative;
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template: 'sentence about share' 'counts about share' 'progress progress progress' / minmax(min-content, 1fr) minmax(0, auto) auto;
 			gap: 0 12px;
 			padding: 22px 28px 18px;
 			border-radius: 28px;
@@ -446,7 +657,7 @@
 			> p {
 				position: relative;
 				display: block;
-				grid-column: 1;
+				grid-area: counts;
 				margin: 6px 0 0;
 				font-size: 15px;
 				font-weight: 500;
@@ -472,25 +683,34 @@
 
 		.about {
 			position: relative;
-			grid-area: 1 / 2 / 3;
 			align-self: start;
 			display: flex;
-			margin: -6px -8px 0 0;
+			margin: -6px 0 0;
 			font-size: 14.5px;
 			font-weight: 600;
 			color: var(--ink);
 
 			:global(button.quiet) {
-				height: 44px;
+				min-height: 44px;
+			}
+
+			p {
+				padding-block: 12px;
 			}
 		}
 
+		.share {
+			position: relative;
+			align-self: start;
+			margin: -6px -14px 0 -10px;
+		}
+
 		.notes {
+			flex: none;
 			display: block;
 		}
 
 		.progress {
-			grid-column: 1 / -1;
 			padding: 12px 0 0;
 		}
 

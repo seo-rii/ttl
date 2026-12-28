@@ -31,11 +31,14 @@ function validCourse(c: Course) {
 		&& Number.isFinite(c.credit) && c.credit >= 0 && Number.isFinite(c.au) && c.au >= 0;
 }
 
+export function validPlan(data: Plan) {
+	return validProfile(data?.profile) && Array.isArray(data.courses) && data.courses.every(validCourse);
+}
+
 export function parsePlan(raw: string): Plan | null {
 	try {
 		const data = JSON.parse(raw);
-		if (!validProfile(data?.profile) || !Array.isArray(data.courses) || !data.courses.every(validCourse)) return null;
-		return data;
+		return validPlan(data) ? data : null;
 	} catch {
 		return null;
 	}
