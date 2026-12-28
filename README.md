@@ -33,6 +33,16 @@ Courses without a building on the map, such as online ones, are listed below it.
 [campus map of OTL](https://otl.sparcs.org/campus_map.svg) as plain coordinates and loads nothing from elsewhere. A shared
 timetable has no map.
 
+## Exam timetable
+
+In spring and fall, the same switch also shows the midterm and final exams. The catalog has one exam time per course for
+both. Where it is missing or differs, enter a time or mark the course as having no exam. What you enter stays in the
+browser and is not part of a shared link.
+
+The dates come from `EXAM_WEEKS` in `src/lib/core/exams.ts`. Add the weeks of new semesters from
+[KAIST's academic calendar](https://www.kaist.ac.kr/kr/html/edu/03110101.html). Semesters that are not listed show
+weekdays only.
+
 ## Graduation planner
 
 Open `/plan` from the timetable header. Choose an admission term, a home department and, if applicable,
