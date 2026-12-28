@@ -41,7 +41,7 @@ index 2685b4efaa68980040f8143ec8e9c0e140092dd4..14da3891a660c91a3641a631e91e02ea
  
  					&.flat {
 diff --git a/dist/form/Input.svelte b/dist/form/Input.svelte
-index e6b1687bebdf95d48a1c2d9568536ca60c9a9967..710690e6c1c5937a7007d32684b20a7014140065 100644
+index e6b1687bebdf95d48a1c2d9568536ca60c9a9967..d71f46b2a99b011380b511140c80c339baa702f4 100644
 --- a/dist/form/Input.svelte
 +++ b/dist/form/Input.svelte
 @@ -146,9 +146,9 @@
@@ -84,7 +84,17 @@ index e6b1687bebdf95d48a1c2d9568536ca60c9a9967..710690e6c1c5937a7007d32684b20a70
  		opacity: 0;
  		transform: scaleX(0);
  		transform-origin: left;
-@@ -223,12 +223,12 @@
+@@ -215,7 +215,8 @@
+ 			color 0.2s ease,
+ 			opacity 0.2s ease,
+ 			transform 0.2s ease;
+-		transform: translate(0.7em, 0.8em);
++		transform: translate(var(--field-label-x, 0.7em), 0.8em);
++		transform-origin: 0 0;
+ 		z-index: 1;
+ 		opacity: 0.7;
+ 		color: var(--on-surface);
+@@ -223,17 +224,16 @@
  
  	main.plain :is(input, textarea) {
  		border-bottom: none;
@@ -99,6 +109,12 @@ index e6b1687bebdf95d48a1c2d9568536ca60c9a9967..710690e6c1c5937a7007d32684b20a70
  	}
  
  	main :is(input, textarea):focus ~ label,
+ 	main :is(input, textarea):not(:placeholder-shown) ~ label {
+-		transform: translate(0.7em, 0.26em) scale(0.72);
+-		transform-origin: 0 0;
++		transform: translate(var(--field-label-x, 0.7em), 0.26em) scale(0.72);
+ 	}
+ </style>
 diff --git a/dist/form/Select.svelte b/dist/form/Select.svelte
 index aefb49ae55b915c01e3551de9d3b151d96e963dd..b7a6363d996ef38930bf7e0450391faa9ffc1d47 100644
 --- a/dist/form/Select.svelte

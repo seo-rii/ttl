@@ -218,6 +218,8 @@ html:root {
 	--field-plain-radius: 16px;
 	--field-focus-background: var(--fill);
 	--field-focus-border: 0;
+	/* In line with the text below it. */
+	--field-label-x: 1em;
 
 	--button-radius: 16px;
 	--button-hover-shadow: none;

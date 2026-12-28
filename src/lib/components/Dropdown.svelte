@@ -113,7 +113,7 @@
 		</button>
 	{/snippet}
 
-	<div class="body" class:sheet class:search role="presentation" bind:this={body} onkeydown={leave}>
+	<div class="body" class:sheet role="presentation" bind:this={body} onkeydown={leave}>
 		{#if children}
 			{@render children(close)}
 		{:else}
@@ -209,22 +209,6 @@
 	.sheet {
 		padding: 0 12px 14px;
 		font-size: 16px;
-	}
-
-	/* The search has one line: its label works like a placeholder instead of moving up. */
-	.body.search {
-		:global(main input) {
-			padding: 0.8em 1em;
-		}
-
-		:global(main label),
-		:global(main input:focus ~ label) {
-			transform: translate(0.8em, 0.72em);
-		}
-
-		:global(main input:not(:placeholder-shown) ~ label) {
-			opacity: 0;
-		}
 	}
 
 	@media (min-width: 1100px) {
