@@ -2,15 +2,16 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { courseStyle } from '../../core/palette.ts';
+	import { sameLecture } from '../../core/lectures.ts';
 	import { DAY_KEYS, layoutBlocks, tableDays, tableEndHour, tableStartHour, toMinutes } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
-	/** The user's week at a glance, and where this course would go. */
-	let { preview = null }: { preview?: Lecture | null } = $props();
+	/** The user's week at a glance, and where this course is or would go. */
+	let { lecture: shown }: { lecture: Lecture } = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
-	let lectures = $derived(preview ? [...planner.selected, preview] : planner.selected);
+	let lectures = $derived(planner.isSelected(shown) ? planner.selected : [...planner.selected, shown]);
 	let timed = $derived(lectures.map((lecture) => ({ time: planner.timesOf(lecture, planner.exam) })));
 	let days = $derived(tableDays(timed));
 	let start = $derived(tableStartHour(timed) * 60);
@@ -26,7 +27,8 @@
 				{@const top = toMinutes(slot.sh, slot.sm) - start}
 				<span
 					class="course"
-					class:preview={lecture === preview}
+					class:shown={sameLecture(lecture, shown)}
+					class:preview={!planner.isSelected(lecture)}
 					style={courseStyle(planner.hueOf(lecture))}
 					style:left="calc({(slot.date + column / columns) * 100 / days.length}% + 2px)"
 					style:width="calc({100 / columns / days.length}% - 4px)"
@@ -62,11 +64,17 @@
 		position: absolute;
 		border-radius: 6px;
 		background: var(--course-tint);
+		opacity: 0.45;
+	}
+
+	.shown {
+		opacity: 1;
+		outline: 1.5px solid var(--course-line);
+		outline-offset: -1.5px;
 	}
 
 	.preview {
 		opacity: 0.8;
-		outline: 1.5px dashed var(--course-line);
-		outline-offset: -1.5px;
+		outline-style: dashed;
 	}
 </style>
