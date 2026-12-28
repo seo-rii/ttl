@@ -38,6 +38,11 @@ export function courseKey(course: Course) {
 	return retakes[code] ?? code;
 }
 
+/** `query` is already normalized. */
+export function matchesText(course: Omit<Course, 'semester'>, query: string) {
+	return [course.code, course.old, course.title, course.english, course.type].some(s => s && normalize(s).includes(query));
+}
+
 export function matchCourses(
 	offerings: Offering[], query: string, term: string, type: string, options?: string[]
 ) {
@@ -48,7 +53,7 @@ export function matchCourses(
 		if (term && !semesters.includes(term)) continue;
 		if (type && !record.type.startsWith(type)) continue;
 		if (options && !options.includes(record.code) && !(record.old && options.includes(record.old))) continue;
-		if (q && ![record.code, record.old, record.title, record.english, record.type].some(s => s && normalize(s).includes(q))) continue;
+		if (q && !matchesText(record, q)) continue;
 		// Newest matching record per code. Choosing a term always uses its own classification.
 		const course = { ...record, semester: term || semesters[0] || '' };
 		const key = specialTopic(course.code) ? courseKey(course) : course.code;
