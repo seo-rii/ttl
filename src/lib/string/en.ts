@@ -77,6 +77,7 @@ export default {
     DESCENDING: 'descending',
     TIME_FILTER: 'Time filter',
     PICK_TIME: 'Choose a class time',
+    CLEAR_TIME: 'Clear',
     ALL_TIMES: 'All times',
     ALL: 'All',
     WHOLE_DAY: '{day}',

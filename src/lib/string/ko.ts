@@ -75,6 +75,7 @@ export default {
     DESCENDING: '내림차순',
     TIME_FILTER: '시간 필터',
     PICK_TIME: '수업 시간 선택',
+    CLEAR_TIME: '선택 취소',
     ALL_TIMES: '모든 시간',
     ALL: '전체',
     WHOLE_DAY: '{day}요일',

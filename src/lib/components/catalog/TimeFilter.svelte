@@ -39,7 +39,12 @@
 >
 	{#snippet children(close)}
 		<div class="picker">
-			<h2>{l.PICK_TIME}</h2>
+			<header>
+				<h2>{l.PICK_TIME}</h2>
+				{#if slot}
+					<button type="button" class="press" onclick={() => { planner.toggleSlot(null); close(); }}>{l.CLEAR_TIME}</button>
+				{/if}
+			</header>
 			<p>{l.TIME_COUNTS}</p>
 			<TimeGrid {courses} onpick={(range) => { planner.toggleSlot(range); close(); }} />
 			<div class="fits"><Checkbox id="fits" label={l.ONLY_FITTING} bind:checked={fits} /></div>
@@ -54,6 +59,34 @@
 		min-width: 100%;
 		max-width: 100%;
 		padding: 12px;
+	}
+
+	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	button {
+		position: relative;
+		height: 30px;
+		margin: -5px 0;
+		padding: 0 12px;
+		border-radius: 15px;
+		background: var(--primary-soft);
+		color: var(--primary);
+		font-size: 13.5px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+
+		/* Room for a finger around a button this low. */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: -8px -6px;
+		}
 	}
 
 	h2 {
