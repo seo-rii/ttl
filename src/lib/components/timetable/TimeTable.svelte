@@ -33,6 +33,8 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
+	/** Another semester is on its way. The courses still shown do not belong to it. */
+	let loading = $derived(planner.status === 'loading');
 
 	let sharedHues = $derived(shared ? assignHues(lectures) : null);
 	const hueOf = (lecture: Lecture) => sharedHues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
@@ -86,7 +88,7 @@
 		<div class="figures">
 			<div>
 				<p class="credits" aria-hidden="true">
-					<RollingNumber value={credit} /><span class="unit">{l.CREDIT}</span>
+					{#if Number.isInteger(credit)}<RollingNumber value={credit} />{:else}{credit}{/if}<span class="unit">{l.CREDIT}</span>
 				</p>
 				<p class="types">
 					{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
@@ -95,11 +97,11 @@
 			</div>
 		</div>
 		<p class="short" aria-hidden="true">{credit}<span class="unit">{l.CREDIT}</span> <span>{fill(l.COURSE_COUNT, { n: courses })}</span></p>
-		<div class="actions">
+		<div class="actions" inert={loading}>
 			<TableMenu {lectures} {shared} {mobile} oncapture={(name) => (poster = name)} {onapply} />
 		</div>
 	</div>
-	<div class="body">
+	<div class="body" inert={loading}>
 		<!-- Kept mounted so the warning is announced when it appears. -->
 		<div role="status">
 			{#if hasOverlap(lectures)}

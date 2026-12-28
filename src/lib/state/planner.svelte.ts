@@ -172,7 +172,9 @@ export class Planner {
 
 	showDetails(lecture: Lecture, anchor: HTMLElement) {
 		// After this click, or it would count as one outside the details and close them.
-		setTimeout(() => (this.details = { lecture, anchor }));
+		setTimeout(() => {
+			if (this.status === 'ready') this.details = { lecture, anchor };
+		});
 	}
 
 	toggleSlot(key: string) {

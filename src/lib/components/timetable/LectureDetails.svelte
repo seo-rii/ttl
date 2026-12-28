@@ -136,6 +136,7 @@
 					<h2>{lecture.title}</h2>
 					{#each times as line}<p class="time">{line}</p>{:else}<p class="time">{l.NO_TIME}</p>{/each}
 					{#if where}<p>{where}</p>{/if}
+					{#if lecture.exam?.length}<p>{l.EXAM} {meetingLines(l, { time: lecture.exam }).join(', ')}</p>{/if}
 					{#if !lecture.custom}
 						<p>{credit} · {prof}</p>
 						<p>{[dept, code].filter(Boolean).join(' · ')}</p>

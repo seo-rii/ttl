@@ -4,11 +4,12 @@
 	import { goto } from '$app/navigation';
 	import { Button, CircularProgress, Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
+	import Dropdown from '#lib/components/Dropdown.svelte';
 	import Silk from '#lib/components/Silk.svelte';
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
 	import LectureDetails from '#lib/components/timetable/LectureDetails.svelte';
 	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
-	import { getSettings, type MessageKey } from '#lib/settings.svelte.ts';
+	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
 	import { decodeShare } from '#lib/core/links.ts';
@@ -139,10 +140,17 @@
 	{:else}
 		<main class="notice" aria-busy={planner.status === 'loading'}>
 			{#if planner.status === 'error'}
-				<div role="alert">
-					<p>{l.LOAD_FAILED}</p>
-					<Button onclick={() => planner.retry()}>{l.RETRY}</Button>
-				</div>
+				<p role="alert">{l.LOAD_FAILED}</p>
+				<Dropdown
+					name={l.CHOOSE_SEMESTER}
+					options={semesters.selectable.map((value) => {
+						const [year, term] = value.split('_');
+						return { value, label: `${year} ${termName(Number(term), l)}` };
+					})}
+					value={planner.semester}
+					onselect={(value) => selectSemester(String(value))}
+				/>
+				<Button onclick={() => planner.retry()}>{l.RETRY}</Button>
 			{:else}
 				<CircularProgress indeterminate aria-hidden="true" />
 				<span class="sr-only" role="status">{l.LOADING}</span>
@@ -275,11 +283,13 @@
 	.notice {
 		display: grid;
 		place-content: center;
+		justify-items: center;
+		gap: 14px;
 		text-align: center;
 		min-height: 50dvh;
 
 		p {
-			margin: 0 0 14px;
+			margin: 0;
 			font-size: 17px;
 			font-weight: 600;
 		}

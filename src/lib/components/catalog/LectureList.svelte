@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -58,6 +58,12 @@
 	$effect.pre(() => {
 		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot, settings.locale];
 		page = 1;
+	});
+
+	// The search field stays on top, so a new search can start from far down the old results.
+	$effect(() => {
+		void [filters.search, filters.dept, filters.type, filters.sortMode, planner.slot];
+		if (untrack(() => mobile)) top?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 	});
 
 	// Adding the last course of the last page.
