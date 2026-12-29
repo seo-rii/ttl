@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchCatalog } from './crawler/erp.ts';
 import { collectHistory } from './crawler/history.ts';
 import { fetchLiveCatalog } from './crawler/live.ts';
+import { fetchOtlNumbers } from './crawler/otl.ts';
 import { reason } from './crawler/retry.ts';
 import { koreaDate, resolveTerms } from './src/lib/core/terms.ts';
 
@@ -51,3 +52,9 @@ for (const lang of ['ko', 'en']) {
 	write(`static/${lang}/other.json`, history);
 	write(`static/${lang}/oldmap.json`, numbers);
 }
+
+// Courses that are no longer on OTL's list keep their number, and without OTL all of them do.
+await fetchOtlNumbers().then(
+	(numbers) => write('static/otl.json', { ...read('static/otl.json'), ...numbers }),
+	(error) => console.warn(`OTL does not answer: ${reason(error)}. Keeping the numbers of its courses`)
+);

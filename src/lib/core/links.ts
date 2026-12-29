@@ -1,6 +1,5 @@
 import { Codes, chooseTerm, chooseWord } from './codes.ts';
 import { namedProfessors } from './lectures.ts';
-import otlId from './otlMap.ts';
 import { chooseNumber, fromText, pack, powers, toText, unpack, type Choose } from './pack.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import type { Locale } from './preferences.ts';
@@ -35,13 +34,19 @@ export function syllabusUrl(
 	return `https://erp.kaist.ac.kr/com/lgin/SsoCtr/initExtPageWork.do?${new URLSearchParams({ link: 'estblSubjt', locale, params: btoa(json) })}`;
 }
 
+/** Numbers of OTL's courses by code, as the crawler saves them in /otl.json. */
+export type OtlNumbers = Record<string, number>;
+
 /**
- * OTL dictionary link for a lecture. The OTL table is keyed by legacy course codes, so the
- * legacy code is tried before the current one.
+ * The page of OTL's dictionary for a lecture, with its reviews. OTL has some courses by their former code only.
+ * Without the numbers yet, it is the dictionary itself.
  */
-export function otlUrl(lecture: LectureIdentity): string | undefined {
-	const id = otlId(lecture.old) ?? otlId(lecture.code);
-	return id === undefined ? undefined : `https://otl.sparcs.org/dictionary?startCourseId=${id}`;
+export function otlUrl({ code, old }: LectureIdentity, numbers: OtlNumbers | undefined): string | undefined {
+	if (!code) return undefined;
+	const dictionary = 'https://otl.sparcs.org/dictionary';
+	if (!numbers) return dictionary;
+	const id = numbers[code] ?? (old ? numbers[old] : undefined);
+	return id === undefined ? undefined : `${dictionary}?courseId=${id}`;
 }
 
 /** This page in another semester, or in the same one without the shared timetable in its hash. */

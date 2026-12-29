@@ -3,6 +3,7 @@ import test from 'node:test';
 import { fetchCatalog, parseTimes, searchForm, type Row } from '../crawler/erp.ts';
 import { collectHistory } from '../crawler/history.ts';
 import { fetchLiveCatalog } from '../crawler/live.ts';
+import { fetchOtlNumbers } from '../crawler/otl.ts';
 import { retry } from '../crawler/retry.ts';
 
 const row: Row = {
@@ -108,4 +109,21 @@ test('the live site gives its courses without those added by hand, or nothing fo
 	assert.deepEqual(await fetchLiveCatalog('2027_1', 'ko'), { data: ['a', 'b'], version: 7, deptMap: { 833: '수리과학과' } });
 	assert.deepEqual((await fetchLiveCatalog('2026_3', 'ko'))?.data, ['c']);
 	assert.equal(await fetchLiveCatalog('2027_2', 'ko'), null);
+});
+
+test('the numbers of all pages of OTL are taken, or none', async (t) => {
+	const courses = Array.from({ length: 2300 }, (_, i) => ({ id: i + 7, code: `CS.${10000 + i}`, name: '과목' }));
+	let broken = false;
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const offset = Number(new URL(url).searchParams.get('offset'));
+		if (broken && offset === 2000) return new Response(null, { status: 502 });
+		return Response.json({ courses: courses.slice(offset, offset + 1000), totalCount: courses.length });
+	});
+	t.mock.method(console, 'warn', () => {});
+
+	const numbers = await fetchOtlNumbers([]);
+	assert.equal(Object.keys(numbers).length, 2300);
+	assert.equal(numbers['CS.12299'], 2306);
+	broken = true;
+	await assert.rejects(fetchOtlNumbers([1]), /HTTP 502/);
 });
