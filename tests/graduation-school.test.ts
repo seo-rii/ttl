@@ -11,7 +11,7 @@ import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
 
 const ko = (text: string) => text;
-const ids = ['snu', 'korea', 'sogang', 'gist', 'inha'];
+const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'dongguk'];
 const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
 
 /** Every course of a university, the latest one of each code first. */
@@ -191,6 +191,33 @@ test('in whatever order the courses were taken, they count for the same', () => 
 	const courses = pick('inha', 'CSE1103', 'CSE1312', 'CSE4205', 'CSE2104', 'MTH1902', 'CSE3212');
 	const rows = (courses: Course[]) => count('inha', { year: 2022, department: 'computer', path: 'single', second: '' }, courses).rows.map(({ id, earned }) => [id, earned]);
 	assert.deepEqual(rows(courses), rows([...courses].reverse()));
+});
+
+test('Dongguk, information and communication engineering 2023: 60 credits with seven courses by name, 30 of MSC and 14 of general education', () => {
+	const profile: SchoolProfile = { year: 2023, department: 'information-communication-abeek', path: 'single', second: '' };
+	const report = count('dongguk', profile, pick('dongguk', 'INC2033', 'INC2028', 'INC4085', 'INC2029', 'INC4104', 'PRI4001', 'PRI4012', 'PRI4002', 'PRI4013', 'PRI4035', 'PRI4041', 'RGC0005', 'RGC0018'));
+	// Required 3 × 3, elective 2 × 3. MSC: calculus 3 + 3, physics with its laboratory 4 + 4, programming 3. General: 3 + 1. Economics of engineering 3.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'msc', 'engineering-literacy', 'ge-total', 'ge-writing'), [[9, 21], [6, 39], [17, 30], [3, 6], [4, 14], [3, 3]]);
+	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['자료구조와실습', '신호와시스템', '데이터통신', '통신이론']);
+	assert.deepEqual(row(report, 'msc').needs.map(({ label }) => label), ['산업수학', '과학 1과목', '전산학 추가 1과목']);
+	assert.deepEqual([report.total, report.totalTarget], [39, 130]);
+	// Those admitted from 2024 need 24 of MSC and 25 of general education.
+	assert.deepEqual(amounts(count('dongguk', { ...profile, year: 2024 }), 'msc', 'ge-total'), [[0, 24], [0, 25]]);
+});
+
+test('Dongguk, business 2025 with computer science: 48 and 36 credits, and what the other college asks of a double major', () => {
+	const courses = pick('dongguk', 'DBA2002', 'DBA2006', 'CSC2004', 'CSC2007', 'CSC2001', 'CSC4012', 'PRI4001', 'EGC7026', 'RGC0005', 'RGC1083', 'RGC1010', 'RGC1093');
+	const profile: SchoolProfile = { year: 2025, department: 'business', path: 'double', second: 'computer-ai' };
+	const report = count('dongguk', profile, courses);
+	// All of these have 3 credits.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'second', 'second.basics-msc', 'second.literacy', 'ge-total', 'ge-communication', 'ge-creative', 'ge-digital'),
+		[[6, 24], [0, 24], [12, 36], [3, 21], [3, 6], [12, 28], [6, 6], [3, 9], [3, 6]]);
+	assert.deepEqual(row(report, 'second').needs.map(({ label }) => label), ['알고리즘', '컴퓨터구성']);
+	assert.deepEqual([report.total, report.totalTarget], [36, 130]);
+	// Alone it takes 72. For a minor the own major stays as large, and 21 credits are needed there.
+	const [alone, minor] = (['single', 'minor'] as const).map((path) => count('dongguk', { ...profile, path, second: path === 'minor' ? 'computer-ai' : '' }, courses));
+	for (const report of [alone, minor]) assert.deepEqual(amounts(report, 'major.required', 'major.elective'), [[6, 24], [0, 48]]);
+	assert.deepEqual(amounts(minor, 'second'), [[12, 21]]);
 });
 
 test('Inha offers only the paths of a department, and joint programmes only as the second one', () => {
