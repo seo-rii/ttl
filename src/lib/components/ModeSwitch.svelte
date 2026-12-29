@@ -2,7 +2,7 @@
 	interface Props {
 		label: string;
 		/** `name` says in full what the short label stands for. */
-		modes: { key: Mode; label: string; name: string }[];
+		modes: { key: Mode; label: string; name: string; disabled?: boolean }[];
 		value: Mode;
 		/** Lies over the map, where it needs a surface of its own under the track. */
 		over?: boolean;
@@ -15,8 +15,8 @@
 
 <div class="switch" class:over role="group" aria-label={label} style:--count={modes.length} style:--position={position}>
 	<span aria-hidden="true"></span>
-	{#each modes as { key, label, name } (key)}
-		<button type="button" aria-label={name} aria-pressed={key === value} onclick={() => (value = key)}>{label}</button>
+	{#each modes as { key, label, name, disabled } (key)}
+		<button type="button" aria-label={name} aria-pressed={key === value} {disabled} onclick={() => (value = key)}>{label}</button>
 	{/each}
 </div>
 
@@ -64,6 +64,11 @@
 
 		&[aria-pressed='true'] {
 			color: var(--switch-text, var(--text));
+		}
+
+		&:disabled {
+			font-weight: 450;
+			cursor: default;
 		}
 	}
 

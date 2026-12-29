@@ -1,23 +1,38 @@
+import { addSnackbar, closeSnackbar } from 'nunui';
 import { createContext, untrack } from 'svelte';
+import { on } from 'svelte/events';
 import type { Locale, Settings } from '../settings.svelte.ts';
 import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } from '../core/exams.ts';
 import { commonCourses, resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { shareUrl } from '../core/links.ts';
 import { assignHues, courseKey, pickHue, sharedHues } from '../core/palette.ts';
+import { cleanName, freeId, freeName, tableNumber, type TableInfo } from '../core/tables.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity, TimeRange, TimeSlot } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
-import { readExams, readHues, readSaved, writeExams, writeHues, writeSaved, type SavedList } from './storage.ts';
+import { fill } from '../string/fill.ts';
+import {
+	readExams, readHues, readSaved, readTables, removeTable, writeExams, writeHues, writeSaved, writeTables, type SavedList
+} from './storage.ts';
 
 /** What the timetable's card shows. */
 export type TableMode = 'class' | 'midterm' | 'final' | 'map';
 
 type LoadedCatalog = Catalog & { semester: string; locale: Locale };
 
+/** What a timetable is made of: the courses, also those that the current language does not have, and their colours. */
+interface Contents {
+	courses: LectureIdentity[];
+	hues: ReadonlyMap<string, number>;
+}
+
+const NOTHING: Contents = { courses: [], hues: new Map() };
+
 /**
- * Everything about the timetable being planned: the semester and its catalog, the selected and
- * favourite courses, and the transient UI state the timetable and the course list share.
+ * Everything about the timetables being planned: the semester and its catalog, the timetables the user
+ * has for it, the courses of the current one, the favourites, and the transient UI state that the
+ * timetable and the course list share.
  *
  * Create it during component initialisation, seeded with what the page's load function fetched
  * (on the server or at prerender time). In the browser it reads the saved lists after hydration,
@@ -35,10 +50,20 @@ export class Planner {
 	periods = $derived(classPeriods(this.catalog?.data ?? [], this.term));
 	days = $derived(tableDays(this.catalog?.data ?? []));
 
+	/** The user's timetables of the semester. */
+	tables: TableInfo[] = $state.raw([{ id: '' }]);
+	/** The id of the current one. Another tab may have another one open. */
+	table = $state('');
+	/** What was saved is known, which the server never does. */
+	restored = $state(false);
+	/** The id of the timetable that is being compared with the current one. */
+	compared: string | null = $state(null);
+
+	/** The courses of the current timetable. */
 	selected: Lecture[] = $state.raw([]);
 	favorites: Lecture[] = $state.raw([]);
 	#hidden: Record<SavedList, LectureIdentity[]> = { selected: [], favorites: [] };
-	/** Colours of the selected courses. A shared timetable has its own, from `sharedHues()`. */
+	/** Colours of the selected courses. A timetable beside this one has its own, from `sharedHues()`. */
 	#hues: ReadonlyMap<string, number> = $state.raw(new Map());
 
 	#exams: OwnExams = $state.raw(noOwnExams());
@@ -60,8 +85,12 @@ export class Planner {
 	exam: Exam | null = $derived((this.mode === 'midterm' || this.mode === 'final') && hasExams(this.term) ? this.mode : null);
 
 	#attempt = $state(0);
+	#settings: Settings;
+	#customs = new Map<string, Lecture>();
+	#fleeting = false;
 
 	constructor(settings: Settings, initial: { semester: string; catalog: Catalog | null }) {
+		this.#settings = settings;
 		this.semester = initial.semester;
 		this.catalog = initial.catalog && { ...initial.catalog, semester: initial.semester, locale: settings.locale };
 		this.status = initial.catalog ? 'ready' : 'error';
@@ -73,7 +102,7 @@ export class Planner {
 			const cached = untrack(() => this.catalog);
 			// Hydrating or returning to the last catalog after a failed or cancelled load.
 			if (cached?.locale === locale && cached.semester === semester) {
-				this.#restore(cached);
+				untrack(() => this.#restore(cached));
 				return;
 			}
 
@@ -93,30 +122,207 @@ export class Planner {
 			);
 			return () => controller.abort();
 		});
+
+		// Another tab has changed something, which must not be overwritten with what is known here.
+		$effect(() => on(window, 'storage', ({ key }) => {
+			if (key !== null && !key.startsWith(this.semester)) return;
+			if (this.catalog && this.status === 'ready') this.#restore(this.catalog);
+		}));
 	}
 
 	/** Restore without writing back. A different locale can hide some saved courses. */
 	#restore(catalog: LoadedCatalog) {
-		for (const list of ['selected', 'favorites'] as const) {
-			const { visible, hidden } = restoreLectures(readSaved(catalog.semester, list), catalog.data);
-			this[list] = visible;
-			this.#hidden[list] = hidden;
-			if (list === 'selected') this.#hues = assignHues([...visible, ...hidden], readHues(catalog.semester));
-		}
-		this.#exams = readExams(catalog.semester);
+		const { semester } = catalog;
+		const stays = this.restored && this.catalog?.semester === semester;
+		const { visible, hidden } = restoreLectures(readSaved(semester, 'favorites'), catalog.data);
+		this.favorites = visible;
+		this.#hidden.favorites = hidden;
+		this.#exams = readExams(semester);
 		this.catalog = catalog;
+		const { current, tables } = readTables(semester);
+		this.tables = tables;
+		const has = (id: string | null) => tables.some((table) => table.id === id);
+		if (!has(this.compared)) this.compared = null;
+		this.#open(stays && has(this.table) ? this.table : current);
+		this.restored = true;
 		this.status = 'ready';
+	}
+
+	/** Equal custom entries are the same object whenever they are read, or their blocks would come and go. */
+	#steady(lectures: Lecture[]) {
+		const used = new Set<string>();
+		return lectures.map((lecture) => {
+			if (!lecture.custom) return lecture;
+			let key = courseKey(lecture) + (lecture.where ?? '');
+			while (used.has(key)) key += '+';
+			used.add(key);
+			const known = this.#customs.get(key) ?? lecture;
+			this.#customs.set(key, known);
+			return known;
+		});
+	}
+
+	#read(id: string, { semester, data }: LoadedCatalog) {
+		const { visible, hidden } = restoreLectures(readSaved(semester, 'selected', id), data);
+		return { visible: this.#steady(visible), hidden };
+	}
+
+	/** Shows a timetable in place of the current one. */
+	#open(id: string) {
+		if (!this.catalog) return;
+		const { visible, hidden } = this.#read(id, this.catalog);
+		if (id !== this.table) this.#leaveCourses();
+		this.table = id;
+		this.selected = visible;
+		this.#hidden.selected = hidden;
+		this.#hues = assignHues([...visible, ...hidden], readHues(this.catalog.semester, id));
+		if (this.compared === id) this.compared = null;
+	}
+
+	/**
+	 * Changes which timetables a semester has, going by what is saved now rather than by what this tab knows.
+	 * `open` is the one to go on with, if it is another one.
+	 */
+	#arrange(semester: string, change: (tables: TableInfo[]) => TableInfo[], open?: string) {
+		const saved = readTables(semester);
+		writeTables(semester, { current: open ?? saved.current, tables: change(saved.tables) });
+		if (this.status !== 'ready' || semester !== this.semester) return;
+		const { current, tables } = readTables(semester);
+		this.tables = tables;
+		if (open !== undefined) this.#open(current);
+	}
+
+	/**
+	 * Adds a timetable and goes on with it. It gets a new id if it has none, or if another one has it by now.
+	 * An unused timetable can give way to it.
+	 */
+	#insert(semester: string, table: Partial<TableInfo>, { courses, hues }: Contents, place = Infinity, unused?: string) {
+		const others = readTables(semester).tables.filter(({ id }) => id !== unused);
+		const id = table.id === undefined || others.some((other) => other.id === table.id) ? freeId(others) : table.id;
+		if (unused !== undefined) removeTable(semester, unused);
+		writeSaved(semester, 'selected', courses, id);
+		writeHues(semester, hues, id);
+		this.#arrange(semester, () => [...others.slice(0, place), { ...table, id }, ...others.slice(place)], id);
+		return id;
+	}
+
+	#isUnused(semester: string, { id, name }: TableInfo) {
+		return !name && !readSaved(semester, 'selected', id).length;
+	}
+
+	#contents(): Contents {
+		return { courses: [...this.selected, ...this.#hidden.selected], hues: this.#hues };
+	}
+
+	/** The courses of any of the timetables, as far as the current language has them. */
+	lecturesOf(id: string): Lecture[] {
+		if (id === this.table) return this.selected;
+		// This is another list whenever something else than the current timetable has changed.
+		void this.tables;
+		return this.catalog ? this.#read(id, this.catalog).visible : [];
+	}
+
+	/** What a timetable is called: "시간표 2" in the current language, unless the user has named it. */
+	nameOf({ id, name }: TableInfo) {
+		return name ?? fill(this.#settings.messages.TABLE_NUMBER, { n: tableNumber(id) });
+	}
+
+	/** Makes another of the timetables the current one. */
+	openTable(id: string) {
+		if (this.status === 'ready' && id !== this.table) this.#arrange(this.semester, (tables) => tables, id);
+	}
+
+	/** Goes on with a new, empty timetable. */
+	addTable() {
+		if (this.status === 'ready') this.#insert(this.semester, {}, NOTHING);
+	}
+
+	/** Goes on with a copy of the current timetable, which is listed after it. */
+	copyTable() {
+		if (this.status !== 'ready') return;
+		const place = this.tables.findIndex(({ id }) => id === this.table);
+		const { name, from } = this.tables[place];
+		this.#insert(this.semester, { name: name && freeName(name, this.tables), from }, this.#contents(), place + 1);
+		this.#notify(this.#settings.messages.TABLE_COPIED);
+	}
+
+	/** Names the current timetable. Without a name it goes by its number again. */
+	renameTable(name: string) {
+		if (this.status !== 'ready') return;
+		this.#settle();
+		let chosen = cleanName(name);
+		if (chosen === this.nameOf({ id: this.table })) chosen = undefined;
+		this.#arrange(this.semester, (tables) => tables.map((table) => (table.id === this.table ? { ...table, name: chosen } : table)));
+	}
+
+	/** Deletes the current timetable and goes on with the one next to it or, if there is none, with an empty one. */
+	deleteTable() {
+		if (this.status !== 'ready') return;
+		const { semester, tables } = this;
+		const place = tables.findIndex(({ id }) => id === this.table);
+		const table = tables[place];
+		const contents = this.#contents();
+		removeTable(semester, table.id);
+		this.#arrange(semester, (saved) => saved.filter(({ id }) => id !== table.id), (tables[place + 1] ?? tables[place - 1])?.id ?? '');
+		this.#notify(this.#settings.messages.TABLE_DELETED, () => {
+			const [first, ...others] = readTables(semester).tables;
+			// The empty one that took its place.
+			const unused = !others.length && this.#isUnused(semester, first) ? first.id : undefined;
+			this.#insert(semester, table, contents, place, unused);
+		});
+	}
+
+	/**
+	 * Goes on with a timetable made of shared courses, in the colours they were shown in. It is a new one, unless the
+	 * current one is empty and has no name. `from` is the hash of the link.
+	 */
+	adopt(shared: LectureIdentity[], from: string, onundo: () => void) {
+		if (this.status !== 'ready' || !this.catalog) return;
+		const { semester, tables } = this;
+		const place = tables.findIndex(({ id }) => id === this.table);
+		const before = tables[place];
+		const { visible, hidden } = restoreLectures(shared, this.catalog.data);
+		const contents = { courses: [...visible, ...hidden], hues: this.sharedHues(visible) };
+		const name = freeName(this.#settings.messages.RECEIVED_TABLE, tables);
+		const unused = this.#isUnused(semester, before);
+		const id = unused
+			? this.#insert(semester, { id: before.id, name, from }, contents, place, before.id)
+			: this.#insert(semester, { name, from }, contents);
+		this.#notify(this.#settings.messages.TABLE_ADOPTED, () => {
+			if (unused) this.#insert(semester, before, NOTHING, place, id);
+			else {
+				removeTable(semester, id);
+				this.#arrange(semester, (saved) => saved.filter((table) => table.id !== id), before.id);
+			}
+			onundo();
+		}, true);
+	}
+
+	/** With `fleeting`, undoing would take later changes with it, so the offer ends with the first of them. */
+	#notify(text: string, undo?: () => void, fleeting = false) {
+		// The newest change is the one to undo, so it does not wait for earlier notices.
+		closeSnackbar();
+		addSnackbar({
+			text, dismissable: !undo, duration: 5000,
+			actions: undo && [{ text: this.#settings.messages.UNDO, onclick: () => { closeSnackbar(); undo(); } }],
+			onclose: () => (this.#fleeting = false)
+		});
+		this.#fleeting = fleeting;
+	}
+
+	#settle() {
+		if (this.#fleeting) closeSnackbar();
 	}
 
 	#save(list: SavedList, lectures: Lecture[]) {
 		if (this.status !== 'ready') return;
 		this[list] = lectures;
 		const saved = [...lectures, ...this.#hidden[list]];
-		writeSaved(this.semester, list, saved);
-		if (list === 'selected') {
-			this.#hues = assignHues(saved, this.#hues);
-			writeHues(this.semester, this.#hues);
-		}
+		if (list === 'favorites') return writeSaved(this.semester, list, saved);
+		this.#settle();
+		this.#hues = assignHues(saved, this.#hues);
+		writeSaved(this.semester, list, saved, this.table);
+		writeHues(this.semester, this.#hues, this.table);
 	}
 
 	selectSemester(semester: string) {
@@ -124,15 +330,21 @@ export class Planner {
 		this.status = 'loading';
 		this.semester = semester;
 		this.slot = null;
+		this.compared = null;
 		this.#leave();
 	}
 
 	/** Closes whatever is about a course of the catalog that is being replaced. */
 	#leave() {
+		this.#leaveCourses();
+		this.history = null;
+	}
+
+	/** Closes whatever is about a course on the timetable that is being replaced. */
+	#leaveCourses() {
 		this.preview = null;
 		this.pointed = null;
 		this.details = null;
-		this.history = null;
 	}
 
 	retry() {
@@ -152,7 +364,7 @@ export class Planner {
 		return this.#hues.get(courseKey(lecture)) ?? pickHue(this.#hues.values());
 	}
 
-	/** The hues of a shared timetable, where the courses the user takes too have the same as here. */
+	/** The hues of another timetable, where the courses that are here too have the same as here. */
 	sharedHues(lectures: Lecture[]) {
 		return sharedHues(lectures, this.#hues, commonCourses(this.selected, lectures));
 	}
@@ -203,16 +415,7 @@ export class Planner {
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
 		// It has no exams, so it would not be seen among them.
 		if (this.exam) this.mode = 'class';
-		this.#save('selected', [...this.selected, { ...entry, custom: true, credit: 0 }]);
-	}
-
-	/** Replaces the selection, e.g. with a shared timetable. */
-	replace(lectures: Lecture[]) {
-		if (this.status !== 'ready') return;
-		// The courses keep the colours they were shown in.
-		this.#hues = this.sharedHues(lectures);
-		this.#hidden.selected = [];
-		this.#save('selected', lectures);
+		this.#save('selected', this.#steady([...this.selected, { ...entry, custom: true, credit: 0 }]));
 	}
 
 	/** Maps saved or shared course identities onto the loaded catalog. */

@@ -1,3 +1,14 @@
+<script module lang="ts">
+	/** A timetable beside the user's current one, to look at and to compare: a shared one or another of the user's own. */
+	export interface OtherTable {
+		name: string;
+		shared: boolean;
+		/** Goes on with it, or with a copy if it is a shared one. */
+		onuse: () => void;
+		onclose: () => void;
+	}
+</script>
+
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -8,40 +19,52 @@
 	import ModeSwitch from '../ModeSwitch.svelte';
 	import RollingNumber from '../RollingNumber.svelte';
 	import Silk from '../Silk.svelte';
+	import DiffSummary from './DiffSummary.svelte';
 	import Poster from './Poster.svelte';
 	import TableMenu from './TableMenu.svelte';
+	import TableSwitcher from './TableSwitcher.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import { Capture } from './capture.svelte.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
+	import { diffSentence } from '../../string/diff.ts';
 	import { fill } from '../../string/fill.ts';
 	import { commonSection } from '../../string/schedule.ts';
 	import { hasExams } from '../../core/exams.ts';
+	import { differs, standsOut, type CourseDiff, type Highlight } from '../../core/lectures.ts';
 	import { courseKey } from '../../core/palette.ts';
+	import type { TableInfo } from '../../core/tables.ts';
 	import { parseTermKey } from '../../core/terms.ts';
 	import { hasOverlap } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
-		/** The courses to show: the planner's selection, or a shared timetable. */
+		/** The courses to show: the planner's selection, or those of another timetable. */
 		lectures: Lecture[];
-		/** A shared timetable is read-only and can be copied over the user's own. */
-		shared?: boolean;
+		/** Set for a timetable beside the user's current one, which is read-only. */
+		other?: OtherTable | null;
 		mobile?: boolean;
-		/** The courses that are both in a shared timetable and in the user's own, from `commonCourses()`. */
+		/** What this other timetable has and lacks compared with the user's current one. */
+		diff?: CourseDiff | null;
+		/** The courses that are in both, from `counterparts()`. */
 		common?: ReadonlyMap<unknown, Lecture> | null;
-		/** They stand out from the others. */
-		together?: boolean;
+		highlight?: Highlight;
+		/** How far down the week starts. */
+		above?: number;
+		/** How far it starts in the timetable beside this one, whose hours are to be level with these. */
+		level?: number;
 		/** The course list is on screen instead: keep the semester and a one-line summary. */
 		compact?: boolean;
 		semesters?: string[];
 		onsemester?: (semester: string) => void;
-		onapply?: () => void;
+		/** Puts a timetable beside this one: another one of the user's, or the shared one that this was made from. */
+		oncompare?: (table: TableInfo) => void;
 	}
 
 	let {
-		lectures, shared = false, mobile = false, common = null, together = $bindable(false), compact = false, semesters = [], onsemester, onapply
+		lectures, other = null, mobile = false, diff = null, common = null, highlight = $bindable('none'), above = $bindable(0), level = 0, compact = false,
+		semesters = [], onsemester, oncompare
 	}: Props = $props();
 
 	const planner = getPlanner();
@@ -50,16 +73,19 @@
 	/** Another semester is on its way. The courses still shown do not belong to it. */
 	let loading = $derived(planner.status === 'loading');
 
-	let sharedHues = $derived(shared ? planner.sharedHues(lectures) : null);
-	const hueOf = (lecture: Lecture) => sharedHues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
+	let hues = $derived(other ? planner.sharedHues(lectures) : null);
+	const hueOf = (lecture: Lecture) => hues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
 
 	let pointed = $derived(planner.pointed ?? planner.details?.lecture ?? planner.preview);
 	let preview = $derived.by(() => {
 		const lecture = planner.details?.lecture ?? planner.preview;
-		return shared || !lecture || planner.isSelected(lecture) ? null : lecture;
+		return other || !lecture || planner.isSelected(lecture) ? null : lecture;
 	});
 
-	let credit = $derived(lectures.reduce((sum, lecture) => sum + (lecture.credit || 0), 0));
+	const creditsOf = (list: Lecture[]) => list.reduce((sum, lecture) => sum + (lecture.credit || 0), 0);
+	let credit = $derived(creditsOf(lectures));
+	/** How many more this one has than the user's own. */
+	let more = $derived(diff ? +(credit - creditsOf(planner.selected)).toFixed(1) : 0);
 	let au = $derived(lectures.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
 	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
 	let types = $derived.by(() => {
@@ -67,7 +93,6 @@
 		for (const { type, credit } of lectures) if (type && credit) sums.set(type, (sums.get(type) ?? 0) + credit);
 		return [...sums].sort(([, a], [, b]) => b - a);
 	});
-	let commonCount = $derived(lectures.filter((lecture) => commonSection(l, lecture, common)).length);
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
 	const semesterName = (key: string) => {
@@ -76,16 +101,28 @@
 	};
 	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 
-	/** What can be shown here, in the order of the switch. A shared timetable has its classes only. */
+	/** What can be shown here, in the order of the switch. Another timetable than the current one has its classes only. */
 	let modes = $derived.by(() => {
 		const offered: { key: TableMode; label: string; name: string }[] = [{ key: 'class', label: l.CLASSES, name: l.CLASS_TABLE }];
-		if (!shared && hasExams(planner.term)) {
+		if (!other && hasExams(planner.term)) {
 			offered.push({ key: 'midterm', label: l.MID, name: l.MIDTERM_TABLE }, { key: 'final', label: l.FIN, name: l.FINAL_TABLE });
 		}
-		if (!shared) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
+		if (!other) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
 		return offered;
 	});
 	let mode = $derived(modes.some(({ key }) => key === planner.mode) ? planner.mode : 'class');
+
+	/** Which courses can stand out in the timetable beside the user's own, if the two can be compared. */
+	let highlights = $derived.by(() => {
+		if (!other || !diff) return [];
+		const same = diff.same.length + diff.moved.length;
+		const different = diff.added.length + diff.removed.length + diff.moved.length;
+		return [
+			{ key: 'none', label: l.ALL, name: l.ALL },
+			{ key: 'common', label: fill(l.IN_BOTH, { n: same }), name: fill(l.COMMON_COUNT, { n: same }), disabled: !same },
+			{ key: 'different', label: fill(l.DIFFERENT, { n: different }), name: fill(l.DIFFERENCE_COUNT, { n: different }), disabled: !different }
+		] satisfies { key: Highlight; label: string; name: string; disabled?: boolean }[];
+	});
 
 	/** Counts the times the map gave way to exams, which then get a new grid.
 	    In the old one the classes behind the map would first have to fade out. */
@@ -120,9 +157,13 @@
 	}
 
 	let headHeight = $state(0);
+	let noteHeight = $state(0);
+	$effect(() => {
+		above = headHeight + noteHeight;
+	});
 	let mapHeight = $state(0);
 
-	let exam = $derived(shared ? null : planner.exam);
+	let exam = $derived(other ? null : planner.exam);
 	let examined = $derived(exam ? lectures.filter((lecture) => !lecture.custom).map((lecture) => ({ lecture, time: planner.examOf(lecture, exam) })) : []);
 	let sittings = $derived(examined.flatMap(({ time }) => time ?? []));
 	let missing = $derived(examined.filter(({ time }) => !time?.length));
@@ -142,17 +183,23 @@
 	const capture = new Capture();
 </script>
 
+{#snippet menu()}
+	<TableMenu {lectures} {other} {mobile} oncapture={(options, copy) => capture.start(options, copy, l)} />
+{/snippet}
+
 {#snippet chips(list: Lecture[], label: string)}
 	<ul aria-label={label}>
 		{#each list as lecture (lecture)}
 			{@const none = exam && planner.examOf(lecture, exam) === null}
-			{@const section = together && commonSection(l, lecture, common)}
+			{@const stands = highlight !== 'none' && !!common && standsOut(lecture, common, highlight)}
+			{@const section = stands && commonSection(l, lecture, common)}
 			{@const title = section ? `${lecture.title} · ${section}` : lecture.title}
-			<li class:aside={together && !section}>
+			<li class:aside={highlight !== 'none' && !stands}>
 				<CourseChip
 					{title}
 					hue={hueOf(lecture)}
 					note={none ? l.NO_EXAM : undefined}
+					aside={!!none}
 					aria-label={exam ? fill(none ? l.CHANGE_EXAM : l.ENTER_EXAM, { title: none ? `${title}, ${l.NO_EXAM}` : title }) : undefined}
 					aria-haspopup="dialog"
 					onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget, exam ?? undefined)}
@@ -162,18 +209,35 @@
 	</ul>
 {/snippet}
 
-<section bind:this={section} class:compact id={shared ? undefined : 'timetable'} tabindex="-1" aria-label={shared ? l.SHARED_TABLE : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}>
+<section
+	bind:this={section}
+	class:compact
+	class:other
+	id={other ? 'other-timetable' : 'timetable'}
+	tabindex="-1"
+	aria-label={other ? (other.shared ? other.name : `${l.COMPARED_TABLE}, ${other.name}`) : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}
+>
 	<div class="light"><Silk height="224px" fade /></div>
 	<div class="head" bind:clientHeight={headHeight}>
-		{#if shared}
-			<h2>{l.SHARED_TABLE}</h2>
+		{#if other}
+			<div class="title">
+				<h2>{other.name}</h2>
+				{@render menu()}
+			</div>
 		{:else}
-			<div class="semester">
+			<div class="names">
 				<Dropdown name={l.CHOOSE_SEMESTER} look="quiet" {options} value={planner.semester} onselect={(value) => onsemester?.(String(value))} />
+				<div class="name" class:restored={planner.restored} inert={loading}>
+					<TableSwitcher {mobile} {oncompare} />
+				</div>
+				<p class="short" aria-hidden="true">
+					{#if summary}{summary.count}{:else}{credit}<span class="unit">{l.CREDIT}</span>{/if}
+					<span>{fill(l.COURSE_COUNT, { n: courses })}</span>
+				</p>
 			</div>
 		{/if}
 		<span class="sr-only" role="status">
-			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}
+			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}{diff ? `. ${diffSentence(l, diff)}` : ''}
 		</span>
 		<div class="figures" bind:this={figures}>
 			<div>
@@ -183,6 +247,7 @@
 				{:else}
 					<p class="credits" aria-hidden="true">
 						{#if Number.isInteger(credit)}<RollingNumber value={credit} />{:else}{credit}{/if}<span class="unit">{l.CREDIT}</span>
+						{#if more}<span class="more">{more > 0 ? '+' : '−'}{Math.abs(more)}<span class="unit">{l.CREDIT}</span></span>{/if}
 					</p>
 					<p class="types">
 						{#each types as [type, sum] (type)}<span>{type} <b>{sum}</b></span>{/each}
@@ -191,36 +256,29 @@
 				{/if}
 			</div>
 		</div>
-		<p class="short" aria-hidden="true">
-			{#if summary}{summary.count}{:else}{credit}<span class="unit">{l.CREDIT}</span>{/if}
-			<span>{fill(l.COURSE_COUNT, { n: courses })}</span>
-		</p>
-		<div class="actions" inert={loading}>
-			<TableMenu {lectures} {shared} {mobile} oncapture={(options, copy) => capture.start(options, copy, l)} {onapply} />
-		</div>
+		{#if !other}<div class="actions" inert={loading}>{@render menu()}</div>{/if}
 	</div>
 	<div class="body" class:mapped={mode === 'map'} style:--map-height="{mapHeight}px" inert={loading}>
 		{#if modes.length > 1}
 			<div class="modes">
 				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, show} over={mobile && mode === 'map'} />
 			</div>
-		{:else if common}
+		{:else if highlights.length}
 			<div class="modes">
-				{#if commonCount}
-					<button type="button" class="press common" aria-pressed={together} onclick={() => (together = !together)}>
-						{fill(l.COMMON_COUNT, { n: commonCount })}
-					</button>
-				{:else}
-					<p class="common">{l.NO_COMMON}</p>
-				{/if}
+				<ModeSwitch label={l.HIGHLIGHT} modes={highlights} bind:value={highlight} />
 			</div>
 		{/if}
 		<div class="content" class:away={mode === 'map'} inert={mode === 'map'} bind:this={content}>
-			<!-- Kept mounted so the warning is announced when it appears. -->
-			<div role="status">
-				{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
-					<p class="warning enter"><Icon icon="error" size={18} />{exam ? l.EXAM_WARN : l.DUPLICATE_WARN}</p>
-				{/if}
+			<div style:padding-bottom="{Math.max(0, level - above)}px">
+				<div bind:clientHeight={noteHeight}>
+					{#if diff && (highlight === 'different' || !differs(diff))}<DiffSummary {diff} {hueOf} />{/if}
+					<!-- Kept mounted so the warning is announced when it appears. -->
+					<div role="status">
+						{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
+							<p class="warning enter"><Icon icon="error" size={18} />{exam ? l.EXAM_WARN : l.DUPLICATE_WARN}</p>
+						{/if}
+					</div>
+				</div>
 			</div>
 			{#key grids}
 				<WeekGrid
@@ -230,8 +288,8 @@
 					{preview}
 					focused={pointed}
 					{common}
-					{together}
-					slots={!shared && !exam}
+					{highlight}
+					slots={!other && !exam}
 					onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
 					label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
 					opens
@@ -306,27 +364,52 @@
 		transition: padding var(--move);
 	}
 
-	h2 {
-		margin: -6px 0 0;
+	.title,
+	.names {
+		display: flex;
+		margin-top: -6px;
 		font-size: 14.5px;
 		font-weight: 650;
+		white-space: nowrap;
+	}
+
+	.title {
+		justify-content: space-between;
+		gap: 8px;
+		margin-right: -14px;
+	}
+
+	h2 {
+		margin: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font: inherit;
 		line-height: 44px;
 	}
 
-	.semester {
-		margin: -6px 0 0 -10px;
-		font-size: 14.5px;
-		font-weight: 650;
+	.names {
+		margin-left: -10px;
 
 		:global(.quiet) {
 			color: var(--ink);
 		}
 	}
 
-	h2,
-	.semester {
-		width: fit-content;
-		max-width: calc(100% - 100px);
+	/* The server does not know which timetable it is. It takes its place without moving anything. */
+	.name {
+		min-width: 0;
+		font-weight: 550;
+		opacity: 0;
+		transition: opacity var(--fade);
+
+		&.restored {
+			opacity: 1;
+		}
+
+		/* A long name is cut. */
+		:global(.trigger) {
+			max-width: 100%;
+		}
 	}
 
 	.figures {
@@ -369,6 +452,14 @@
 		}
 	}
 
+	.more {
+		margin-left: 9px;
+		font-size: 14.5px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		color: var(--ink-soft);
+	}
+
 	.types {
 		display: flex;
 		flex-wrap: wrap;
@@ -391,9 +482,12 @@
 		position: absolute;
 		top: 0;
 		right: 20px;
+		flex: none;
 		display: flex;
 		align-items: center;
-		height: 38px;
+		height: 44px;
+		margin-left: auto;
+		padding-left: 8px;
 		font-size: 17px;
 		font-weight: 700;
 		letter-spacing: -0.03em;
@@ -408,6 +502,17 @@
 			font-size: 14px;
 			font-weight: 550;
 			color: var(--ink-soft);
+
+			/* Rather than cutting the timetable's name. */
+			@media (max-width: 379.98px) {
+				display: none;
+			}
+
+			&:lang(en) {
+				@media (max-width: 459.98px) {
+					display: none;
+				}
+			}
 		}
 	}
 
@@ -425,7 +530,9 @@
 			transform: translateY(-10px);
 		}
 
+		/* The names beside it leave it its room. */
 		.short {
+			position: static;
 			opacity: 1;
 			transform: none;
 		}
@@ -458,37 +565,6 @@
 		position: relative;
 		z-index: 2;
 		padding: 8px 8px 8px 14px;
-	}
-
-	/* As tall as the switch that the user's own timetable has here, so that both weeks start at the same height. */
-	.common {
-		display: flex;
-		align-items: center;
-		width: fit-content;
-		height: 42px;
-		font-size: 14px;
-		font-weight: 500;
-	}
-
-	p.common {
-		padding: 0 4px;
-		color: var(--switch-muted, var(--text-muted));
-	}
-
-	button.common {
-		padding: 0 15px;
-		border-radius: 21px;
-		background: var(--fill);
-
-		&:hover {
-			background: var(--fill-strong);
-		}
-
-		&[aria-pressed='true'] {
-			--ripple: currentColor;
-			background: var(--primary);
-			color: var(--on-primary);
-		}
 	}
 
 	/* On a phone the map is what is left of the screen under the head. On a wide screen it lies under
@@ -618,8 +694,10 @@
 			display: block;
 		}
 
+		/* The switch below the figures would be over them until there is room for it. */
 		.head {
 			padding: 20px 24px 16px;
+			transition: none;
 		}
 
 		/* In the lower right corner of the head. */
@@ -634,8 +712,7 @@
 			padding: 0;
 		}
 
-		/* Next to a shared timetable there is no room beside the figures: a row of its own below them.
-		   The shared one has the courses in common there, or nothing, so that both weeks are level. */
+		/* Two timetables side by side have no room beside the figures: a row of its own below them, in both. */
 		@container (max-width: 454px) {
 			.head {
 				padding-bottom: 68px;
@@ -646,6 +723,29 @@
 				top: auto;
 				left: 20px;
 				margin-top: -56px;
+			}
+
+			/* So that "시간표 1" is never cut. */
+			.names {
+				margin-left: -6px;
+
+				:global(.quiet) {
+					padding: 0 4px 0 6px;
+				}
+			}
+		}
+
+		/* Three choices, which are longer than the names of the modes. */
+		@container (min-width: 454.02px) {
+			.other .modes {
+				--switch-width: 228px;
+			}
+		}
+
+		/* The credits right before it say what this is a number of. */
+		@container (min-width: 454.02px) and (max-width: 520px) {
+			.more .unit:lang(en) {
+				display: none;
 			}
 		}
 
@@ -671,15 +771,21 @@
 			inset: auto;
 		}
 
-		h2 {
-			margin: -8px 0 2px;
+		.title,
+		.names {
+			height: 40px;
+			margin-top: -10px;
 			font-size: 15.5px;
-			line-height: 36px;
 		}
 
-		.semester {
-			margin: -10px 0 0 -10px;
-			font-size: 15.5px;
+		.title {
+			align-items: center;
+			margin-right: -12px;
+		}
+
+		/* Next to the actions. */
+		.names {
+			padding-right: 120px;
 		}
 
 		.figures > div {
@@ -706,16 +812,12 @@
 			font-size: 14px;
 		}
 
-		.common {
-			height: 40px;
-		}
-
 		.short {
 			display: none;
 		}
 
 		.actions {
-			top: 10px;
+			top: 8px;
 			right: 12px;
 			bottom: auto;
 		}

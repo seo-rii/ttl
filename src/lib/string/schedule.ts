@@ -15,10 +15,10 @@ export function meetingSummary(l: Messages, lecture: { time: TimeSlot[] }): stri
 	return first ? first + (others.length ? ` +${others.length}` : '') : l.NO_TIME;
 }
 
-/** "같은 분반" or "다른 분반" for a course that is in both timetables, going by `commonCourses()`. */
+/** "같은 분반" or "다른 분반" for a course that is in both timetables, going by `counterparts()`. */
 export function commonSection(l: Messages, lecture: Lecture, common: ReadonlyMap<unknown, Lecture> | null | undefined): string | undefined {
 	const other = common?.get(lectureKey(lecture));
-	return other && (sameLecture(lecture, other) ? l.SAME_SECTION : l.OTHER_SECTION);
+	return other && !lecture.custom ? (sameLecture(lecture, other) ? l.SAME_SECTION : l.OTHER_SECTION) : undefined;
 }
 
 /** "1시간 반", "2시간", "45분" or "1시간 15분". */
