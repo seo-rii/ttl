@@ -69,7 +69,7 @@
 			{@const { text, state } = standing(row, planner)}
 			<li class="course" style={courseStyle(hueOf(row.id))}>
 				<span class="name">{row.label}</span>
-				<Meter value={row.target ? row.earned / row.target : 0} />
+				<Meter still value={row.target ? row.earned / row.target : 0} done={state === 'done'} />
 				<span class="standing" class:done={state === 'done'}>{text}</span>
 				<span class="value"><b>{row.earned}</b> / {row.target === null ? '–' : planner.amount(row.target, row.unit)}</span>
 			</li>

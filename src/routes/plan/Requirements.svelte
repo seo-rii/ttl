@@ -50,7 +50,7 @@
 						{#key gain.count}<span class="gain" aria-hidden="true">+{planner.amount(gain.amount, row.unit)}</span>{/key}
 					{/if}
 				</span>
-				<Meter value={row.target ? row.earned / row.target : 0} />
+				<Meter value={row.target ? row.earned / row.target : 0} done={state === 'done'} />
 				<span class="lines">
 					{#if row.needs.length}
 						<span class="needs">{t('남은 과목', 'Still to take')}: {row.needs.map((need) => planner.needTitle(need)).join(', ')}</span>
