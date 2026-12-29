@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate } from '../src/lib/core/terms.ts';
+import { defaultTerm, koreaDate, koreaDay } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { namedPlace } from '../src/schools/sogang/places.ts';
 
@@ -106,5 +106,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	}
 	if (!saved.length) throw new Error('No courses');
 	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync('src/schools/sogang/semesters.json', JSON.stringify({ selectable: saved, default: defaultTerm(saved, koreaDate()) }, null, '\t') + '\n');
+	writeFileSync('src/schools/sogang/semesters.json', JSON.stringify({ selectable: saved, default: defaultTerm(saved, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
 }

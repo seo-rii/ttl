@@ -11,7 +11,7 @@ const school: School = {
 	name: { ko: '광주과학기술원', en: 'Gwangju Institute of Science and Technology' },
 	title: { ko: 'GIST 시간표 · gist/TTL', en: 'GIST timetable · gist/TTL' },
 	colours: COLOURS.gist,
-	collected: '2026-12-30',
+	collected: semesters.collected,
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
 	// Only the fall catalog is known, whose classes last 90 minutes. The short terms are taken to be the same.

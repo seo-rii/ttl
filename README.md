@@ -93,12 +93,32 @@ special majors. See [the Korean reference and source links](docs/graduation/READ
   `#`, which browsers do not send to the server: catalog courses as codes, others with their details. A plan of about
   50 courses fits a QR code that phones can read; beyond that limit only the link is offered. A shared plan opens next to
   the visitor's own, which changes only when they choose to copy the shared one over it.
-- The plan stays in the browser under `ttl-graduation-v1`. Timetable import is read-only. Neither the selected
+- The plan stays in the browser under `ttl-graduation-v1`, and those of other universities with `<id>:` before it.
+  Timetable import is read-only. Neither the selected
   courses nor the student's settings are sent to the catalog endpoint.
 
 Both build targets prerender `/kaist/plan/catalog.json` from the term archives in `static` and the bulletin data in
 `docs/graduation`. Updating the crawler data alone does not extend the supported admission years. Run
 `node --test tests/graduation*.test.ts` to check the calculation rules independently of Svelte.
+
+### At the other universities
+
+`/<id>/plan` is the same page for SNU, Korea University, Sogang University, GIST and Inha University. What differs comes from
+`plan/kaist/rules.ts` for KAIST, which has rules of its own in `src/lib/graduation`, and from `plan/others/rules.ts` for the others,
+whose requirements are data: `src/schools/<id>/graduation.json`, as described in `src/lib/graduation/school/format.ts`. The page only
+loads that of its own university. They are counted in `src/lib/graduation/school` like this:
+
+- The rows of a department replace those with the same id of its college, and these the ones for all.
+- A course counts once: towards the requirement that needs it most, which is one that names it, then a group or an amount that
+  is still short. Named required courses come before others of that category, and what is too much for them is elective.
+- A course is of a major by the department that offers it and its category, and at Sogang University, whose list has no categories,
+  by the department. Those of other departments only count towards the total, unless a list names them. The student can put any
+  course somewhere else. Where nobody lists the courses of a requirement, this is the only way.
+- What the documents do not say is "no data", and there is no amount for it. Notes that a count cannot follow, and conditions such as a
+  thesis or language scores, are for the student to tick off. A plan with any of these left is never complete.
+
+`node scripts/graduation.ts <id> <collected.json>` makes the file from requirements collected from official documents, and leaves what
+it could not find in `docs/graduation/missing.json`. Every row has its source, which the page links to.
 
 ## Universities
 
@@ -116,7 +136,8 @@ the campus and the catalog of the chosen one only. Language and dark mode are th
 To add a university:
 
 1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
-   are read, its colours, and which of the features KAIST has. What it does not have is not shown.
+   are read, its colours, and which of the features KAIST has. What it does not have is not shown. `/<id>/plan` leads to the
+   timetable unless `graduation` is set, which needs a `graduation.json` (see above).
 2. The catalogs, as `Catalog` of `src/lib/core/types.ts`, are `static/<id>/{ko,en}/result_<year>_<term>.json`. Departments
    keep their numbers, as saved timetables and links have them.
 3. `src/schools/<id>/campus.json` lists the buildings with their codes and coordinates, the ids of the campus outline in
@@ -133,7 +154,8 @@ Yonsei, Sungkyunkwan, Hanyang and Chung-Ang University, which are not on the sit
 
 ### Their catalogs
 
-`node crawler_new.js` only saves KAIST's catalogs, so a build has the others as they are in the repository.
+`node crawler_new.js` only saves KAIST's catalogs, so a build has the others as they are in the repository. The header says on
+which day they were collected, which their crawlers write to `src/schools/<id>/semesters.json`.
 
 Those of GIST come from its public course search: `node crawler/gist.ts 2026_3` saves every term named, separated by commas,
 with the answers in `node_modules/.cache/gist` or a folder given after the terms, and sets the terms to choose from. The

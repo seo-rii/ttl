@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate } from '../src/lib/core/terms.ts';
+import { defaultTerm, koreaDate, koreaDay } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/inha/places.ts';
 
@@ -233,5 +233,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const saved: string[] = existsSync(semesters) ? JSON.parse(readFileSync(semesters, 'utf8')).selectable : [];
 	const selectable = [...new Set([...saved, ko.term])].sort();
 	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync(semesters, JSON.stringify({ selectable, default: defaultTerm(selectable, koreaDate()) }, null, '\t') + '\n');
+	writeFileSync(semesters, JSON.stringify({ selectable, default: defaultTerm(selectable, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
 }

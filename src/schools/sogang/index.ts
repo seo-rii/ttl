@@ -17,7 +17,7 @@ const school: School = {
 	name: { ko: '서강대학교', en: 'Sogang University' },
 	title: { ko: '서강대학교 시간표 · sogang/TTL', en: 'Sogang University timetable · sogang/TTL' },
 	colours: COLOURS.sogang,
-	collected: '2026-12-30',
+	collected: semesters.collected,
 	semesters,
 	messages: {
 		ko: { SPRING: '1학기', SUMMER: '하계학기', FALL: '2학기', WINTER: '동계학기', TYPE: '학년', ALL_TYPES: '모든 학년' },

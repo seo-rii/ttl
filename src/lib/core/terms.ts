@@ -59,6 +59,12 @@ export function koreaDate(date = new Date()): CalendarDate {
 	return {year: +parts.year, month: +parts.month, day: +parts.day};
 }
 
+/** Today in Korea as `2026-12-30`: the day on which a crawler has collected its catalogs. */
+export function koreaDay() {
+	const {year, month, day} = koreaDate();
+	return [year, month, day].map(part => String(part).padStart(2, '0')).join('-');
+}
+
 /**
  * The term in session on a date: winter in Jan–Feb (belonging to the previous year),
  * spring in Mar–Jun, summer in Jul–Aug and fall in Sep–Dec.
