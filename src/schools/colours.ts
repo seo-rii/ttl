@@ -40,6 +40,8 @@ export const COLOURS = {
 	gist: { main: '#e8561e', second: '#8a8c8f', light: { hue: 50, hue2: 250, tint2: 0.35, lean: 0.4 } },
 	/** Deep blue and sky blue. The university's page was out of reach, so these are the values that Wikipedia has for it. */
 	inha: { main: '#006eb8', second: '#04a9e0', light: { lean: -0.6 } },
+	/** The orange and the yellow of the logo that the university has for download: https://www.dongguk.edu/page/103 */
+	dongguk: { main: '#f29300', second: '#fbc400', light: { hue: 74, hue2: 92, lean: 0.2 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */
