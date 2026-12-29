@@ -2,6 +2,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchCatalog } from './crawler/erp.ts';
 import { collectHistory } from './crawler/history.ts';
+import { fetchLiveCatalog } from './crawler/live.ts';
+import { reason } from './crawler/retry.ts';
 import { koreaDate, resolveTerms } from './src/lib/core/terms.ts';
 
 /** The ERP does not name this department in a term whose courses were all added by hand. */
@@ -22,9 +24,13 @@ function saveCatalog(term, lang, { data, version, deptMap }) {
 	console.log(`${term} ${lang}: ${lectures.length} courses`);
 }
 
-/** Saves a term in both languages, but only if both are published. */
+/** Saves a term in both languages, but only if both are published. Without KAIST, it stays as it is on the site. */
 async function saveTerm(/** @type {string} */ term) {
-	const [ko, en] = await Promise.all([fetchCatalog(term, 'ko'), fetchCatalog(term, 'en')]);
+	const both = (/** @type {typeof fetchCatalog} */ from) => Promise.all([from(term, 'ko'), from(term, 'en')]);
+	const [ko, en] = await both(fetchCatalog).catch((error) => {
+		console.warn(`${term}: KAIST does not answer: ${reason(error)}. Taking the courses from the site`);
+		return both(fetchLiveCatalog);
+	});
 	if (!ko || !en) return false;
 	saveCatalog(term, 'ko', ko);
 	saveCatalog(term, 'en', en);
