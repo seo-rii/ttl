@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { prefersReducedMotion } from 'svelte/motion';
+	import { LineMotion } from './motion.ts';
 
 	let { value, label, still = false }: {
 		value: number;
@@ -16,18 +16,17 @@
 	let goal = $derived(Math.min(1, Math.max(0, value || 0)));
 	let line = $state<SVGPathElement>();
 	let root = $state<HTMLDivElement>();
-	let position = 0;
-	let speed = 0;
+	const motion = new LineMotion({ grows: true });
 
 	const point = (progress: number, size: number) => INSET + (size - INSET * 2) * progress;
 
 	/** A sine that grows out of the start and settles again before the end. */
-	function wave(progress: number, phase: number, size: number) {
+	function wave(progress: number, height: number, phase: number, size: number) {
 		const end = point(progress, size);
 		let path = 'M' + INSET + ' 14';
 		for (let x = INSET; x < end; x += 5) {
-			const height = 5.5 * Math.min(1, (x - INSET) / 40, (end - x) / 30 + 0.15);
-			path += 'L' + x + ' ' + (14 + height * Math.sin((x / 42) * 2 * Math.PI - phase)).toFixed(2);
+			const swing = 5.5 * height * Math.min(1, (x - INSET) / 40, (end - x) / 30 + 0.15);
+			path += 'L' + x + ' ' + (14 + swing * Math.sin((x / 42) * 2 * Math.PI - phase)).toFixed(2);
 		}
 		return path + 'L' + end.toFixed(2) + ' 14';
 	}
@@ -36,32 +35,9 @@
 		if (!line || !root) return;
 		const path = line;
 		const size = scale;
-		if (still || prefersReducedMotion.current) {
-			position = goal;
-			path.setAttribute('d', wave(goal, 0, size));
-			return;
-		}
-		let frame = 0;
-		let last = 0;
-		function step(time: number) {
-			const elapsed = last ? Math.min(0.032, (time - last) / 1000) : 0;
-			last = time;
-			speed += (-200 * (position - goal) - 1.6 * Math.sqrt(200) * speed) * elapsed;
-			position += speed * elapsed;
-			path.setAttribute('d', wave(position, time / 420, size));
-			frame = requestAnimationFrame(step);
-		}
-		// Off screen, e.g. in the other view on phones, it does not need to move.
-		const observer = new IntersectionObserver((entries) => {
-			cancelAnimationFrame(frame);
-			last = 0;
-			if (entries.at(-1)?.isIntersecting) frame = requestAnimationFrame(step);
+		return motion.run(root, { position: goal, flat: goal === 1, still }, (position, height, time) => {
+			path.setAttribute('d', wave(position, height, time / 420, size));
 		});
-		observer.observe(root);
-		return () => {
-			observer.disconnect();
-			cancelAnimationFrame(frame);
-		};
 	});
 </script>
 
@@ -70,7 +46,7 @@
 	<span class="glow" style:--progress={goal}></span>
 	<svg viewBox="0 0 {scale} 28" preserveAspectRatio="none" aria-hidden="true">
 		<path class="track" d="M{INSET} 14H{scale - INSET}" />
-		<path d={wave(0, 0, 1000)} bind:this={line} />
+		<path d={wave(0, 0, 0, 1000)} bind:this={line} />
 	</svg>
 </div>
 
