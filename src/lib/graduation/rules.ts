@@ -121,8 +121,10 @@ export interface Rules<P = any, R extends Report = any> {
 		Settings: Component<{ planner: any; sheet: boolean; hideMet: boolean }, object, 'hideMet'>;
 		/** What the calculation cannot decide, and where to look it up. */
 		Notes: Component<{ planner: any }>;
-		/** Where a course counts, below it in the list of those that were taken. */
+		/** Where a course counts, in the list of those that were taken. */
 		Placement: Component<{ planner: any; course: Course }>;
+		/** It has room beside the course, not below it. */
+		placedBeside?: boolean;
 		/** More about a requirement, below what is missing. */
 		About?: Component<{ planner: any; row: any }>;
 		/** What to tick off, below the requirements. */

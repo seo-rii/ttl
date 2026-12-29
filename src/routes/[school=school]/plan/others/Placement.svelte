@@ -22,8 +22,8 @@
 
 <style>
 	.placement {
-		margin-top: -4px;
-		padding: 0 16px 8px;
+		flex: none;
+		max-width: 46%;
 		font-size: 13.5px;
 		font-weight: 500;
 		color: var(--text-muted);
@@ -31,8 +31,6 @@
 
 	@media (min-width: 1100px) {
 		.placement {
-			margin-top: -6px;
-			padding: 0 8px 5px;
 			font-size: 13px;
 		}
 	}

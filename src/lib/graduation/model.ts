@@ -77,7 +77,9 @@ export interface Requirement {
 	settled?: boolean;
 	/** and what is good to know without a question. */
 	asides?: string[];
-	/** Nobody knows how much is needed. */
+	/** Nobody knows which courses count, */
+	byHand?: boolean;
+	/** or how much is needed. */
 	unknown?: boolean;
 	/** Selected courses used in this category, not every eligible course. */
 	used: Course[];

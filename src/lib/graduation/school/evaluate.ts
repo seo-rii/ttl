@@ -176,6 +176,11 @@ export class SchoolRules {
 		return path?.second ? (path.minor ? 'minor' : 'double') : undefined;
 	}
 
+	/** The label of a row, without that of the card it is in: "전공필수: 개론" below "전공필수". */
+	#inside(card: Pick<Card, 'label'>, { label }: Pick<Row, 'label'>) {
+		return this.text(label).replace(`${card.label}: `, '');
+	}
+
 	#note({ note, aside, unsure }: { note?: string; aside?: true; unsure?: true }, card: Card, label = '') {
 		if (!note) return;
 		const text = (label ? `${label}: ` : '') + note;
@@ -247,7 +252,7 @@ export class SchoolRules {
 				first.rules = [];
 			} else {
 				first.listed = listed === least;
-				first.rules = lists.map((row) => ({ slot: new Slot('', row, own), label: lists.length > 1 || row.courses ? this.text(row.label) : undefined }));
+				first.rules = lists.map((row) => ({ slot: new Slot('', row, own), label: lists.length > 1 || row.courses ? this.#inside(first!, row) : undefined }));
 			}
 		}
 		const rest = this.#card({
@@ -263,7 +268,7 @@ export class SchoolRules {
 		if (major === null && minimum?.credits) rest.review.push(`${this.text(minimum.label)} ${this.#say.amount(minimum.credits)}`);
 		if (cohort) this.#note(cohort, first);
 		if (path) this.#note({ note: path.note, ...(path.unsure ? { unsure: true } : { aside: true }) }, first);
-		for (const row of required) this.#note(row, first, required.length > 1 ? this.text(row.label) : '');
+		for (const row of required) this.#note(row, first, required.length > 1 ? this.#inside(first, row) : '');
 		for (const row of rules) {
 			if (countable(row)) this.#note(row, rest, this.text(row.label));
 			else {
@@ -390,7 +395,8 @@ export class SchoolRules {
 			let best: { at: Filled; want: number; slot?: Slot } | undefined;
 			for (const at of cards) {
 				const found = wants(at, course);
-				if (found && (!best || found.want > best.want)) best = { at, ...found };
+				// What a part of general education needs is in its total anyway.
+				if (found && (!best || found.want > best.want || (found.want === best.want && best.at.card.includes?.(at.card)))) best = { at, ...found };
 			}
 			if (best) put(best.at, course, best.slot);
 			else unassigned.push(course);

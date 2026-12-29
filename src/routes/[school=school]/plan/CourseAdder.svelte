@@ -119,7 +119,11 @@
 			if (target) planner.goTo(target);
 			else enterByHand(item.course.code);
 		} else if (here) planner.remove(taken!);
-		else planner.add(item.course);
+		else {
+			// Nobody knows which courses count there, so what is added while it is chosen does.
+			const place = planner.rows.find((row) => row.id === planner.filter && row.byHand)?.id;
+			planner.add(place ? { ...item.course, place } : item.course);
+		}
 	}
 
 	function describe(item: Listed) {

@@ -25,7 +25,7 @@
 	<p class="left">{standing(row, planner).text}</p>
 	{#each rules as rule}<p>{rule.label}</p>{/each}
 	{#each row.review ?? [] as note}
-		<p class="note"><Icon icon="info" size={17} /><span>{note}</span></p>
+		<p class="note" class:quiet={About}><Icon icon="info" size={17} /><span>{note}</span></p>
 	{/each}
 	{#if choices.length}
 		<ul aria-label={t('남은 과목', 'Still to take')}>
@@ -72,6 +72,11 @@
 		display: flex;
 		gap: 5px;
 		color: var(--hot);
+
+		/* Of rules that every student has to look at, not of mistakes. */
+		&.quiet {
+			color: inherit;
+		}
 
 		> :global(.notranslate) {
 			flex: none;

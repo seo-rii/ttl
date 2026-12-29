@@ -13,7 +13,7 @@
 </script>
 
 <div class="about">
-	{#if row.byHand}<p>{t('인정 과목 목록 없음, 담은 과목에서 직접 지정', 'No list of courses. Assign them in the courses of the plan')}</p>{/if}
+	{#if row.byHand}<p>{t('인정 과목 목록 없음, 아래에서 담은 과목을 여기에 반영', 'No list of courses. What is added below counts here')}</p>{/if}
 	{#if row.within}<p>{t('다른 요건과 중복 계산', 'Its courses count elsewhere too')}</p>{/if}
 	{#each row.asides as aside}<p>{aside}</p>{/each}
 	{#if row.review.length && !row.unknown}

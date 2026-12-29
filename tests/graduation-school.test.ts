@@ -39,10 +39,12 @@ const amounts = (report: SchoolReport, ...ids: string[]) => ids.map((id) => [row
 
 test('SNU, computer science 2024: 63 credits of the major with 8 courses by name, and 53 of general education', () => {
 	const profile: SchoolProfile = { year: 2024, department: 'cse', path: 'single', second: '' };
-	const report = count('snu', profile, pick('snu', '4190.101', 'M1522.000600', 'M1522.000900', '4190.308', 'M1522.000800', 'M1522.002400', 'M1522.001800', 'F11.101'));
+	const report = count('snu', profile, pick('snu', '4190.101', 'M1522.000600', 'M1522.000900', '4190.308', 'M1522.000800', 'M1522.002400', 'M1522.001800', 'F11.101', 'F31.101', 'F33.106'));
 	// 이산수학 3, 컴퓨터프로그래밍 4 by the catalog, 자료구조 4, 컴퓨터구조 3, 시스템프로그래밍 4 of the 30 required.
 	const required = creditsOf(pick('snu', '4190.101', 'M1522.000600', 'M1522.000900', '4190.308', 'M1522.000800'));
-	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'ge-total'), [[required, 30], [creditsOf(pick('snu', 'M1522.002400', 'M1522.001800')), 33], [2, 53]]);
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'ge-total'), [[required, 30], [creditsOf(pick('snu', 'M1522.002400', 'M1522.001800')), 33], [6, 53]]);
+	// 대학 글쓰기 1, 기초수학 1 and 물리학 1 have 2, 1 and 3 credits. They are in an area by their codes, and in the total as well.
+	assert.deepEqual(amounts(report, 'writing', 'quant', 'science'), [[2, 4], [1, 16], [3, 12]]);
 	assert.equal(report.totalTarget, 130);
 	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['논리설계', '전기전자회로', '알고리즘', '공과대학 공통교과목 3학점']);
 	// A minor takes 48 of the own major and 21 there.

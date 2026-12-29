@@ -11,8 +11,8 @@
 	let asked = $derived(report.conditions.filter(({ none }) => !none));
 	let done = $derived(asked.filter(({ done }) => done).length);
 	/** Each document once, with all its pages. */
-	let sources = $derived([...Map.groupBy(report.conditions, ({ source }) => source)].map(([source, cited]) => ({
-		source, page: [...new Set(cited.flatMap(({ page }) => page?.split(/, */) ?? []))].join(', ') || undefined
+	let sources = $derived([...new Set(report.conditions.map(({ source }) => source))].map((source) => ({
+		source, page: [...new Set(report.conditions.flatMap((cited) => (cited.source === source && cited.page?.split(/, */)) || []))].join(', ') || undefined
 	})));
 </script>
 
@@ -74,6 +74,17 @@
 		letter-spacing: -0.02em;
 	}
 
+	li {
+		/* The box has room around it. */
+		margin-left: -6px;
+
+		/* A label of several lines stays beside its box. */
+		> :global(main) {
+			display: flex;
+			align-items: flex-start;
+		}
+	}
+
 	p {
 		/* Below the label of the box. */
 		margin: 1px 0 0;
@@ -103,6 +114,7 @@
 	@media (min-width: 1100px) {
 		/* The cards leave room for these. */
 		:global(.cards:has(+ .conditions)) {
+			grid-auto-rows: auto;
 			height: auto;
 		}
 

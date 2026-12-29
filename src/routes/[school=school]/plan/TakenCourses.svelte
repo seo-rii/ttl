@@ -15,7 +15,7 @@
 
 	const settings = getSettings();
 	let { t } = $derived(planner);
-	let { Placement } = $derived(planner.rules.parts);
+	let { Placement, placedBeside } = $derived(planner.rules.parts);
 	/** A requirement holds copies with canonical codes; show what is saved. */
 	let saved = $derived(courses?.flatMap((course) => planner.taken.get(planner.key(course)) ?? []) ?? planner.courses);
 	let terms = $derived(courses
@@ -43,12 +43,13 @@
 						<span>{[course.code, course.old, planner.credits([course]), !term && planner.termLabel(course.semester)].filter(Boolean).join(' · ')}</span>
 					</div>
 					{#if !readonly}
+						{#if placedBeside}<Placement {planner} {course} />{/if}
 						<button type="button" class="icon-button" aria-label={fill(settings.messages.DROP_COURSE, { title })} onclick={() => planner.remove(course)}>
 							<Icon icon="close" size={18} />
 						</button>
 					{/if}
 				</div>
-				{#if !readonly}<Placement {planner} {course} />{/if}
+				{#if !readonly && !placedBeside}<Placement {planner} {course} />{/if}
 			</li>
 		{/each}
 	</ul>
