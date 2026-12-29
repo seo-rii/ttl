@@ -20,8 +20,8 @@
 		margin-left: 0.3em;
 		background: linear-gradient(
 			120deg,
-			light-dark(oklch(0.62 0.13 280), oklch(0.77 0.11 280)),
-			light-dark(oklch(0.72 0.12 335), oklch(0.82 0.09 335))
+			light-dark(oklch(0.62 calc(0.13 * var(--tint)) calc(var(--hue) + 12 * var(--lean))), oklch(0.77 calc(0.11 * var(--tint)) calc(var(--hue) + 12 * var(--lean)))),
+			light-dark(oklch(0.72 calc(0.12 * var(--tint)) calc(var(--hue) + 67 * var(--lean))), oklch(0.82 calc(0.09 * var(--tint)) calc(var(--hue) + 67 * var(--lean))))
 		);
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 74'%3E%3Cg stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='6' d='M48 7 90 25 48 43 6 25z'/%3E%3Cpath stroke-width='4' d='M24 41v13q24 14 48 0V41L48 51z'/%3E%3Cpath stroke-width='4' fill='none' d='M89 30v18'/%3E%3C/g%3E%3Ccircle cx='89' cy='53' r='4.5'/%3E%3C/svg%3E")
 			center / contain no-repeat;

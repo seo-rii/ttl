@@ -2,6 +2,7 @@ import type { Locale } from '../lib/core/preferences.ts';
 import type { TermManifest } from '../lib/core/terms.ts';
 import type { Lecture } from '../lib/core/types.ts';
 import type ko from '../lib/string/ko.ts';
+import type { Colours } from './colours.ts';
 
 type Messages = Record<keyof typeof ko, string>;
 
@@ -36,6 +37,8 @@ export interface School {
 	name: Texts;
 	/** Title of the timetable page. */
 	title: Texts;
+	/** Its colours, which those of the page are made from. */
+	colours: Colours;
 	/** The terms to choose from. */
 	semesters: TermManifest;
 	/** What the interface says differently for this university, such as the names of its terms. */

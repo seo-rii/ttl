@@ -1,4 +1,5 @@
 import type { School } from '../school.ts';
+import { COLOURS } from '../colours.ts';
 import { building, fullPlace, shortPlace } from './places.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import { shortDept, shortType } from './short.ts';
@@ -9,6 +10,7 @@ const school: School = {
 	shortName: 'SNU',
 	name: { ko: '서울대학교', en: 'Seoul National University' },
 	title: { ko: '서울대학교 시간표 · snu/TTL', en: 'SNU timetable · snu/TTL' },
+	colours: COLOURS.snu,
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
 	periods: { regular: [540, 660, 750, 840, 930, 1020, 1110], short: [540, 660, 780, 900, 1020, 1140] },

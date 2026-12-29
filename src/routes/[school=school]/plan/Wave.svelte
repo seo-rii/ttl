@@ -90,10 +90,10 @@
 	.full {
 		--colours: linear-gradient(
 			in oklab 90deg,
-			oklch(0.72 0.11 262),
-			oklch(0.725 0.12 290),
-			oklch(0.76 0.11 330),
-			oklch(0.83 0.08 20)
+			oklch(0.72 calc(0.11 * var(--tint)) calc(var(--hue) - 6 * var(--lean))),
+			oklch(0.725 calc(0.12 * var(--tint)) calc(var(--hue) + 22 * var(--lean))),
+			oklch(0.76 calc(0.11 * var(--tint)) calc(var(--hue) + 62 * var(--lean))),
+			oklch(0.83 calc(0.08 * var(--tint)) calc(var(--hue) + 112 * var(--lean)))
 		);
 
 		path {

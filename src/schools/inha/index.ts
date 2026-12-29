@@ -1,4 +1,5 @@
 import type { School } from '../school.ts';
+import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import { shortDept, shortType } from './short.ts';
@@ -12,6 +13,7 @@ const school: School = {
 	shortName: 'Inha',
 	name: { ko: '인하대학교', en: 'Inha University' },
 	title: { ko: '인하대학교 시간표 · inha/TTL', en: 'Inha University timetable · inha/TTL' },
+	colours: COLOURS.inha,
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
 	// The hours of the short terms are not known and taken to be the same.

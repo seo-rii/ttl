@@ -73,7 +73,7 @@
 
 <style>
 	.land {
-		fill: light-dark(oklch(0.95 0.018 275), oklch(0.25 0.02 274));
+		fill: light-dark(oklch(0.95 calc(0.018 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.25 calc(0.02 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 	}
 
 	.hill-from {
@@ -110,13 +110,13 @@
 
 	.road {
 		fill: none;
-		stroke: light-dark(#fff, oklch(0.325 0.024 274));
+		stroke: light-dark(#fff, oklch(0.325 calc(0.024 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
 	.parking {
-		fill: light-dark(oklch(0.935 0.02 275), oklch(0.28 0.022 274));
+		fill: light-dark(oklch(0.935 calc(0.02 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.28 calc(0.022 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 	}
 
 	.grass {

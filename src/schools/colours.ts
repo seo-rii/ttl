@@ -1,0 +1,94 @@
+import { toHex, toOklch } from '../lib/core/colour.ts';
+
+/**
+ * The colours of a university. The page takes their hues for its background, its light and its accents, and has a
+ * lightness and strength of its own for each, so that any two colours will do.
+ */
+export interface Colours {
+	/** The official one, or the one that the university is known by. */
+	main: string;
+	/** Another one of its colours. It is in the far light of the page and of the header. */
+	second?: string;
+	/** What does not simply follow from these. */
+	light?: Partial<Light>;
+}
+
+/** The variables of styles/theme.css with the same names. KAIST's values are the defaults there. */
+export interface Light {
+	hue: number;
+	tint: number;
+	hue2: number;
+	tint2: number;
+	lean: number;
+	neutral: number;
+	depth: number;
+}
+
+/** What the universities say about their colours. Those without a folder here are ready for whoever adds one. */
+export const COLOURS = {
+	/** What the site has always looked like. */
+	kaist: { main: '#4a4e94', light: { hue: 268, tint: 1, hue2: 268, tint2: 1, lean: 1, neutral: 1, depth: 0 } },
+	/** SNU Blue (Pantone 2748 C) and SNU Beige (453 C): https://identity.snu.ac.kr/color/1 */
+	snu: { main: '#0f0f70', second: '#dcdab2', light: { hue2: 92, tint2: 0.8, lean: 0.3, depth: 0.05 } },
+	/** Crimson (Pantone 202 C, C0 M100 Y70 K60 in the UI manual of korea.ac.kr) and beige, as on screens in the university's symbol. */
+	korea: { main: '#8b0029', second: '#d6cabc', light: { hue: 8, lean: -0.7, depth: 0.03 } },
+	/** C0 M100 Y100 K30, and silver: https://www.sogang.ac.kr/intro/symbol/data/Sogang_UI_renewal.pdf */
+	sogang: { main: '#b60005', second: '#c0c0c0', light: { lean: 0.15 } },
+	/** The university only says red, for the G, and grey, without values. This orange keeps it apart from the two reds above. */
+	gist: { main: '#e8561e', second: '#8a8c8f', light: { hue: 50, hue2: 250, tint2: 0.35, lean: 0.4 } },
+	/** Deep blue and sky blue. The university's page was out of reach, so these are the values that Wikipedia has for it. */
+	inha: { main: '#006eb8', second: '#04a9e0', light: { lean: -0.6 } },
+	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
+	yonsei: { main: '#002366', light: { lean: -0.6 } },
+	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */
+	skku: { main: '#072a60', second: '#8dc63f', light: { lean: -0.6 } },
+	/** The values that Wikipedia has. The university's page was out of reach. */
+	hanyang: { main: '#1d2475', second: '#3f3d42', light: { lean: -0.6 } },
+	/** The value that Wikipedia has. */
+	cau: { main: '#004c97', light: { lean: -0.6 } }
+} satisfies Record<string, Colours>;
+
+const clamp = (min: number, value: number, max: number) => Math.max(min, Math.min(max, value));
+const round = (value: number) => Math.round(value * 100) / 100;
+
+export function lightOf({ main, second, light }: Colours): Light {
+	const one = toOklch(main), two = toOklch(second ?? main);
+	return {
+		hue: round(one.hue),
+		tint: round(clamp(0.6, one.chroma / 0.16, 1.1)),
+		hue2: round(two.hue),
+		tint2: round(clamp(0, two.chroma / 0.03, 1)),
+		lean: 1,
+		neutral: 0.6,
+		depth: 0,
+		...light
+	};
+}
+
+/** How far apart two hues are. */
+const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+/** The colours of the page, as CSS declarations for its root or for an element with the class `tinted`. */
+export function lightStyle(colours: Colours): string {
+	const { hue, tint, hue2, tint2, lean, neutral, depth } = lightOf(colours);
+	const style = `--hue:${hue};--tint:${tint};--hue-2:${hue2};--tint-2:${tint2};--lean:${lean};--neutral:${neutral};--depth:${depth}`;
+	return apart(hue, HOT) < 40 ? `${style};${hotStyle(hue)}` : style;
+}
+
+/** The hue of what warns, as theme.css has it. */
+const HOT = 18;
+
+/** On the pages of a red university red says nothing, so what warns is orange there, or crimson with an orange one. */
+function hotStyle(hue: number) {
+	return hue < 34
+		? '--hot:light-dark(oklch(0.57 0.145 50),oklch(0.84 0.14 80));--hot-on-glass:light-dark(oklch(0.52 0.135 50),oklch(0.84 0.14 80))'
+		: '--hot:light-dark(oklch(0.55 0.2 8),oklch(0.76 0.145 5));--hot-on-glass:light-dark(oklch(0.5 0.19 8),oklch(0.76 0.145 5))';
+}
+
+/** The colour of the page behind everything, for the browser's own bars. The same as `--page` in styles/theme.css. */
+export function pageColour(colours: Colours, dark: boolean): string {
+	const { hue, tint, lean } = lightOf(colours);
+	return dark
+		? toHex({ lightness: 0.171, chroma: 0.017 * tint, hue: hue + 10 * lean })
+		: toHex({ lightness: 0.946, chroma: 0.015 * tint, hue: hue + 2 * lean });
+}

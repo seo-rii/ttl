@@ -33,10 +33,10 @@
 	}
 
 	.pools {
-		--sky: light-dark(oklch(0.845 0.076 278), oklch(0.44 0.115 280));
-		--lilac: light-dark(oklch(0.865 0.07 312), oklch(0.42 0.1 308));
-		--rose: light-dark(oklch(0.925 0.04 350), oklch(0.35 0.07 330));
-		--dusk: light-dark(oklch(0.915 0.045 335), oklch(0.36 0.08 325));
+		--sky: light-dark(oklch(0.845 calc(0.076 * var(--tint)) calc(var(--hue) + 10 * var(--lean))), oklch(0.44 calc(0.115 * var(--tint)) calc(var(--hue) + 12 * var(--lean))));
+		--lilac: light-dark(oklch(0.865 calc(0.07 * var(--tint)) calc(var(--hue) + 44 * var(--lean))), oklch(0.42 calc(0.1 * var(--tint)) calc(var(--hue) + 40 * var(--lean))));
+		--rose: light-dark(oklch(0.925 calc(0.04 * var(--tint)) calc(var(--hue) + 82 * var(--lean))), oklch(0.35 calc(0.07 * var(--tint)) calc(var(--hue) + 62 * var(--lean))));
+		--dusk: light-dark(oklch(0.915 calc(0.045 * var(--tint)) calc(var(--hue) + 67 * var(--lean))), oklch(0.36 calc(0.08 * var(--tint)) calc(var(--hue) + 57 * var(--lean))));
 		background:
 			radial-gradient(
 				70% 120% at 100% -14%,
@@ -75,9 +75,9 @@
 	.sand {
 		background: linear-gradient(
 			100deg,
-			light-dark(oklch(0.8 0.09 350), oklch(0.6 0.1 335)),
-			light-dark(oklch(0.72 0.12 315), oklch(0.6 0.13 310)) 50%,
-			light-dark(oklch(0.68 0.13 276), oklch(0.66 0.15 278))
+			light-dark(oklch(0.8 calc(0.09 * var(--tint)) calc(var(--hue) + 82 * var(--lean))), oklch(0.6 calc(0.1 * var(--tint)) calc(var(--hue) + 67 * var(--lean)))),
+			light-dark(oklch(0.72 calc(0.12 * var(--tint)) calc(var(--hue) + 47 * var(--lean))), oklch(0.6 calc(0.13 * var(--tint)) calc(var(--hue) + 42 * var(--lean)))) 50%,
+			light-dark(oklch(0.68 calc(0.13 * var(--tint)) calc(var(--hue) + 8 * var(--lean))), oklch(0.66 calc(0.15 * var(--tint)) calc(var(--hue) + 10 * var(--lean))))
 		);
 		mask:
 			var(--texture-sand) 0 0 / 320px,

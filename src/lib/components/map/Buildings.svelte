@@ -72,7 +72,7 @@
 
 	/* A lit building takes its fill from the gradient in the attribute. */
 	g:not(.lit) > .roof {
-		--face: light-dark(#fff, oklch(0.42 0.028 274));
+		--face: light-dark(#fff, oklch(0.42 calc(0.028 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 		fill: var(--face);
 		stroke: var(--face);
 	}
@@ -82,15 +82,15 @@
 		stroke: var(--face);
 
 		&.side-0 {
-			--face: light-dark(oklch(0.905 0.024 275), oklch(0.35 0.028 274));
+			--face: light-dark(oklch(0.905 calc(0.024 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.35 calc(0.028 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 		}
 
 		&.side-1 {
-			--face: light-dark(oklch(0.88 0.03 275), oklch(0.325 0.028 274));
+			--face: light-dark(oklch(0.88 calc(0.03 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.325 calc(0.028 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 		}
 
 		&.side-2 {
-			--face: light-dark(oklch(0.845 0.036 275), oklch(0.295 0.026 274));
+			--face: light-dark(oklch(0.845 calc(0.036 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.295 calc(0.026 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 		}
 	}
 
@@ -104,7 +104,7 @@
 
 	.floors {
 		fill: none;
-		stroke: light-dark(#5f6cb81f, #ffffff12);
+		stroke: light-dark(oklch(0.555 calc(0.119 * var(--tint)) calc(var(--hue) + 7 * var(--lean)) / 0.122), #ffffff12);
 		stroke-width: 1.3;
 
 		.lit > & {
@@ -113,6 +113,6 @@
 	}
 
 	.hole {
-		fill: light-dark(oklch(0.9 0.026 275), oklch(0.3 0.026 274));
+		fill: light-dark(oklch(0.9 calc(0.026 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.3 calc(0.026 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 	}
 </style>

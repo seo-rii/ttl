@@ -9,68 +9,101 @@
 html:root {
 	color-scheme: light;
 
+	/*
+	 * The university's light, from which all other colours of the page follow. A page sets these from the
+	 * colours of its university (schools/colours.ts); as they are here, they are KAIST's.
+	 */
+	--hue: 268;
+	--tint: 1;
+	/* The other light, in the far corner of the page and further down in the header. */
+	--hue-2: 268;
+	--tint-2: 1;
+	/* Which way and how far gradients turn away from the hue. */
+	--lean: 1;
+	/* How much of the hue is in texts and dark surfaces. */
+	--neutral: 1;
+	/* How much darker the light in the header, and the quiet text on it, is by day. */
+	--depth: 0;
+}
+
+/* An element with `tinted` and lights of its own has the colours of another university. */
+html:root,
+.tinted {
 	/* Surfaces, from the page up. Cards are translucent; use the solid one under scrolling content. */
-	--page: light-dark(#e9edf8, #0e0f17);
-	--card: light-dark(#fffc, #171923c7);
-	--card-solid: light-dark(#fff, #1b1d28);
+	--page: light-dark(oklch(0.946 calc(0.015 * var(--tint)) calc(var(--hue) + 2 * var(--lean))), oklch(0.171 calc(0.017 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
+	--card: light-dark(#fffc, oklch(0.216 calc(0.02 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.78));
+	--card-solid: light-dark(#fff, oklch(0.234 calc(0.021 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 	--card-rim: light-dark(#ffffffb3, #ffffff12);
-	--card-raised: light-dark(#ffffffe6, #1c1e2ae6);
-	--list-page: light-dark(#eceef9, #11121b);
-	--menu: light-dark(#fff, #262838);
+	--card-raised: light-dark(#ffffffe6, oklch(0.239 calc(0.023 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.902));
+	--list-page: light-dark(oklch(0.951 calc(0.015 * var(--tint)) calc(var(--hue) + 10 * var(--lean))), oklch(0.186 calc(0.018 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
+	--menu: light-dark(#fff, oklch(0.282 calc(0.03 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 
 	/* Neutral fills on any surface, and the tint behind every other table row. */
-	--fill: light-dark(#5f6cb814, #aab2f017);
-	--fill-strong: light-dark(#5f6cb826, #aab2f02b);
-	--stripe: light-dark(#5f6cb80c, #aab2f00a);
-	--track: light-dark(#2f337024, #ffffff30);
-	--thumb: light-dark(#fff, #3b3e4c);
+	--fill: light-dark(oklch(0.555 calc(0.119 * var(--tint)) calc(var(--hue) + 7 * var(--lean)) / 0.078), oklch(0.78 calc(0.089 * var(--tint)) calc(var(--hue) + 10 * var(--lean)) / 0.09));
+	--fill-strong: light-dark(oklch(0.555 calc(0.119 * var(--tint)) calc(var(--hue) + 7 * var(--lean)) / 0.149), oklch(0.78 calc(0.089 * var(--tint)) calc(var(--hue) + 10 * var(--lean)) / 0.169));
+	--stripe: light-dark(oklch(0.555 calc(0.119 * var(--tint)) calc(var(--hue) + 7 * var(--lean)) / 0.047), oklch(0.78 calc(0.089 * var(--tint)) calc(var(--hue) + 10 * var(--lean)) / 0.039));
+	--track: light-dark(oklch(0.353 calc(0.104 * var(--neutral)) calc(var(--hue) + 9 * var(--lean)) / 0.141), #ffffff30);
+	--thumb: light-dark(#fff, oklch(0.366 calc(0.024 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 	--thumb-shadow: 0 1px 3px light-dark(#1a1c2b1f, #0006);
 	--line: light-dark(#1a1c2b12, #ffffff12);
 	--separator: light-dark(#1a1c2b1c, #ffffff1c);
 
 	/* Text. --ink is for text on the silk header. */
-	--text: light-dark(#1a1c2b, #f1f2f7);
-	--text-soft: light-dark(#3f4358, #cdd0de);
-	--text-muted: light-dark(#5b6075, #a9aec1);
-	--icon-muted: light-dark(#848aa0, #868ca1);
-	--ink: light-dark(#25285c, #fff);
-	--ink-soft: light-dark(#474b7d, #d5d9f7);
+	--text: light-dark(oklch(0.232 calc(0.029 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))), oklch(0.962 calc(0.007 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
+	--text-soft: light-dark(oklch(0.388 calc(0.036 * var(--neutral)) calc(var(--hue) + 8 * var(--lean))), oklch(0.859 calc(0.02 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
+	--text-muted: light-dark(oklch(0.493 calc(0.034 * var(--neutral)) calc(var(--hue) + 7 * var(--lean))), oklch(0.753 calc(0.028 * var(--neutral)) calc(var(--hue) + 6 * var(--lean))));
+	--icon-muted: light-dark(oklch(0.636 calc(0.034 * var(--neutral)) calc(var(--hue) + 5 * var(--lean))), oklch(0.642 calc(0.032 * var(--neutral)) calc(var(--hue) + 5 * var(--lean))));
+	--ink: light-dark(oklch(0.306 calc(0.091 * var(--neutral)) calc(var(--hue) + 9 * var(--lean))), #fff);
+	--ink-soft: light-dark(oklch(calc(0.433 - var(--depth)) calc(0.082 * var(--neutral)) calc(var(--hue) + 11 * var(--lean))), oklch(0.892 calc(0.041 * var(--neutral)) calc(var(--hue) + 12 * var(--lean))));
 	--title-weight: 500;
 
 	/* Accents. --hot marks more applicants than seats; glass needs its darker variant. */
-	--primary-soft: light-dark(#e9eafa, #2c2e4b);
-	--primary-bright: light-dark(#7f97dc, #7f9bea);
+	--primary-soft: light-dark(oklch(0.941 calc(0.022 * var(--tint)) calc(var(--hue) + 15 * var(--lean))), oklch(0.313 calc(0.052 * var(--tint)) calc(var(--hue) + 12 * var(--lean))));
+	--primary-bright: light-dark(oklch(0.686 calc(0.106 * var(--tint)) calc(var(--hue) + 1 * var(--lean))), oklch(0.701 calc(0.12 * var(--tint)) var(--hue)));
 	--hot: light-dark(#c93a4c, #ff8b97);
 	--hot-on-glass: light-dark(#b52c40, #ff8b97);
 
 	/* nunui's palette. It mixes its tints from --surface, so that one has to stay opaque. */
-	--theme: light-dark(#4a4e94, #b3b8f5);
-	--primary: light-dark(#4a4e94, #b3b8f5);
-	--secondary: light-dark(#3a5fae, #9fb9f6);
+	--theme: var(--primary);
+	--primary: light-dark(oklch(0.457 calc(0.1125 * var(--tint)) calc(var(--hue) + 10 * var(--lean))), oklch(0.8 calc(0.086 * var(--tint)) calc(var(--hue) + 13 * var(--lean))));
+	--secondary: light-dark(oklch(0.5 calc(0.133 * var(--tint)) calc(var(--hue) - 4.5 * var(--lean))), oklch(0.789 calc(0.092 * var(--tint)) calc(var(--hue) - 2 * var(--lean))));
 	--surface: var(--card-solid);
-	--on-primary: light-dark(#fff, #17183a);
+	--on-primary: light-dark(#fff, oklch(0.23 calc(0.064 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
 	--on-theme: var(--on-primary);
-	--on-secondary: light-dark(#fff, #17183a);
+	--on-secondary: light-dark(#fff, oklch(0.23 calc(0.064 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
 	--on-surface: var(--text);
 	--weight: 400;
 
-	--logo-kaist: linear-gradient(94deg, light-dark(#575f8b, #9aa2c8), light-dark(#4f5786, #a6acd4));
-	--logo-ttl: linear-gradient(94deg, light-dark(#2a55c2, #9dbdff) 2%, light-dark(#5546be, #b8b4ff) 52%, light-dark(#7d3fb5, #dcb2fb) 98%);
+	--logo-kaist: linear-gradient(94deg, light-dark(oklch(0.497 calc(0.071 * var(--tint)) calc(var(--hue) + 8 * var(--lean))), oklch(0.719 calc(0.056 * var(--tint)) calc(var(--hue) + 8 * var(--lean)))), light-dark(oklch(0.471 calc(0.077 * var(--tint)) calc(var(--hue) + 8 * var(--lean))), oklch(0.753 calc(0.058 * var(--tint)) calc(var(--hue) + 10 * var(--lean)))));
+	--logo-ttl: linear-gradient(94deg, light-dark(oklch(0.486 calc(0.178 * var(--tint)) calc(var(--hue) - 3.5 * var(--lean))), oklch(0.8 calc(0.101 * var(--tint)) calc(var(--hue) - 4 * var(--lean)))) 2%, light-dark(oklch(0.481 calc(0.18 * var(--tint)) calc(var(--hue) + 15 * var(--lean))), oklch(0.801 calc(0.105 * var(--tint)) calc(var(--hue) + 18 * var(--lean)))) 52%, light-dark(oklch(0.504 calc(0.181 * var(--tint)) calc(var(--hue) + 37 * var(--lean))), oklch(0.826 calc(0.109 * var(--tint)) calc(var(--hue) + 42 * var(--lean)))) 98%);
 
 	/* Glass: menus and popovers over the page. --glass-solid stands in where blurring cannot work. */
-	--glass: light-dark(#ffffff8f, #26283894);
+	--glass: light-dark(#ffffff8f, oklch(0.282 calc(0.03 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.58));
 	--glass-blur: blur(32px) saturate(1.9);
 	--glass-rim: light-dark(#ffffff8c, #ffffff12);
 	--glass-solid: color-mix(in srgb, var(--menu) 92%, transparent);
 	/* Sheets hold more text than menus, and the page behind them is already dimmed. */
-	--glass-sheet: light-dark(#ffffffb8, #262838b0);
+	--glass-sheet: light-dark(#ffffffb8, oklch(0.282 calc(0.03 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.69));
 	--glass-shadow: inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--line), 0 14px 36px #14162a33;
 	--glass-radius: 20px;
 	/* Behind a QR code, light in dark mode too, or it could not be scanned. */
-	--glass-code: light-dark(#ffffff80, #dee2ffc2);
+	--glass-code: light-dark(#ffffff80, oklch(0.919 calc(0.039 * var(--tint)) calc(var(--hue) + 10 * var(--lean)) / 0.761));
 	--scrim: light-dark(#14162a2e, #0006);
 	--scrim-blur: blur(8px);
 
+	/* Lights, and what they fall on. */
+	--silk-near: light-dark(oklch(calc(0.835 - var(--depth)) calc(0.08 * var(--tint)) var(--hue)), oklch(0.43 calc(0.112 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
+	--silk-far: light-dark(oklch(0.925 calc(0.034 * var(--tint-2)) calc(var(--hue-2) + 6 * var(--lean))), oklch(0.3 calc(0.06 * var(--tint-2)) calc(var(--hue-2) + 6 * var(--lean))));
+	--silk-stipple: light-dark(oklch(calc(0.73 - var(--depth)) calc(0.115 * var(--tint)) var(--hue) / 0.62), oklch(0.6 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean)) / 0.6));
+	--silk-sand: light-dark(oklch(0.68 calc(0.13 * var(--tint)) var(--hue)), oklch(0.66 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
+	--page-near: light-dark(oklch(0.95 calc(0.018 * var(--tint-2)) calc(var(--hue-2) + 16 * var(--lean))), oklch(0.2 calc(0.026 * var(--tint-2)) calc(var(--hue-2) + 16 * var(--lean))));
+	--page-far: light-dark(oklch(0.945 calc(0.02 * var(--tint)) calc(var(--hue) - 16 * var(--lean))), oklch(0.195 calc(0.024 * var(--tint)) calc(var(--hue) - 16 * var(--lean))));
+	--page-base: light-dark(oklch(0.955 calc(0.012 * var(--tint)) var(--hue)), oklch(0.18 calc(0.016 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
+	--map-ground: light-dark(oklch(0.972 calc(0.009 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.205 calc(0.016 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
+	--progress-glow: light-dark(oklch(0.72 calc(0.12 * var(--tint)) var(--hue)), oklch(0.6 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
+}
+
+html:root {
 	/* How wide a page gets on a wide screen: all of 1440px, then two thirds of what the window has beyond that. */
 	--page-width: clamp(1440px, 504px + 65vw, 2064px);
 
@@ -86,16 +119,6 @@ html:root {
 	--texture-flow: url('../assets/textures/flow.webp');
 	--texture-stipple: url('../assets/textures/stipple.png');
 	--texture-silk: url('../assets/textures/hstip.png');
-
-	--silk-near: light-dark(oklch(0.835 0.08 268), oklch(0.43 0.112 270));
-	--silk-far: light-dark(oklch(0.925 0.034 274), oklch(0.3 0.06 274));
-	--silk-stipple: light-dark(oklch(0.73 0.115 268 / 0.62), oklch(0.6 0.15 270 / 0.6));
-	--silk-sand: light-dark(oklch(0.68 0.13 268), oklch(0.66 0.15 270));
-	--page-near: light-dark(oklch(0.95 0.018 284), oklch(0.2 0.026 284));
-	--page-far: light-dark(oklch(0.945 0.02 252), oklch(0.195 0.024 252));
-	--page-base: light-dark(oklch(0.955 0.012 268), oklch(0.18 0.016 270));
-	--map-ground: light-dark(oklch(0.972 0.009 275), oklch(0.205 0.016 274));
-	--progress-glow: light-dark(oklch(0.72 0.12 268), oklch(0.6 0.15 270));
 
 	/* How strongly each texture shows. */
 	--grain-opacity: 0.3;

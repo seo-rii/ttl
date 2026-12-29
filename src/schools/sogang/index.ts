@@ -1,4 +1,5 @@
 import type { School } from '../school.ts';
+import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import { shortDept, shortType } from './short.ts';
@@ -12,6 +13,7 @@ const school: School = {
 	shortName: '서강대',
 	name: { ko: '서강대학교', en: 'Sogang University' },
 	title: { ko: '서강대학교 시간표 · sogang/TTL', en: 'Sogang University timetable · sogang/TTL' },
+	colours: COLOURS.sogang,
 	semesters,
 	messages: {
 		ko: { SPRING: '1학기', SUMMER: '하계학기', FALL: '2학기', WINTER: '동계학기', TYPE: '학년', ALL_TYPES: '모든 학년' },

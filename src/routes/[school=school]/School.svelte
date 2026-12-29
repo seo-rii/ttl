@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { setSchool } from '#lib/school.ts';
 	import { writeSchool } from '#lib/state/storage.ts';
+	import Light from '../Light.svelte';
 	import type { School } from '#schools/school.ts';
 
 	let { school, children }: { school: School; children: Snippet } = $props();
@@ -13,4 +14,5 @@
 	$effect(() => writeSchool(school.id));
 </script>
 
+<Light colours={school.colours} />
 {@render children()}

@@ -613,7 +613,7 @@
 		letter-spacing: -0.02em;
 		line-height: 1.35;
 		white-space: nowrap;
-		color: light-dark(#50556a, #c3c7d7);
+		color: light-dark(oklch(0.453 calc(0.035 * var(--neutral)) calc(var(--hue) + 6 * var(--lean))), oklch(0.831 calc(0.023 * var(--neutral)) calc(var(--hue) + 7 * var(--lean))));
 		opacity: 0;
 		transition: opacity var(--fade);
 
