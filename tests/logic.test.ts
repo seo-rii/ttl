@@ -342,6 +342,7 @@ test('catalog search, filters and sorting', () => {
     assert.deepEqual(filterLectures([calculus, programming], {dept: '2', deptMap}), [programming]);
     assert.deepEqual(filterLectures([calculus, programming], {around: [calculus]}), [programming, calculus], 'a course does not overlap itself');
     assert.deepEqual(filterLectures([calculus, programming], {around: [{...programming, time: [mon10]}]}), [programming]);
+    assert.deepEqual(filterLectures([calculus, {...programming, time: []}], {timed: true}), [calculus]);
     assert.deepEqual(filterLectures([calculus, programming], {sortMode: 0}), [programming, calculus]);
     assert.deepEqual(filterLectures([calculus, programming], {sortMode: 1}), [calculus, programming]);
     assert.deepEqual(filterLectures([calculus, programming], {sortMode: 3}), [calculus, programming]);
