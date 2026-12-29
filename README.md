@@ -195,7 +195,7 @@ finds all ranges with it. Rooms come later than times, as those of spring 2027 w
 Those of Inha University come from its two public course lists, of the current semester and of the latest summer or winter term
 (강의시간표 under 계절학기): `node crawler/inha.ts` saves both, and `node crawler/inha.ts regular` or `seasonal` one of them, with the
 answers in `node_modules/.cache/inha` or a folder given last. Neither list has other terms, so summer 2026 is missing. The English one
-of winter 2026 says "Mon~Fri" where the Korean one has 월~목, which is what the university announced. The lists write times as periods
+of winter 2026 says "Mon~Fri" where the Korean one has 월~목, which is used. The lists write times as periods
 of half an hour from 9:00 on, and give the hours of 24 of them; the few classes after those are taken to go on in half hours. It has
 neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
 campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.

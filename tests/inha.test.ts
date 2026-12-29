@@ -44,7 +44,7 @@ test('reads the list of a summer or winter term', () => {
 	assert.deepEqual(korean.map(({ kind, code, name }) => [kind, code, name]), [['dept', '063', '수학과 / 수학'], ['etc', '교양선택', '교양선택']]);
 	const catalogs = toCatalogs({ ko: korean, en: withCodesOf(korean, seasonalLists(en, [{ kind: 'dept', code: '063', name: 'Mathematics / Mathematics' }])) }, { 수학과: 7 }, 5);
 	assert.deepEqual([catalogs.ko.deptMap, catalogs.en.deptMap], [{ 7: '수학과', 8: '교양선택' }, { 7: 'Mathematics', 8: 'General Education-Elective' }]);
-	// The English list has "Mon~Fri" for what are four days, by the Korean one and the university's calendar.
+	// The English list has "Mon~Fri" where the Korean one has four days, which are used.
 	assert.deepEqual(catalogs.en.data[0].time, [0, 1, 2, 3].map((date) => ({ date, sh: 9, sm: 0, eh: 10, em: 30 })));
 	assert.deepEqual([catalogs.en.data[0].title, catalogs.en.data[1].where, catalogs.en.data[1].time], ['Calculus', 'WEB', []]);
 	assert.deepEqual(parseTimes('월~목1,2,5(하-222) /월~화10,11(하-324)').map(({ date, sh, eh }) => [date, sh, eh]).sort(), [
