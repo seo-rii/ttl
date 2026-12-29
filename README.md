@@ -1,10 +1,10 @@
 # TTL
 
-Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST and Inha University, built
-with SvelteKit 3, Svelte 5 and [nunui](https://www.npmjs.com/package/nunui).
+Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University and the University of
+Seoul, built with SvelteKit 3, Svelte 5 and [nunui](https://www.npmjs.com/package/nunui).
 
 `/` is the page to choose a university, and each has its planner below its own path: `/kaist`, `/snu`, `/korea`, `/sogang`,
-`/gist` and `/inha`. What follows is about KAIST's unless it says otherwise. See [Universities](#universities) for the others.
+`/gist`, `/inha` and `/uos`. What follows is about KAIST's unless it says otherwise. See [Universities](#universities) for the others.
 
 ## Requirements
 
@@ -200,6 +200,13 @@ of winter 2026 says "Mon~Fri" where the Korean one has 월~목, which is used. T
 of half an hour from 9:00 on, and give the hours of 24 of them; the few classes after those are taken to go on in half hours. It has
 neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
 campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.
+
+Those of the University of Seoul are spreadsheets on its public board (https://www.uos.ac.kr/korFree/list.do?list_id=CA2, 개설교과목):
+`node crawler/uos.ts 2026_3,2026_4` saves every term named, with the sheets in `node_modules/.cache/uos` or a folder given after the terms.
+They are only in Korean and have no teachers. Each is as of the day in the title of its post: fall 2026 is of July 31, before the course
+registration, so it has no applicants. The table of periods that comes with winter 2026 has ten by day and six in the evening, and says that the
+10th is the first of the evening. The lists count up to 15, so the 11th is taken to be the second of the evening, and so on. Buildings are known
+by the numbers of the university's campus map. The rooms at the sports field (28) are not on the map, as OpenStreetMap has no building there.
 
 ## Deploying
 
