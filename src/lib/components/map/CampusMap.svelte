@@ -117,9 +117,13 @@
 	let zoomBottom = $derived(bottom + (mobile ? 48 : 0));
 	let zoomButtons = $derived<Box>([width - (mobile ? 50 : 54), height - zoomBottom - 80, width, height - zoomBottom]);
 
-	const title = (code: string) => NAMES[code]?.[settings.locale === 'ko' ? 0 : 1] ?? '';
 	/** What a building is called next to its title, "E3-1" or "26동". */
 	const nameOf = (code: string) => school.buildingName?.(code, settings.locale) ?? code;
+	/** Its name in full, unless that is all of the above. */
+	const title = (code: string) => {
+		const name = NAMES[code]?.[settings.locale === 'ko' ? 0 : 1] ?? '';
+		return name === nameOf(code) ? '' : name;
+	};
 
 	const measure = (() => {
 		let context: CanvasRenderingContext2D | null | undefined;
