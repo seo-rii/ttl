@@ -43,6 +43,7 @@
 	value={school.id}
 	sheet={!wide.current}
 	minWidth="248px"
+	maxHeight="min(78dvh, 640px)"
 	onselect={(id) => open(String(id))}
 >
 	{#snippet option({ value, label }, { selected })}

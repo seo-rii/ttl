@@ -25,6 +25,8 @@
 		searchPlaceholder?: string;
 		noResultText?: string;
 		minWidth?: string;
+		/** Longer lists scroll. */
+		maxHeight?: string;
 		onselect?: (value: SelectOption['value']) => void;
 		/** What is on the button instead of the text, which then only says it to assistive technology. */
 		face?: Snippet;
@@ -48,6 +50,7 @@
 		searchPlaceholder,
 		noResultText,
 		minWidth = '196px',
+		maxHeight = 'min(60dvh, 400px)',
 		onselect,
 		face,
 		option,
@@ -132,7 +135,7 @@
 				optionSnippet={option}
 				ariaLabel={name}
 				minWidth={sheet ? '0' : minWidth}
-				maxHeight="min(60dvh, 400px)"
+				{maxHeight}
 				{open}
 				onselect={(option) => {
 					onselect?.(option.value);

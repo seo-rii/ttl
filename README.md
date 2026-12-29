@@ -103,7 +103,7 @@ Both build targets prerender `/kaist/plan/catalog.json` from the term archives i
 
 ### At the other universities
 
-`/<id>/plan` is the same page for SNU, Korea University, Sogang University, GIST, Inha University and the University of Seoul. What differs comes from
+`/<id>/plan` is the same page for the other universities. What differs comes from
 `plan/kaist/rules.ts` for KAIST, which has rules of its own in `src/lib/graduation`, and from `plan/others/rules.ts` for the others,
 whose requirements are data: `src/schools/<id>/graduation.json`, as described in `src/lib/graduation/school/format.ts`. The page only
 loads that of its own university. They are counted in `src/lib/graduation/school` like this:
