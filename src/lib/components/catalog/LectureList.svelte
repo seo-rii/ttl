@@ -55,6 +55,8 @@
 			? pageRows
 			: uniqueLectures([...planner.favorites.filter((lecture) => !planner.isSelected(lecture)), ...pageRows])
 	);
+	/** Some universities do not say who teaches, so the column would be empty. */
+	let taught = $derived(!planner.catalog || planner.catalog.data.some(({ prof }) => prof?.length));
 	let reorder = $derived({ duration: prefersReducedMotion.current ? 0 : 320, easing: cubicOut });
 	let list = $state<HTMLUListElement>();
 	let top = $state<HTMLDivElement>();
@@ -134,7 +136,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<div class="courses" class:exam={planner.exam} class:plain={!school.competition}>
+		<div class="courses" class:exam={planner.exam} class:plain={!school.competition} class:untaught={!taught}>
 			<div class="columns" aria-hidden="true">
 				<span>{l.COURSES}</span>
 				<span>{l.CODE_COLUMN}</span>
@@ -520,6 +522,15 @@
 					text-overflow: ellipsis;
 				}
 			}
+		}
+	}
+
+	/* The title gets the room of the professors, however wide the window is. */
+	.courses.untaught {
+		--prof: ;
+
+		:global(.prof) {
+			display: none;
 		}
 	}
 </style>
