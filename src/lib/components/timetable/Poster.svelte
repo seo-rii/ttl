@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { CircularProgress } from 'nunui';
 	import Silk from '../Silk.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import type { Drawing } from './capture.svelte.ts';
-	import { qrCode, renderImage, wait } from './share.ts';
+	import { renderImage } from './render.ts';
+	import { qrCode } from './share.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import type { Exam } from '../../core/exams.ts';
@@ -30,16 +31,13 @@
 	let poster: HTMLDivElement;
 
 	// Mounted for one image.
-	$effect(() => {
+	onMount(() => {
 		draw().then(ondraw, onfail);
 	});
 
 	async function draw() {
 		if (qr) code = await qrCode(planner.link(lectures));
 		await tick();
-		await document.fonts.ready;
-		// Let the textures load before they are copied into the image.
-		await wait(300);
 		return renderImage(poster);
 	}
 </script>

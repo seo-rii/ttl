@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { Button, Checkbox, Icon, Input } from 'nunui';
+	import { prepareImages } from './render.ts';
 	import { canCopyImages, qrCode } from './share.ts';
 	import type { ImageOptions } from './capture.svelte.ts';
 	import { getSettings } from '../../settings.svelte.ts';
@@ -26,6 +27,11 @@
 		let current = true;
 		Promise.resolve(url).then(qrCode).then((image) => current && (codable = !!image));
 		return () => (current = false);
+	});
+
+	// Gets ahead while the user chooses. A failure shows, if it lasts, when the image is drawn.
+	onMount(() => {
+		prepareImages().catch(() => {});
 	});
 
 	const save = (copy: boolean) => onsave({ name, qr }, copy);
