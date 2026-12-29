@@ -2,14 +2,16 @@
  * Saves the catalogs of Inha University from its public course lists, without signing in: `node crawler/inha.ts [folder]`.
  * There is one of the current semester, which is asked for each department and each kind of general course, and one of the
  * latest summer or winter term (계절학기), which is a single page. `node crawler/inha.ts regular|seasonal [folder]` saves only
- * one of them. What they answer in both languages is kept in the folder, and read from there if it is in it.
+ * one of them. What they answer in both languages is kept in the folder, and read from there if it is in it. A run that broke
+ * off goes on where it stopped, if that was within a day.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/inha/places.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.inha.ac.kr/sugang/';
@@ -108,15 +110,17 @@ export function withCodesOf(korean: List[], english: List[]): List[] {
 	return english.map((list) => ({ ...list, ...codes.get(list.rows[0].id) }));
 }
 
-async function download(locale: Locale, seasonal: boolean): Promise<{ term: string; lists: List[] }> {
+const DAY = 86_400_000;
+
+/** Saves the lists of a term in a file of the folder, whose name has the term. */
+async function download(locale: Locale, seasonal: boolean, folder: string): Promise<{ term: string; file: string; lists: List[] }> {
 	const cookies = new Map<string, string>();
 	const ask = async (url: string, form?: Record<string, string>) => {
 		await new Promise((resolve) => setTimeout(resolve, 700));
-		const response = await fetch(url, {
+		const response = await request(url, url, {
 			headers: { 'user-agent': 'course-catalog-script', cookie: [...cookies].map((pair) => pair.join('=')).join('; ') },
 			...(form && { method: 'POST', body: new URLSearchParams(form) })
 		});
-		if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
 		for (const entry of response.headers.getSetCookie()) {
 			const [, name, value] = /^([^=]+)=([^;]*)/.exec(entry) ?? [];
 			if (name) cookies.set(name, value);
@@ -141,19 +145,35 @@ async function download(locale: Locale, seasonal: boolean): Promise<{ term: stri
 	const list = seasonal ? await ask(SEASONAL) : page;
 	const term = seasonal ? parseSeasonalTerm(list) : parseTerm(list);
 	if (!term || !departments.length || !kinds.length) throw new Error('The course list looks different');
+	const save = (lists: List[]) => {
+		const file = join(folder, `courses_${term}_${locale}.json`);
+		writeFileSync(file, JSON.stringify({ lists }));
+		return { term, file, lists };
+	};
 
 	if (seasonal) {
 		const named = [...departments.map((option) => ({ kind: 'dept' as const, ...option })), ...kinds.map((option) => ({ kind: 'etc' as const, ...option }))];
-		return { term, lists: seasonalLists(parseSeasonalRows(list), named) };
+		return save(seasonalLists(parseSeasonalRows(list), named));
 	}
-	const lists: List[] = [];
+	// Each list so far, one per line. The current semester has more than a hundred in each language.
+	const begun = join(folder, `begun_${term}_${locale}.jsonl`);
+	if (existsSync(begun) && Date.now() - statSync(begun).mtimeMs > DAY) rmSync(begun);
+	const lists: List[] = existsSync(begun) ? readFileSync(begun, 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
+	const add = async (option: Option, form: Record<string, string>) => {
+		if (lists.some(({ kind, code }) => kind === option.kind && code === option.code)) return;
+		const list = { ...option, rows: parseRows(await ask(PAGE, { ...asked, ...form })) };
+		appendFileSync(begun, JSON.stringify(list) + '\n');
+		lists.push(list);
+	};
 	for (const { code, name } of departments) {
-		lists.push({ kind: 'dept', code, name, rows: parseRows(await ask(PAGE, { ...asked, ddlDept: code, ddlKita: kinds[0].code, ibtnSearch1: '조회' })) });
+		await add({ kind: 'dept', code, name }, { ddlDept: code, ddlKita: kinds[0].code, ibtnSearch1: '조회' });
 	}
 	for (const { code, name } of kinds) {
-		lists.push({ kind: 'etc', code, name, rows: parseRows(await ask(PAGE, { ...asked, ddlDept: departments[0].code, ddlKita: code, ibtnSearch2: '조회' })) });
+		await add({ kind: 'etc', code, name }, { ddlDept: departments[0].code, ddlKita: code, ibtnSearch2: '조회' });
 	}
-	return { term, lists };
+	const saved = save(lists);
+	rmSync(begun, { force: true });
+	return saved;
 }
 
 const DAYS = '월화수목금토일';
@@ -279,10 +299,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const load = async (locale: Locale): Promise<{ term: string; file: string; lists: List[] }> => {
 			const kept = readdirSync(folder).filter((name) => new RegExp(`^courses_20\\d\\d_${parts}_${locale}\\.json$`).test(name)).sort().at(-1);
 			if (kept) return { term: kept.slice(8, 14), file: join(folder, kept), lists: JSON.parse(readFileSync(join(folder, kept), 'utf8')).lists };
-			const { term, lists } = await download(locale, seasonal);
-			const file = join(folder, `courses_${term}_${locale}.json`);
-			writeFileSync(file, JSON.stringify({ lists }));
-			return { term, file, lists };
+			return download(locale, seasonal, folder);
 		};
 		const ko = await load('ko'), en = await load('en');
 		if (ko.term !== en.term) throw new Error(`Korean is of ${ko.term}, and English of ${en.term}`);

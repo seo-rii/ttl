@@ -4,7 +4,7 @@ import { fetchCatalog, parseTimes, searchForm, type Row } from '../crawler/erp.t
 import { collectHistory } from '../crawler/history.ts';
 import { fetchLiveCatalog } from '../crawler/live.ts';
 import { fetchOtlNumbers } from '../crawler/otl.ts';
-import { retry } from '../crawler/retry.ts';
+import { Refusal, request, retry } from '../crawler/retry.ts';
 
 const row: Row = {
 	syy: '2026', smtDivCd: '3', deprtCd: '4421', deprtNm: '전산학부', subjcDivNm: '전공필수', subjtCd: 'CS.20004',
@@ -29,6 +29,29 @@ test('a failed request is tried again, and the last failure is thrown', async (t
 	tries = 0;
 	await assert.rejects(retry('fall', failing(9), [0, 0, 0]), /fetch failed/);
 	assert.equal(tries, 4);
+});
+
+test('asks a server again that is out of order, but not one that refuses', async (t) => {
+	t.mock.method(console, 'warn', () => {});
+	const statuses: number[] = [];
+	const fetch = t.mock.method(globalThis, 'fetch', async () => {
+		const status = statuses.shift();
+		if (!status) throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } });
+		return new Response('answer', { status, headers: [['set-cookie', 'a=1'], ['set-cookie', 'b=2']] });
+	});
+
+	statuses.push(503, 0, 200);
+	const answer = await request('list', 'https://example.com', undefined, [0, 0, 0]);
+	assert.deepEqual([await answer.text(), answer.headers.getSetCookie(), fetch.mock.callCount()], ['answer', ['a=1', 'b=2'], 3]);
+
+	for (const status of [401, 403, 404, 429]) {
+		statuses.push(status, 200);
+		const before = fetch.mock.callCount();
+		await assert.rejects(request('list', 'https://example.com', undefined, [0, 0, 0]), (error: Error) =>
+			error.message === `list: HTTP ${status}` && error.cause instanceof Refusal);
+		assert.equal(fetch.mock.callCount() - before, 1);
+		statuses.length = 0;
+	}
 });
 
 test('error pages of the ERP are failures too, not empty catalogs', async (t) => {

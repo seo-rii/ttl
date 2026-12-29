@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { namedPlace } from '../src/schools/dongguk/places.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://support.dongguk.edu/';
@@ -35,11 +36,10 @@ async function visit(): Promise<(term: string) => Promise<string>> {
 	const cookies = new Map<string, string>();
 	const ask = async (path: string, form?: [name: string, value: string][]) => {
 		await new Promise((resolve) => setTimeout(resolve, 1000));
-		const response = await fetch(new URL(path, SITE), {
+		const response = await request(path, new URL(path, SITE), {
 			headers: { 'user-agent': 'course-catalog-script', referer: PAGE, 'x-requested-with': 'XMLHttpRequest', cookie: [...cookies].map((pair) => pair.join('=')).join('; ') },
 			...(form && { method: 'POST', body: new URLSearchParams(form) })
 		});
-		if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
 		for (const entry of response.headers.getSetCookie()) {
 			const [, name, value] = /^([^=]+)=([^;]*)/.exec(entry) ?? [];
 			if (name) cookies.set(name, value);

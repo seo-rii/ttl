@@ -10,6 +10,7 @@ import { read, utils } from 'xlsx';
 import type { Locale } from '../src/lib/core/preferences.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.snu.ac.kr/';
@@ -23,17 +24,16 @@ const FILTERS = ('srchBdNo srchCamp srchOpenSbjtFldCd srchCptnCorsFg srchExcept 
 
 async function download(term: string, locale: Locale): Promise<Uint8Array<ArrayBuffer>> {
 	const { year, term: part } = parseTermKey(term);
-	const main = await fetch(`${SITE}sugang/co/co010.action`, { headers: { ...HEADERS, referer: SITE } });
+	const main = await request(`SNU ${term} ${locale}`, `${SITE}sugang/co/co010.action`, { headers: { ...HEADERS, referer: SITE } });
 	const cookie = main.headers.getSetCookie().map((entry) => entry.split(';')[0]).join('; ');
 	await main.arrayBuffer();
 	const query = new URLSearchParams({
 		workType: 'EX', srchCurrPage: '1', srchPageSize: '9999', srchLanguage: locale, srchOpenSchyy: String(year), srchOpenShtm: TERMS[part], seeMore: '더보기',
 		...Object.fromEntries(FILTERS.map((name) => [name, '']))
 	});
-	const response = await fetch(`${SITE}sugang/cc/cc100InterfaceExcel.action?${query}`, {
+	const response = await request(`SNU ${term} ${locale}`, `${SITE}sugang/cc/cc100InterfaceExcel.action?${query}`, {
 		headers: { ...HEADERS, cookie, referer: `${SITE}sugang/cc/cc100InterfaceSrch.action` }
 	});
-	if (!response.ok) throw new Error(`${term} ${locale}: HTTP ${response.status}`);
 	return new Uint8Array(await response.arrayBuffer());
 }
 

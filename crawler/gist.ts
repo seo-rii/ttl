@@ -10,6 +10,7 @@ import type { Locale } from '../src/lib/core/preferences.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/gist/places.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://zeus.gist.ac.kr';
@@ -58,7 +59,7 @@ export function readRows(answer: string, table: string): Row[] {
 async function download(term: string, locale: Locale): Promise<Row[]> {
 	const { year, term: part } = parseTermKey(term);
 	// The search only answers with the cookies of its page.
-	const page = await fetch(`${SITE}/sys/lecture/lecture_open.do`, { headers: { 'user-agent': AGENT } });
+	const page = await request(`GIST ${term} ${locale}`, `${SITE}/sys/lecture/lecture_open.do`, { headers: { 'user-agent': AGENT } });
 	const cookie = page.headers.getSetCookie().map((entry) => entry.split(';')[0]).join('; ');
 	await page.arrayBuffer();
 	const rows: Row[] = [];
@@ -68,12 +69,11 @@ async function download(term: string, locale: Locale): Promise<Row[]> {
 			univ_clsf_cd: level, yy: year, shtm_cd: `USR03.${TERMS[part]}`, sust_mj_cd: '', cptn_div_cd: '', curs_rech_div_cd: '', cors_detl_div_cd: '',
 			sbjt_nm: '', lang_div: LANGUAGES[locale], user_div: 'lec', cncllt_yn: 'N', lt_lang: ''
 		};
-		const response = await fetch(`${SITE}/uls/ulsOpenListQ/select.do`, {
+		const response = await request(`GIST ${term} ${locale}`, `${SITE}/uls/ulsOpenListQ/select.do`, {
 			method: 'POST',
 			headers: { 'user-agent': AGENT, cookie, referer: `${SITE}/QuickView.html?formname=Lecture::UlsOpenListQ.xfdl`, 'content-type': 'text/plain;charset=UTF-8' },
 			body: ['SSV:utf-8', ...Object.entries(query).map(([name, value]) => `${name}=${value}`), ''].join('\x1e')
 		});
-		if (!response.ok) throw new Error(`${term} ${locale}: HTTP ${response.status}`);
 		rows.push(...readRows(await response.text(), 'dsMain'));
 	}
 	return rows.map((row) => ({ ...row, LT_SPRF_NM: staffNames(row.LT_SPRF_NM).join('\n') }));
