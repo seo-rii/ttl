@@ -328,7 +328,7 @@
 		.rows {
 			--prof: 74px;
 			--time: 148px;
-			--type: 76px;
+			--type: 54px;
 			--seats: 66px;
 			--ratio: 52px;
 

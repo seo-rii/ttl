@@ -331,7 +331,6 @@ export const BUILDINGS: Building[] = [
 	{ code: 'E2', parts: [{ height: 16, roof: '1004,1962 1028,1957 1029,1982 1006,1988' }] },
 	{ code: 'W1-3', parts: [{ height: 28, roof: '590,1952 680,1936 686,1960 594,1980' }] },
 	{ parts: [{ height: 18, roof: '695,1960 735,1944 747,1976 725,2001 692,1989' }] },
-	{ code: 'W1-4', parts: [{ height: 36, roof: '476,1952 518,1943 526,1966 508,2004 466,1995' }] },
 	{
 		parts: [
 			{ height: 15, roof: '276,1954 323,1943 330,2018 382,2016 384,2038 303,2055' },
@@ -343,6 +342,8 @@ export const BUILDINGS: Building[] = [
 	{ code: 'W15', parts: [{ height: 25, roof: '652,2057 690,2051 695,2082 650,2083' }] },
 	{ code: 'E1', parts: [{ height: 5, roof: '889,2109 904,2107 907,2119 891,2123' }] },
 	{ code: 'W16', parts: [{ height: 38, roof: '700,2066 742,2077 744,2093 698,2090' }] },
+	// The map of OTL still calls this one W1-4.
+	{ code: 'W14', parts: [{ height: 36, roof: '476,1952 518,1943 526,1966 508,2004 466,1995' }] },
 	{
 		code: 'W1-1',
 		parts: [
