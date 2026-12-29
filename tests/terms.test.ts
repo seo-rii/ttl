@@ -35,16 +35,41 @@ test('the default matches the semesters that used to be picked by hand', () => {
     assert.equal(defaultTerm(['2025_3', '2025_4', '2026_1'], day('2025-08-11')), '2025_3');
 });
 
-test('spring becomes the default once its registration approaches, winter never does', () => {
-    assert.equal(defaultTerm(['2026_4', '2027_1'], day('2027-01-14')), '2026_4', 'falls back to the first term');
-    assert.equal(defaultTerm(['2026_4', '2027_1'], day('2027-01-15')), '2027_1');
-    assert.equal(defaultTerm(['2026_3', '2026_4'], day('2026-12-20')), '2026_3');
+test('spring is the default from the end of the fall term, across the turn of the year', () => {
+    const december = ['2026_3', '2026_4', '2027_1'], january = ['2026_4', '2027_1', '2027_2', '2027_3'];
+    assert.equal(defaultTerm(december, day('2026-12-20')), '2026_3');
+    assert.equal(defaultTerm(december, day('2026-12-21')), '2027_1');
+    assert.equal(defaultTerm(december, day('2026-12-31')), '2027_1');
+    assert.equal(defaultTerm(january, day('2027-01-01')), '2027_1');
+    assert.equal(defaultTerm(january, day('2027-02-28')), '2027_1');
+});
+
+test('summer and fall become the default shortly before their registration', () => {
+    const terms = ['2027_1', '2027_2', '2027_3', '2027_4'];
+    assert.equal(defaultTerm(terms, day('2027-05-14')), '2027_1');
+    assert.equal(defaultTerm(terms, day('2027-05-15')), '2027_2');
+    assert.equal(defaultTerm(terms, day('2027-07-31')), '2027_2');
+    assert.equal(defaultTerm(terms, day('2027-08-01')), '2027_3');
+    assert.equal(defaultTerm(terms, day('2027-12-20')), '2027_3');
+});
+
+test('winter is the default only if no other term is due', () => {
+    assert.equal(defaultTerm(['2026_3', '2026_4'], day('2026-12-31')), '2026_3', 'spring is not published');
+    assert.equal(defaultTerm(['2026_4'], day('2027-01-20')), '2026_4');
 });
 
 test('only published catalogs are offered', async () => {
     const published = new Set(['2026_3', '2027_1']);
     const manifest = await resolveTerms({date: day('2026-12-02'), isPublished: async key => published.has(key)});
     assert.deepEqual(manifest, {selectable: ['2026_3', '2027_1'], default: '2026_3'});
+});
+
+test('the default is always a published term', async () => {
+    const resolve = (iso: string, ...published: string[]) =>
+        resolveTerms({date: day(iso), isPublished: async key => published.includes(key)});
+    assert.deepEqual(await resolve('2026-12-29', '2026_3', '2026_4', '2027_1'), {selectable: ['2026_3', '2026_4', '2027_1'], default: '2027_1'});
+    assert.deepEqual(await resolve('2026-12-29', '2026_3', '2026_4'), {selectable: ['2026_3', '2026_4'], default: '2026_3'});
+    assert.deepEqual(await resolve('2027-01-01', '2026_3', '2026_4', '2027_1'), {selectable: ['2026_4', '2027_1'], default: '2027_1'});
 });
 
 test('nothing published fails the build instead of shipping an empty app', async () => {
@@ -57,6 +82,8 @@ test('environment overrides pin the list and the default', async () => {
         await resolveTerms({date: day('2026-12-02'), isPublished, overrides: {terms: '2026_2, 2026_3', default: '2026_2'}}),
         {selectable: ['2026_2', '2026_3'], default: '2026_2'},
     );
+    assert.equal((await resolveTerms({date: day('2026-12-29'), isPublished, overrides: {default: '2026_3'}})).default, '2026_3');
+    assert.equal((await resolveTerms({date: day('2026-12-29'), isPublished, overrides: {terms: '2026_2,2026_3'}})).default, '2026_3');
     await assert.rejects(resolveTerms({date: day('2026-12-02'), isPublished, overrides: {default: '2025_1'}}), /TTL_DEFAULT_TERM/);
     await assert.rejects(resolveTerms({date: day('2026-12-02'), isPublished, overrides: {terms: 'spring'}}), /Invalid term key/);
 });
