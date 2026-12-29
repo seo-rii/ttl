@@ -140,9 +140,10 @@
 	}
 
 	svg {
-		inset: 38% 0 0;
+		/* A little lower than the card, as it moves up when it is pointed at. */
+		inset: 38% 0 auto;
 		width: 100%;
-		height: 62%;
+		height: calc(62% + 6px);
 		mask-image: linear-gradient(transparent 4%, #000 62%);
 		opacity: 0.8;
 		transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity var(--fade);
