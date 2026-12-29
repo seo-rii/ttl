@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		/** From `qrCode()`, without a ground of its own. */
+		/** From `qrCode()`. */
 		code: string;
 		size: number;
 		/** The light at the top of the image, once more. */
@@ -29,13 +29,12 @@
 		overflow: hidden;
 		border-radius: 14px;
 
-		/* Light in dark mode too, or the code could not be scanned. */
 		&::after {
 			content: '';
 			position: absolute;
 			inset: 0;
 			border-radius: inherit;
-			background: light-dark(rgb(255 255 255 / 0.5), rgb(222 226 255 / 0.76));
+			background: var(--glass-code);
 			box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
 		}
 	}

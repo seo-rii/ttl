@@ -6,19 +6,47 @@ import type { Messages } from '../../settings.svelte.ts';
 /** The size of a version 21 code. In a larger one the modules are too small for a phone to tell apart. */
 const MAX_MODULES = 101;
 
+/** How round the corners are. A dot of its own is a circle at 0.5. */
+const ROUND = 0.5;
+
+/** A rectangle with these radii, clockwise from the upper left. */
+function rounded(x: number, y: number, width: number, height: number, [a, b, c, d]: number[]) {
+	const arc = (radius: number, dx: number, dy: number) => `a${radius} ${radius} 0 0 1 ${dx * radius} ${dy * radius}`;
+	return `M${x + a} ${y}H${x + width - b}${arc(b, 1, 1)}V${y + height - c}${arc(c, -1, 1)}H${x + d}${arc(d, -1, -1)}V${y + a}${arc(a, 1, -1)}z`;
+}
+
 /**
  * An image of a QR code for `url`, or an empty string if the URL is too long for a code that can be
- * scanned. Always dark on light, as not every scanner reads inverted codes. The ground is white unless
- * `ground` says otherwise.
+ * scanned. It is black and has no ground, which has to be light: not every scanner reads inverted codes.
  */
-export async function qrCode(url: string, ground = '#fff') {
-	const options = { errorCorrectionLevel: 'L' } as const;
+export function qrCode(url: string) {
+	let modules;
 	try {
-		if (qrcode.create(url, options).modules.size > MAX_MODULES) return '';
+		({ modules } = qrcode.create(url, { errorCorrectionLevel: 'L' }));
 	} catch {
 		return ''; // Longer than any code can be.
 	}
-	const svg = await qrcode.toString(url, { ...options, type: 'svg', margin: 4, color: { light: ground } });
+	const { size } = modules;
+	if (size > MAX_MODULES) return '';
+
+	const inEye = (x: number, y: number) => (x < 7 && (y < 7 || y >= size - 7)) || (x >= size - 7 && y < 7);
+	const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && !inEye(x, y) && !!modules.get(y, x);
+	const shapes: string[] = [];
+	for (const [x, y] of [[0, 0], [size - 7, 0], [0, size - 7]]) {
+		for (const [inset, radius] of [[0, 1.6], [1, 1], [2, 0.7]]) {
+			shapes.push(rounded(x + inset, y + inset, 7 - 2 * inset, 7 - 2 * inset, Array(4).fill(radius)));
+		}
+	}
+	for (let y = 0; y < size; y++) {
+		for (let x = 0, end; x < size; x = end + 1) {
+			for (end = x; dark(end, y); end++);
+			if (end === x) continue;
+			// Dark modules in a row are one shape, round at the corners that no other shape touches.
+			const joined = [dark(x, y - 1), dark(end - 1, y - 1), dark(end - 1, y + 1), dark(x, y + 1)];
+			shapes.push(rounded(x, y, end - x, 1, joined.map((other) => (other ? 0 : ROUND))));
+		}
+	}
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${size + 8} ${size + 8}"><path fill-rule="evenodd" d="${shapes.join('')}"/></svg>`;
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
