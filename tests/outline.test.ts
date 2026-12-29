@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { outline, WAVE_LENGTH } from '../src/routes/plan/outline.ts';
+import { outline, WAVE_LENGTH } from '../src/routes/[school=school]/plan/outline.ts';
 
 /** The corners of an outline, from its relative commands. */
 function corners(path: string) {

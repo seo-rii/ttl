@@ -1,4 +1,4 @@
-/** Saves the catalogs of the current terms, and what is made from all catalogs. Runs before each build. */
+/** Saves KAIST's catalogs of the current terms, and what is made from all catalogs. Runs before each build. */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fetchCatalog } from './crawler/erp.ts';
 import { collectHistory } from './crawler/history.ts';
@@ -6,12 +6,6 @@ import { fetchLiveCatalog } from './crawler/live.ts';
 import { fetchOtlNumbers } from './crawler/otl.ts';
 import { reason } from './crawler/retry.ts';
 import { koreaDate, resolveTerms } from './src/lib/core/terms.ts';
-import { SCHOOL } from './src/schools/build.ts';
-
-if (SCHOOL !== 'kaist') {
-	console.log(`${SCHOOL}: its catalogs are not saved before each build`);
-	process.exit();
-}
 
 /** The ERP does not name this department in a term whose courses were all added by hand. */
 const MATH = { ko: '수리과학과', en: 'Department of Mathematical Sciences' };

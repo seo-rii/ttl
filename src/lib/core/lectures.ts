@@ -1,6 +1,6 @@
-import school from '#school';
 import { toMinutes } from './time.ts';
 import type { Lecture, LectureIdentity, TimeSlot } from './types.ts';
+import type { School } from '../../schools/school.ts';
 
 /**
  * A stable identity for a course section. Custom timetable entries and records without a
@@ -107,8 +107,8 @@ export function namedProfessors(prof: string[] = []) {
  * Whether this is a section from the mathematics department's own list (static/ko/add_*.json), which
  * is used until KAIST's ERP has them. They meet at some time, but nothing is known of their seats.
  */
-export function isAddedByHand({ dept, time, cap, reg }: Lecture) {
-	return dept !== undefined && dept === school.addedByHand && time.length > 0 && !cap && !reg;
+export function isAddedByHand({ dept, time, cap, reg }: Lecture, { addedByHand }: Pick<School, 'addedByHand'>) {
+	return dept !== undefined && dept === addedByHand && time.length > 0 && !cap && !reg;
 }
 
 function matchLecture<T extends LectureIdentity>(entry: LectureIdentity, catalog: T[]) {

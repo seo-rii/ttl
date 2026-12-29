@@ -1,16 +1,27 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
+import {classMinutes, classPeriods as periodsOf, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
-import {isAddedByHand, resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
-import {decodeShare, imageName, otlUrl, semesterUrl, shareUrl} from '../src/lib/core/links.ts';
+import {isAddedByHand as addedByHand, resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
+import {decodeShare, imageName, otlUrl, semesterUrl as urlIn, shareUrl as urlOf} from '../src/lib/core/links.ts';
 import {syllabusUrl} from '../src/schools/kaist/links.ts';
 import {fromText, qrUrl, toText} from '../src/lib/core/pack.ts';
-import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
+import {fullPlace as placeIn, shortPlace as shortIn} from '../src/lib/core/places.ts';
 import semesters from '../src/lib/core/semesters.json' with {type: 'json'};
-import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
-import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
+import type {Lecture, LectureIdentity, TimeSlot} from '../src/lib/core/types.ts';
+import {filterLectures as filterIn, matchesSearch, sortedDepartments, visibleLectures as visibleIn, type LectureFilters} from '../src/lib/core/catalog.ts';
+import kaist from '../src/schools/kaist/index.ts';
+
+// The rules of KAIST. Those of the others are in `schools.test.ts`.
+const classPeriods = (lectures: Pick<Lecture, 'time'>[], term: number) => periodsOf(lectures, term, kaist.periods);
+const isAddedByHand = (lecture: Lecture) => addedByHand(lecture, kaist);
+const semesterUrl = (href: string, semester: string) => urlIn(href, semester, kaist.semesters.default);
+const shareUrl = (lectures: LectureIdentity[], semester: string, catalog: LectureIdentity[]) => urlOf(lectures, semester, catalog, kaist);
+const fullPlace = (where?: string | null) => placeIn(where, kaist);
+const shortPlace = (where?: string | null) => shortIn(where, kaist);
+const visibleLectures = <T extends {title: string}>(lectures: T[]) => visibleIn(lectures, kaist);
+const filterLectures = (lectures: Lecture[], filters: LectureFilters, school: Parameters<typeof filterIn>[2] = kaist) => filterIn(lectures, filters, school);
 
 const slot = (date: number, sh: number, sm: number, eh: number, em: number): TimeSlot => ({date, sh, sm, eh, em});
 const mon9 = slot(0, 9, 0, 10, 30);
@@ -197,9 +208,9 @@ test('a share link names the semester and the code and section of each course', 
         semester: '2026_3',
         lectures: [{code: 'CS.20004', group: 'A'}, {code: 'CoE.49901', group: ''}, {code: 'HSS.10007', group: '1B'}]
     };
-    assert.equal(url, 'https://ttl.seorii.page/#01HRPWvH4wQkYtiYJ', 'links that were made before have to open, so this never changes');
+    assert.equal(url, 'https://ttl.seorii.page/kaist#01HRPWvH4wQkYtiYJ', 'links that were made before have to open, so what follows the # never changes');
     assert.deepEqual(decodeShare(new URL(url).hash, '2026_2'), shared);
-    assert.match(qrUrl(url), /^https:\/\/ttl\.seorii\.page\/#-[\dA-Z]+$/);
+    assert.match(qrUrl(url), /^https:\/\/ttl\.seorii\.page\/kaist#-[\dA-Z]+$/);
     assert.deepEqual(decodeShare(new URL(qrUrl(url)).hash), shared, 'the capitals of a QR code');
     assert.deepEqual(decodeShare(new URL(shareUrl([], '2026_2', selected)).hash), {semester: '2026_2', lectures: []}, 'an empty timetable still has a semester');
 });

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { SelectOption } from 'nunui';
-	import school from '#school';
 	import Dropdown from '../Dropdown.svelte';
 	import TimeFilter from './TimeFilter.svelte';
 	import type { Filters } from './filters.ts';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
@@ -18,6 +18,7 @@
 
 	let { filters = $bindable(), courses, mobile = false }: Props = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);

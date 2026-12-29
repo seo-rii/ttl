@@ -78,8 +78,8 @@ test('a shared plan comes back with the same courses and the same result', async
 
 test('a full plan fits a QR code that a phone can read', async () => {
 	const url = await planUrl(large, offerings);
-	assert.match(url, /^https:\/\/ttl\.seorii\.page\/plan#[\dA-Za-z]+$/);
-	assert.match(qrUrl(url), /^https:\/\/ttl\.seorii\.page\/plan#-[\dA-Z]+$/);
+	assert.match(url, /^https:\/\/ttl\.seorii\.page\/kaist\/plan#[\dA-Za-z]+$/);
+	assert.match(qrUrl(url), /^https:\/\/ttl\.seorii\.page\/kaist\/plan#-[\dA-Z]+$/);
 	assert.deepEqual(await decodePlan(new URL(qrUrl(url)).hash, offerings), await decodePlan(new URL(url).hash, offerings));
 	const { version } = qrcode.create(qrUrl(url), { errorCorrectionLevel: 'L' });
 	assert.ok(version <= 12, `version ${version}, ${url.length} characters`);

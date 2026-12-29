@@ -1,9 +1,9 @@
 import { sort } from 'fast-sort';
-import school from '#school';
 import { uniqueLectures } from './lectures.ts';
 import { competitionRatio } from './compete.ts';
 import { conflictsWith } from './time.ts';
 import type { Lecture } from './types.ts';
+import type { School } from '../../schools/school.ts';
 
 /** Sort modes cycled by the sort button: by code or competition, ascending or descending. */
 export const SORT_MODES = [
@@ -23,12 +23,11 @@ export interface LectureFilters {
 	timed?: boolean;
 	deptMap?: Record<string, string>;
 	sortMode?: number;
-	exactFirst?: boolean;
 }
 
 /** Without the courses that are never offered for timetable planning. */
-export function visibleLectures<T extends { title: string }>(lectures: T[]): T[] {
-	return lectures.filter((lecture) => !school.ignoredTitles.some((title) => lecture.title.includes(title)));
+export function visibleLectures<T extends { title: string }>(lectures: T[], { ignoredTitles }: Pick<School, 'ignoredTitles'>): T[] {
+	return lectures.filter((lecture) => !ignoredTitles.some((title) => lecture.title.includes(title)));
 }
 
 /**
@@ -57,13 +56,14 @@ function hasText(lecture: Lecture, query: string, deptMap: Record<string, string
 
 export function filterLectures<T extends Lecture>(
 	lectures: T[],
-	{ query = '', dept = null, type = null, around = [], timed = false, deptMap = {}, sortMode = 0, exactFirst = school.exactFirst }: LectureFilters
+	{ query = '', dept = null, type = null, around = [], timed = false, deptMap = {}, sortMode = 0 }: LectureFilters,
+	{ exactFirst, isType = (own, chosen) => own.startsWith(chosen) }: Pick<School, 'exactFirst' | 'isType'>
 ): T[] {
 	const matched = uniqueLectures(lectures).filter(
 		(lecture) =>
 			matchesSearch(lecture, query, deptMap) &&
 			(!dept || lecture.dept === +dept) &&
-			(!type || (lecture.type || '').startsWith(type)) &&
+			(!type || isType(lecture.type || '', type)) &&
 			(!timed || lecture.time.length > 0) &&
 			!conflictsWith(lecture, around).length
 	);

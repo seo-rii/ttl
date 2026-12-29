@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { CircularProgress } from 'nunui';
-	import school from '#school';
 	import Silk from '../Silk.svelte';
 	import QrCard from './QrCard.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import type { Drawing } from './capture.svelte.ts';
 	import { renderImage } from './render.ts';
 	import { qrCode } from './share.ts';
+	import { getSchool } from '../../school.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import type { Exam } from '../../core/exams.ts';
@@ -25,6 +25,7 @@
 
 	let { lectures, exam = null, summary = null, hueOf, name, qr, credit, types, ondraw, onfail }: Props = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);

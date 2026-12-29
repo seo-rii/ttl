@@ -6,6 +6,7 @@
 	import { courseStyle } from '../../core/palette.ts';
 	import { formatRange } from '../../core/time.ts';
 	import type { Lecture, TimeSlot } from '../../core/types.ts';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'slot'> {
@@ -26,9 +27,10 @@
 
 	let { lecture, slot, hue, area, exam = false, preview = false, note, aside = false, ...rest }: Props = $props();
 
+	const school = getSchool();
 	const settings = getSettings();
 	let [start, end] = $derived(formatRange(slot).split('–'));
-	let place = $derived(shortPlace(lecture.where) || (lecture.custom ? '' : settings.messages.NO_PLACE));
+	let place = $derived(shortPlace(lecture.where, school) || (lecture.custom ? '' : settings.messages.NO_PLACE));
 </script>
 
 <button

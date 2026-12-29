@@ -2,7 +2,6 @@
 	import { tick, untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
-	import school from '#school';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import CourseChip from '../CourseChip.svelte';
 	import SearchField from '../SearchField.svelte';
@@ -12,6 +11,7 @@
 	import MobileLecture from './MobileLecture.svelte';
 	import Pager from './Pager.svelte';
 	import { emptyFilters } from './filters.ts';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
@@ -25,6 +25,7 @@
 	/** About as many rows as the timetable next to the list is high. */
 	const PAGE_SIZE = 15;
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -43,7 +44,7 @@
 			around: filters.fits ? planner.selected : [],
 			timed: filters.timed,
 			deptMap: planner.catalog?.deptMap ?? {}
-		}).filter((lecture) => !planner.isSelected(lecture))
+		}, school).filter((lecture) => !planner.isSelected(lecture))
 	);
 	let others = $derived(matching.filter((lecture) => inRange(lecture, planner.slot)));
 	let pageCount = $derived(Math.max(1, Math.ceil(others.length / PAGE_SIZE)));

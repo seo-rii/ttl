@@ -19,7 +19,6 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade } from 'svelte/transition';
 	import { CircularProgress, Icon } from 'nunui';
-	import school from '#school';
 	import CourseChip from '../CourseChip.svelte';
 	import Dropdown from '../Dropdown.svelte';
 	import ModeSwitch from '../ModeSwitch.svelte';
@@ -31,13 +30,14 @@
 	import TableSwitcher from './TableSwitcher.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import { Capture } from './capture.svelte.ts';
+	import { loadCampus } from '#schools';
+	import { getSchool } from '../../school.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
 	import { diffSentence } from '../../string/diff.ts';
 	import { fill } from '../../string/fill.ts';
 	import { commonSection } from '../../string/schedule.ts';
-	import { hasExams } from '../../core/exams.ts';
 	import { differs, standsOut, type CourseDiff, type Highlight } from '../../core/lectures.ts';
 	import { courseKey } from '../../core/palette.ts';
 	import type { TableInfo } from '../../core/tables.ts';
@@ -74,6 +74,7 @@
 		semesters = [], onsemester, oncompare
 	}: Props = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -113,7 +114,7 @@
 	/** What can be shown here, in the order of the switch. Another timetable than the current one has its classes only. */
 	let modes = $derived.by(() => {
 		const offered: { key: TableMode; label: string; name: string }[] = [{ key: 'class', label: l.CLASSES, name: l.CLASS_TABLE }];
-		if (!other && hasExams(planner.term)) {
+		if (!other && planner.examined) {
 			offered.push({ key: 'midterm', label: l.MID, name: l.MIDTERM_TABLE }, { key: 'final', label: l.FIN, name: l.FINAL_TABLE });
 		}
 		if (!other) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
@@ -326,10 +327,11 @@
 		{#if mode === 'map'}
 			<div class="map" bind:clientHeight={mapHeight} out:fade={prefersReducedMotion.current ? { duration: 0 } : { delay: 50, duration: 220 }}>
 				<div>
-					{#await import('../map/CampusMap.svelte')}
+					{#await Promise.all([import('../map/CampusMap.svelte'), loadCampus(school.id)])}
 						<span class="wait"><CircularProgress indeterminate aria-hidden="true" /></span>
-					{:then { default: CampusMap }}
+					{:then [{ default: CampusMap }, campus]}
 						<CampusMap
+							{campus}
 							{lectures}
 							{preview}
 							{pointed}

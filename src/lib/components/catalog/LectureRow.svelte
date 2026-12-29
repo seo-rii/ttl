@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
-	import school from '#school';
 	import CourseCode from './CourseCode.svelte';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { examSummary } from '../../string/exams.ts';
@@ -13,6 +13,7 @@
 
 	let { lecture, onselect }: { lecture: Lecture; onselect: (event: MouseEvent) => void } = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -37,7 +38,7 @@
 	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>
 		{times}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
 	</span>
-	<span class="place" title={lecture.where}>{shortPlace(lecture.where)}</span>
+	<span class="place" title={lecture.where}>{shortPlace(lecture.where, school)}</span>
 	<span class="type" title={lecture.type}>
 		{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{school.shortType(lecture.type)}</span>{/if}
 		{lecture.credit}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
-	import school from '#school';
 	import CourseCode from './CourseCode.svelte';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { examLine } from '../../string/exams.ts';
@@ -11,6 +11,7 @@
 
 	let { lecture }: { lecture: Lecture } = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);

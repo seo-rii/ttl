@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
-	import school from '#school';
+	import { getSchool } from '../school.ts';
 	import { getSettings } from '../settings.svelte.ts';
 	import { fill } from '../string/fill.ts';
 
@@ -13,12 +13,13 @@
 
 	let { page, version }: Props = $props();
 
+	const school = getSchool();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let other = $derived(
 		page === 'planner'
-			? { href: '/', label: l.TABLE, icon: 'calendar_view_week' }
-			: { href: '/plan', label: l.GRADUATION, icon: 'school' }
+			? { href: `/${school.id}`, label: l.TABLE, icon: 'calendar_view_week' }
+			: { href: `/${school.id}/plan`, label: l.GRADUATION, icon: 'school' }
 	);
 
 	// Same output on the server and in the browser, whatever their own locale and time zone.

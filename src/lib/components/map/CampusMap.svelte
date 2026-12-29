@@ -11,21 +11,21 @@
 	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { Icon } from 'nunui';
-	import school from '#school';
 	import CourseChip from '../CourseChip.svelte';
 	import BuildingSheet from './BuildingSheet.svelte';
 	import Buildings from './Buildings.svelte';
 	import Ground from './Ground.svelte';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingSummary } from '../../string/schedule.ts';
-	import { ATTRIBUTION, HEIGHT, LANDMARKS, NAMES, WIDTH } from '../../campus/drawing.ts';
+	import type { Campus } from '../../campus/drawing.ts';
 	import { haloStyle } from '../../campus/paint.ts';
 	import { visits, type Visit } from '../../campus/places.ts';
-	import { BOXES, CODE_LABELS, spreadLabels, type Box, type Point } from '../../campus/shapes.ts';
+	import { boxesOf, codeLabels, shapesOf, spreadLabels, type Box, type Point } from '../../campus/shapes.ts';
 	import {
-		centreOf, holdCampus, mapPoint, overlapArea, placeTags, reveal, toFrame, wholeCampus, zoomTo, type Camera, type Frame
+		campusBox, centreOf, holdCampus, mapPoint, overlapArea, placeTags, reveal, toFrame, wholeCampus, zoomTo, type Camera, type Frame
 	} from '../../campus/view.ts';
 	import { sameLecture } from '../../core/lectures.ts';
 	import { courseStyle } from '../../core/palette.ts';
@@ -33,6 +33,7 @@
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
+		campus: Campus;
 		lectures: Lecture[];
 		/** A course that is not chosen but pointed at in the list. */
 		preview?: Lecture | null;
@@ -46,9 +47,13 @@
 		ondetails: (lecture: Lecture, anchor: HTMLElement) => void;
 	}
 
-	let { lectures, preview = null, pointed = null, mobile = false, top, bottom, ondetails }: Props = $props();
+	let { campus, lectures, preview = null, pointed = null, mobile = false, top, bottom, ondetails }: Props = $props();
 
 	const CARD_WIDTH = 268;
+	const school = getSchool();
+	// A map is only ever of one campus.
+	// svelte-ignore state_referenced_locally
+	const shapes = shapesOf(campus.buildings), buildingBoxes = boxesOf(shapes), whole = campusBox(campus);
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -80,7 +85,7 @@
 
 	let extra = $derived(preview && !lectures.some((lecture) => sameLecture(lecture, preview)) ? preview : null);
 	let shown = $derived(extra ? [...lectures, extra] : lectures);
-	let buildings = $derived(visits(shown));
+	let buildings = $derived(visits(shown, school, campus));
 	let elsewhere = $derived(shown.filter((lecture) => ![...buildings.values()].flat().some((visit) => visit.lecture === lecture)));
 	let marked = $derived(
 		new Map([...buildings].map(([code, courses]): [string, Marked] => [
@@ -101,6 +106,7 @@
 		if (!extra) reserved = elsewhereHeight;
 	});
 	let frame = $derived<Frame>({
+		campus: whole,
 		width,
 		height,
 		side: mobile ? 10 : 14,
@@ -110,7 +116,7 @@
 	let view = $derived.by(() => {
 		if (!camera) return wholeCampus(frame);
 		const held = holdCampus(camera, frame);
-		const box = !tagged && focused.length ? BOXES.get(focused[0]) : undefined;
+		const box = !tagged && focused.length ? buildingBoxes.get(focused[0]) : undefined;
 		return box && !following ? reveal(held, box, frame) : held;
 	});
 
@@ -121,7 +127,7 @@
 	const nameOf = (code: string) => school.buildingName?.(code, settings.locale) ?? code;
 	/** Its name in full, unless that is all of the above. */
 	const title = (code: string) => {
-		const name = NAMES[code]?.[settings.locale === 'ko' ? 0 : 1] ?? '';
+		const name = campus.names[code]?.[settings.locale === 'ko' ? 0 : 1] ?? '';
 		return name === nameOf(code) ? '' : name;
 	};
 
@@ -152,7 +158,7 @@
 		const named = hovered && !buildings.has(hovered) ? [hovered] : [];
 		const rank = (code: string) => [Number(code === opened), Number(!tagged && focused.includes(code)), buildings.get(code)?.length ?? 0];
 		const items = [...buildings.keys(), ...named]
-			.map((code) => ({ code, rank: rank(code), building: toFrame(view, BOXES.get(code)!) }))
+			.map((code) => ({ code, rank: rank(code), building: toFrame(view, buildingBoxes.get(code)!) }))
 			.filter(({ building: [left, up, right, down] }) =>
 				right >= 8 && left <= width - 8 && down >= top - 10 && up <= height - frame.bottom + 20)
 			.sort((a, b) => b.rank[0] - a.rank[0] || b.rank[1] - a.rank[1] || b.rank[2] - a.rank[2])
@@ -177,14 +183,14 @@
 	});
 
 	let landmarks = $derived(
-		LANDMARKS.map(({ name: [ko, en], ...rest }) => {
+		campus.landmarks.map(({ name: [ko, en], ...rest }) => {
 			const text = settings.locale === 'ko' ? ko : en;
 			return { ...rest, code: '', text, width: measureLabel(text), height: 16 };
 		})
 	);
 	let labels = $derived(
 		spreadLabels(
-			[...landmarks, ...CODE_LABELS.map((label) => {
+			[...landmarks, ...codeLabels(campus.buildings).map((label) => {
 				const text = nameOf(label.code);
 				return { ...label, text, width: label.width + measureLabel(text) - measureLabel(label.code), kind: 'code', turn: 0 };
 			})],
@@ -206,10 +212,10 @@
 	function zoomBy(factor: number) {
 		const at = centreOf(frame);
 		// The first step in goes to where the courses are.
-		const boxes = [...visits(lectures).keys()].map((code) => BOXES.get(code)!);
-		const target: Point = camera || !boxes.length
+		const visited = [...visits(lectures, school, campus).keys()].map((code) => buildingBoxes.get(code)!);
+		const target: Point = camera || !visited.length
 			? mapPoint(view, at)
-			: [0, 1].map((axis) => (Math.min(...boxes.map((box) => box[axis])) + Math.max(...boxes.map((box) => box[axis + 2]))) / 2) as Point;
+			: [0, 1].map((axis) => (Math.min(...visited.map((box) => box[axis])) + Math.max(...visited.map((box) => box[axis + 2]))) / 2) as Point;
 		camera = zoomTo(view.zoom * factor, target, at, frame);
 	}
 
@@ -333,7 +339,7 @@
 
 {#snippet halos(kind: 'light' | 'sand' | 'dust')}
 	{#each [...marked] as [code, { hues }] (code)}
-		{@const [left, up, right, down] = BOXES.get(code)!}
+		{@const [left, up, right, down] = buildingBoxes.get(code)!}
 		<span
 			class={['halo', kind]}
 			aria-hidden="true"
@@ -366,13 +372,13 @@
 			<div
 				class="campus"
 				style="--campus-zoom:{view.zoom};transform:translate({view.x}px,{view.y}px)"
-				style:width="calc(var(--campus-zoom) * {WIDTH}px)"
-				style:height="calc(var(--campus-zoom) * {HEIGHT}px)"
+				style:width="calc(var(--campus-zoom) * {campus.width}px)"
+				style:height="calc(var(--campus-zoom) * {campus.height}px)"
 			>
-				<Ground />
+				<Ground {campus} />
 				{@render halos('light')}
 				{@render halos('sand')}
-				<Buildings {marked} />
+				<Buildings width={campus.width} height={campus.height} {shapes} {marked} />
 				{@render halos('dust')}
 				{#each labels as label (label.kind + label.text)}
 					<span
@@ -438,8 +444,8 @@
 			</button>
 		</div>
 
-		{#if ATTRIBUTION}
-			<a class="source" href={ATTRIBUTION.href} target="_blank" rel="noopener noreferrer" style:bottom="{bottom - 14}px">{ATTRIBUTION.text}</a>
+		{#if campus.attribution}
+			<a class="source" href={campus.attribution.href} target="_blank" rel="noopener noreferrer" style:bottom="{bottom - 14}px">{campus.attribution.text}</a>
 		{/if}
 
 		{#if elsewhere.length}
@@ -454,7 +460,7 @@
 								preview={lecture === extra}
 								onclick={(event) => ondetails(lecture, event.currentTarget)}
 							/>
-							{shortPlace(lecture.where) || l.NO_PLACE}
+							{shortPlace(lecture.where, school) || l.NO_PLACE}
 						</li>
 					{/each}
 				</ul>

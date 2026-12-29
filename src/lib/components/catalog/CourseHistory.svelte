@@ -32,12 +32,13 @@
 
 <script lang="ts">
 	import { CircularProgress, Icon } from 'nunui';
-	import school from '#school';
+	import { getSchool } from '../../school.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { isAddedByHand, namedProfessors } from '../../core/lectures.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 
+	const school = getSchool();
 	const planner = getPlanner();
 
 	const settings = getSettings();
@@ -77,7 +78,7 @@
 					{@const sections = withoutRepeats(saved, lecture.code).map(([group, prof, title = usual]) => ({ group, prof: [prof].flat(), title }))}
 					{@const titled = sections.some(({ title }) => title !== lecture.title && topicOf(title, lecture.title))}
 					{@const wide = titled || sections.some(({ prof }) => prof.join(', ').length > 26)}
-					{@const inErp = !(isAddedByHand(lecture) && year === planner.year && term === planner.term)}
+					{@const inErp = !(isAddedByHand(lecture, school) && year === planner.year && term === planner.term)}
 					<li class:below={sections.length > (wide ? 1 : 2)}>
 						<div class="term">
 							<h3>{year} {termName(term, l)}</h3>

@@ -12,9 +12,8 @@ import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '
 import type { Catalog, Lecture, LectureIdentity, TimeRange, TimeSlot } from '../core/types.ts';
 import { fetchCatalog } from './catalog.ts';
 import { fill } from '../string/fill.ts';
-import {
-	readExams, readHues, readSaved, readTables, removeTable, writeExams, writeHues, writeSaved, writeTables, type SavedList
-} from './storage.ts';
+import { Saved, type SavedList } from './storage.ts';
+import type { School } from '../../schools/school.ts';
 
 /** What the timetable's card shows. */
 export type TableMode = 'class' | 'midterm' | 'final' | 'map';
@@ -39,6 +38,10 @@ const NOTHING: Contents = { courses: [], hues: new Map() };
  * reloads the catalog when the semester or locale changes, and saves the selection.
  */
 export class Planner {
+	#settings: Settings;
+	#school: School;
+	#saved: Saved;
+
 	/** Term key, e.g. `2026_3`. */
 	semester: string = $state('');
 	// Keep the visible timetable labelled with its own term while the next catalog loads.
@@ -47,7 +50,7 @@ export class Planner {
 	term = $derived(parseTermKey(this.catalog?.semester ?? this.semester).term);
 	status: 'loading' | 'ready' | 'error' = $state('loading');
 	/** The rows of the time filter: when this term's classes meet. */
-	periods = $derived(classPeriods(this.catalog?.data ?? [], this.term));
+	periods = $derived.by(() => classPeriods(this.catalog?.data ?? [], this.term, this.#school.periods));
 	days = $derived(tableDays(this.catalog?.data ?? []));
 
 	/** The user's timetables of the semester. */
@@ -79,20 +82,23 @@ export class Planner {
 	/** Time filter for the list. */
 	slot: TimeRange | null = $state.raw(null);
 
+	/** Whether this term has midterm and final exams to show. */
+	examined = $derived.by(() => this.#school.exams && hasExams(this.term));
 	/** The mode chosen for the timetable, which shows the classes if it cannot offer this one. */
 	mode = $state<TableMode>('class');
 	/** The exams that the timetable and the course list show in place of the classes. */
-	exam: Exam | null = $derived((this.mode === 'midterm' || this.mode === 'final') && hasExams(this.term) ? this.mode : null);
+	exam: Exam | null = $derived((this.mode === 'midterm' || this.mode === 'final') && this.examined ? this.mode : null);
 
 	#attempt = $state(0);
-	#settings: Settings;
 	#customs = new Map<string, Lecture>();
 	#fleeting = false;
 
-	constructor(settings: Settings, initial: { semester: string; catalog: Catalog | null }) {
+	constructor(settings: Settings, school: School, initial: { semester: string; locale: Locale; catalog: Catalog | null }) {
 		this.#settings = settings;
+		this.#school = school;
+		this.#saved = new Saved(school.id);
 		this.semester = initial.semester;
-		this.catalog = initial.catalog && { ...initial.catalog, semester: initial.semester, locale: settings.locale };
+		this.catalog = initial.catalog && { ...initial.catalog, semester: initial.semester, locale: initial.locale };
 		this.status = initial.catalog ? 'ready' : 'error';
 
 		$effect(() => {
@@ -109,7 +115,7 @@ export class Planner {
 			const controller = new AbortController();
 			this.#leave();
 			this.status = 'loading';
-			fetchCatalog(locale, semester, { signal: controller.signal }).then(
+			fetchCatalog(school, locale, semester, { signal: controller.signal }).then(
 				(catalog) => {
 					if (controller.signal.aborted) return;
 					this.#restore({ ...catalog, semester, locale });
@@ -125,7 +131,7 @@ export class Planner {
 
 		// Another tab has changed something, which must not be overwritten with what is known here.
 		$effect(() => on(window, 'storage', ({ key }) => {
-			if (key !== null && !key.startsWith(this.semester)) return;
+			if (key !== null && !this.#saved.isOf(key, this.semester)) return;
 			if (this.catalog && this.status === 'ready') this.#restore(this.catalog);
 		}));
 	}
@@ -134,12 +140,12 @@ export class Planner {
 	#restore(catalog: LoadedCatalog) {
 		const { semester } = catalog;
 		const stays = this.restored && this.catalog?.semester === semester;
-		const { visible, hidden } = restoreLectures(readSaved(semester, 'favorites'), catalog.data);
+		const { visible, hidden } = restoreLectures(this.#saved.read(semester, 'favorites'), catalog.data);
 		this.favorites = visible;
 		this.#hidden.favorites = hidden;
-		this.#exams = readExams(semester);
+		this.#exams = this.#saved.readExams(semester);
 		this.catalog = catalog;
-		const { current, tables } = readTables(semester);
+		const { current, tables } = this.#saved.readTables(semester);
 		this.tables = tables;
 		const has = (id: string | null) => tables.some((table) => table.id === id);
 		if (!has(this.compared)) this.compared = null;
@@ -163,7 +169,7 @@ export class Planner {
 	}
 
 	#read(id: string, { semester, data }: LoadedCatalog) {
-		const { visible, hidden } = restoreLectures(readSaved(semester, 'selected', id), data);
+		const { visible, hidden } = restoreLectures(this.#saved.read(semester, 'selected', id), data);
 		return { visible: this.#steady(visible), hidden };
 	}
 
@@ -175,7 +181,7 @@ export class Planner {
 		this.table = id;
 		this.selected = visible;
 		this.#hidden.selected = hidden;
-		this.#hues = assignHues([...visible, ...hidden], readHues(this.catalog.semester, id));
+		this.#hues = assignHues([...visible, ...hidden], this.#saved.readHues(this.catalog.semester, id));
 		if (this.compared === id) this.compared = null;
 	}
 
@@ -184,10 +190,10 @@ export class Planner {
 	 * `open` is the one to go on with, if it is another one.
 	 */
 	#arrange(semester: string, change: (tables: TableInfo[]) => TableInfo[], open?: string) {
-		const saved = readTables(semester);
-		writeTables(semester, { current: open ?? saved.current, tables: change(saved.tables) });
+		const saved = this.#saved.readTables(semester);
+		this.#saved.writeTables(semester, { current: open ?? saved.current, tables: change(saved.tables) });
 		if (this.status !== 'ready' || semester !== this.semester) return;
-		const { current, tables } = readTables(semester);
+		const { current, tables } = this.#saved.readTables(semester);
 		this.tables = tables;
 		if (open !== undefined) this.#open(current);
 	}
@@ -197,17 +203,17 @@ export class Planner {
 	 * An unused timetable can give way to it.
 	 */
 	#insert(semester: string, table: Partial<TableInfo>, { courses, hues }: Contents, place = Infinity, unused?: string) {
-		const others = readTables(semester).tables.filter(({ id }) => id !== unused);
+		const others = this.#saved.readTables(semester).tables.filter(({ id }) => id !== unused);
 		const id = table.id === undefined || others.some((other) => other.id === table.id) ? freeId(others) : table.id;
-		if (unused !== undefined) removeTable(semester, unused);
-		writeSaved(semester, 'selected', courses, id);
-		writeHues(semester, hues, id);
+		if (unused !== undefined) this.#saved.removeTable(semester, unused);
+		this.#saved.write(semester, 'selected', courses, id);
+		this.#saved.writeHues(semester, hues, id);
 		this.#arrange(semester, () => [...others.slice(0, place), { ...table, id }, ...others.slice(place)], id);
 		return id;
 	}
 
 	#isUnused(semester: string, { id, name }: TableInfo) {
-		return !name && !readSaved(semester, 'selected', id).length;
+		return !name && !this.#saved.read(semester, 'selected', id).length;
 	}
 
 	#contents(): Contents {
@@ -263,10 +269,10 @@ export class Planner {
 		const place = tables.findIndex(({ id }) => id === this.table);
 		const table = tables[place];
 		const contents = this.#contents();
-		removeTable(semester, table.id);
+		this.#saved.removeTable(semester, table.id);
 		this.#arrange(semester, (saved) => saved.filter(({ id }) => id !== table.id), (tables[place + 1] ?? tables[place - 1])?.id ?? '');
 		this.#notify(fill(this.#settings.messages.TABLE_DELETED, { name: shortName(this.nameOf(table)) }), () => {
-			const [first, ...others] = readTables(semester).tables;
+			const [first, ...others] = this.#saved.readTables(semester).tables;
 			// The empty one that took its place.
 			const unused = !others.length && this.#isUnused(semester, first) ? first.id : undefined;
 			this.#insert(semester, table, contents, place, unused);
@@ -292,7 +298,7 @@ export class Planner {
 		this.#notify(this.#settings.messages.TABLE_ADOPTED, () => {
 			if (unused) this.#insert(semester, before, NOTHING, place, id);
 			else {
-				removeTable(semester, id);
+				this.#saved.removeTable(semester, id);
 				this.#arrange(semester, (saved) => saved.filter((table) => table.id !== id), before.id);
 			}
 			onundo();
@@ -319,11 +325,11 @@ export class Planner {
 		if (this.status !== 'ready') return;
 		this[list] = lectures;
 		const saved = [...lectures, ...this.#hidden[list]];
-		if (list === 'favorites') return writeSaved(this.semester, list, saved);
+		if (list === 'favorites') return this.#saved.write(this.semester, list, saved);
 		this.#settle();
 		this.#hues = assignHues(saved, this.#hues);
-		writeSaved(this.semester, list, saved, this.table);
-		writeHues(this.semester, this.#hues, this.table);
+		this.#saved.write(this.semester, list, saved, this.table);
+		this.#saved.writeHues(this.semester, this.#hues, this.table);
 	}
 
 	selectSemester(semester: string) {
@@ -410,7 +416,7 @@ export class Planner {
 		const [official] = lecture.exam ?? [];
 		const same = time && official && time.date === official.date && formatRange(time) === formatRange(official);
 		this.#exams = enterExam(this.#exams, lecture, exams, same ? undefined : time);
-		writeExams(this.semester, this.#exams);
+		this.#saved.writeExams(this.semester, this.#exams);
 	}
 
 	addCustom(entry: Omit<Lecture, 'custom' | 'credit'>) {
@@ -426,7 +432,7 @@ export class Planner {
 
 	/** A link to these courses, which belong to the loaded catalog. */
 	link(lectures: Lecture[]) {
-		return this.catalog ? shareUrl(lectures, this.catalog.semester, this.catalog.data) : '';
+		return this.catalog ? shareUrl(lectures, this.catalog.semester, this.catalog.data, this.#school) : '';
 	}
 
 	/** With `exam`, opens the course's time of that exam instead of its details. */

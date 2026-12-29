@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ThemeProvider } from 'nunui';
-	import school from '#school';
+	import { page } from '$app/state';
 	import { ripple } from '#lib/ripple.ts';
 	import { Settings, setSettings } from '#lib/settings.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -13,7 +13,7 @@
 
 	// One instance per request/visitor, seeded with what the server rendered.
 	// svelte-ignore state_referenced_locally
-	setSettings(new Settings(data.preferences, data.detected));
+	setSettings(new Settings(data.preferences, data.detected, () => page.data.school));
 </script>
 
 <svelte:head>
@@ -23,7 +23,7 @@
 
 <svelte:document onpointerdowncapture={ripple} />
 
-{#if school.site}<GA />{/if}
+<GA />
 <!-- The palette is in theme.css. ThemeProvider brings the snackbars, dialogs and ripples. -->
 <ThemeProvider>
 	{@render children()}

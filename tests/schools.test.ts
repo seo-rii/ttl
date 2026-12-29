@@ -4,6 +4,7 @@ import test from 'node:test';
 import { decodeShare, shareUrl } from '../src/lib/core/links.ts';
 import { qrUrl } from '../src/lib/core/pack.ts';
 import type { School } from '../src/schools/school.ts';
+import snu from '../src/schools/snu/index.ts';
 
 const hashOf = (url: string) => url.slice(url.indexOf('#'));
 
@@ -18,22 +19,22 @@ test('links keep the codes, sections and departments of any university', () => {
 		{ code: '교양_101 b', group: '가', dept: 999_999 }
 	];
 	const named = lectures.map(({ code, group }) => ({ code, group }));
-	for (const url of [shareUrl(lectures, '2026_3', lectures, false), qrUrl(shareUrl(lectures, '2026_3', lectures, false))]) {
+	for (const url of [shareUrl(lectures, '2026_3', lectures, snu), qrUrl(shareUrl(lectures, '2026_3', lectures, snu))]) {
 		assert.match(hashOf(url), /^#\.-?[\dA-Za-z]+$/);
 		assert.deepEqual(decodeShare(hashOf(url)), { semester: '2026_3', lectures: named });
 	}
 
 	// The department is only named where another course has the same code and section.
 	const twin = { ...lectures[2], dept: 121 };
-	assert.deepEqual(decodeShare(hashOf(shareUrl([lectures[0], twin], '2027_1', [...lectures, twin], false))), {
+	assert.deepEqual(decodeShare(hashOf(shareUrl([lectures[0], twin], '2027_1', [...lectures, twin], snu))), {
 		semester: '2027_1', lectures: [named[0], twin]
 	});
-	assert.deepEqual(decodeShare(hashOf(shareUrl([], '2026_4', [], false))), { semester: '2026_4', lectures: [] });
+	assert.deepEqual(decodeShare(hashOf(shareUrl([], '2026_4', [], snu))), { semester: '2026_4', lectures: [] });
 });
 
 test('links with codes of any form stay short, and damaged ones open nothing', () => {
 	const lectures = ['M1522.000900', 'M1522.001000', 'M1522.002400', '033.019', '033.020', 'L0440.000400'].map((code) => ({ code, group: '001' }));
-	const hash = hashOf(shareUrl(lectures, '2026_3', lectures, false));
+	const hash = hashOf(shareUrl(lectures, '2026_3', lectures, snu));
 	assert.ok(hash.length < 70, hash);
 	assert.equal(decodeShare(hash.slice(0, -1)), null);
 	assert.equal(decodeShare(hash.replace('.', '')), null);

@@ -1,10 +1,11 @@
 <script lang="ts">
-	import school from '#school';
+	import { getSchool } from '../../school.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	let { lecture }: { lecture: Lecture } = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	let dept = $derived(lecture.dept === undefined ? undefined : planner.catalog?.deptMap[lecture.dept]);
 </script>

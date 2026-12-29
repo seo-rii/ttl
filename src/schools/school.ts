@@ -24,10 +24,10 @@ export interface SyllabusTerm {
 
 /**
  * What differs between universities. `src/schools/<id>/index.ts` exports one of these as its default,
- * and `src/schools/<id>/campus.ts` the drawing of its campus, a `Campus`. The app reads them as `#school`
- * and `#school/campus.ts`, which package.json points to the university that the build is for.
+ * and `src/schools/<id>/campus.ts` the drawing of its campus, a `Campus`. `src/schools/index.ts` lists them.
  */
 export interface School {
+	/** The name of its folder, and what its addresses begin with. */
 	id: string;
 	/** What is before "TTL" in the header and on images, "kaist/". */
 	logo: string;
@@ -36,8 +36,6 @@ export interface School {
 	name: Texts;
 	/** Title of the timetable page. */
 	title: Texts;
-	/** Origin of share links and QR codes. Without one, it is that of the page. */
-	site?: string;
 	/** The terms to choose from. */
 	semesters: TermManifest;
 	/** What the interface says differently for this university, such as the names of its terms. */
@@ -64,8 +62,10 @@ export interface School {
 	exactFirst: boolean;
 	/** Course titles that are never offered for timetable planning. */
 	ignoredTitles: string[];
-	/** What the type filter offers: how the types of the catalogs begin. */
+	/** What the type filter offers: how the types of the catalogs begin, unless `isType` finds them. */
 	types: Record<Locale, string[]>;
+	/** Whether a course of this type is one of those that the filter was set to. */
+	isType?(type: string, chosen: string): boolean;
 	/** The credits of a timetable are also summed up by type, unless that does not say what they count for. */
 	creditsByType?: false;
 	/** Short names of types and departments, where the full ones are too long for the course list. */

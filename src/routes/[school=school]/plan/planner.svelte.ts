@@ -5,9 +5,8 @@ import { categorizer, listCourses } from '#lib/graduation/planner.ts';
 import { progressOf } from '#lib/graduation/progress.ts';
 import { defaultProfile, simulate } from '#lib/graduation/simulator.ts';
 import { planUrl } from '#lib/graduation/share.ts';
-import { importTimetable, parsePlan, storageKey, type Plan } from '#lib/graduation/storage.ts';
+import { importTimetable, parsePlan, saved, storageKey, type Plan } from '#lib/graduation/storage.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
-import { readCurrent } from '#lib/state/storage.ts';
 import { untrack } from 'svelte';
 
 /** One hue per requirement, for its card and for the courses that count towards it. */
@@ -77,7 +76,7 @@ export class Planner {
 	/** Courses in this term's saved timetable that are not in the plan. */
 	importable = $derived.by(() => {
 		if (!this.index) return 0;
-		return readCurrent(this.term).filter(({ code }) => {
+		return saved.readCurrent(this.term).filter(({ code }) => {
 			const record = code && this.#records.get(canonical(code));
 			if (!record) return false;
 			// The saved list may not say which special topic it was.
@@ -138,7 +137,7 @@ export class Planner {
 	async loadIndex() {
 		this.failed = false;
 		try {
-			const response = await fetch('/plan/catalog.json');
+			const response = await fetch('/kaist/plan/catalog.json');
 			if (!response.ok) throw new Error();
 			const data: CourseIndex = await response.json();
 			if (!Array.isArray(data.offerings) || !data.semesters?.length) throw new Error();

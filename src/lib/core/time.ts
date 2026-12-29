@@ -1,5 +1,5 @@
-import school from '#school';
 import type { Segment, TimeRange, TimeSlot } from './types.ts';
+import type { School } from '../../schools/school.ts';
 
 /** The timetable normally starts at 09:00. */
 export const DAY_START = 9 * 60;
@@ -128,11 +128,11 @@ export function tableEndHour(lectures: Timed[], minimum = 18) {
 }
 
 /** The class periods of a term, without those in which no lecture meets. Classes before 9:00 get one more. */
-export function classPeriods(lectures: Timed[], term: number): Segment[] {
+export function classPeriods(lectures: Timed[], term: number, periods: School['periods']): Segment[] {
 	const slots = lectures.flatMap((lecture) => lecture.time);
 	const first = Math.min(...slots.map((slot) => toMinutes(slot.sh, slot.sm)));
 	const last = Math.max(...slots.map((slot) => toMinutes(slot.eh, slot.em)));
-	const starts = term % 2 ? school.periods.regular : school.periods.short;
+	const starts = term % 2 ? periods.regular : periods.short;
 	const bounds = [...(first < DAY_START ? [first] : []), ...starts, last];
 	return bounds
 		.slice(1)

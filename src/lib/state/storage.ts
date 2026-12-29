@@ -2,6 +2,7 @@ import type { LectureIdentity } from '../core/types.ts';
 import { noOwnExams, parseExams, serializeExams, type OwnExams } from '../core/exams.ts';
 import { HUES } from '../core/palette.ts';
 import { isPlain, parseTables, type TableIndex } from '../core/tables.ts';
+import { savedAs } from '../../schools/index.ts';
 
 /** Which saved list. The suffixes are the storage keys used since the first release. */
 const SUFFIX = { selected: 'data', favorites: 'fav' } as const;
@@ -28,92 +29,113 @@ function write(key: string, value: string | null) {
 	}
 }
 
-/** The courses and colours of each timetable have keys of their own. The first one's are as old as the site. */
-const keyOf = (semester: string, suffix: string, table: string) => semester + suffix + (table && ':' + table);
+/** What the browser keeps of one university: for each of its semesters the timetables, the favourites and the exam times. */
+export class Saved {
+	#school: string;
 
-/**
- * Reads a saved list for a semester. The favourites are the same for all its timetables. Storage that is unavailable
- * or corrupt reads as empty.
- */
-export function readSaved(semester: string, list: SavedList, table = ''): LectureIdentity[] {
-	try {
-		const parsed: unknown = JSON.parse(read(keyOf(semester, SUFFIX[list], table)) || '[]');
-		return Array.isArray(parsed) ? parsed : [];
-	} catch {
-		return [];
+	constructor(school: string) {
+		this.#school = savedAs(school);
+	}
+
+	/** The courses and colours of each timetable have keys of their own. The first one's are as old as the site. */
+	#key(semester: string, suffix: string, table = '') {
+		return this.#school + semester + suffix + (table && ':' + table);
+	}
+
+	/** Whether this is what something of the semester is saved under. */
+	isOf(key: string, semester: string) {
+		return key.startsWith(this.#key(semester, ''));
+	}
+
+	/**
+	 * Reads a saved list for a semester. The favourites are the same for all its timetables. Storage that is unavailable
+	 * or corrupt reads as empty.
+	 */
+	read(semester: string, list: SavedList, table = ''): LectureIdentity[] {
+		try {
+			const parsed: unknown = JSON.parse(read(this.#key(semester, SUFFIX[list], table)) || '[]');
+			return Array.isArray(parsed) ? parsed : [];
+		} catch {
+			return [];
+		}
+	}
+
+	/** Saves a list for a semester. */
+	write(semester: string, list: SavedList, lectures: LectureIdentity[], table = '') {
+		write(this.#key(semester, SUFFIX[list], table), JSON.stringify(lectures));
+	}
+
+	/**
+	 * Course colours of a timetable, by `courseKey()`. They are saved apart from the lists, whose format
+	 * is as old as the site, so that removing a course never recolours the others after a reload.
+	 */
+	readHues(semester: string, table = ''): Map<string, number> {
+		try {
+			const parsed: unknown = JSON.parse(read(this.#key(semester, 'hue', table)) || '{}');
+			return new Map(Object.entries(parsed ?? {}).filter(([, hue]) => HUES.includes(hue)));
+		} catch {
+			return new Map();
+		}
+	}
+
+	writeHues(semester: string, hues: ReadonlyMap<string, number>, table = '') {
+		write(this.#key(semester, 'hue', table), JSON.stringify(Object.fromEntries(hues)));
+	}
+
+	/** Which timetables a semester has. */
+	readTables(semester: string): TableIndex {
+		let index: unknown;
+		try {
+			index = JSON.parse(read(this.#key(semester, 'tables')) || 'null');
+		} catch {
+			// As if there were none.
+		}
+		const keys = new Set(unsaved.keys());
+		try {
+			for (const key of Object.keys(localStorage)) keys.add(key);
+		} catch {
+			// Nothing is saved.
+		}
+		const first = this.#key(semester, SUFFIX.selected);
+		const saved = [...keys]
+			.filter((key) => key === first || key.startsWith(first + ':'))
+			.map((key) => key.slice(first.length + 1))
+			.filter((id) => this.read(semester, 'selected', id).length);
+		return parseTables(index, saved.sort((a, b) => Number(a) - Number(b)));
+	}
+
+	writeTables(semester: string, index: TableIndex) {
+		write(this.#key(semester, 'tables'), isPlain(index) ? null : JSON.stringify(index));
+	}
+
+	/** Forgets the courses and colours of a timetable. */
+	removeTable(semester: string, table: string) {
+		write(this.#key(semester, SUFFIX.selected, table), null);
+		write(this.#key(semester, 'hue', table), null);
+	}
+
+	/** The courses of the timetable that was chosen last, for the graduation planner. */
+	readCurrent(semester: string): LectureIdentity[] {
+		return this.read(semester, 'selected', this.readTables(semester).current);
+	}
+
+	/** Exam times of a semester that the user entered. */
+	readExams(semester: string): OwnExams {
+		try {
+			return parseExams(JSON.parse(read(this.#key(semester, 'exam')) || '{}'));
+		} catch {
+			return noOwnExams();
+		}
+	}
+
+	writeExams(semester: string, own: OwnExams) {
+		write(this.#key(semester, 'exam'), JSON.stringify(serializeExams(own)));
 	}
 }
 
-/** Saves a list for a semester. */
-export function writeSaved(semester: string, list: SavedList, lectures: LectureIdentity[], table = '') {
-	write(keyOf(semester, SUFFIX[list], table), JSON.stringify(lectures));
-}
-
-/**
- * Course colours of a timetable, by `courseKey()`. They are saved apart from the lists, whose format
- * is as old as the site, so that removing a course never recolours the others after a reload.
- */
-export function readHues(semester: string, table = ''): Map<string, number> {
-	try {
-		const parsed: unknown = JSON.parse(read(keyOf(semester, 'hue', table)) || '{}');
-		return new Map(Object.entries(parsed ?? {}).filter(([, hue]) => HUES.includes(hue)));
-	} catch {
-		return new Map();
-	}
-}
-
-export function writeHues(semester: string, hues: ReadonlyMap<string, number>, table = '') {
-	write(keyOf(semester, 'hue', table), JSON.stringify(Object.fromEntries(hues)));
-}
-
-/** Which timetables a semester has. */
-export function readTables(semester: string): TableIndex {
-	let index: unknown;
-	try {
-		index = JSON.parse(read(semester + 'tables') || 'null');
-	} catch {
-		// As if there were none.
-	}
-	const keys = new Set(unsaved.keys());
-	try {
-		for (const key of Object.keys(localStorage)) keys.add(key);
-	} catch {
-		// Nothing is saved.
-	}
-	const prefix = keyOf(semester, SUFFIX.selected, '');
-	const saved = [...keys]
-		.filter((key) => key === prefix || key.startsWith(prefix + ':'))
-		.map((key) => key.slice(prefix.length + 1))
-		.filter((id) => readSaved(semester, 'selected', id).length);
-	return parseTables(index, saved.sort((a, b) => Number(a) - Number(b)));
-}
-
-export function writeTables(semester: string, index: TableIndex) {
-	write(semester + 'tables', isPlain(index) ? null : JSON.stringify(index));
-}
-
-/** Forgets the courses and colours of a timetable. */
-export function removeTable(semester: string, table: string) {
-	write(keyOf(semester, SUFFIX.selected, table), null);
-	write(keyOf(semester, 'hue', table), null);
-}
-
-/** The courses of the timetable that was chosen last, for the graduation planner. */
-export function readCurrent(semester: string): LectureIdentity[] {
-	return readSaved(semester, 'selected', readTables(semester).current);
-}
-
-/** Exam times of a semester that the user entered. */
-export function readExams(semester: string): OwnExams {
-	try {
-		return parseExams(JSON.parse(read(semester + 'exam') || '{}'));
-	} catch {
-		return noOwnExams();
-	}
-}
-
-export function writeExams(semester: string, own: OwnExams) {
-	write(semester + 'exam', JSON.stringify(serializeExams(own)));
+/** Remembers the university whose page is open, for the next visit; see `core/start.ts`. */
+export function writeSchool(id: string) {
+	write('ttl-school', id);
 }
 
 /** Whether the last image was to have a QR code, as the next one then will. */

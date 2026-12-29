@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import { HEIGHT, WIDTH } from '../../campus/drawing.ts';
 	import { roofStops, wallStops } from '../../campus/paint.ts';
-	import { SHAPES, type PartShape } from '../../campus/shapes.ts';
+	import type { BuildingShape, PartShape } from '../../campus/shapes.ts';
 	import type { Marked } from './CampusMap.svelte';
 
 	interface Props {
+		/** Of the whole map. */
+		width: number;
+		height: number;
+		shapes: BuildingShape[];
 		marked: Map<string, Marked>;
 	}
 
-	let { marked }: Props = $props();
+	let { width, height, shapes, marked }: Props = $props();
 
 	const id = $props.id();
 </script>
@@ -34,8 +37,8 @@
 	{/each}
 {/snippet}
 
-<svg viewBox="0 0 {WIDTH} {HEIGHT}" aria-hidden="true">
-	{#each SHAPES as { code, box, parts }}
+<svg viewBox="0 0 {width} {height}" aria-hidden="true">
+	{#each shapes as { code, box, parts }}
 		{@const mark = code && marked.get(code)}
 		<g data-code={code} class={{ marked: mark }}>
 			{@render faces(parts)}

@@ -1,4 +1,4 @@
-import { BUILDINGS, type BuildingPart } from './drawing.ts';
+import type { Building, BuildingPart } from './drawing.ts';
 
 export type Point = [x: number, y: number];
 /** Left, top, right, bottom. */
@@ -140,7 +140,7 @@ export function spreadLabels<T extends Omit<Label, 'zoom'>>(labels: T[], overvie
 }
 
 /** Codes on the roofs, the main buildings ("E3") before their annexes ("E3-1"). */
-export const CODE_LABELS = BUILDINGS.flatMap(({ code, parts }) => {
+export const codeLabels = (buildings: Building[]) => buildings.flatMap(({ code, parts }) => {
 	if (!code) return [];
 	const outlines = parts.map((part) => parsePoints(part.roof));
 	const width = (outline: Point[]) => Math.max(...outline.map(([x]) => x)) - Math.min(...outline.map(([x]) => x));
@@ -155,6 +155,8 @@ export interface BuildingShape {
 	parts: PartShape[];
 }
 
-export const SHAPES: BuildingShape[] = BUILDINGS.map(({ code, parts }) => ({ code, box: boundsOf(parts), parts: parts.map(partShape) }));
+export const shapesOf = (buildings: Building[]): BuildingShape[] =>
+	buildings.map(({ code, parts }) => ({ code, box: boundsOf(parts), parts: parts.map(partShape) }));
 
-export const BOXES = new Map(SHAPES.flatMap(({ code, box }) => (code ? [[code, box] as const] : [])));
+/** Where each building with a code is. */
+export const boxesOf = (shapes: BuildingShape[]) => new Map(shapes.flatMap(({ code, box }) => (code ? [[code, box] as const] : [])));

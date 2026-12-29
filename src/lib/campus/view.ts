@@ -1,4 +1,4 @@
-import { BUILDINGS, GROUND } from './drawing.ts';
+import type { Campus } from './drawing.ts';
 import { boundsOf, parsePoints, type Box, type Point } from './shapes.ts';
 
 /** How the map lies in its frame: a map point p is at p * zoom + (x, y), in pixels. */
@@ -8,8 +8,9 @@ export interface Camera {
 	y: number;
 }
 
-/** The size of the frame, and the edges that other things lie over. */
+/** The size of the frame, the edges that other things lie over, and which part of the map is to be seen in it. */
 export interface Frame {
+	campus: Box;
 	width: number;
 	height: number;
 	side: number;
@@ -20,37 +21,39 @@ export interface Frame {
 const MAX_ZOOM = 1.5;
 const MARGIN = 8;
 
-const CAMPUS: Box = (() => {
-	const land = GROUND.land.flatMap(parsePoints);
+/** The part of the map that the campus takes up. */
+export function campusBox({ ground, buildings: drawn }: Pick<Campus, 'ground' | 'buildings'>): Box {
+	const land = ground.land.flatMap(parsePoints);
 	const xs = land.map(([x]) => x), ys = land.map(([, y]) => y);
-	const buildings = boundsOf(BUILDINGS.flatMap((building) => building.parts));
+	const buildings = boundsOf(drawn.flatMap((building) => building.parts));
 	return [
 		Math.min(...xs, buildings[0]) - MARGIN,
 		Math.min(...ys, buildings[1]) - MARGIN,
 		Math.max(...xs, buildings[2]) + MARGIN,
 		Math.max(...ys, buildings[3]) + MARGIN
 	];
-})();
+}
 
 const clamp = (min: number, value: number, max: number) => Math.max(min, Math.min(max, value));
 
 /** Keeps the campus from being dragged out of the frame, and centres it where it is the smaller one. */
-export function holdCampus({ zoom, x, y }: Camera, { width, height, side, top, bottom }: Frame): Camera {
+export function holdCampus({ zoom, x, y }: Camera, { campus, width, height, side, top, bottom }: Frame): Camera {
 	const axis = (offset: number, from: number, to: number, low: number, high: number) =>
 		(high - low) * zoom <= to - from + 0.5
 			? (from + to) / 2 - ((low + high) / 2) * zoom
 			: clamp(to - high * zoom, offset, from - low * zoom);
 	return {
 		zoom,
-		x: axis(x, side, width - side, CAMPUS[0], CAMPUS[2]),
-		y: axis(y, top, height - bottom, CAMPUS[1], CAMPUS[3])
+		x: axis(x, side, width - side, campus[0], campus[2]),
+		y: axis(y, top, height - bottom, campus[1], campus[3])
 	};
 }
 
 export function wholeCampus(frame: Frame): Camera {
+	const [left, top, right, bottom] = frame.campus;
 	const zoom = Math.min(
-		(frame.width - 2 * frame.side) / (CAMPUS[2] - CAMPUS[0]),
-		(frame.height - frame.top - frame.bottom) / (CAMPUS[3] - CAMPUS[1])
+		(frame.width - 2 * frame.side) / (right - left),
+		(frame.height - frame.top - frame.bottom) / (bottom - top)
 	);
 	return holdCampus({ zoom: Math.max(0.05, zoom), x: 0, y: 0 }, frame);
 }

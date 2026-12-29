@@ -1,10 +1,12 @@
 import { restoreLectures } from '../core/lectures.ts';
 import type { Catalog } from '../core/types.ts';
-import { readCurrent } from '../state/storage.ts';
+import { Saved } from '../state/storage.ts';
 import { fromLecture } from './catalog.ts';
 import { departments, minorPrograms, type Course, type Profile } from './model.ts';
 
 export const storageKey = 'ttl-graduation-v1';
+/** The planner knows KAIST's rules and imports KAIST's timetables. */
+export const saved = new Saved('kaist');
 export const years = Array.from({ length: 15 }, (_, i) => 2026 - i);
 
 export interface Plan {
@@ -46,12 +48,12 @@ export function parsePlan(raw: string): Plan | null {
 
 /** Resolve the actual Korean section before importing from either timetable locale. */
 export async function importTimetable(semester: string) {
-	const saved = readCurrent(semester);
-	if (!saved.length) return [];
+	const timetable = saved.readCurrent(semester);
+	if (!timetable.length) return [];
 	const response = await fetch('/ko/result_' + semester + '.json');
 	if (!response.ok) throw new Error('Could not read semester');
 	const catalog: Catalog = await response.json();
-	return restoreLectures(saved, catalog.data).visible.flatMap(lecture => {
+	return restoreLectures(timetable, catalog.data).visible.flatMap(lecture => {
 		const course = fromLecture(lecture, semester);
 		return course ? [course] : [];
 	});

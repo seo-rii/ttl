@@ -1,6 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 import type { Preferences } from '#lib/core/preferences.ts';
+import type { School } from '#schools/school.ts';
 
 declare global {
 	namespace App {
@@ -8,7 +9,10 @@ declare global {
 		interface Locals {
 			preferences: Preferences;
 		}
-		// interface PageData {}
+		interface PageData {
+			/** The university of the page, below `/[school]`. */
+			school?: School;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}

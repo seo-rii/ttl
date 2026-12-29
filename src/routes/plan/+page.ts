@@ -1,8 +1,2 @@
-import { error } from '@sveltejs/kit';
-import school from '#school';
-
-export const prerender = __PRERENDER__ && school.graduation;
-
-export function load() {
-	if (!school.graduation) error(404);
-}
+// The script in its head leads to the page of the university; see `core/start.ts`.
+export const prerender = true;

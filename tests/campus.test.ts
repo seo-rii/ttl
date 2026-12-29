@@ -1,16 +1,23 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { BUILDINGS, HEIGHT, NAMES, WIDTH } from '../src/lib/campus/drawing.ts';
-import { placesOf, visits } from '../src/lib/campus/places.ts';
-import { BOXES, CODE_LABELS, SHAPES, spreadLabels, type Box } from '../src/lib/campus/shapes.ts';
+import { placesOf as placesIn, visits as visitsIn } from '../src/lib/campus/places.ts';
+import { boxesOf, codeLabels, shapesOf, spreadLabels, type Box } from '../src/lib/campus/shapes.ts';
 import {
-	centreOf, holdCampus, mapPoint, overlapArea, placeTags, reveal, toFrame, wholeCampus, zoomTo
+	campusBox, centreOf, holdCampus, mapPoint, overlapArea, placeTags, reveal, toFrame, wholeCampus, zoomTo
 } from '../src/lib/campus/view.ts';
 import type { Lecture } from '../src/lib/core/types.ts';
+import kaist from '../src/schools/kaist/index.ts';
+import campus from '../src/schools/kaist/campus.ts';
 
-const desktop = { width: 605, height: 874, side: 14, top: 138, bottom: 80 };
-const phone = { width: 390, height: 666, side: 10, top: 66, bottom: 136 };
+const { buildings: BUILDINGS, names: NAMES, width: WIDTH, height: HEIGHT } = campus;
+const SHAPES = shapesOf(BUILDINGS), BOXES = boxesOf(SHAPES), CODE_LABELS = codeLabels(BUILDINGS);
+const placesOf = (where?: string | null) => placesIn(where, kaist, campus);
+const visits = <T extends { where?: string | null }>(lectures: T[]) => visitsIn(lectures, kaist, campus);
+
+const whole = campusBox(campus);
+const desktop = { campus: whole, width: 605, height: 874, side: 14, top: 138, bottom: 80 };
+const phone = { campus: whole, width: 390, height: 666, side: 10, top: 66, bottom: 136 };
 
 test('reads the building and room from the catalog and from custom entries', () => {
 	assert.deepEqual(placesOf('(E3-1) 정보전자공학동 (1501호)강의실-데이터'), [{ code: 'E3-1', room: '1501호' }]);

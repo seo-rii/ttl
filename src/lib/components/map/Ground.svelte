@@ -1,6 +1,13 @@
-<script module lang="ts">
-	import { GROUND, HEIGHT, WIDTH } from '../../campus/drawing.ts';
+<script lang="ts">
+	import type { Campus } from '../../campus/drawing.ts';
 	import { curve, parsePoints, roundedLine, roundedPolygon, type Point } from '../../campus/shapes.ts';
+
+	let { campus }: { campus: Campus } = $props();
+
+	const id = $props.id();
+	// A map is only ever of one campus.
+	// svelte-ignore state_referenced_locally
+	const { width: mapWidth, height: mapHeight, ground } = campus;
 
 	/** The outline drawn towards its middle and a little up, for the lighter top of a hill. */
 	function shrink(points: Point[], scale: number, rise: number): Point[] {
@@ -9,31 +16,27 @@
 	}
 
 	const outline = (list: string, tension: number) =>
-		GROUND.traced ? roundedPolygon(parsePoints(list), 14) : curve(parsePoints(list), { closed: true, tension });
+		ground.traced ? roundedPolygon(parsePoints(list), 14) : curve(parsePoints(list), { closed: true, tension });
 
-	const land = GROUND.land.map((shore) => outline(shore, 0.5)).join('');
-	const hills = (GROUND.hills ?? []).map((hill) => ({
+	const land = ground.land.map((shore) => outline(shore, 0.5)).join('');
+	const hills = (ground.hills ?? []).map((hill) => ({
 		slope: outline(hill, 0.9),
 		top: curve(shrink(parsePoints(hill), 0.62, 6), { closed: true, tension: 0.9 })
 	}));
-	const woods = (GROUND.woods ?? []).map((wood) => outline(wood, 0.7));
-	const trees = (GROUND.trees?.split(' ') ?? []).map((tree) => tree.split(',').map(Number));
+	const woods = (ground.woods ?? []).map((wood) => outline(wood, 0.7));
+	const trees = (ground.trees?.split(' ') ?? []).map((tree) => tree.split(',').map(Number));
 	const rounded = (lists: string[] = [], radius: number) => lists.map((list) => roundedPolygon(parsePoints(list), radius));
-	const parking = rounded(GROUND.parking, 6);
-	const grass = rounded(GROUND.grass, 10);
-	const courts = rounded(GROUND.courts, GROUND.traced ? 4 : 10);
-	const tracks = (GROUND.tracks ?? []).map((track) => outline(track, 0.9));
-	const water = (GROUND.water ?? []).map((shore) => outline(shore, 0.8));
-	const roads = (GROUND.roads ?? []).map(({ width, path }) => ({ width, path: (GROUND.traced ? roundedLine : curve)(parsePoints(path)) }));
+	const parking = rounded(ground.parking, 6);
+	const grass = rounded(ground.grass, 10);
+	const courts = rounded(ground.courts, ground.traced ? 4 : 10);
+	const tracks = (ground.tracks ?? []).map((track) => outline(track, 0.9));
+	const water = (ground.water ?? []).map((shore) => outline(shore, 0.8));
+	const roads = (ground.roads ?? []).map(({ width, path }) => ({ width, path: (ground.traced ? roundedLine : curve)(parsePoints(path)) }));
 	/** The campus is seen at an angle, which makes everything on the ground this much taller. */
 	const TILT = 1.62;
 </script>
 
-<script lang="ts">
-	const id = $props.id();
-</script>
-
-<svg viewBox="0 0 {WIDTH} {HEIGHT}" aria-hidden="true">
+<svg viewBox="0 0 {mapWidth} {mapHeight}" aria-hidden="true">
 	<defs>
 		<clipPath id="{id}-land"><path d={land} /></clipPath>
 		<linearGradient id="{id}-hill" x2="0.5" y2="1">
@@ -55,7 +58,7 @@
 		{#each grass as lawn}<path class="grass" d={lawn} />{/each}
 		{#each courts as court}<path class="court" d={court} />{/each}
 		{#each tracks as track}<path class="lane" d={track} />{/each}
-		{#each GROUND.stadiums ?? [] as { x, y }}
+		{#each ground.stadiums ?? [] as { x, y }}
 			<g transform="translate({x} {y}) scale(1 {TILT}) rotate(-14)">
 				<rect class="track" x="-96" y="-96" width="192" height="192" rx="92" />
 				<rect class="grass" x="-68" y="-68" width="136" height="136" rx="62" />

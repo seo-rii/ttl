@@ -1,5 +1,3 @@
-import campus from '#school/campus.ts';
-
 export interface BuildingPart {
 	height: number;
 	roof: string;
@@ -65,5 +63,3 @@ export interface Campus {
 	/** Whom the map has to name as the source of its data. */
 	attribution?: { text: string; href: string };
 }
-
-export const { width: WIDTH, height: HEIGHT, buildings: BUILDINGS, names: NAMES, within: WITHIN = {}, ground: GROUND, landmarks: LANDMARKS, attribution: ATTRIBUTION } = campus;

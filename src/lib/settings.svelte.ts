@@ -1,15 +1,15 @@
 import { createContext } from 'svelte';
 import { on } from 'svelte/events';
-import school from '#school';
 import ko from './string/ko.ts';
 import en from './string/en.ts';
+import type { School } from '../schools/school.ts';
 import { COOKIES, preferenceCookie, readCookie, resolvePreferences, type Locale, type Preferences, type Theme } from './core/preferences.ts';
 
 export type Messages = typeof ko;
 export type MessageKey = keyof Messages;
 export type { Locale };
 
-export const strings: Record<Locale, Messages> = { ko: { ...ko, ...school.messages?.ko }, en: { ...en, ...school.messages?.en } };
+const STRINGS: Record<Locale, Messages> = { ko, en };
 
 /**
  * Locale and theme for one visitor. It is created per request (never shared at module
@@ -20,16 +20,19 @@ export class Settings {
 	theme: Theme = $state('system');
 	/** Whether the OS prefers dark. Only known in the browser, after hydration. */
 	#systemDark = $state(false);
+	/** The university of the open page, which has its own words for some things. */
+	#school: () => School | undefined;
 
 	dark = $derived(this.theme === 'dark' || (this.theme === 'system' && this.#systemDark));
-	messages = $derived(strings[this.locale]);
+	messages = $derived.by<Messages>(() => ({ ...STRINGS[this.locale], ...this.#school()?.messages?.[this.locale] }));
 
 	/**
 	 * @param initial what the server rendered with
 	 * @param detected false when the page was prerendered without seeing the visitor; the saved
 	 *   or browser preferences are then applied after hydration
 	 */
-	constructor(initial: Preferences, detected: boolean) {
+	constructor(initial: Preferences, detected: boolean, school: () => School | undefined) {
+		this.#school = school;
 		this.locale = initial.locale;
 		this.theme = initial.theme;
 

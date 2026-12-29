@@ -19,16 +19,16 @@
 
 <script lang="ts">
 	import { Icon } from 'nunui';
-	import school from '#school';
 	import CoursePopover from './CoursePopover.svelte';
 	import MiniWeek from './MiniWeek.svelte';
+	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { examLine, examSummary } from '../../string/exams.ts';
 	import { commonSection, meetingLines } from '../../string/schedule.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
-	import { EXAMS, hasExams } from '../../core/exams.ts';
+	import { EXAMS } from '../../core/exams.ts';
 	import { isAddedByHand } from '../../core/lectures.ts';
 	import { otlUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
@@ -49,6 +49,7 @@
 
 	let { lecture, anchor, mobile = false, common, both, onclose }: Props = $props();
 
+	const school = getSchool();
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -56,7 +57,7 @@
 	let chosen = $derived(planner.isSelected(lecture));
 	let favorite = $derived(planner.isFavorite(lecture));
 	let times = $derived(meetingLines(l, lecture));
-	let where = $derived(fullPlace(lecture.where) || (lecture.custom ? '' : l.NO_PLACE));
+	let where = $derived(fullPlace(lecture.where, school) || (lecture.custom ? '' : l.NO_PLACE));
 	let prof = $derived(lecture.prof?.join(', ') || (lecture.custom ? '' : l.NO_PROF));
 	let credit = $derived(`${lecture.type ?? ''} ${lecture.credit}${settings.locale === 'ko' ? '' : ' '}${l.CREDIT}`.trim() + (lecture.au ? ` / ${lecture.au} AU` : ''));
 	let dept = $derived(lecture.dept === undefined ? undefined : planner.catalog?.deptMap[lecture.dept]);
@@ -64,7 +65,7 @@
 	let section = $derived(commonSection(l, lecture, common));
 	let conflicts = $derived(planner.conflictsOf(lecture, null));
 	/** The exam on the timetable, or both, which are at the same time unless the user entered another one. */
-	let exams = $derived(!hasExams(planner.term) || lecture.custom ? [] : planner.exam ? [planner.exam] : EXAMS);
+	let exams = $derived(!planner.examined || lecture.custom ? [] : planner.exam ? [planner.exam] : EXAMS);
 	let examLines = $derived.by(() => {
 		const known = exams.filter((exam) => planner.exam || planner.examOf(lecture, exam)?.length !== 0);
 		const [first, second] = known.map((exam) => examLine(l, planner.examOf(lecture, exam)));
@@ -74,8 +75,8 @@
 	/** Exams follow the class times, so courses whose classes overlap are not named again. */
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam)).filter((other) => !conflicts.includes(other))));
 	let syllabus = $derived.by(() => {
-		if (!school.syllabus || lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
-		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];
+		if (!school.syllabus || lecture.custom || !lecture.code || isAddedByHand(lecture, school)) return;
+		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other, school)) ?? [];
 		return school.syllabus(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
 	});
 	let otl = $derived(school.otl ? otlUrl(lecture, numbers) : undefined);
