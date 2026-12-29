@@ -7,6 +7,11 @@
 		onuse: () => void;
 		onclose: () => void;
 	}
+
+	export interface Heights {
+		figures: number;
+		notes: number;
+	}
 </script>
 
 <script lang="ts">
@@ -45,15 +50,15 @@
 		/** Set for a timetable beside the user's current one, which is read-only. */
 		other?: OtherTable | null;
 		mobile?: boolean;
-		/** What this other timetable has and lacks compared with the user's current one. */
+		/** What the timetable beside the user's current one has and lacks compared with that. Both show their part of it. */
 		diff?: CourseDiff | null;
 		/** The courses that are in both, from `counterparts()`. */
 		common?: ReadonlyMap<unknown, Lecture> | null;
 		highlight?: Highlight;
-		/** How far down the week starts. */
-		above?: number;
-		/** How far it starts in the timetable beside this one, whose hours are to be level with these. */
-		level?: number;
+		/** How high the figures and the notes above the week are. */
+		heights?: Heights;
+		/** The same of the timetable beside this one, whose rows and hours are to be level with these. */
+		beside?: Heights | null;
 		/** The course list is on screen instead: keep the semester and a one-line summary. */
 		compact?: boolean;
 		semesters?: string[];
@@ -63,7 +68,8 @@
 	}
 
 	let {
-		lectures, other = null, mobile = false, diff = null, common = null, highlight = $bindable('none'), above = $bindable(0), level = 0, compact = false,
+		lectures, other = null, mobile = false, diff = null, common = null, highlight = $bindable('none'),
+		heights = $bindable(), beside = null, compact = false,
 		semesters = [], onsemester, oncompare
 	}: Props = $props();
 
@@ -85,7 +91,7 @@
 	const creditsOf = (list: Lecture[]) => list.reduce((sum, lecture) => sum + (lecture.credit || 0), 0);
 	let credit = $derived(creditsOf(lectures));
 	/** How many more this one has than the user's own. */
-	let more = $derived(diff ? +(credit - creditsOf(planner.selected)).toFixed(1) : 0);
+	let more = $derived(other && diff ? +(credit - creditsOf(planner.selected)).toFixed(1) : 0);
 	let au = $derived(lectures.reduce((sum, lecture) => sum + (lecture.au || 0), 0));
 	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
 	let types = $derived.by(() => {
@@ -119,7 +125,7 @@
 		const different = diff.added.length + diff.removed.length + diff.moved.length;
 		return [
 			{ key: 'none', label: l.ALL, name: l.ALL },
-			{ key: 'common', label: fill(l.IN_BOTH, { n: same }), name: fill(l.COMMON_COUNT, { n: same }), disabled: !same },
+			{ key: 'common', label: fill(l.IN_BOTH, { n: same }), name: !other.shared ? fill(l.SAME_COUNT, { n: same }) : same ? fill(l.COMMON_COUNT, { n: same }) : l.NO_COMMON, disabled: !same },
 			{ key: 'different', label: fill(l.DIFFERENT, { n: different }), name: fill(l.DIFFERENCE_COUNT, { n: different }), disabled: !different }
 		] satisfies { key: Highlight; label: string; name: string; disabled?: boolean }[];
 	});
@@ -157,9 +163,10 @@
 	}
 
 	let headHeight = $state(0);
+	let figureHeight = $state(0);
 	let noteHeight = $state(0);
 	$effect(() => {
-		above = headHeight + noteHeight;
+		heights = { figures: figureHeight, notes: noteHeight };
 	});
 	let mapHeight = $state(0);
 
@@ -237,10 +244,10 @@
 			</div>
 		{/if}
 		<span class="sr-only" role="status">
-			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}{diff ? `. ${diffSentence(l, diff)}` : ''}
+			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}{other && diff ? `. ${diffSentence(l, diff)}` : ''}
 		</span>
-		<div class="figures" bind:this={figures}>
-			<div>
+		<div class="figures" bind:this={figures} style:min-height={beside && `${beside.figures}px`}>
+			<div bind:clientHeight={figureHeight}>
 				{#if summary}
 					<p class="credits exams enter" aria-hidden="true">{summary.count}</p>
 					<p class="types enter"><span>{summary.when}</span> {#if summary.busy}<b>{summary.busy}</b>{/if}</p>
@@ -269,9 +276,11 @@
 			</div>
 		{/if}
 		<div class="content" class:away={mode === 'map'} inert={mode === 'map'} bind:this={content}>
-			<div style:padding-bottom="{Math.max(0, level - above)}px">
+			<div style:min-height={beside && `${beside.notes}px`}>
 				<div bind:clientHeight={noteHeight}>
-					{#if diff && (highlight === 'different' || !differs(diff))}<DiffSummary {diff} {hueOf} />{/if}
+					{#if diff && (highlight === 'different' || !differs(diff))}
+						<DiffSummary {diff} {hueOf} own={!other} alone={mobile} shared={other?.shared} />
+					{/if}
 					<!-- Kept mounted so the warning is announced when it appears. -->
 					<div role="status">
 						{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
@@ -789,6 +798,7 @@
 		}
 
 		.figures > div {
+			align-self: start;
 			padding-right: 0;
 		}
 

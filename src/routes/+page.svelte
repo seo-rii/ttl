@@ -9,7 +9,7 @@
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
 	import ExamTime from '#lib/components/timetable/ExamTime.svelte';
 	import LectureDetails from '#lib/components/timetable/LectureDetails.svelte';
-	import TimeTable, { type OtherTable } from '#lib/components/timetable/TimeTable.svelte';
+	import TimeTable, { type Heights, type OtherTable } from '#lib/components/timetable/TimeTable.svelte';
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
@@ -79,8 +79,9 @@
 	 */
 	let chosenHighlight = $derived.by<Highlight>(() => (otherKey === undefined || (shared && otherKey !== `#${origin}`) ? 'none' : 'different'));
 	let highlight = $derived(diff && (chosenHighlight === 'different' ? differs(diff) : common?.size) ? chosenHighlight : 'none');
-	/** How far down each week starts, so that the hours of both are level. */
-	let above = $state({ own: 0, other: 0 });
+	/** What is above each week, so that the rows and the hours of both are level. */
+	let ownHeights = $state.raw<Heights>();
+	let otherHeights = $state.raw<Heights>();
 	/** On narrow screens only one pane is shown at a time. */
 	let mobile = $derived(innerWidth !== undefined && innerWidth < 1100);
 	let views = $derived<View[]>(other ? ['other', 'table', 'list'] : ['table', 'list']);
@@ -101,6 +102,11 @@
 	function readAddress() {
 		if (location.pathname === address.pathname) address = new URL(location.href);
 	}
+
+	// A share link ends a comparison, which does not come back with the link closed.
+	$effect(() => {
+		if (shared) planner.compared = null;
+	});
 
 	function selectSemester(semester: string) {
 		if (semester === planner.semester) return;
@@ -177,8 +183,8 @@
 						{diff}
 						{common}
 						bind:highlight={() => highlight, (chosen) => (chosenHighlight = chosen)}
-						bind:above={above.other}
-						level={mobile ? 0 : above.own}
+						bind:heights={otherHeights}
+						beside={mobile ? null : ownHeights}
 					/>
 				</div>
 			{/if}
@@ -186,10 +192,11 @@
 				<TimeTable
 					lectures={planner.selected}
 					{mobile}
+					diff={mobile ? null : diff}
 					common={mobile ? null : common}
 					highlight={mobile ? 'none' : highlight}
-					bind:above={above.own}
-					level={other && !mobile ? above.other : 0}
+					bind:heights={ownHeights}
+					beside={other && !mobile ? otherHeights : null}
 					compact={mobile && view === 'list'}
 					semesters={semesters.selectable}
 					onsemester={selectSemester}

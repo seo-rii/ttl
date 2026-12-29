@@ -3,17 +3,22 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
-	import type { CourseDiff } from '../../core/lectures.ts';
+	import { differs, type CourseDiff } from '../../core/lectures.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
-		/** How the timetable that this is about differs from the user's current one. */
+		/** How the timetable beside the user's current one differs from that. */
 		diff: CourseDiff;
-		/** The colours in this timetable. */
+		/** The colours in the timetable that this is in. */
 		hueOf: (lecture: Lecture) => number;
+		/** Which of the two it is in. The other one says itself what only it has, unless this one is `alone` on the screen. */
+		own?: boolean;
+		alone?: boolean;
+		/** The one beside the current one is not the user's. */
+		shared?: boolean;
 	}
 
-	let { diff, hueOf }: Props = $props();
+	let { diff, hueOf, own = false, alone = false, shared = false }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -23,14 +28,14 @@
 	const letters = (from: Lecture, to: Lecture) => (from.group && to.group && from.group !== to.group ? `${from.group} → ${to.group}` : undefined);
 
 	let rows = $derived([
-		{ label: l.ONLY_HERE, courses: diff.added.map((lecture) => ({ lecture, hue: hueOf(lecture), note: undefined })) },
-		{ label: l.NOT_HERE, courses: diff.removed.map((lecture) => ({ lecture, hue: planner.hueOf(lecture), note: undefined })) },
-		{ label: l.OTHER_SECTION, courses: diff.moved.map(([from, to]) => ({ lecture: to, hue: hueOf(to), note: letters(from, to) })) }
+		{ label: l.ONLY_HERE, courses: (own ? diff.removed : diff.added).map((lecture) => ({ lecture, hue: hueOf(lecture), note: undefined })) },
+		{ label: shared ? l.ONLY_MINE : l.ONLY_CURRENT, courses: (alone ? diff.removed : []).map((lecture) => ({ lecture, hue: planner.hueOf(lecture), note: undefined })) },
+		{ label: l.OTHER_SECTION, courses: (own ? [] : diff.moved).map(([from, to]) => ({ lecture: to, hue: hueOf(to), note: letters(from, to) })) }
 	].filter(({ courses }) => courses.length));
 </script>
 
 {#if rows.length}
-	<dl>
+	<dl class:alone>
 		{#each rows as { label, courses } (label)}
 			<div>
 				<dt>{label}</dt>
@@ -50,7 +55,7 @@
 			</div>
 		{/each}
 	</dl>
-{:else}
+{:else if !own && !differs(diff)}
 	<p>{l.NO_DIFFERENCE}</p>
 {/if}
 
@@ -65,13 +70,17 @@
 	}
 
 	dl {
-		--label: 66px;
+		--label: 62px;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 5px;
 
+		&.alone {
+			--label: 92px;
+		}
+
 		&:lang(en) {
-			--label: 88px;
+			--label: 90px;
 		}
 	}
 

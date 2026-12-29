@@ -25,6 +25,14 @@ export function cleanName(name: unknown): string | undefined {
 	return [...name.replace(/\s+/g, ' ').trim()].slice(0, MAX_NAME).join('').trim() || undefined;
 }
 
+/** The name for a notice, which has one line even on a narrow phone. Hangul is about twice as wide as Latin letters. */
+export function shortName(name: string): string {
+	const letters = [...name];
+	let room = 24;
+	const end = letters.findIndex((letter) => (room -= letter > '\u2e7f' ? 2 : 1) < 0);
+	return end < 0 ? name : `${letters.slice(0, end).join('').trim()}…`;
+}
+
 /** The number in the name of a timetable that has no name of its own. */
 export function tableNumber(id: string): number {
 	return Number(id) || 1;

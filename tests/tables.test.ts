@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { shareUrl } from '../src/lib/core/links.ts';
-import { cleanName, freeId, freeName, isPlain, MAX_NAME, parseTables, tableNumber } from '../src/lib/core/tables.ts';
+import { cleanName, freeId, freeName, isPlain, MAX_NAME, parseTables, shortName, tableNumber } from '../src/lib/core/tables.ts';
 import { readCurrent, readHues, readSaved, readTables, removeTable, writeHues, writeSaved, writeTables } from '../src/lib/state/storage.ts';
 
 /** The browser's storage, which can be made to refuse whatever it is given. */
@@ -134,6 +134,13 @@ test('a name that is taken gets a number', () => {
 	const long = freeName('a'.repeat(MAX_NAME), named('a'.repeat(MAX_NAME)));
 	assert.equal(cleanName(long), long, 'and still fits');
 	assert.match(long, /^a+ 2$/);
+});
+
+test('a long name is cut in a notice', () => {
+	for (const name of ['', '시간표 2', '공유받은 시간표 2', 'Shared timetable 2', '가'.repeat(12), 'a'.repeat(24)]) assert.equal(shortName(name), name);
+	assert.equal(shortName('가'.repeat(13)), `${'가'.repeat(12)}…`);
+	assert.equal(shortName('a'.repeat(25)), `${'a'.repeat(24)}…`);
+	assert.equal(shortName(`${'가'.repeat(11)} 나다`), `${'가'.repeat(11)}…`);
 });
 
 test('a name is kept on one line, and an empty one is none', () => {

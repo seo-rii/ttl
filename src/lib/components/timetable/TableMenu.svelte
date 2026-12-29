@@ -37,7 +37,13 @@
 
 <div class="menu">
 	{#if other}
-		<button type="button" class="press use" onclick={other.onuse}>{other.shared ? l.EDIT_THIS_TABLE : l.SWITCH_TO_TABLE}</button>
+		{#if other.shared}
+			<button type="button" class="press use" onclick={other.onuse}>{l.EDIT_THIS_TABLE}</button>
+		{:else}
+			<button type="button" class="press use" aria-label={l.SWITCH_TO_TABLE} onclick={other.onuse}>
+				<span class="full">{l.SWITCH_TO_TABLE}</span><span class="brief">{l.SWITCH}</span>
+			</button>
+		{/if}
 		{@render image()}
 		<button type="button" class="quiet-button close" aria-label={l.CLOSE} title={l.CLOSE} onclick={other.onclose}>
 			<Icon icon="close" size={23} />
@@ -84,6 +90,21 @@
 
 		&:hover {
 			background: color-mix(in srgb, var(--ink) 15%, transparent);
+		}
+	}
+
+	/* On a narrow phone the timetable's name needs the room. */
+	.brief {
+		display: none;
+	}
+
+	@media (max-width: 379.98px) {
+		.full {
+			display: none;
+		}
+
+		.brief {
+			display: inline;
 		}
 	}
 

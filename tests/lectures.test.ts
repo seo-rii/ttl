@@ -193,14 +193,14 @@ test('what is common stands out, or what is different', () => {
     assert.deepEqual(out(mine, 'none'), []);
 });
 
-test('a difference is told in figures and in sentences', () => {
+test('a difference is told in figures and in words', () => {
     const [logicA, logicB, data, os] = [section('L', 'A'), section('L', 'B'), section('D', ''), section('O', '')];
     const both = diffCourses([logicA, data], [logicB, os]);
     assert.equal(diffFigures(ko, both), '+1 −1 · 분반 1');
-    assert.equal(diffSentence(ko, both), '지금 시간표와 비교하면 1과목이 더 있어요. 1과목이 없어요. 1과목은 분반이 달라요.');
-    assert.equal(diffSentence(en, both), 'Compared with the current one: More courses: 1. Missing courses: 1. Other sections: 1.');
+    assert.equal(diffSentence(ko, both), '현재 시간표와 비교: 추가 1과목, 빠짐 1과목, 다른 분반 1과목');
+    assert.equal(diffSentence(en, both), 'Compared with the current one: 1 added, 1 missing, other sections 1');
     assert.equal(diffFigures(ko, diffCourses([], [data, os])), '+2');
     assert.equal(diffFigures(en, diffCourses([logicA], [logicB])), 'Sections 1');
-    assert.equal(diffFigures(ko, diffCourses([data], [data])), '같음');
-    assert.equal(diffSentence(en, diffCourses([data], [data])), 'Compared with the current one: All courses are the same');
+    assert.equal(diffFigures(ko, diffCourses([data], [data])), '차이 없음');
+    assert.equal(diffSentence(en, diffCourses([data], [data])), 'Compared with the current one: No differences');
 });

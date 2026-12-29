@@ -6,7 +6,7 @@ import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } fro
 import { commonCourses, resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { shareUrl } from '../core/links.ts';
 import { assignHues, courseKey, pickHue, sharedHues } from '../core/palette.ts';
-import { cleanName, freeId, freeName, tableNumber, type TableInfo } from '../core/tables.ts';
+import { cleanName, freeId, freeName, shortName, tableNumber, type TableInfo } from '../core/tables.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity, TimeRange, TimeSlot } from '../core/types.ts';
@@ -242,8 +242,9 @@ export class Planner {
 		if (this.status !== 'ready') return;
 		const place = this.tables.findIndex(({ id }) => id === this.table);
 		const { name, from } = this.tables[place];
+		const original = this.nameOf(this.tables[place]);
 		this.#insert(this.semester, { name: name && freeName(name, this.tables), from }, this.#contents(), place + 1);
-		this.#notify(this.#settings.messages.TABLE_COPIED);
+		this.#notify(fill(this.#settings.messages.TABLE_COPIED, { name: shortName(original) }));
 	}
 
 	/** Names the current timetable. Without a name it goes by its number again. */
@@ -264,7 +265,7 @@ export class Planner {
 		const contents = this.#contents();
 		removeTable(semester, table.id);
 		this.#arrange(semester, (saved) => saved.filter(({ id }) => id !== table.id), (tables[place + 1] ?? tables[place - 1])?.id ?? '');
-		this.#notify(this.#settings.messages.TABLE_DELETED, () => {
+		this.#notify(fill(this.#settings.messages.TABLE_DELETED, { name: shortName(this.nameOf(table)) }), () => {
 			const [first, ...others] = readTables(semester).tables;
 			// The empty one that took its place.
 			const unused = !others.length && this.#isUnused(semester, first) ? first.id : undefined;
