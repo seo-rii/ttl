@@ -15,10 +15,10 @@
 		return courses;
 	}
 
-	/** Empty if nobody is named yet, which the Korean catalog says in words. */
-	function nameOf(prof: string | string[]) {
-		const name = [prof].flat().join(', ');
-		return /^(담당교수미정|Staff( 이름작성)?)$/.test(name) ? '' : name;
+	/** The mathematics department's own list repeats sections that the ERP has by now. The ERP's come first. */
+	function withoutRepeats(sections: Section[], code?: string) {
+		if (!code?.startsWith('MAS.')) return sections;
+		return sections.filter(([group], i) => sections.findIndex(([other]) => other === group) === i);
 	}
 
 	/** What sets this title apart from the heading: "별의 진화" in "천문학특강<별의 진화>", or a former title. */
@@ -33,6 +33,7 @@
 <script lang="ts">
 	import { CircularProgress, Icon } from 'nunui';
 	import { getSettings, termName } from '../../settings.svelte.ts';
+	import { isAddedByHand, namedProfessors } from '../../core/lectures.ts';
 	import { syllabusUrl } from '../../core/links.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
@@ -70,30 +71,31 @@
 			{@const [usual, terms] = courses[lecture.code ?? ''] ?? ['', []]}
 			{@const lettered = terms.some(([, sections]) => sections.some(([group]) => group))}
 			<ul>
-				{#each terms as [key, sections]}
+				{#each terms as [key, saved]}
 					{@const term = key % 10}
 					{@const year = (key - term) / 10 + 2000}
-					{@const titled = sections.some(([, , title = usual]) => title !== lecture.title && topicOf(title, lecture.title))}
-					{@const wide = titled || sections.some(([, prof]) => nameOf(prof).length > 26)}
+					{@const sections = withoutRepeats(saved, lecture.code).map(([group, prof, title = usual]) => ({ group, prof: [prof].flat(), title }))}
+					{@const titled = sections.some(({ title }) => title !== lecture.title && topicOf(title, lecture.title))}
+					{@const wide = titled || sections.some(({ prof }) => prof.join(', ').length > 26)}
+					{@const inErp = !(isAddedByHand(lecture) && year === planner.year && term === planner.term)}
 					<li class:below={sections.length > (wide ? 1 : 2)}>
 						<div class="term">
 							<h3>{year} {termName(term, l)}</h3>
 							{#if sections.length > 1}<span class="count">{fill(l.SECTION_COUNT, { n: sections.length })}</span>{/if}
 						</div>
 						<div class="sections" class:wide>
-							{#each sections as [group, prof, title = usual]}
-								{@const name = nameOf(prof)}
+							{#each sections as { group, prof, title }}
+								{@const name = namedProfessors(prof).join(', ')}
 								{@const topic = titled && topicOf(title, lecture.title)}
-								<a
-									href={syllabusUrl({ year, term, kcode: lecture.kcode, dept: lecture.dept, group })}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
+								{@const href = inErp ? syllabusUrl({ code: lecture.code, prof }, sections, { year, term, locale: settings.locale }) : undefined}
+								<a {href} target="_blank" rel="noopener noreferrer">
 									{#if lettered}<span class="group">{group}</span>{/if}
 									<span class="prof" class:unknown={!name}>{name || l.NO_PROF}</span>
 									{#if topic}<span class="topic">{topic}</span>{/if}
-									<Icon icon="open_in_new" size={15} />
-									<span class="sr-only">({l.SYLLABUS}, {l.NEW_TAB})</span>
+									{#if href}
+										<Icon icon="open_in_new" size={15} />
+										<span class="sr-only">({l.SYLLABUS}, {l.NEW_TAB})</span>
+									{/if}
 								</a>
 							{/each}
 						</div>
@@ -246,7 +248,7 @@
 			opacity: 0;
 		}
 
-		&:is(:hover, :focus-visible) {
+		&[href]:is(:hover, :focus-visible) {
 			background: var(--fill-strong);
 
 			> :global(.notranslate) {

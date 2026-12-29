@@ -10,6 +10,7 @@
 	import { compete } from '../../config.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import { EXAMS, hasExams } from '../../core/exams.ts';
+	import { isAddedByHand } from '../../core/lectures.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
@@ -47,11 +48,11 @@
 		return known.map((exam) => `${exam === 'midterm' ? l.MIDTERM : l.FINAL} ${examSummary(l, planner.examOf(lecture, exam))}`);
 	});
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam))));
-	let syllabus = $derived(
-		lecture.kcode
-			? syllabusUrl({ year: planner.year, term: planner.term, kcode: lecture.kcode, dept: lecture.dept, group: lecture.group })
-			: undefined
-	);
+	let syllabus = $derived.by(() => {
+		if (lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
+		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];
+		return syllabusUrl(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
+	});
 	let otl = $derived(otlUrl(lecture));
 </script>
 
