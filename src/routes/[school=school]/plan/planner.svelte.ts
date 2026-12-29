@@ -68,13 +68,15 @@ export class Planner<P extends object = any, R extends Report = any> {
 	/** Courses in this term's saved timetable that are not in the plan. */
 	importable = $derived.by(() => {
 		if (!this.index) return 0;
-		return this.rules.saved.readCurrent(this.term).filter(({ code }) => {
-			const record = code && this.#records.get(this.rules.canonical(code));
-			if (!record) return false;
+		// Two sections of a course come over as one.
+		return new Set(this.rules.saved.readCurrent(this.term).flatMap((saved) => {
+			const record = saved.code && this.#records.get(this.rules.canonical(saved.code));
+			if (!record) return [];
 			// The saved list may not say which special topic it was.
-			return this.rules.varies(record.code) ? !this.here.some((course) => course.code === record.code)
-				: !this.taken.has(this.key({ ...record, semester: this.term }));
-		}).length;
+			if (this.rules.varies(record.code)) return this.here.some((course) => course.code === record.code) ? [] : saved;
+			const key = this.key({ ...record, semester: this.term });
+			return this.taken.has(key) ? [] : key;
+		})).size;
 	});
 
 	constructor(settings: Settings, school: School, rules: Rules<P, R>) {
