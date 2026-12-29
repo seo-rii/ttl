@@ -70,6 +70,9 @@ export async function renderImage(node: HTMLElement) {
 	// The lines have to break as they will with the font. Without it the image looks like the page does.
 	if (fontEmbedCSS) await within(5000, document.fonts.load(`16px ${getComputedStyle(node).fontFamily}`)).catch(() => {});
 
+	// With reduced motion every change is a very short transition, and the copy would still get the values before it.
+	for (const animation of node.getAnimations({ subtree: true })) if (animation instanceof CSSTransition) animation.finish();
+
 	const { offsetWidth: width, offsetHeight: height } = node;
 	const scale = imageScale(width, height, devicePixelRatio);
 	const picture = new Image();
