@@ -579,15 +579,17 @@
 		.adding .requirements {
 			visibility: hidden;
 			opacity: 0;
-			transition: opacity var(--fade), transform var(--move), visibility 0s linear 200ms;
+			transition: opacity var(--fade), transform var(--move), visibility 0s linear 200ms, translate 0s linear 200ms;
 		}
 
 		.plan:not(.adding) .adder {
 			transform: translateX(28px);
 		}
 
+		/* Once it has faded, right out of view, so that the bars in it rest. */
 		.adding .requirements {
 			transform: translateX(-28px);
+			translate: -100%;
 		}
 
 		/* Too low for a header, a list and a navigation: let the whole page scroll instead. */
