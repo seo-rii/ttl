@@ -1,0 +1,750 @@
+{
+	"AI융합교육원": {
+		"number": 1,
+		"en": "Institute of AI Convergence Education"
+	},
+	"AI혁신전공": {
+		"number": 2,
+		"en": "Artificial Intelligence Innovation"
+	},
+	"DX융합전공": {
+		"number": 3,
+		"en": "Digital Transformation Convergence"
+	},
+	"EES융합전공": {
+		"number": 4,
+		"en": "Convergence of Electrochemical Energy Storage"
+	},
+	"IT응용공학과": {
+		"number": 5,
+		"en": "Applied IT & Engineering"
+	},
+	"가구목조형전공": {
+		"number": 6,
+		"en": "Furniture & Wood Working"
+	},
+	"간호학과": {
+		"number": 7,
+		"en": "Nursing"
+	},
+	"건축공학과": {
+		"number": 8,
+		"en": "Architectural Engineering"
+	},
+	"건축학과": {
+		"number": 9,
+		"en": "Architecture"
+	},
+	"경영학과": {
+		"number": 10,
+		"en": "Business Administration"
+	},
+	"경제통상연구원": {
+		"number": 11,
+		"en": "Institute of Economics and International Trade"
+	},
+	"경제학부": {
+		"number": 12,
+		"en": "Economics"
+	},
+	"고고학과": {
+		"number": 13,
+		"en": "Archaeology"
+	},
+	"고분자공학과": {
+		"number": 14,
+		"en": "Polymer Science and Engineering"
+	},
+	"공공정책학부": {
+		"number": 15,
+		"en": "Public Policy & Management"
+	},
+	"공학교육혁신센터": {
+		"number": 16,
+		"en": "Innovation Center for Engineering Education"
+	},
+	"관광컨벤션학과": {
+		"number": 17,
+		"en": "Tourism and Convention"
+	},
+	"관악·타악전공": {
+		"number": 18,
+		"en": "Korean Music (Wind and Percussion)"
+	},
+	"관현악전공": {
+		"number": 19,
+		"en": "Instruments"
+	},
+	"광메카트로닉스공학전공": {
+		"number": 20,
+		"en": "Optics and Mechatronics Engineering Major"
+	},
+	"교수학습지원센터": {
+		"number": 21,
+		"en": "Center for Teaching and Learning"
+	},
+	"교양교육원": {
+		"number": 22,
+		"en": "Institute of General Education"
+	},
+	"교육인증원": {
+		"number": 23,
+		"en": "Office for Education Accreditation"
+	},
+	"교육학과": {
+		"number": 24,
+		"en": "Education"
+	},
+	"국어교육과": {
+		"number": 25,
+		"en": "Korean Language Education"
+	},
+	"국어국문학과": {
+		"number": 26,
+		"en": "Korean Language & Literature"
+	},
+	"국제학부": {
+		"number": 27,
+		"en": "Global Studies"
+	},
+	"국제협력실": {
+		"number": 28,
+		"en": "Office of International Cooperation"
+	},
+	"그린바이오융합전공": {
+		"number": 29,
+		"en": "Convergence Major of GreenBio Science"
+	},
+	"글로벌스터디즈 프로그램": {
+		"number": 30,
+		"en": "Global Studies Program"
+	},
+	"글로벌자유전공학부": {
+		"number": 31,
+		"en": "Global Open Major Division"
+	},
+	"기계공학부": {
+		"number": 32,
+		"en": "Mechanical Engineering"
+	},
+	"기계시스템설계전공": {
+		"number": 33,
+		"en": "Mechanical Systems Design Major"
+	},
+	"기후과학연구소": {
+		"number": 34,
+		"en": "Research Center for Climate Science"
+	},
+	"나노소자첨단제조전공": {
+		"number": 35,
+		"en": "Advanced Nanodevice Manufacturing Major"
+	},
+	"노어노문학과": {
+		"number": 36,
+		"en": "Russian Language and Literature"
+	},
+	"대기환경과학과": {
+		"number": 37,
+		"en": "Atmospheric Sciences"
+	},
+	"데이터사이언스전공": {
+		"number": 38,
+		"en": "Data Science Major"
+	},
+	"도시공학과": {
+		"number": 39,
+		"en": "Urban Planning and Engineering"
+	},
+	"도예전공": {
+		"number": 40,
+		"en": "Ceramic Art"
+	},
+	"독어교육과": {
+		"number": 41,
+		"en": "German Language Education"
+	},
+	"독어독문학과": {
+		"number": 42,
+		"en": "German Language & Literature"
+	},
+	"동물생명자원과학과": {
+		"number": 43,
+		"en": "Animal Science"
+	},
+	"디자인앤테크놀로지전공": {
+		"number": 44,
+		"en": "Design & Technology"
+	},
+	"디자인테크놀로지전공": {
+		"number": 45,
+		"en": "Design Technology Major"
+	},
+	"무역학부": {
+		"number": 46,
+		"en": "International Trade"
+	},
+	"무용학과": {
+		"number": 47,
+		"en": "Dance"
+	},
+	"문헌정보학과": {
+		"number": 48,
+		"en": "Library, Archive & Information Studies"
+	},
+	"문화유산보존연구소": {
+		"number": 49,
+		"en": "Institute of Cultural Heritage Conservation"
+	},
+	"물리교육과": {
+		"number": 50,
+		"en": "Physics Education"
+	},
+	"물리학과": {
+		"number": 51,
+		"en": "Physics"
+	},
+	"미디어커뮤니케이션학과": {
+		"number": 52,
+		"en": "Media & Communication"
+	},
+	"미래모빌리티전공": {
+		"number": 53,
+		"en": "Future Mobility"
+	},
+	"미래에너지전공": {
+		"number": 54,
+		"en": "Advanced Energy Major"
+	},
+	"미생물학과": {
+		"number": 55,
+		"en": "Microbiology"
+	},
+	"미술학과": {
+		"number": 56,
+		"en": "Fine Arts"
+	},
+	"바이오산업기계공학과": {
+		"number": 57,
+		"en": "Bio-Industrial Machinery Engineering"
+	},
+	"바이오소재과학과": {
+		"number": 58,
+		"en": "Biomaterials Science"
+	},
+	"바이오환경에너지학과": {
+		"number": 59,
+		"en": "Bioenvironmental Energy"
+	},
+	"반도체공학전공": {
+		"number": 60,
+		"en": "Semiconductor Engineering Major"
+	},
+	"반도체융합전공": {
+		"number": 61,
+		"en": "Semiconductor Convergence Major"
+	},
+	"발레전공": {
+		"number": 62,
+		"en": "Ballet"
+	},
+	"발전공학과": {
+		"number": 63,
+		"en": "Power Engineering"
+	},
+	"법학과": {
+		"number": 64,
+		"en": "Law"
+	},
+	"부산대언론사": {
+		"number": 65,
+		"en": "PNU Press & Broadcasting"
+	},
+	"분자생물학과": {
+		"number": 66,
+		"en": "Molecular Biology"
+	},
+	"불어교육과": {
+		"number": 67,
+		"en": "French Language Education"
+	},
+	"불어불문학과": {
+		"number": 68,
+		"en": "French Language & Literature"
+	},
+	"사학과": {
+		"number": 69,
+		"en": "History"
+	},
+	"사회과학대학": {
+		"number": 70,
+		"en": "College of Social Sciences"
+	},
+	"사회기반시스템공학과": {
+		"number": 71,
+		"en": "Civil Engineering"
+	},
+	"사회복지학과": {
+		"number": 72,
+		"en": "Social Welfare"
+	},
+	"사회학과": {
+		"number": 73,
+		"en": "Sociology"
+	},
+	"산업공학과": {
+		"number": 74,
+		"en": "Industrial Engineering"
+	},
+	"생명과학과": {
+		"number": 75,
+		"en": "Biological Sciences"
+	},
+	"생명환경화학과": {
+		"number": 76,
+		"en": "Life Science & Environmental Biochemistry"
+	},
+	"생물교육과": {
+		"number": 77,
+		"en": "Biological Education"
+	},
+	"서양화전공": {
+		"number": 78,
+		"en": "Western Painting"
+	},
+	"섬유금속전공": {
+		"number": 79,
+		"en": "Fiber & Metal Art"
+	},
+	"성악전공": {
+		"number": 80,
+		"en": "Voice"
+	},
+	"수소선박기술센터": {
+		"number": 81,
+		"en": "Hydrogen Ship Technology Center"
+	},
+	"수학과": {
+		"number": 82,
+		"en": "Mathematics"
+	},
+	"수학교육과": {
+		"number": 83,
+		"en": "Mathematics Education"
+	},
+	"스마트시티전공": {
+		"number": 84,
+		"en": "Smart City Convergence Major"
+	},
+	"스포츠과학과": {
+		"number": 85,
+		"en": "Sport Science"
+	},
+	"시각디자인전공": {
+		"number": 86,
+		"en": "Visual Communication Design"
+	},
+	"식물생명과학과": {
+		"number": 87,
+		"en": "Plant Bioscience"
+	},
+	"식품공학과": {
+		"number": 88,
+		"en": "Food Science & Technology"
+	},
+	"식품영양학과": {
+		"number": 89,
+		"en": "Food Science & Nutrition"
+	},
+	"식품자원경제학과": {
+		"number": 90,
+		"en": "Food and Resource Economics"
+	},
+	"실내환경디자인학과": {
+		"number": 91,
+		"en": "Interior & Environmental Design"
+	},
+	"심리학과": {
+		"number": 92,
+		"en": "Psychology"
+	},
+	"아동가족학과": {
+		"number": 93,
+		"en": "Child Development & Family Studies"
+	},
+	"애니메이션전공": {
+		"number": 94,
+		"en": "Animation"
+	},
+	"약학부": {
+		"number": 95,
+		"en": "Pharmacy"
+	},
+	"약학전공": {
+		"number": 96,
+		"en": "Pharmacy Major"
+	},
+	"언어교육원": {
+		"number": 97,
+		"en": "Language Education Institute"
+	},
+	"언어정보학과": {
+		"number": 98,
+		"en": "Language and Information"
+	},
+	"에너지시스템전공": {
+		"number": 99,
+		"en": "Energy Systems Major"
+	},
+	"여성연구소": {
+		"number": 100,
+		"en": "Women's Studies Center"
+	},
+	"역사교육과": {
+		"number": 101,
+		"en": "History Education"
+	},
+	"영어교육과": {
+		"number": 102,
+		"en": "English Education"
+	},
+	"영어영문학과": {
+		"number": 103,
+		"en": "English Language & Literature"
+	},
+	"영화연구소": {
+		"number": 104,
+		"en": "PNU Film Institute"
+	},
+	"예술문화영상학과": {
+		"number": 105,
+		"en": "Art Culture and Image"
+	},
+	"원예생명과학과": {
+		"number": 106,
+		"en": "Horticultural Bioscience"
+	},
+	"원예생명과학과(재직자)": {
+		"number": 107,
+		"en": "Horticultural Bioscience (Incumbent Workers)"
+	},
+	"원자력시스템전공": {
+		"number": 108,
+		"en": "Nuclear Systems Major"
+	},
+	"유기소재시스템공학과": {
+		"number": 109,
+		"en": "Organic Material Science & Engineering"
+	},
+	"유아교육과": {
+		"number": 110,
+		"en": "Early Childhood Education"
+	},
+	"윤리교육과": {
+		"number": 111,
+		"en": "Ethics Education"
+	},
+	"음악학과": {
+		"number": 112,
+		"en": "Music"
+	},
+	"응용생명융합학부": {
+		"number": 113,
+		"en": "Applied Life and Convergence Science"
+	},
+	"의료인공지능 융합전공": {
+		"number": 114,
+		"en": "Convergence Major of Medical Artificial Intelligence"
+	},
+	"의류학과": {
+		"number": 115,
+		"en": "Clothing & Textiles"
+	},
+	"의생명공학전공": {
+		"number": 116,
+		"en": "BioMedical Engineering Major"
+	},
+	"의생명융합공학부": {
+		"number": 117,
+		"en": "BioMedical Convergence Engineering"
+	},
+	"의예과": {
+		"number": 118,
+		"en": "Pre-medicine"
+	},
+	"의학과": {
+		"number": 119,
+		"en": "Medicine"
+	},
+	"이론·작곡전공": {
+		"number": 120,
+		"en": "Korean Music (Theory and Composition)"
+	},
+	"이차전지융합전공": {
+		"number": 121,
+		"en": "Convergence of Secondary Battery"
+	},
+	"인공지능전공": {
+		"number": 122,
+		"en": "Artificial Intelligence Major"
+	},
+	"인문학연구소": {
+		"number": 123,
+		"en": "Institute of Humanities"
+	},
+	"일반사회교육과": {
+		"number": 124,
+		"en": "Social Studies Education"
+	},
+	"일어일문학과": {
+		"number": 125,
+		"en": "Japanese Language & Literature"
+	},
+	"임상시험코디네이터(CRC)융합전공": {
+		"number": 126,
+		"en": "Convergence Major of Clinical Research Coordinator"
+	},
+	"자유전공학부": {
+		"number": 127,
+		"en": "Liberal Studies"
+	},
+	"작곡전공": {
+		"number": 128,
+		"en": "Composition"
+	},
+	"재료공학부": {
+		"number": 129,
+		"en": "Materials Science and Engineering"
+	},
+	"전기공학전공": {
+		"number": 130,
+		"en": "Electrical Engineering Major"
+	},
+	"전자공학전공": {
+		"number": 131,
+		"en": "Electronics Engineering Major"
+	},
+	"점필재연구소": {
+		"number": 132,
+		"en": "Institute of Jeompiljae"
+	},
+	"정치외교학과": {
+		"number": 133,
+		"en": "Political Science & Diplomacy"
+	},
+	"제약학전공": {
+		"number": 134,
+		"en": "Manufacturing Pharmacy Major"
+	},
+	"제어자동화시스템전공": {
+		"number": 135,
+		"en": "Control, Automation and Systems Major"
+	},
+	"조경학과": {
+		"number": 136,
+		"en": "Landscape Architecture"
+	},
+	"조선·해양공학과": {
+		"number": 137,
+		"en": "Naval Architecture & Ocean Engineering"
+	},
+	"조소전공": {
+		"number": 138,
+		"en": "Carving & Modeling"
+	},
+	"조형학과": {
+		"number": 139,
+		"en": "Plastic Arts"
+	},
+	"중어중문학과": {
+		"number": 140,
+		"en": "Chinese Language & Literature"
+	},
+	"지구과학교육과": {
+		"number": 141,
+		"en": "Earth Science Education"
+	},
+	"지리교육과": {
+		"number": 142,
+		"en": "Geography Education"
+	},
+	"지식재산융합전공": {
+		"number": 143,
+		"en": "Convergence Major of Intellectual Property"
+	},
+	"지역사회기여센터": {
+		"number": 144,
+		"en": "PNU Community Service Center"
+	},
+	"지질환경과학과": {
+		"number": 145,
+		"en": "Geological Sciences"
+	},
+	"창업교육센터": {
+		"number": 146,
+		"en": "Start-Up & Entrepreneurship Education Center"
+	},
+	"철학과": {
+		"number": 147,
+		"en": "Philosophy"
+	},
+	"첨단IT자율전공": {
+		"number": 148,
+		"en": "Pre-Major Program in Advanced Information Technology"
+	},
+	"첨단모빌리티자율전공": {
+		"number": 149,
+		"en": "Pre-Major Program in Advanced Mobility"
+	},
+	"첨단바이오공학전공": {
+		"number": 150,
+		"en": "Advanced Bioengineering Major"
+	},
+	"첨단소재자율전공": {
+		"number": 151,
+		"en": "Pre-Major Program in Advanced Materials Engineering"
+	},
+	"첨단융합학부": {
+		"number": 152,
+		"en": "Transdisciplinary Engineering"
+	},
+	"체육교육과": {
+		"number": 153,
+		"en": "Physical Education"
+	},
+	"취업전략과": {
+		"number": 154,
+		"en": "Career Development Department"
+	},
+	"치의예과": {
+		"number": 155,
+		"en": "Pre-Dentistry"
+	},
+	"치의학과": {
+		"number": 156,
+		"en": "Dentistry"
+	},
+	"컴퓨터공학전공": {
+		"number": 157,
+		"en": "Computer Engineering Major"
+	},
+	"클린에너지전공": {
+		"number": 158,
+		"en": "Clean Energy Major"
+	},
+	"통계학과": {
+		"number": 159,
+		"en": "Statistics"
+	},
+	"통일한국연구원": {
+		"number": 160,
+		"en": "PNU Institute for Korean Unification"
+	},
+	"통합사회전공": {
+		"number": 161,
+		"en": "Integrated Social Studies"
+	},
+	"특수교육과": {
+		"number": 162,
+		"en": "Special Education"
+	},
+	"피아노전공": {
+		"number": 163,
+		"en": "Piano"
+	},
+	"핀테크융합전공": {
+		"number": 164,
+		"en": "Fintech Convergence Major"
+	},
+	"학군단": {
+		"number": 165,
+		"en": "Reserve Officers' Training Corps"
+	},
+	"학사과": {
+		"number": 166,
+		"en": "Academic Affairs"
+	},
+	"학생과": {
+		"number": 167,
+		"en": "Student Affairs"
+	},
+	"한국·동아시아학전공": {
+		"number": 168,
+		"en": "Korean and East Asian Studies Program"
+	},
+	"한국무용전공": {
+		"number": 169,
+		"en": "Korean Dance"
+	},
+	"한국민족문화연구소": {
+		"number": 170,
+		"en": "Korean Studies Institute"
+	},
+	"한국음악학과": {
+		"number": 171,
+		"en": "Korean Music"
+	},
+	"한국화전공": {
+		"number": 172,
+		"en": "Korean Painting"
+	},
+	"한문학과": {
+		"number": 173,
+		"en": "Korean Literature in Chinese Characters"
+	},
+	"한의학과": {
+		"number": 174,
+		"en": "Korean Medicine"
+	},
+	"항공우주공학과": {
+		"number": 175,
+		"en": "Aerospace Engineering"
+	},
+	"해양미래산업전공": {
+		"number": 176,
+		"en": "Marine Future Industries"
+	},
+	"해양학과": {
+		"number": 177,
+		"en": "Oceanography"
+	},
+	"행정학과": {
+		"number": 178,
+		"en": "Public Administration"
+	},
+	"현대무용전공": {
+		"number": 179,
+		"en": "Modern Dance"
+	},
+	"현악·성악전공": {
+		"number": 180,
+		"en": "Korean Music (Strings and Voice)"
+	},
+	"현장실습지원센터": {
+		"number": 181,
+		"en": "Field Training Support Center"
+	},
+	"홍보실": {
+		"number": 182,
+		"en": "Office of Public Relations"
+	},
+	"화공생명공학과": {
+		"number": 183,
+		"en": "Chemical and Biomolecular Engineering"
+	},
+	"화학과": {
+		"number": 184,
+		"en": "Chemistry"
+	},
+	"화학교육과": {
+		"number": 185,
+		"en": "Chemistry Education"
+	},
+	"환경공학과": {
+		"number": 186,
+		"en": "Environmental Engineering"
+	},
+	"환경공학전공": {
+		"number": 187,
+		"en": "Environmental Engineering Major"
+	}
+}
