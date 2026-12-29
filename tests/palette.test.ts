@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assignHues, courseKey, courseStyle, glowLean, HUES, pickHue } from '../src/lib/core/palette.ts';
+import { commonCourses } from '../src/lib/core/lectures.ts';
+import { assignHues, courseKey, courseStyle, glowLean, HUES, pickHue, sharedHues } from '../src/lib/core/palette.ts';
 import en from '../src/lib/string/en.ts';
 import { fill } from '../src/lib/string/fill.ts';
 import ko from '../src/lib/string/ko.ts';
@@ -25,6 +26,28 @@ test('adding or removing a course leaves the colours of the others alone', () =>
 	assert.deepEqual(hueList([b, c], added), hueList([b, c], before));
 	assert.equal(added.get(courseKey(d)), HUES[0], 'a new course takes the freed hue, wherever it is in the list');
 	assert.equal(pickHue(removed.values()), HUES[0], 'and the preview shows it in advance');
+});
+
+test('a shared timetable has the same hues for the courses in both, and others for the rest', () => {
+	const lectures = Array.from({ length: 14 }, (_, i) => ({ code: `CS.${10000 + i}`, group: 'A', dept: 1, title: `${i}`, credit: 3, time: [] }));
+	const huesOf = (theirs: typeof lectures, mine: typeof lectures, own = assignHues(mine)) => {
+		const hues = sharedHues(theirs, own, commonCourses(mine, theirs));
+		return theirs.map((lecture) => hues.get(courseKey(lecture)));
+	};
+	const [a, b, c, d, e] = lectures;
+	const otherB = { ...b, group: 'B' };
+
+	const own = assignHues([a, b, c]);
+	assert.deepEqual(huesOf([d, otherB, a, e], [a, b, c]), [HUES[11], HUES[1], HUES[0], HUES[8]]);
+	assert.deepEqual(huesOf([d, otherB, a, e], [a, b, c, e], assignHues([a, b, c, e], own)), [HUES[11], HUES[1], HUES[0], HUES[3]], 'adding a course changes that one only');
+	assert.deepEqual(huesOf([d, otherB, a, e], [a, c], assignHues([a, c], own)), [HUES[11], HUES[10], HUES[0], HUES[8]], 'and so does removing one');
+	assert.deepEqual(huesOf([otherB, b], [b]), [HUES[11], HUES[0]], 'only one of two sections, the same one if it is there');
+	assert.deepEqual(huesOf([a, b], []), [HUES[0], HUES[1]], 'on its own it has the usual hues');
+
+	// 14 courses of one's own repeat two hues, but the shared timetable has room for different ones.
+	assert.equal(new Set(huesOf([a, lectures[12], b, lectures[13]], lectures)).size, 4);
+	assert.equal(new Set(huesOf(lectures.slice(2), [a, b, c])).size, 12);
+	assert.equal(huesOf(lectures, [a, b, c]).filter((hue) => hue === undefined).length, 0);
 });
 
 test('with more courses than hues, the repeats are spread evenly', () => {

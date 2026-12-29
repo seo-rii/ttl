@@ -45,6 +45,7 @@ export const NAMES: Partial<Record<string, readonly [ko: string, en: string]>> =
 	'W1-3': ['응용공학동', 'Applied Engineering Building'],
 	W10: ['풍동실험동', 'Wind Tunnel Laboratory'],
 	W13: ['KAIST 메타융합관', 'KAIST Meta Convergence Building'],
+	W14: ['롯데 × 카이스트 R&D 센터', 'LOTTE × KAIST R&D Center'],
 	W15: ['스마트도시센터', 'Smart City Center'],
 	W16: ['지오센트리퓨지실험동', 'Geotechnical Centrifuge Testing Center'],
 	W8: ['교육지원동', 'Educational Support Building']

@@ -6,10 +6,11 @@
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { examLine, examSummary } from '../../string/exams.ts';
-	import { meetingLines } from '../../string/schedule.ts';
+	import { commonSection, meetingLines } from '../../string/schedule.ts';
 	import { compete } from '../../config.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import { EXAMS, hasExams } from '../../core/exams.ts';
+	import { isAddedByHand } from '../../core/lectures.ts';
 	import { otlUrl, syllabusUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
@@ -20,10 +21,12 @@
 		anchor: HTMLElement;
 		/** Show a bottom sheet instead of a popover. */
 		mobile?: boolean;
+		/** The courses that are both in a shared timetable and in the user's own, from `commonCourses()`. */
+		common?: ReadonlyMap<unknown, Lecture> | null;
 		onclose: () => void;
 	}
 
-	let { lecture, anchor, mobile = false, onclose }: Props = $props();
+	let { lecture, anchor, mobile = false, common, onclose }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -37,6 +40,7 @@
 	let credit = $derived(`${lecture.type ?? ''} ${lecture.credit}${settings.locale === 'ko' ? '' : ' '}${l.CREDIT}`.trim() + (lecture.au ? ` / ${lecture.au} AU` : ''));
 	let dept = $derived(lecture.dept === undefined ? undefined : planner.catalog?.deptMap[lecture.dept]);
 	let code = $derived([lecture.code, lecture.group].filter(Boolean).join(' '));
+	let section = $derived(commonSection(l, lecture, common));
 	let conflicts = $derived(planner.conflictsOf(lecture, null));
 	/** The exam on the timetable, or both, which are at the same time unless the user entered another one. */
 	let exams = $derived(!hasExams(planner.term) || lecture.custom ? [] : planner.exam ? [planner.exam] : EXAMS);
@@ -47,11 +51,11 @@
 		return known.map((exam) => `${exam === 'midterm' ? l.MIDTERM : l.FINAL} ${examSummary(l, planner.examOf(lecture, exam))}`);
 	});
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam))));
-	let syllabus = $derived(
-		lecture.kcode
-			? syllabusUrl({ year: planner.year, term: planner.term, kcode: lecture.kcode, dept: lecture.dept, group: lecture.group })
-			: undefined
-	);
+	let syllabus = $derived.by(() => {
+		if (lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
+		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];
+		return syllabusUrl(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
+	});
 	let otl = $derived(otlUrl(lecture));
 </script>
 
@@ -87,6 +91,7 @@
 					{#if !lecture.custom}
 						<p>{credit} · {prof}</p>
 						<p>{[dept, code].filter(Boolean).join(' · ')}</p>
+						{#if section}<p>{l.COMMON} · {section}</p>{/if}
 					{/if}
 				</div>
 				{#if mobile && !lecture.custom}{@render heart()}{/if}

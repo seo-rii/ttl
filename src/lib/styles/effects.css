@@ -108,7 +108,22 @@
 	color: var(--course-text);
 	border: var(--block-border, 1.25px) solid transparent;
 	border-radius: var(--block-radius, 12px);
-	background: var(--course-face), var(--course-rim) border-box;
+	background: linear-gradient(var(--veil) 0 0) border-box, var(--course-face), var(--course-rim) border-box;
+}
+
+/* A colour over the whole block, which can fade in. */
+@property --veil {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+/* A course that steps back behind others loses most of its colour, but stays readable. */
+.course-block.aside {
+	--veil: color-mix(in srgb, var(--card-solid) 72%, transparent);
+	--course-text: var(--text-muted);
+	--course-text-2: var(--text-muted);
+	--course-text-3: var(--text-muted);
 }
 
 /* A course that is only being pointed at: no rim yet, a dashed outline instead. */
@@ -126,6 +141,11 @@
 	pointer-events: none;
 	background: var(--course-dots);
 	mask: var(--texture-stipple) 0 100% / 256px 100px repeat-x;
+	transition: opacity var(--fade);
+
+	.aside > & {
+		opacity: 0.2;
+	}
 }
 
 .block-grain {
@@ -169,6 +189,10 @@
 	background: var(--course-glow);
 	opacity: 0.74;
 	transition: opacity 480ms ease-out, left var(--move), top var(--move), width var(--move), height var(--move);
+}
+
+.glow > * > .aside {
+	opacity: 0.2;
 }
 
 .glow > * > .focused {

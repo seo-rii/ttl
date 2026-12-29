@@ -1,4 +1,4 @@
-import { lectureKey } from './lectures.ts';
+import { lectureKey, sameLecture } from './lectures.ts';
 import type { Lecture, LectureIdentity } from './types.ts';
 
 /** Hues given to courses, in this order: each stays apart from the ones just before it. */
@@ -19,10 +19,10 @@ export function courseKey(lecture: LectureIdentity & Pick<Partial<Lecture>, 'tit
 }
 
 /** The first unused hue, or the least used one when every hue is taken. */
-export function pickHue(used: Iterable<number>): number {
-	const counts = new Map<number, number>(HUES.map((hue) => [hue, 0]));
+export function pickHue(used: Iterable<number>, hues: readonly number[] = HUES): number {
+	const counts = new Map<number, number>(hues.map((hue) => [hue, 0]));
 	for (const hue of used) counts.set(hue, (counts.get(hue) ?? 0) + 1);
-	return HUES.reduce((best: number, hue) => (counts.get(hue)! < counts.get(best)! ? hue : best), HUES[0]);
+	return hues.reduce((best, hue) => (counts.get(hue)! < counts.get(best)! ? hue : best), hues[0]);
 }
 
 /**
@@ -42,6 +42,38 @@ export function assignHues(
 	for (const key of keys) {
 		if (!hues.has(key)) hues.set(key, pickHue(hues.values()));
 	}
+	return hues;
+}
+
+/**
+ * One hue per course of a shared timetable, by `courseKey()`, next to the user's `own` hues. A course that is in both,
+ * going by `commonCourses()`, has the same hue in both. The others have hues that the user's own courses do not use,
+ * while there are any: by their place in the list, counting the hues from the end, so that they seldom change when the
+ * user adds or removes a course.
+ */
+export function sharedHues(
+	lectures: readonly Lecture[],
+	own: ReadonlyMap<string, number>,
+	common: ReadonlyMap<unknown, Lecture>
+): Map<string, number> {
+	const hues = new Map<string, number>();
+	const order = own.size ? [...HUES].reverse() : HUES;
+	const taken = new Set(own.values());
+	const free = new Set<number>(order);
+	for (const lecture of lectures) {
+		const mine = common.get(lectureKey(lecture));
+		// If this is one of several sections of the course, only one of them gets the hue.
+		if (!mine || !sameLecture(common.get(lectureKey(mine)), lecture)) continue;
+		const hue = own.get(courseKey(mine));
+		if (hue !== undefined && free.delete(hue)) hues.set(courseKey(lecture), hue);
+	}
+	lectures.forEach((lecture, i) => {
+		if (hues.has(courseKey(lecture))) return;
+		let hue: number = order[i % order.length];
+		if (taken.has(hue) || !free.has(hue)) hue = free.size ? pickHue(own.values(), [...free]) : pickHue(hues.values());
+		free.delete(hue);
+		hues.set(courseKey(lecture), hue);
+	});
 	return hues;
 }
 

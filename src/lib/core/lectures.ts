@@ -25,11 +25,44 @@ export function uniqueLectures<T extends LectureIdentity>(lectures: T[]): T[] {
 	});
 }
 
+/** Special topics share a code but not their titles: they are different courses, not sections of one. */
+function sameCourse(a: Lecture, b: Lecture) {
+	return !a.custom && !b.custom && !!a.code && a.code === b.code && a.title === b.title;
+}
+
+/**
+ * The courses that are in both timetables. Each lecture, by `lectureKey()`, leads to its counterpart in the other
+ * timetable: the same section if it is there, or else another one of the same course.
+ */
+export function commonCourses(mine: Lecture[], theirs: Lecture[]): Map<unknown, Lecture> {
+	const common = new Map<unknown, Lecture>();
+	for (const [lectures, others] of [[mine, theirs], [theirs, mine]]) {
+		for (const lecture of lectures) {
+			const sections = others.filter((other) => sameCourse(lecture, other));
+			if (sections.length) common.set(lectureKey(lecture), sections.find((other) => sameLecture(lecture, other)) ?? sections[0]);
+		}
+	}
+	return common;
+}
+
 /** Adds the course, or removes every copy of it if it is already present. Never mutates. */
 export function toggleLecture<T extends LectureIdentity>(lectures: T[], lecture: T): T[] {
 	return lectures.some((item) => sameLecture(item, lecture))
 		? lectures.filter((item) => !sameLecture(item, lecture))
 		: [...lectures, lecture];
+}
+
+/** Without what the catalogs say in place of a name while there is none. */
+export function namedProfessors(prof: string[] = []) {
+	return prof.filter((name) => name && !/^(담당교수미정|staff( 이름작성)?)$/i.test(name));
+}
+
+/**
+ * Whether this is a section from the mathematics department's own list (static/ko/add_*.json), which
+ * is used until KAIST's ERP has them. They meet at some time, but nothing is known of their seats.
+ */
+export function isAddedByHand({ dept, time, cap, reg }: Lecture) {
+	return dept === 833 && time.length > 0 && !cap && !reg;
 }
 
 function matchLecture<T extends LectureIdentity>(entry: LectureIdentity, catalog: T[]) {

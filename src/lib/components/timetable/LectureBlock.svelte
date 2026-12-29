@@ -18,9 +18,13 @@
 		exam?: boolean;
 		/** A course that is only being pointed at in the list. */
 		preview?: boolean;
+		/** Said right below the title. The people make room for it. */
+		note?: string;
+		/** Others stand out, and this one steps back. */
+		aside?: boolean;
 	}
 
-	let { lecture, slot, hue, area, exam = false, preview = false, ...rest }: Props = $props();
+	let { lecture, slot, hue, area, exam = false, preview = false, note, aside = false, ...rest }: Props = $props();
 
 	const settings = getSettings();
 	let [start, end] = $derived(formatRange(slot).split('–'));
@@ -31,6 +35,7 @@
 	type="button"
 	class="course course-block"
 	class:preview
+	class:aside
 	style="{courseStyle(hue)};{area}"
 	inert={preview || undefined}
 	out:fade={{ duration: prefersReducedMotion.current ? 0 : 200 }}
@@ -40,11 +45,12 @@
 	<span class="block-grain" aria-hidden="true"></span>
 	<span class="text">
 		<span class="title">{lecture.title}</span>
+		{#if note}<span class="place note">{note}</span>{/if}
 		{#if exam}
 			<span class="place">{start}–<wbr />{end}</span>
 		{:else}
 			{#if place}<span class="place">{place}</span>{/if}
-			{#if lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}
+			{#if !note && lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}
 			<span class="time">{formatRange(slot)}</span>
 		{/if}
 	</span>
@@ -58,7 +64,7 @@
 		text-align: start;
 		line-height: 1.2;
 		cursor: pointer;
-		transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--fade);
+		transition: left var(--move), top var(--move), width var(--move), height var(--move), opacity var(--fade), --veil var(--fade), color var(--fade);
 		animation: appear var(--move);
 	}
 
@@ -116,6 +122,15 @@
 
 	.prof {
 		margin-top: 1px;
+	}
+
+	.note {
+		animation: fade-in 200ms;
+
+		+ .place {
+			margin-top: 1px;
+			font-weight: 450;
+		}
 	}
 
 	.time {

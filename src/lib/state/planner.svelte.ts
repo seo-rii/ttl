@@ -1,9 +1,9 @@
 import { createContext, untrack } from 'svelte';
 import type { Locale, Settings } from '../settings.svelte.ts';
 import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } from '../core/exams.ts';
-import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
+import { commonCourses, resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { shareUrl } from '../core/links.ts';
-import { assignHues, courseKey, pickHue } from '../core/palette.ts';
+import { assignHues, courseKey, pickHue, sharedHues } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '../core/time.ts';
 import type { Catalog, Lecture, LectureIdentity, TimeRange, TimeSlot } from '../core/types.ts';
@@ -38,7 +38,7 @@ export class Planner {
 	selected: Lecture[] = $state.raw([]);
 	favorites: Lecture[] = $state.raw([]);
 	#hidden: Record<SavedList, LectureIdentity[]> = { selected: [], favorites: [] };
-	/** Colours of the selected courses. A shared timetable has its own, from `assignHues()`. */
+	/** Colours of the selected courses. A shared timetable has its own, from `sharedHues()`. */
 	#hues: ReadonlyMap<string, number> = $state.raw(new Map());
 
 	#exams: OwnExams = $state.raw(noOwnExams());
@@ -152,6 +152,11 @@ export class Planner {
 		return this.#hues.get(courseKey(lecture)) ?? pickHue(this.#hues.values());
 	}
 
+	/** The hues of a shared timetable, where the courses the user takes too have the same as here. */
+	sharedHues(lectures: Lecture[]) {
+		return sharedHues(lectures, this.#hues, commonCourses(this.selected, lectures));
+	}
+
 	/** Adds or removes a course. Choosing a course also clears the time filter. */
 	toggle(lecture: Lecture) {
 		this.slot = null;
@@ -204,9 +209,9 @@ export class Planner {
 	/** Replaces the selection, e.g. with a shared timetable. */
 	replace(lectures: Lecture[]) {
 		if (this.status !== 'ready') return;
+		// The courses keep the colours they were shown in.
+		this.#hues = this.sharedHues(lectures);
 		this.#hidden.selected = [];
-		// Start over, so the courses keep the colours they were shown in.
-		this.#hues = new Map();
 		this.#save('selected', lectures);
 	}
 
