@@ -109,6 +109,9 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
    draws `campus.ts` from it, and says which buildings it did not find.
 
 `node crawler_new.js` only saves KAIST's catalogs and does nothing for the others.
+Those of GIST come from its public course search: `node crawler/gist.ts 2026_3` saves every term named, separated by commas,
+with the answers in `node_modules/.cache/gist` or a folder given after the terms, and sets the terms to choose from. The
+staff numbers in it are not kept. A term in which few courses have a time yet is left out.
 
 ## Deploying
 
