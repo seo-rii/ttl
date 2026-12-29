@@ -17,9 +17,8 @@
 
 	$effect(() => {
 		let current = true;
-		Promise.resolve(url).then(async (value) => {
-			const image = await qrCode(value);
-			if (current) [link, qr] = [value, image];
+		Promise.resolve(url).then((value) => {
+			if (current) [link, qr] = [value, qrCode(value)];
 		});
 		return () => (current = false);
 	});
@@ -89,6 +88,8 @@
 	img {
 		width: 264px;
 		height: 264px;
-		border-radius: 16px;
+		border-radius: 20px;
+		background: var(--glass-code);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
 	}
 </style>
