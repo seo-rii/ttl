@@ -31,6 +31,17 @@ The parts of the crawler are in `crawler`.
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.
 
+## Several timetables
+
+A semester can have any number of timetables. The menu next to the semester switches between them and adds, copies, names
+and deletes them. It also says how each one differs from the current one, and puts it beside the current one to compare
+them. Editing a shared timetable makes a new one, so that nothing of the user's own is overwritten.
+
+They are saved in the browser. The first one has the keys it always had, such as `2026_3data` for the courses and
+`2026_3hue` for their colours, and the others have a number after them: `2026_3data:2`. `2026_3tables` has their order and
+names, the one chosen last and the link that a shared one came from. It is left out while there is only one without a
+name. Favorites and entered exam times belong to the semester. The graduation planner imports the timetable chosen last.
+
 ## Campus map
 
 The switch on the timetable's card swaps the timetable for a map of the main campus (`src/lib/campus`). It marks the

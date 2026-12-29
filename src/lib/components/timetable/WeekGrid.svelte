@@ -8,6 +8,7 @@
 	import { examDays } from '../../string/exams.ts';
 	import { commonSection, duration } from '../../string/schedule.ts';
 	import type { Exam } from '../../core/exams.ts';
+	import { standsOut, type Highlight } from '../../core/lectures.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
 	import {
 		DAY_KEYS, classMinutes, formatClock, formatRange, freeTimes, layoutBlocks, tableDays, tableEndHour, tableStartHour
@@ -23,10 +24,10 @@
 		preview?: Lecture | null;
 		/** The course whose glow is at full strength. */
 		focused?: Lecture | null;
-		/** The courses that are in another timetable too, from `commonCourses()`. */
+		/** The courses that are in another timetable too, from `counterparts()`. */
 		common?: ReadonlyMap<unknown, Lecture> | null;
-		/** Only the `common` courses have their colours, with the glow at full strength. */
-		together?: boolean;
+		/** Only the courses that stand out have their colours, with the glow at full strength. */
+		highlight?: Highlight;
 		/** Pressing a free time filters the course list by it. */
 		slots?: boolean;
 		/** For the saved image: nothing reacts and nothing moves. */
@@ -38,7 +39,7 @@
 	}
 
 	let {
-		lectures, exam = null, hueOf, preview = null, focused = null, common = null, together = false, slots = false, still = false,
+		lectures, exam = null, hueOf, preview = null, focused = null, common = null, highlight = 'none', slots = false, still = false,
 		onselect, label = '{title}', opens = false
 	}: Props = $props();
 
@@ -70,6 +71,8 @@
 		const from = Math.max(range.start, start * 60), to = Math.min(range.end, end * 60);
 		return from < to ? days.filter((date) => range.date === null || range.date === date).map((date) => ({ date, from, to })) : [];
 	});
+	/** Whether a course stands out or steps back, or neither. */
+	const standing = (lecture: Lecture) => (common && highlight !== 'none' ? (standsOut(lecture, common, highlight) ? 'out' : 'aside') : null);
 	let hours = $derived(Array.from({ length: end - start + 1 }, (_, i) => start + i));
 	let leave = $derived({ duration: still || prefersReducedMotion.current ? 0 : 200 });
 
@@ -96,12 +99,12 @@
 	<div class="glow" class:sand aria-hidden="true">
 		<div>
 			{#each visible as lecture, i (lecture)}
-				{@const section = commonSection(l, lecture, common)}
+				{@const stands = standing(lecture)}
 				{#each layout[i] ?? [] as placement}
 					<div
 						class="course"
-						class:focused={focused === lecture || (together && section)}
-						class:aside={together && !section}
+						class:focused={focused === lecture || stands === 'out'}
+						class:aside={stands === 'aside'}
 						style="{courseStyle(hueOf(lecture))};{areaOf(placement)}"
 						style:transform={sand ? glowLean(courseKey(lecture), placement.slot.date) : undefined}
 						out:fade={leave}
@@ -158,6 +161,7 @@
 		{/if}
 		{#each visible as lecture, i (lecture)}
 			{@const section = commonSection(l, lecture, common)}
+			{@const stands = standing(lecture)}
 			{#each layout[i] ?? [] as placement}
 				{@const { slot } = placement}
 				<LectureBlock
@@ -167,8 +171,8 @@
 					hue={hueOf(lecture)}
 					area={areaOf(placement)}
 					preview={lecture === preview}
-					note={together ? section : undefined}
-					aside={together && !section && lecture !== preview}
+					note={stands === 'out' ? section : undefined}
+					aside={stands === 'aside' && lecture !== preview}
 					tabindex={still ? -1 : undefined}
 					aria-label={fill(label, { title: [lecture.title, `${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}`, section].filter(Boolean).join(', ') })}
 					aria-haspopup={opens ? 'dialog' : undefined}

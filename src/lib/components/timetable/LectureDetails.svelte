@@ -21,12 +21,14 @@
 		anchor: HTMLElement;
 		/** Show a bottom sheet instead of a popover. */
 		mobile?: boolean;
-		/** The courses that are both in a shared timetable and in the user's own, from `commonCourses()`. */
+		/** The courses that are both in the user's timetable and in the one beside it, from `counterparts()`. */
 		common?: ReadonlyMap<unknown, Lecture> | null;
+		/** What it means that a course is in both. */
+		both?: string;
 		onclose: () => void;
 	}
 
-	let { lecture, anchor, mobile = false, common, onclose }: Props = $props();
+	let { lecture, anchor, mobile = false, common, both, onclose }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -92,7 +94,7 @@
 					{#if !lecture.custom}
 						<p>{credit} · {prof}</p>
 						<p>{[dept, code].filter(Boolean).join(' · ')}</p>
-						{#if section}<p>{l.COMMON} · {section}</p>{/if}
+						{#if section}<p>{both} · {section}</p>{/if}
 					{/if}
 				</div>
 				{#if mobile && !lecture.custom}{@render heart()}{/if}

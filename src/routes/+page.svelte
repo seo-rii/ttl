@@ -9,19 +9,22 @@
 	import LectureList from '#lib/components/catalog/LectureList.svelte';
 	import ExamTime from '#lib/components/timetable/ExamTime.svelte';
 	import LectureDetails from '#lib/components/timetable/LectureDetails.svelte';
-	import TimeTable from '#lib/components/timetable/TimeTable.svelte';
+	import TimeTable, { type Heights, type OtherTable } from '#lib/components/timetable/TimeTable.svelte';
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
-	import { commonCourses } from '#lib/core/lectures.ts';
+	import { counterparts, diffCourses, differs, type Highlight } from '#lib/core/lectures.ts';
 	import { decodeShare, semesterUrl } from '#lib/core/links.ts';
+	import type { TableInfo } from '#lib/core/tables.ts';
+	import type { Lecture } from '#lib/core/types.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	type View = 'shared' | 'table' | 'list';
-	const VIEW_TABS: Record<View, { icon: string; label: MessageKey; name: MessageKey }> = {
+	type View = 'other' | 'table' | 'list';
+	const VIEW_TABS: Record<View | 'shared', { icon: string; label: MessageKey; name: MessageKey }> = {
 		shared: { icon: 'share', label: 'SHARED', name: 'SHARED_TABLE' },
+		other: { icon: 'compare_arrows', label: 'COMPARE', name: 'COMPARED_TABLE' },
 		table: { icon: 'view_week', label: 'TABLE', name: 'TABLE' },
 		list: { icon: 'format_list_bulleted', label: 'COURSES', name: 'LECTURE_LIST' }
 	};
@@ -43,17 +46,45 @@
 		const lectures = share && planner.status === 'ready' && planner.resolve(share.lectures);
 		return lectures && lectures.length ? lectures : null;
 	});
-	/** What the shared timetable has in common with the user's own, unless there is nothing to compare it with. */
-	let common = $derived(shared && planner.selected.some(({ custom }) => !custom) ? commonCourses(planner.selected, shared) : null);
-	let compared = $derived(common?.size ? hash : '');
-	/** Those courses stand out from the others. Starts over with another link, and when none of them is left. */
-	let together = $derived.by(() => {
-		void compared;
-		return false;
+	/** The timetable beside the user's current one: the shared one or, without one, another of the user's to compare. */
+	let other = $derived.by<{ lectures: Lecture[]; key: string; table: OtherTable } | null>(() => {
+		if (shared) {
+			return { lectures: shared, key: hash, table: { name: l.SHARED_TABLE, shared: true, onuse: editShared, onclose: closeShared } };
+		}
+		const compared = planner.tables.find(({ id }) => id === planner.compared);
+		return compared ? {
+			lectures: planner.lecturesOf(compared.id), key: compared.id,
+			table: {
+				name: planner.nameOf(compared), shared: false,
+				onuse: () => {
+					planner.openTable(compared.id);
+					returnToOwn();
+				},
+				onclose: () => {
+					planner.compared = null;
+					returnToOwn();
+				}
+			}
+		} : null;
 	});
+	/** How it differs from the current one, unless there is nothing to compare a shared one with. */
+	let diff = $derived(other && (!shared || planner.selected.some(({ custom }) => !custom)) ? diffCourses(planner.selected, other.lectures) : null);
+	let common = $derived(diff && counterparts(diff));
+	let otherKey = $derived(other?.key);
+	/** The link that the current timetable was made from. */
+	let origin = $derived(planner.tables.find(({ id }) => id === planner.table)?.from);
+	/**
+	 * Which courses are to stand out. Starts over with another timetable: with the differences, if it is one of the
+	 * user's or the one that the current one was made from.
+	 */
+	let chosenHighlight = $derived.by<Highlight>(() => (otherKey === undefined || (shared && otherKey !== `#${origin}`) ? 'none' : 'different'));
+	let highlight = $derived(diff && (chosenHighlight === 'different' ? differs(diff) : common?.size) ? chosenHighlight : 'none');
+	/** What is above each week, so that the rows and the hours of both are level. */
+	let ownHeights = $state.raw<Heights>();
+	let otherHeights = $state.raw<Heights>();
 	/** On narrow screens only one pane is shown at a time. */
 	let mobile = $derived(innerWidth !== undefined && innerWidth < 1100);
-	let views = $derived<View[]>(shared ? ['shared', 'table', 'list'] : ['table', 'list']);
+	let views = $derived<View[]>(other ? ['other', 'table', 'list'] : ['table', 'list']);
 	let view = $derived(chosenView && views.includes(chosenView) ? chosenView : views[0]);
 	/** Every view keeps its own place on the page. */
 	const scrolled: Partial<Record<View, number>> = {};
@@ -71,6 +102,11 @@
 	function readAddress() {
 		if (location.pathname === address.pathname) address = new URL(location.href);
 	}
+
+	// A share link ends a comparison, which does not come back with the link closed.
+	$effect(() => {
+		if (shared) planner.compared = null;
+	});
 
 	function selectSemester(semester: string) {
 		if (semester === planner.semester) return;
@@ -93,8 +129,35 @@
 		}
 	});
 
-	function applyShared() {
-		if (shared) planner.replace(shared);
+	/** The keyboard was in the timetable that is gone. It goes on in the user's own. */
+	async function returnToOwn() {
+		await tick();
+		if (document.activeElement === document.body) document.getElementById('timetable')?.focus({ preventScroll: true });
+	}
+
+	async function closeShared() {
+		await goto(semesterUrl(location.href, planner.semester), { shallow: true, reset: false });
+		returnToOwn();
+	}
+
+	/** Shares stay as they are: whoever edits one goes on with a timetable of their own. */
+	function editShared() {
+		const share = decodeShare(hash);
+		if (!share) return;
+		const { href } = location;
+		planner.adopt(share.lectures, hash.replace(/^#/, ''), () => goto(href, { shallow: true, reset: false }));
+		closeShared();
+	}
+
+	/** Puts another of the user's timetables beside the current one or, for this one itself, the shared one that it was made from. */
+	async function compare({ id, from }: TableInfo) {
+		const url = semesterUrl(location.href, planner.semester);
+		if (id !== planner.table) planner.compared = id;
+		else if (from) url.hash = from;
+		if (url.href !== location.href) await goto(url, { shallow: true, reset: false });
+		await tick();
+		await show('other');
+		document.getElementById('other-timetable')?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -110,21 +173,34 @@
 	{#if planner.catalog && planner.status !== 'error'}
 		{@const refreshing = planner.status === 'loading'}
 		{#if refreshing}<span class="sr-only" role="status">{l.LOADING}</span>{/if}
-		<main class:shared aria-busy={refreshing}>
-			{#if shared}
-				<div class="pane shared-table">
-					<TimeTable shared lectures={shared} {mobile} {common} bind:together onapply={applyShared} />
+		<main class:paired={other} aria-busy={refreshing}>
+			{#if other}
+				<div class="pane other-table">
+					<TimeTable
+						lectures={other.lectures}
+						other={other.table}
+						{mobile}
+						{diff}
+						{common}
+						bind:highlight={() => highlight, (chosen) => (chosenHighlight = chosen)}
+						bind:heights={otherHeights}
+						beside={mobile ? null : ownHeights}
+					/>
 				</div>
 			{/if}
 			<div class="pane table">
 				<TimeTable
 					lectures={planner.selected}
 					{mobile}
+					diff={mobile ? null : diff}
 					common={mobile ? null : common}
-					together={together && !mobile}
+					highlight={mobile ? 'none' : highlight}
+					bind:heights={ownHeights}
+					beside={other && !mobile ? otherHeights : null}
 					compact={mobile && view === 'list'}
 					semesters={semesters.selectable}
 					onsemester={selectSemester}
+					oncompare={compare}
 				/>
 			</div>
 			<!-- Keep the user's search and page when switching views. -->
@@ -137,9 +213,10 @@
 		{#if mobile || innerWidth === undefined}
 			<nav class="glass views" aria-label={l.VIEWS} style:--count={views.length} style:--index={views.indexOf(view)}>
 				{#each views as tab (tab)}
-					<button type="button" aria-label={l[VIEW_TABS[tab].name]} aria-pressed={view === tab} onclick={() => show(tab)}>
-						<Icon icon={VIEW_TABS[tab].icon} size={21} />
-						{l[VIEW_TABS[tab].label]}
+					{@const { icon, label, name } = VIEW_TABS[tab === 'other' && shared ? 'shared' : tab]}
+					<button type="button" aria-label={l[name]} aria-pressed={view === tab} onclick={() => show(tab)}>
+						<Icon {icon} size={21} />
+						{l[label]}
 					</button>
 				{/each}
 			</nav>
@@ -152,7 +229,7 @@
 				{#if exam}
 					<ExamTime {lecture} {exam} {anchor} {mobile} {onclose} />
 				{:else}
-					<LectureDetails {lecture} {anchor} {mobile} {common} {onclose} />
+					<LectureDetails {lecture} {anchor} {mobile} {common} both={shared ? l.COMMON : l.BOTH_TABLES} {onclose} />
 				{/if}
 			{/key}
 		{/if}
@@ -213,11 +290,11 @@
 		display: contents;
 	}
 
-	[data-view='shared'] .table,
-	[data-view='shared'] .list,
-	[data-view='table'] .shared-table,
+	[data-view='other'] .table,
+	[data-view='other'] .list,
+	[data-view='table'] .other-table,
 	[data-view='table'] .list,
-	[data-view='list'] .shared-table {
+	[data-view='list'] .other-table {
 		display: none;
 	}
 
@@ -331,7 +408,7 @@
 		}
 
 		.page .table,
-		.page .shared-table {
+		.page .other-table {
 			display: contents;
 		}
 
@@ -346,8 +423,8 @@
 			overflow: visible;
 		}
 
-		/* A shared timetable and your own fit side by side; the list goes below them if it has to. */
-		.shared {
+		/* Two timetables fit side by side; the list goes below them if it has to. */
+		.paired {
 			--table-basis: 380px;
 			--list-basis: 580px;
 		}

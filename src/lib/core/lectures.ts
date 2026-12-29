@@ -30,19 +30,64 @@ function sameCourse(a: Lecture, b: Lecture) {
 	return !a.custom && !b.custom && !!a.code && a.code === b.code && a.title === b.title;
 }
 
-/**
- * The courses that are in both timetables. Each lecture, by `lectureKey()`, leads to its counterpart in the other
- * timetable: the same section if it is there, or else another one of the same course.
- */
-export function commonCourses(mine: Lecture[], theirs: Lecture[]): Map<unknown, Lecture> {
-	const common = new Map<unknown, Lecture>();
-	for (const [lectures, others] of [[mine, theirs], [theirs, mine]]) {
-		for (const lecture of lectures) {
-			const sections = others.filter((other) => sameCourse(lecture, other));
-			if (sections.length) common.set(lectureKey(lecture), sections.find((other) => sameLecture(lecture, other)) ?? sections[0]);
-		}
+/** The same section or, as they are other objects once they were saved, custom entries that say the same. */
+function sameEntry(a: Lecture, b: Lecture) {
+	if (!a.custom || !b.custom) return sameLecture(a, b);
+	const describe = ({ title, where, time }: Lecture) =>
+		JSON.stringify([title, where || '', time.map(({ date, sh, sm, eh, em }) => [date, sh, sm, eh, em])]);
+	return describe(a) === describe(b);
+}
+
+/** How a timetable differs from another. A pair is a course in the first one, then its counterpart in the second. */
+export interface CourseDiff {
+	/** Only in the second timetable. */
+	added: Lecture[];
+	/** Only in the first one. */
+	removed: Lecture[];
+	/** In both, but in another section. */
+	moved: [Lecture, Lecture][];
+	same: [Lecture, Lecture][];
+}
+
+/** What changes from one timetable to the other. Every course has one counterpart at most, the same section before another. */
+export function diffCourses(from: Lecture[], to: Lecture[]): CourseDiff {
+	const added = [...to];
+	function pair(lectures: Lecture[], match: typeof sameEntry) {
+		const pairs: [Lecture, Lecture][] = [];
+		const others = lectures.filter((lecture) => {
+			const at = added.findIndex((other) => match(lecture, other));
+			if (at >= 0) pairs.push([lecture, ...added.splice(at, 1)] as [Lecture, Lecture]);
+			return at < 0;
+		});
+		return { pairs, others };
 	}
-	return common;
+	const { pairs: same, others } = pair(from, sameEntry);
+	const { pairs: moved, others: removed } = pair(others, sameCourse);
+	return { added, removed, moved, same };
+}
+
+/** Whether there is any difference. */
+export function differs({ added, removed, moved }: CourseDiff): boolean {
+	return added.length + removed.length + moved.length > 0;
+}
+
+/** Each lecture that is in both timetables, by `lectureKey()`, leads to its counterpart in the other one. */
+export function counterparts({ same, moved }: CourseDiff): Map<unknown, Lecture> {
+	return new Map([...same, ...moved].flatMap(([a, b]) => [[lectureKey(a), b], [lectureKey(b), a]] as const));
+}
+
+/** The courses that are in both timetables, see `counterparts()`. */
+export function commonCourses(mine: Lecture[], theirs: Lecture[]): Map<unknown, Lecture> {
+	return counterparts(diffCourses(mine, theirs));
+}
+
+/** Which courses of two timetables stand out: none, those that are in both, or those that are not the same in both. */
+export type Highlight = 'none' | 'common' | 'different';
+
+/** Whether a course is one of them, going by the `counterparts()`. */
+export function standsOut(lecture: Lecture, common: ReadonlyMap<unknown, Lecture>, highlight: Highlight): boolean {
+	const other = common.get(lectureKey(lecture));
+	return highlight === 'common' ? !!other : highlight === 'different' && !(other && sameEntry(lecture, other));
 }
 
 /** Adds the course, or removes every copy of it if it is already present. Never mutates. */
