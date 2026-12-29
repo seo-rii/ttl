@@ -165,10 +165,23 @@ test('sections from the mathematics list are told from those of the ERP', () => 
 });
 
 test('OTL links', () => {
-    assert.equal(otlUrl({code: 'CD.40002', old: 'CD402'}), 'https://otl.sparcs.org/dictionary?startCourseId=1418',
-        'current course codes resolve through the legacy code');
-    assert.equal(otlUrl({code: 'CS101'}), 'https://otl.sparcs.org/dictionary?startCourseId=744');
-    assert.equal(otlUrl({code: 'XX.00000', old: 'XX000'}), undefined);
+    const numbers = {'CS.10001': 744, 'CD.40002': 1418, ED101: 8542};
+    const page = 'https://otl.sparcs.org/dictionary';
+    assert.equal(otlUrl({code: 'CS.10001', old: 'CS101'}, numbers), page + '?courseId=744');
+    assert.equal(otlUrl({code: 'ED.10001', old: 'ED101'}, numbers), page + '?courseId=8542', 'known by the former code only');
+    assert.equal(otlUrl({code: 'XX.00000', old: 'XX000'}, numbers), undefined);
+    assert.equal(otlUrl({code: 'XX.00000', old: null}, numbers), undefined);
+    assert.equal(otlUrl({custom: true}, numbers), undefined, 'an own course');
+    assert.equal(otlUrl({code: 'CS.10001'}, undefined), page, 'before the numbers are there');
+});
+
+test('nearly all courses have a number on OTL', () => {
+    const numbers = JSON.parse(readFileSync(new URL('../static/otl.json', import.meta.url), 'utf8'));
+    for (const semester of ['2020_3', '2025_1', '2026_1']) {
+        const lectures = catalogOf(semester).filter((lecture) => !isAddedByHand(lecture));
+        const without = lectures.filter((lecture) => !otlUrl(lecture, numbers));
+        assert.ok(without.length <= lectures.length / 100, `${semester}: ${without.length} of ${lectures.length} have none`);
+    }
 });
 
 const catalogOf = (semester: string): Lecture[] => JSON.parse(readFileSync(new URL(`../static/ko/result_${semester}.json`, import.meta.url), 'utf8')).data;

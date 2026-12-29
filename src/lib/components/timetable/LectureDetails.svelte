@@ -1,3 +1,22 @@
+<script lang="ts" module>
+	import type { OtlNumbers } from '../../core/links.ts';
+
+	let numbers: OtlNumbers | undefined = $state.raw();
+	let loading: Promise<void> | undefined;
+
+	/** Loads the numbers of OTL's courses once, when the first course is opened. */
+	function loadNumbers() {
+		loading ??= fetch('/otl.json')
+			.then(async (response) => {
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				numbers = await response.json();
+			})
+			.catch(() => {
+				loading = undefined;
+			});
+	}
+</script>
+
 <script lang="ts">
 	import { Icon } from 'nunui';
 	import CoursePopover from './CoursePopover.svelte';
@@ -59,7 +78,8 @@
 		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];
 		return syllabusUrl(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
 	});
-	let otl = $derived(otlUrl(lecture));
+	let otl = $derived(otlUrl(lecture, numbers));
+	$effect(loadNumbers);
 </script>
 
 {#snippet link(href: string, icon: string, title: string)}

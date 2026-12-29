@@ -26,7 +26,8 @@ registration. Winter is the default only if no other term is due; see `src/lib/c
 A request that fails is repeated up to five times over about a minute, and the log says why it failed. If KAIST still does
 not answer for a term, the build takes that term's courses from the live site, and the site keeps showing the time they
 are from. If the live site does not answer either, a term that is over is left out, and any other term stops the build.
-The parts of the crawler are in `crawler`.
+The numbers of the courses on OTL, which the links to it need, are saved in `static/otl.json`. If OTL does not answer, they
+stay as they are in the repository. The parts of the crawler are in `crawler`.
 
 To pin the semesters by hand, set `TTL_TERMS` (e.g. `2026_2,2026_3`) and/or `TTL_DEFAULT_TERM` when building.
 Use `pnpm exec vite build` to build from the data already in the repository.
