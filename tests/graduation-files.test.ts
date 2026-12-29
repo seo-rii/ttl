@@ -81,7 +81,7 @@ for (const id of ids) {
 		const checkCredits = (where: string, credits: MajorCredits | undefined) => {
 			if (!credits) return;
 			shape(where, credits, ['major', 'required', 'elective']);
-			for (const value of Object.values(credits)) assert.ok(value === null || value >= 0 && value < 200, `${where}: ${value}`);
+			for (const value of Object.values(credits)) assert.ok(value === null || value >= 0 && value < 300, `${where}: ${value}`);
 			if (credits.major != null) assert.ok((credits.required ?? 0) + (credits.elective ?? 0) <= credits.major, `${where}: more than the major`);
 		};
 

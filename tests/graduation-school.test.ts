@@ -11,7 +11,7 @@ import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
 
 const ko = (text: string) => text;
-const ids = ['snu', 'korea', 'sogang', 'gist', 'inha'];
+const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'pusan'];
 const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
 
 /** Every course of a university, the latest one of each code first. */
@@ -124,7 +124,7 @@ function everything(id: string, profile: SchoolProfile) {
 	const report = rules.evaluate({ courses: [], ticks: [] });
 	const items = report.rows.flatMap(({ needs }) => needs);
 	const courses = items.map(({ title, label }, i) => byHand(title ?? `${label} ${i}`, '', 3));
-	for (const { id } of rules.places) courses.push(...Array.from({ length: 60 }, (_, i) => byHand(`${id} ${i}`, '', 3, id)));
+	for (const { id } of rules.places) courses.push(...Array.from({ length: 70 }, (_, i) => byHand(`${id} ${i}`, '', 3, id)));
 	return { rules, courses, ticks: [...rules.promises.keys()] };
 }
 
@@ -220,4 +220,38 @@ test('a saved plan is read back, and a broken one is not', () => {
 		JSON.stringify({ ...plan, courses: [{ ...plan.courses[0], credit: 1e9 }] }), JSON.stringify({ ...plan, ticks: [1] })]) {
 		assert.equal(parsePlan(snu, broken), null, broken.slice(0, 80));
 	}
+});
+
+test('Pusan, Korean literature 2026: 30 + 39 credits of the major and the three parts of general education', () => {
+	const profile: SchoolProfile = { year: 2026, department: 'korean-language-and-literature', path: 'single', second: '' };
+	// Two basic and three required courses, two electives; College English, history, science, and a creative course.
+	const report = count('pusan', profile, pick('pusan', 'KL1500547', 'KL1600207', 'KL2000016', 'KL2000033', 'KL2300093', 'KL2000017', 'KL2000018', 'ZE1000113', 'ZF1100265', 'ZF1100272', 'ZF1200746'));
+	// 전공기초 12 and 전공필수 18; 전공선택 18 and 심화전공 21.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective'), [[15, 30], [6, 39]]);
+	assert.deepEqual(amounts(report, 'ge-core', 'ge-balance', 'ge-creative'), [[2, 9], [6, 15], [3, 6]]);
+	assert.deepEqual(row(report, 'ge-balance').needs.map(({ label }) => label), ['3개 영역 더']);
+	assert.deepEqual(row(report, 'ge-creative').needs.map(({ label }) => label), ['1개 영역 더']);
+	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['국어국문학의기초', '문학의이해', '고전문학자료와해석', '문예비평', '국어사']);
+	assert.deepEqual([report.total, report.totalTarget], [32, 126]);
+});
+
+test('Pusan, business 2025 with statistics: 60 credits here and 57 there instead of 81', () => {
+	const profile: SchoolProfile = { year: 2025, department: 'business-administration', path: 'double', second: 'statistics' };
+	const own = pick('pusan', 'DB1600358', 'DB1600351', 'DB3000927', 'DB3000929'), other = pick('pusan', 'ST1500364', 'ST2200405', 'ST2002214');
+	const report = count('pusan', profile, [...own, ...other, ...pick('pusan', 'ZE1000113')]);
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'second', 'ge-core', 'ge-balance'), [[9, 39], [3, 21], [9, 57], [2, 9], [0, 21]]);
+	assert.equal(report.totalTarget, 126);
+	const targets = (year: number) => amounts(count('pusan', { ...profile, year, path: 'single', second: '' }), 'major.required', 'major.elective').map(([, target]) => target);
+	assert.deepEqual([targets(2025), targets(2026)], [[39, 42], [39, 39]]);
+});
+
+test('Pusan, a list with the required courses of the intensive major does not ask for all of them with a minor', () => {
+	const profile: SchoolProfile = { year: 2024, department: 'mechanical-engineering', path: 'minor', second: 'economics' };
+	const report = count('pusan', profile, pick('pusan', 'DM1500214', 'DM2300811'));
+	assert.deepEqual(amounts(report, 'major', 'second'), [[6, 61], [0, 21]]);
+	assert.deepEqual(row(report, 'major').needs, []);
+	assert.ok(row(report, 'major').review.includes('필수과목 목록 73학점 중 61학점'));
+	const single = count('pusan', { ...profile, path: 'single', second: '' });
+	assert.deepEqual(amounts(single, 'major.required', 'major.elective'), [[0, 73], [0, 33]]);
+	assert.ok(row(single, 'major.required').needs.some(({ label }) => label === '열역학'));
 });

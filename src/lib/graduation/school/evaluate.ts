@@ -238,6 +238,9 @@ export class SchoolRules {
 		const lists = required.filter(countable);
 		const isSplit = major !== null && least > 0 && major > least && !!(lists.length || this.graduation.types.required.length);
 		const sources = cohort ? [cohort] : [];
+		const listed = sum(lists.map((row) => new Slot('', row).target && row.credits || 0));
+		// With a second major there are fewer required courses, and nobody says which of the list.
+		const isTooLong = !isSplit && major !== null && listed > major;
 
 		let first: Card | undefined;
 		if (isSplit) {
@@ -245,7 +248,6 @@ export class SchoolRules {
 				id: 'major.required', kind: 'required', label: t('전공필수', 'Major required'), target: least, sources: [...sources, ...required],
 				slots: lists.map((row) => new Slot('major.required', row, own)), strict: true, pool: this.#ofMajor(department, true)
 			});
-			const listed = sum(lists.map((row) => new Slot('', row).target && row.credits || 0));
 			if (listed > least) {
 				first.review.push(t(`목록 ${listed}학점 중 ${least}학점`, `${least} of the ${listed} credits listed`));
 				// Not all of them are needed, but nobody says which.
@@ -260,9 +262,10 @@ export class SchoolRules {
 			label: isSplit ? t('전공선택', 'Major electives') : t('전공', 'Major'),
 			target: isSplit ? credits.elective ?? major! - least : major, sources: [...sources, ...rules, ...(isSplit ? [] : required)],
 			pool: (course) => ofMajor(course) || isListed(course),
-			rules: [...(isSplit ? [] : lists), ...rules].filter(countable).map((row) => ({ slot: new Slot('', row, own), label: this.text(row.label) }))
+			rules: [...(isSplit || isTooLong ? [] : lists), ...rules].filter(countable).map((row) => ({ slot: new Slot('', row, own), label: this.text(row.label) }))
 		});
 		first ??= rest;
+		if (isTooLong) rest.review.push(t(`필수과목 목록 ${listed}학점 중 ${major}학점`, `${major} of the ${listed} credits of required courses listed`));
 		if (!isSplit && least > 0 && major !== least) rest.review.push(t(`전공필수 ${least}학점 포함`, `Including ${least} credits of required courses`));
 		const minimum = rows.find((row) => row.part === 'majorTotal');
 		if (major === null && minimum?.credits) rest.review.push(`${this.text(minimum.label)} ${this.#say.amount(minimum.credits)}`);
