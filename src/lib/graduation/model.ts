@@ -1,9 +1,12 @@
 import common from '../../../docs/graduation/common.json' with { type: 'json' };
 import majors from '../../../docs/graduation/majors.json' with { type: 'json' };
 import index from '../../../docs/graduation/major-courses.json' with { type: 'json' };
+import mutual from '../../../docs/graduation/mutual-courses.json' with { type: 'json' };
 
 export { common };
 export const departments = majors.departments;
+/** Level-5 courses that undergraduates can take for credit (상호인정), in the departments other majors draw on. */
+export const mutualCourses = new Set(mutual.lists.flatMap(list => list.courses));
 export type Department = keyof typeof departments;
 export type Path = 'undecided' | 'advanced' | 'minor' | 'double' | 'flexible' | 'ai' | 'semiconductor';
 export type Translate = (ko: string, en: string) => string;

@@ -1,5 +1,5 @@
 import {
-	canonical, cohort, departments, organization,
+	canonical, cohort, departments, mutualCourses, organization,
 	type Course, type Department, type Profile, type Requirement, type Translate
 } from './model.ts';
 
@@ -53,8 +53,6 @@ interface MajorRules extends Rules {
 	transition?: {
 		required: string[];
 		elective?: string[];
-		graduateElective?: string[];
-		graduateElectiveThroughFall2026?: string[];
 		requiredMax: number;
 		electiveMaxIncludingExcess?: number;
 	};
@@ -74,6 +72,11 @@ function review(row: Requirement, text: string) {
 function isMajorCourse(course: Course) {
 	return course.type === '전공필수' || course.type === '전공선택' ||
 		(course.type === '전공' && !course.code.includes('.9'));
+}
+
+/** An undergraduate major course, or a level-5 course its department opens to undergraduates. */
+function isUndergraduateMajor(course: Course) {
+	return Number(course.code.split('.')[1]) < 50000 ? isMajorCourse(course) : mutualCourses.has(course.code);
 }
 
 function advancedOptions(major: Department, year: number, rules: MajorRules, groups: Group[]) {
@@ -411,21 +414,21 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		} else if (major === 'BS' && code === 'BiS.22005' && semester <= '2014_3' && !courses.some(x => x.code === 'BS.40053')) {
 			assign(elective, c);
 		} else if (major === 'AIC' && code.startsWith('CS.') &&
-			(isMajorCourse(c) || (semester <= '2026_1' && (dept.transition?.required.includes(code) ||
-				dept.transition?.elective?.includes(code) || dept.transition?.graduateElective?.includes(code))) ||
-				(semester <= '2026_3' && dept.transition?.graduateElectiveThroughFall2026?.includes(code)))) {
+			(isUndergraduateMajor(c) || (semester <= '2026_1' &&
+				(dept.transition?.required.includes(code) || dept.transition?.elective?.includes(code))))) {
 			limited(c, 'CS', dept.transition?.electiveMaxIncludingExcess ?? 12);
-		} else if ((major === 'SSE' || major === 'AIS') && code.startsWith('EE.') &&
-			(c.type === '전공선택' || (major === 'AIS' && isMajorCourse(c)) || allowedExcess.includes(code))) {
-			if (major === 'AIS' && semester <= '2026_1' && dept.transition?.required.includes(code)) {
+		} else if (major === 'AIS' && code.startsWith('EE.') && isUndergraduateMajor(c)) {
+			if (semester <= '2026_1' && dept.transition?.required.includes(code)) {
 				if ((totals.get('transition') ?? 0) + c.credit > 12) review(elective, crossDeptReview);
 				limited(c, 'transition', 12);
 			} else assign(elective, c);
-		} else if (major === 'AIF' && otherMajor && /^(AIC|AIS|AX)\./.test(code)) {
+		} else if (major === 'SSE' && code.startsWith('EE.') && (c.type === '전공선택' || allowedExcess.includes(code))) {
+			assign(elective, c);
+		} else if (major === 'AIF' && /^(AIC|AIS|AX)\./.test(code) && isUndergraduateMajor(c)) {
 			limited(c, 'AI', 12);
-		} else if (major === 'AIF' && otherMajor) {
-			review(elective, t('인문사회융합과학대학 전공은 승인 후 최대 6학점까지 확인하세요.',
-				'Check eligibility for up to six College of Liberal Arts and Convergence Science major credits.'));
+		} else if (major === 'AIF' && /^(CTP|DHS|FSM|IP|STP|GCT|HSS)\./.test(code) && isUndergraduateMajor(c)) {
+			// The College of Liberal Arts and Convergence Science.
+			limited(c, 'liberalArts', 6);
 		} else if (major === 'BCS' && otherMajor && /^(PH|MAS|CH|BS|ME|AE|CE|EE|CS|BiS|CBE|ID|IE|MS|NQE|SS)\./.test(code)) {
 			limited(c, 'external', 15);
 			review(elective, crossDeptReview);

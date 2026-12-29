@@ -1,0 +1,111 @@
+{
+  "scope": "학사·대학원 상호인정(Y)으로 표시된 5단위 과목. AI컴퓨팅·AI시스템·AI미래학과가 전선으로 인정하는 타 학과 과목만 모았다.",
+  "guide": "2026 학사요람 일람표의 상호인정(Y/N) 열을 옮겼다. N이거나 빈칸인 과목, 6단위 이상 과목은 넣지 않았다. 연도에 따라 다를 수 있다고 적혀 있어 전산학부와 전기및전자공학부는 2021·2024 일람표와도 대조했고, 두 해의 상호인정 과목은 모두 아래에 있다.",
+  "checked": "2026-12-29",
+  "lists": [
+    {
+      "department": "전산학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159303",
+      "page": 6,
+      "courses": ["CS.50000", "CS.50004", "CS.50100", "CS.50200", "CS.50202", "CS.50204", "CS.50300", "CS.50400", "CS.50401", "CS.50402", "CS.50403", "CS.50406", "CS.50408", "CS.50500", "CS.50502", "CS.50504", "CS.50600", "CS.50602", "CS.50604", "CS.50605", "CS.50700"]
+    },
+    {
+      "department": "전산학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159303",
+      "page": 7,
+      "courses": ["CS.50702", "CS.50704", "CS.50705", "CS.50706", "CS.50707", "CS.50708", "CS.50709", "CS.50800", "CS.50804", "CS.50806", "CS.50808", "CS.50900", "CS.50901", "CS.59900"]
+    },
+    {
+      "department": "전기및전자공학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159942",
+      "page": 6,
+      "courses": ["EE.50009", "EE.50011", "EE.50013", "EE.50014", "EE.50015", "EE.50016", "EE.50017", "EE.50020", "EE.50022", "EE.50023", "EE.50027", "EE.50028", "EE.50029", "EE.50031", "EE.50032", "EE.50033", "EE.50034", "EE.50035", "EE.50038", "EE.50039", "EE.50041", "EE.50042", "EE.50043"]
+    },
+    {
+      "department": "전기및전자공학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159942",
+      "page": 7,
+      "courses": ["EE.50045", "EE.50046", "EE.50047", "EE.50048", "EE.50052", "EE.50055", "EE.50057", "EE.50061", "EE.50065", "EE.50066", "EE.50067", "EE.50068", "EE.50069", "EE.50070", "EE.50071", "EE.50073", "EE.50074", "EE.50075", "EE.50076", "EE.50077", "EE.50078", "EE.50081", "EE.50082", "EE.50085", "EE.50091"]
+    },
+    {
+      "department": "전기및전자공학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159942",
+      "page": 8,
+      "courses": ["EE.50094", "EE.50095"]
+    },
+    {
+      "department": "전기및전자공학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740159942",
+      "page": 8,
+      "note": "전기전자컴퓨터공학특강. 일람표의 EE.50095가 ttl에는 EE.59900으로 기록되어 있다. 2024 일람표의 번호와 ttl의 구 번호가 EE595로 같다.",
+      "courses": ["EE.59900"]
+    },
+    {
+      "department": "전기및전자공학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556856903",
+      "page": 3,
+      "note": "디스플레이공학. 2024 일람표에서 상호인정이고, 2026 일람표 12쪽에서 학사과목 EE.40070으로 번호가 바뀌었다.",
+      "courses": ["EE.50063"]
+    },
+    {
+      "department": "AI컴퓨팅학과",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740161287",
+      "page": 3,
+      "courses": ["AIC.50201", "AIC.50500", "AIC.50501"]
+    },
+    {
+      "department": "AI컴퓨팅학과",
+      "url": "https://aicollege.kaist.ac.kr/aic/grad-courses",
+      "note": "요람 일람표에 없는 과목.",
+      "courses": ["AIC.50000", "AIC.50301", "AIC.50400", "AIC.50601", "AIC.50702"]
+    },
+    {
+      "department": "AI시스템학과",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059391740161856",
+      "page": 3,
+      "courses": ["AIS.50005"]
+    },
+    {
+      "department": "AI시스템학과",
+      "url": "https://aicollege.kaist.ac.kr/ais/grad-courses",
+      "note": "요람 일람표에 없는 과목.",
+      "courses": ["AIS.50006"]
+    },
+    {
+      "department": "AX학과",
+      "url": "https://aicollege.kaist.ac.kr/ax/grad-courses",
+      "note": "요람에 일람표가 없다.",
+      "courses": ["AX.50001", "AX.50011", "AX.50012", "AX.50013", "AX.50014", "AX.50015", "AX.50021", "AX.50022", "AX.50023", "AX.50041", "AX.50042", "AX.50051", "AX.50061"]
+    },
+    {
+      "department": "문화기술대학원",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556622960",
+      "page": 1,
+      "courses": ["GCT.50001", "GCT.50002", "GCT.50004", "GCT.50005", "GCT.50022", "GCT.50023"]
+    },
+    {
+      "department": "문화기술대학원",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556622960",
+      "page": 2,
+      "courses": ["GCT.50025", "GCT.50033", "GCT.50035", "GCT.50036", "GCT.50043", "GCT.50044", "GCT.50047", "GCT.50051", "GCT.50054", "GCT.50055", "GCT.50056", "GCT.50059", "GCT.50061", "GCT.50064", "GCT.50065", "GCT.50072", "GCT.50073", "GCT.50074", "GCT.50076", "GCT.50082", "GCT.50083"]
+    },
+    {
+      "department": "디지털인문사회과학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556716600",
+      "page": 1,
+      "courses": ["HSS.50010", "HSS.50011", "HSS.50014", "HSS.50036", "HSS.50202", "HSS.50203", "HSS.50204"]
+    },
+    {
+      "department": "디지털인문사회과학부",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556716600",
+      "page": 2,
+      "courses": ["HSS.50051", "HSS.50053", "HSS.51000"]
+    },
+    {
+      "department": "과학기술정책대학원",
+      "url": "https://pdfviewer.kaist.ac.kr/streamdocs/view/sd;streamdocsId=72059392556672451",
+      "page": 1,
+      "courses": ["STP.50001", "STP.50002", "STP.50003", "STP.50004", "STP.50005", "STP.50006", "STP.50009", "STP.50010", "STP.50011", "STP.50012", "STP.50013", "STP.50014", "STP.50015", "STP.50016"]
+    }
+  ]
+}

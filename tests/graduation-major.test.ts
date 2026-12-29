@@ -87,10 +87,6 @@ test('the AI transition checks semester taken and limits replacement to one cour
 	assert.equal(evaluate('AIS', [spring, fall], { year: 2025 })[0].earned, 3);
 	assert.equal(evaluate('AIS', [fall], { year: 2025 })[0].earned, 0);
 	assert.equal(evaluate('AIC', [course('CS.40700')], { year: 2026, term: 3 })[0].earned, 3);
-	const graduate = (code: string, semester: string) =>
-		evaluate('AIC', [course(code, 3, semester, '선택(석/박사)')], { year: 2025 })[1].earned;
-	assert.deepEqual(['2026_1', '2026_3', '2027_1'].map(term => graduate('CS.50706', term)), [3, 3, 0]);
-	assert.deepEqual(['2026_1', '2026_3'].map(term => graduate('CS.50705', term)), [3, 0]);
 });
 
 test('AX needs its six required courses and caps outside electives without assuming approvals', () => {
