@@ -1,0 +1,39 @@
+{
+	"bbox": [37.5478, 126.9358, 37.5545, 126.9453],
+	"area": ["way/224132976"],
+	"margin": 170,
+	"without": ["relation/5463089"],
+	"landmarks": [
+		{"name": ["정문", "Main Gate"], "kind": "gate", "lat": 37.551705, "lon": 126.937831},
+		{"name": ["후문", "Back Gate"], "kind": "gate", "lat": 37.550775, "lon": 126.944056},
+		{"name": ["남문", "South Gate"], "kind": "gate", "lat": 37.549529, "lon": 126.938914}
+	],
+	"buildings": [
+		{"code": "A", "ko": "본관", "en": "Administration Hall", "lat": 37.551125, "lon": 126.940089},
+		{"code": "GN", "ko": "게페르트 남덕우 경제관", "en": "Geppert-Nam Duck Woo Hall", "lat": 37.550453, "lon": 126.939983},
+		{"code": "GA", "ko": "삼성 가브리엘관", "en": "Samsung Gabriel Hall", "lat": 37.55198, "lon": 126.939065},
+		{"code": "PA", "ko": "금호아시아나 바오로 경영관", "en": "금호아시아나 바오로 경영관", "lat": 37.552259, "lon": 126.939002},
+		{"code": "T", "ko": "토마스 모어관", "en": "Thomas More Hall", "lat": 37.552029, "lon": 126.938278},
+		{"code": "MA", "ko": "마태오관", "en": "Matthew Hall", "lat": 37.55271, "lon": 126.939256},
+		{"code": "M", "ko": "메리홀", "en": "Mary Hall", "lat": 37.552129, "lon": 126.93954},
+		{"code": "I", "ko": "성이냐시오관", "en": "St. Ignatius Hall", "lat": 37.552174, "lon": 126.940326},
+		{"code": "E", "ko": "엠마오관", "en": "Emmaus Hall", "lat": 37.551287, "lon": 126.940972},
+		{"code": "CY", "ko": "최양업관", "en": "Choe Yangeop Hall", "lat": 37.551067, "lon": 126.942285},
+		{"code": "X", "ko": "하비에르관", "en": "Xavier Hall", "lat": 37.551482, "lon": 126.943054},
+		{"code": "D", "ko": "다산관", "en": "Dasan Hall", "lat": 37.552077, "lon": 126.943303},
+		{"code": "GH", "ko": "곤자가 국제학사", "en": "Gonzaga Hall", "lat": 37.551397, "lon": 126.943824},
+		{"code": "GP", "ko": "곤자가 플라자", "en": "Gonzaga Plaza", "lat": 37.550941, "lon": 126.943128},
+		{"code": "TE", "ko": "떼이야르관", "en": "Teilhard Hall", "lat": 37.550482, "lon": 126.943576},
+		{"code": "J", "ko": "정하상관", "en": "Jeong Hasang Hall", "lat": 37.550284, "lon": 126.943066},
+		{"code": "F", "ko": "포스코 프란치스코관", "en": "POSCO Francisco Hall", "lat": 37.550256, "lon": 126.942682},
+		{"code": "RA", "ko": "리치별관", "en": "Ricci Annex Hall", "lat": 37.550157, "lon": 126.942195},
+		{"code": "AS", "ko": "아담샬관", "en": "Adam Schall Hall", "lat": 37.549936, "lon": 126.941771},
+		{"code": "R", "ko": "리치과학관", "en": "Ricci Hall", "lat": 37.549848, "lon": 126.941098},
+		{"code": "K", "ko": "김대건관", "en": "Kim Daegon Hall", "lat": 37.55007, "lon": 126.940068},
+		{"code": "AR", "ko": "아루페관", "en": "Arrupe Hall", "lat": 37.549781, "lon": 126.938767},
+		{"code": "BW", "ko": "베르크만스 우정원", "en": "Berchmans Woojung Hall", "lat": 37.550473, "lon": 126.939086},
+		{"code": "도서관", "ko": "로욜라 도서관", "en": "Loyola Library", "lat": 37.551553, "lon": 126.941747},
+		{"code": "체육관", "ko": "체육관", "en": "Gymnasium", "lat": 37.54996, "lon": 126.93914},
+		{"code": "예수회공동체", "ko": "예수회공동체", "en": "Jesuit Community", "lat": 37.551535, "lon": 126.940417}
+	]
+}

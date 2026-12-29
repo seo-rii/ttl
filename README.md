@@ -99,6 +99,7 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
 
 `TTL_SCHOOL` (default in `src/schools/build.ts`) picks the university that a build is for. What is its own is in
 `src/schools/<id>`, which package.json maps to `#school`; SNU, Korea University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
+`src/schools/<id>`, which package.json maps to `#school`; SNU, Sogang University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
 
 1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
    are read, and which of the features KAIST has. What it does not have is not shown.
@@ -121,6 +122,21 @@ named, separated by commas, with the answers in `node_modules/.cache/korea` or a
 choose from. A term in which few courses have a time yet is left out. The search only has undergraduate courses, and neither
 applicants nor seats. The university's table of periods ends with the 10th, so classes in later ones only have the time of the periods
 before those, and none without any. The buildings are known by the codes of its campus map, which the search writes in English.
+
+Those of Sogang University come from its public course list (개설교과목 정보, https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016?sap-language=KO),
+which only works in a browser. Search there for 대학 in a semester, which takes about a minute, and save what this copies in the
+console as `courses_<term>.json` in `node_modules/.cache/sogang` or a folder given after the terms:
+
+```js
+const [head, ...rows] = [...document.querySelectorAll('tr[rr], tr[role=row]')].map((row) => [...row.children].map((cell) => cell.innerText.trim()));
+copy(JSON.stringify(rows.filter((row) => row.length === head.length && row.some(Boolean)).map((row) => Object.fromEntries(row.map((cell, i) => [head[i], cell])))));
+```
+
+The server does not send its intermediate certificate, which browsers find on their own. A script needs it, "Sectigo Public Server
+Authentication CA OV R36", as a PEM file in `NODE_EXTRA_CA_CERTS`. `node crawler/sogang.ts 2026_3,2027_1` makes the catalogs of every
+term named and sets the terms to choose from. The list is only in Korean, so course titles and departments are Korean in English too.
+It does not say whether a course is required: the type of a course is the years it is recommended for. Rooms come later than times,
+as those of spring 2027 were not there yet in December 2026. `DB` before the number of one is the basement of 다산관 (D).
 
 ## Deploying
 

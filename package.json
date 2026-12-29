@@ -32,6 +32,7 @@
 		"#school": {
 			"snu": "./src/schools/snu/index.ts",
 			"korea": "./src/schools/korea/index.ts",
+			"sogang": "./src/schools/sogang/index.ts",
 			"postech": "./src/schools/postech/index.ts",
 			"unist": "./src/schools/unist/index.ts",
 			"gist": "./src/schools/gist/index.ts",
@@ -41,6 +42,7 @@
 		"#school/*": {
 			"snu": "./src/schools/snu/*",
 			"korea": "./src/schools/korea/*",
+			"sogang": "./src/schools/sogang/*",
 			"postech": "./src/schools/postech/*",
 			"unist": "./src/schools/unist/*",
 			"gist": "./src/schools/gist/*",
