@@ -19,8 +19,9 @@ pnpm build        # crawl the current semesters, then build
 
 `pnpm build` runs `crawler_new.js` first. It probes the term in session and the next three terms (dates in Korean
 time), saves `static/{ko,en}/result_*.json` for each term whose catalog KAIST has published, and writes the list and
-the default term to `src/lib/core/semesters.json`. The default is the latest offered term whose course registration has
-roughly started (spring from Jan 15, summer from May 15, fall from Aug 1; never winter); see `src/lib/core/terms.ts`.
+the default term to `src/lib/core/semesters.json`. The default is the latest offered term that is due: spring from Dec 21
+of the year before, once the fall term is over, and summer from May 15 and fall from Aug 1, shortly before their course
+registration. Winter is the default only if no other term is due; see `src/lib/core/terms.ts`.
 A request that fails is repeated up to five times over about a minute, and the log says why it failed. If KAIST still does
 not answer for a term, the build takes that term's courses from the live site, and the site keeps showing the time they
 are from. The parts of the crawler are in `crawler`.

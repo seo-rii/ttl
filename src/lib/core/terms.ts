@@ -21,10 +21,18 @@ export interface TermManifest {
 export const LOOKAHEAD = 3;
 
 /**
- * Month and day from which each term becomes the default, roughly when its course
- * registration opens. Winter is never the default.
+ * From when each term is the default: the year, counted from the term's own, the month and the day.
+ * Summer and fall start shortly before their course registration opens. Spring starts once the fall
+ * term is over, on Dec 20 at the latest, as its registration opens between Jan 2 and 13.
+ * Winter is never the default. From the academic calendars of 2020 to 2027 (종강, 수강신청):
+ * https://www.kaist.ac.kr/kr/html/edu/03110101.html
  */
-export const DEFAULT_FROM: Record<number, [month: number, day: number] | null> = {1: [1, 15], 2: [5, 15], 3: [8, 1], 4: null};
+export const DEFAULT_FROM: Record<number, [years: number, month: number, day: number] | null> = {
+	1: [-1, 12, 21],
+	2: [0, 5, 15],
+	3: [0, 8, 1],
+	4: null,
+};
 
 export function termKey(year: number, term: number) {
 	return `${year}_${term}`;
@@ -76,7 +84,7 @@ export function defaultTerm(selectable: string[], date: CalendarDate) {
 	const due = selectable.filter(key => {
 		const {year, term} = parseTermKey(key);
 		const from = DEFAULT_FROM[term];
-		return from !== null && onOrAfter(date, {year, month: from[0], day: from[1]});
+		return from !== null && onOrAfter(date, {year: year + from[0], month: from[1], day: from[2]});
 	});
 	return due.at(-1) ?? selectable[0];
 }
