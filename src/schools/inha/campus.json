@@ -1,0 +1,31 @@
+{
+	"bbox": [37.444, 126.648, 37.456, 126.664],
+	"area": ["way/472447787"],
+	"margin": 60,
+	"landmarks": [
+		{"name": ["정문", "Main Gate"], "kind": "gate", "lat": 37.4475, "lon": 126.65319},
+		{"name": ["후문", "Back Gate"], "kind": "gate", "lat": 37.45115, "lon": 126.65643}
+	],
+	"buildings": [
+		{"code": "1", "ko": "본관", "en": "University Main Building", "lat": 37.44923, "lon": 126.654648},
+		{"code": "2S", "ko": "2호관(2남·2동)", "en": "Building 2", "lat": 37.450086, "lon": 126.654886},
+		{"code": "2N", "ko": "2호관(2북)", "en": "Building 2", "lat": 37.45104, "lon": 126.655444},
+		{"code": "60주년", "ko": "60주년기념관", "en": "60th Anniversary Hall", "lat": 37.450865, "lon": 126.654281},
+		{"code": "4", "ko": "4호관", "en": "Building 4", "lat": 37.450452, "lon": 126.655259},
+		{"code": "5", "ko": "5호관", "en": "Building 5", "lat": 37.450806, "lon": 126.652789},
+		{"code": "6", "ko": "6호관", "en": "Building 6", "lat": 37.44813, "lon": 126.655791},
+		{"code": "7", "ko": "7호관(학생회관)", "en": "Building 7 (Student Center)", "lat": 37.449682, "lon": 126.656588},
+		{"code": "9", "ko": "9호관", "en": "Building 9", "lat": 37.447516, "lon": 126.655421},
+		{"code": "C", "ko": "C호관", "en": "Building C", "lat": 37.449842, "lon": 126.657067},
+		{"code": "하", "ko": "하이테크센터", "en": "Inha Hi-Tech Center", "lat": 37.450682, "lon": 126.657302},
+		{"code": "서", "ko": "서호관", "en": "West Lake Building", "lat": 37.451389, "lon": 126.651511},
+		{"code": "M", "ko": "평생교육관/미래융합대학", "en": "Center for Continuing Education", "lat": 37.447296, "lon": 126.654194},
+		{"code": "법전", "ko": "로스쿨관", "en": "Law School", "lat": 37.448436, "lon": 126.652005},
+		{"code": "학술", "ko": "정석학술정보관", "en": "Jungseok Memorial Library", "lat": 37.449437, "lon": 126.652504},
+		{"code": "체육관", "ko": "하와이교포기념관", "en": "The Hawaiian Compatriots Memorial Hall (Hyunkyung Gymnasium)", "lat": 37.448481, "lon": 126.65615},
+		{"code": "나", "ko": "나빌레관", "en": "Student Club Hall", "lat": 37.451653, "lon": 126.650678},
+		{"code": "창업", "ko": "김현태 인하드림센터", "en": "Kim Hyun Tae Inha Dream Center", "lat": 37.448837, "lon": 126.656113},
+		{"code": "학군단", "ko": "학군단", "en": "R.O.T.C. Building", "lat": 37.448965, "lon": 126.650809},
+		{"code": "생1", "ko": "제1생활관(웅비재)", "en": "Woongbijae (Dormitory 1)", "lat": 37.446788, "lon": 126.653842}
+	]
+}

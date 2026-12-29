@@ -98,7 +98,7 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
 ## Other universities
 
 `TTL_SCHOOL` (default in `src/schools/build.ts`) picks the university that a build is for. What is its own is in
-`src/schools/<id>`, which package.json maps to `#school`; SNU, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
+`src/schools/<id>`, which package.json maps to `#school`; SNU, Inha University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
 
 1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
    are read, and which of the features KAIST has. What it does not have is not shown.
@@ -109,6 +109,12 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
    draws `campus.ts` from it, and says which buildings it did not find.
 
 `node crawler_new.js` only saves KAIST's catalogs and does nothing for the others.
+
+Those of Inha University come from its public course list, which only has the current semester: `node crawler/inha.ts` saves that, with
+the answers in `node_modules/.cache/inha` or the folder given, and adds it to the terms to choose from. The list writes times as periods
+of half an hour from 9:00 on, and gives the hours of 24 of them; the few classes after those are taken to go on in half hours. It has
+neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
+campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.
 
 ## Deploying
 
