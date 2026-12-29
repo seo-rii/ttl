@@ -200,7 +200,7 @@
 		if (view.zoom < zoom - 0.001 || (kind === 'code' && (buildings.has(code) || code === hovered))) return false;
 		const [left, middle] = [x * view.zoom + view.x, y * view.zoom + view.y];
 		const box: Box = [left - w / 2, middle - 8, left + w / 2, middle + 8];
-		return middle > top - 10 && box[0] > 4 && box[2] < width - 4 && !tags.some((tag) => overlapArea(box, tag.box) > 0);
+		return middle > top - 10 && box[0] > 4 && box[2] < width - 4 && ![zoomButtons, ...tags.map((tag) => tag.box)].some((other) => overlapArea(box, other) > 0);
 	}
 
 	function zoomBy(factor: number) {
