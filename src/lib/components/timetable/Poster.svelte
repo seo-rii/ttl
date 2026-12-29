@@ -7,7 +7,6 @@
 	import { qrCode, renderImage, wait } from './share.ts';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { shareUrl } from '../../core/links.ts';
 	import type { Exam } from '../../core/exams.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -36,7 +35,7 @@
 	});
 
 	async function draw() {
-		if (qr) code = await qrCode(shareUrl(lectures, planner.semester));
+		if (qr) code = await qrCode(planner.link(lectures));
 		await tick();
 		await document.fonts.ready;
 		// Let the textures load before they are copied into the image.

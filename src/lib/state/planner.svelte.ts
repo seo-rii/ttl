@@ -2,6 +2,7 @@ import { createContext, untrack } from 'svelte';
 import type { Locale, Settings } from '../settings.svelte.ts';
 import { enterExam, examOf, hasExams, noOwnExams, type Exam, type OwnExams } from '../core/exams.ts';
 import { resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
+import { shareUrl } from '../core/links.ts';
 import { assignHues, courseKey, pickHue } from '../core/palette.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { classPeriods, conflictsWith, formatRange, sameRange, tableDays } from '../core/time.ts';
@@ -212,6 +213,11 @@ export class Planner {
 	/** Maps saved or shared course identities onto the loaded catalog. */
 	resolve(identities: LectureIdentity[]): Lecture[] | null {
 		return this.catalog ? resolveLectures(identities, this.catalog.data) : null;
+	}
+
+	/** A link to these courses, which belong to the loaded catalog. */
+	link(lectures: Lecture[]) {
+		return this.catalog ? shareUrl(lectures, this.catalog.semester, this.catalog.data) : '';
 	}
 
 	/** With `exam`, opens the course's time of that exam instead of its details. */

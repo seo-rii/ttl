@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import qrcode from 'qrcode';
 import { fromLecture, type Offering } from '../src/lib/graduation/catalog.ts';
-import type { Course, Profile } from '../src/lib/graduation/model.ts';
+import { departments, minorPrograms, type Course, type Department, type MinorProgram, type Profile } from '../src/lib/graduation/model.ts';
 import { decodePlan, encodePlan, planUrl } from '../src/lib/graduation/share.ts';
 import { defaultProfile, programKey, simulate } from '../src/lib/graduation/simulator.ts';
 import type { Plan } from '../src/lib/graduation/storage.ts';
@@ -73,9 +73,17 @@ test('a shared plan comes back with the same courses and the same result', async
 
 test('a full plan fits a QR code that a phone can read', async () => {
 	const url = await planUrl(large, offerings);
-	assert.match(url, /^https:\/\/ttl\.seorii\.page\/plan#1[\dA-V]+$/);
+	assert.match(url, /^https:\/\/ttl\.seorii\.page\/plan#2[\dA-V]+-[\dA-Z]+$/);
 	const { version } = qrcode.create(url, { errorCorrectionLevel: 'L' });
-	assert.ok(version <= 16, `version ${version}, ${url.length} characters`);
+	assert.ok(version <= 15, `version ${version}, ${url.length} characters`);
+});
+
+test('a link of version 1 opens as before', async () => {
+	const profile: Profile = { ...double, secondaryYear: 2023, secondaryTerm: 3 };
+	const courses = [...pick('2024_3', 'CS.30000', 'EE.20004'), ...pick('2025_1', 'CS.49900', 'HSS.10022'), byHand('X1', '이름 <부제>', '전공선택', 3)];
+	courses[1].preferredProgram = programKey(profile);
+	const plan = await decodePlan('#16M53M2M280A4BDP2MUA1FE7JCOM24OGJ0RMAE4C644GDK2E1O9509G9COD02KDV0CT8IDRI1K9C9SJSC98QM4125G1G5RRANRC6G9NI3K1A5MMG8GL4GS0TQQ9H8K8IOIBQ5SIDQU7NPP576JDE9T4SPRCMK4C54DARAIS4K32OJ9VUH8B83FTVEBA7MDNFJQIRPFUB0RBT7AUVKENTJSDOG5CA4162IV800', offerings);
+	assert.deepEqual(saved(plan), saved({ profile, courses, missing: [] }));
 });
 
 test('courses are shared by code only when the catalog brings back the same record', async () => {
@@ -116,6 +124,15 @@ test('programs, curricula, flags and preferences are kept', async () => {
 		assert.deepEqual(plan?.profile, profile);
 		assert.deepEqual(saved(plan.courses), saved(courses));
 	}
+	for (const major of Object.keys(departments) as Department[]) {
+		const secondary = major === 'CS' ? 'EE' : 'CS';
+		const profile: Profile = { ...defaultProfile, major, secondary, path: 'double' };
+		assert.deepEqual((await roundTrip({ profile, courses: [] }))?.profile, profile);
+	}
+	for (const minorProgram of Object.keys(minorPrograms) as MinorProgram[]) {
+		const profile: Profile = { ...defaultProfile, path: 'minor', minorProgram };
+		assert.deepEqual((await roundTrip({ profile, courses: [] }))?.profile, profile);
+	}
 	assert.deepEqual(await roundTrip({ profile: defaultProfile, courses: [] }), { profile: defaultProfile, courses: [], missing: [] });
 });
 
@@ -129,9 +146,13 @@ test('a course the catalog lost is named, not invented', async () => {
 test('damaged links open nothing', async () => {
 	const hash = await encodePlan(large, offerings);
 	const timetable = btoa(JSON.stringify([{ code: 'CS.20004', group: 'A', dept: 4421 }]));
-	for (const broken of ['', '#', '1', '#1', timetable, '2' + hash.slice(1), hash.slice(0, -20), hash.slice(0, 40), '1!' + hash, '1' + 'A'.repeat(50_000)]) {
-		assert.equal(await decodePlan(broken, offerings), null, broken.slice(0, 30));
-	}
+	const packed = '2' + hash.split('-')[1];
+	for (const broken of [
+		'', '#', '1', '#1', '2', '#2', '2-', timetable, '#263-CS20004A', '1' + hash.slice(1), '3' + hash.slice(1), '1!' + hash, '2-' + hash.slice(1), hash + '-', hash + '0',
+		...Array.from({ length: hash.length - 1 }, (_, end) => hash.slice(0, end + 1)), ...Array.from({ length: packed.length - 1 }, (_, end) => packed.slice(0, end + 1)),
+		'1' + 'A'.repeat(50_000), '2' + 'A'.repeat(50_000), '2' + 'A'.repeat(39_000)
+	]) assert.equal(await decodePlan(broken, offerings), null, broken.slice(0, 30));
+	assert.ok(await decodePlan(packed, offerings), 'without the courses entered by hand');
 	assert.ok(await decodePlan(hash.toLowerCase(), offerings), 'capitals are only for the QR code');
 });
 
