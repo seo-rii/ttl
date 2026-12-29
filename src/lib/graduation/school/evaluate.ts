@@ -87,6 +87,8 @@ interface Card {
 	slots: Slot[];
 	/** Takes what is left of its kind, even beyond what is needed. */
 	pool?: (course: Course) => boolean;
+	/** Those that its own department offers, not only accepts. */
+	owns?: (course: Course) => boolean;
 	/** Only takes that while it is short of credits. */
 	strict?: boolean;
 	/** Its lists name all it asks for, so other courses are no use to it before those. */
@@ -259,7 +261,7 @@ export class SchoolRules {
 			id: isSplit ? 'major.elective' : 'major', kind: isSplit ? 'elective' : 'major',
 			label: isSplit ? t('전공선택', 'Major electives') : t('전공', 'Major'),
 			target: isSplit ? credits.elective ?? major! - least : major, sources: [...sources, ...rules, ...(isSplit ? [] : required)],
-			pool: (course) => ofMajor(course) || isListed(course),
+			pool: (course) => ofMajor(course) || isListed(course), owns: ofMajor,
 			rules: [...(isSplit ? [] : lists), ...rules].filter(countable).map((row) => ({ slot: new Slot('', row, own), label: this.text(row.label) }))
 		});
 		first ??= rest;
@@ -296,7 +298,7 @@ export class SchoolRules {
 		const card = this.#card({
 			id: 'second', kind: 'second', label: department ? `${name}: ${this.text(department.name)}` : name, target: credits?.major ?? null,
 			sources: cohort ? [cohort] : [],
-			pool: (course) => ofMajor(course) || isListed(course)
+			pool: (course) => ofMajor(course) || isListed(course), owns: ofMajor
 		});
 		if (cohort) this.#note(cohort, card);
 		const least = credits?.required ?? 0;
@@ -391,12 +393,14 @@ export class SchoolRules {
 		// Those with the fewest places to go choose first, so that they do not find them taken.
 		const choices = new Map(waiting.map((course) => [course, cards.filter((at) => wants(at, course)).length]));
 		const unassigned: Course[] = [];
+		// A major that only accepts a course leaves it to the one whose department offers it.
+		const isGuest = (at: Filled, other: Filled, course: Course) => !!at.card.owns && !at.card.owns(course) && !!other.card.owns?.(course);
 		for (const course of waiting.sort((a, b) => choices.get(a)! - choices.get(b)!)) {
 			let best: { at: Filled; want: number; slot?: Slot } | undefined;
 			for (const at of cards) {
 				const found = wants(at, course);
 				// What a part of general education needs is in its total anyway.
-				if (found && (!best || found.want > best.want || (found.want === best.want && best.at.card.includes?.(at.card)))) best = { at, ...found };
+				if (found && (!best || found.want > best.want || (found.want === best.want && (best.at.card.includes?.(at.card) || isGuest(best.at, at, course))))) best = { at, ...found };
 			}
 			if (best) put(best.at, course, best.slot);
 			else unassigned.push(course);
