@@ -2,8 +2,9 @@
  * Automatic semester selection.
  *
  * A term key is `YYYY_T` with T = 1 spring, 2 summer, 3 fall, 4 winter. The crawler offers
- * the term in session plus the next few terms whose catalog KAIST has published, and picks a
- * default from the calendar below, so nothing has to be edited by hand each semester.
+ * the terms since `FIRST_TERM` that are over, the term in session and the next few terms, as far as
+ * KAIST has published their catalogs, and picks a default from the calendar below, so nothing has to
+ * be edited by hand each semester.
  */
 
 export interface CalendarDate {
@@ -16,6 +17,12 @@ export interface TermManifest {
 	selectable: string[];
 	default: string;
 }
+
+/**
+ * The first term that stays selectable once it is over. Timetables have been shared by link since then,
+ * and neither a link nor a saved timetable opens without its term.
+ */
+export const FIRST_TERM = '2026_3';
 
 /** How many terms after the one in session are probed for a published catalog. */
 export const LOOKAHEAD = 3;
@@ -75,6 +82,13 @@ export function candidateTerms(date: CalendarDate, lookahead = LOOKAHEAD) {
 	return keys;
 }
 
+/** The terms since `FIRST_TERM` that are over. */
+export function pastTerms(date: CalendarDate) {
+	const current = currentTerm(date), keys = [];
+	for (let key = FIRST_TERM; key < current; key = nextTerm(key)) keys.push(key);
+	return keys;
+}
+
 function onOrAfter(a: CalendarDate, b: CalendarDate) {
 	return a.year !== b.year ? a.year > b.year : a.month !== b.month ? a.month > b.month : a.day >= b.day;
 }
@@ -90,7 +104,8 @@ export function defaultTerm(selectable: string[], date: CalendarDate) {
 }
 
 /**
- * Probes the candidate terms and builds the manifest the app reads.
+ * Probes the past and the candidate terms and builds the manifest the app reads. A past term is only
+ * the default if it is pinned, and is left out if it cannot be fetched.
  * `overrides` (from the TTL_TERMS / TTL_DEFAULT_TERM environment variables) pin the list
  * or the default by hand when the automatic choice is wrong.
  */
@@ -102,14 +117,22 @@ export async function resolveTerms({date, isPublished, overrides = {}}: {
 	const pinned = (overrides.terms || '').split(',').map(key => key.trim()).filter(Boolean);
 	pinned.forEach(parseTermKey);
 	const candidates = pinned.length ? pinned : candidateTerms(date);
+	const past = pinned.length ? [] : pastTerms(date);
 
-	const published = await Promise.all(candidates.map(isPublished));
-	const selectable = candidates.filter((_, i) => published[i]);
-	if (!selectable.length) throw new Error(`No published catalog among ${candidates.join(', ')}`);
+	const [published, kept] = await Promise.all([
+		Promise.all(candidates.map(isPublished)),
+		Promise.all(past.map(key => isPublished(key).catch(error => {
+			console.warn(`${key}: left out, as it cannot be fetched: ${error.message}`);
+			return false;
+		}))),
+	]);
+	const current = candidates.filter((_, i) => published[i]);
+	if (!current.length) throw new Error(`No published catalog among ${candidates.join(', ')}`);
+	const selectable = [...past.filter((_, i) => kept[i]), ...current];
 
 	const pinnedDefault = overrides.default?.trim();
 	if (pinnedDefault && !selectable.includes(pinnedDefault)) {
 		throw new Error(`TTL_DEFAULT_TERM ${pinnedDefault} is not among the published terms ${selectable.join(', ')}`);
 	}
-	return {selectable, default: pinnedDefault || defaultTerm(selectable, date)};
+	return {selectable, default: pinnedDefault || defaultTerm(current, date)};
 }
