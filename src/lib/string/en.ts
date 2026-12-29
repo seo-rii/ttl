@@ -49,6 +49,7 @@ export default {
     COMPETITIVE: 'Competitive',
     TIME: 'Time',
     HISTORY: 'Past offerings',
+    SECTION_COUNT: '{n} sections',
     SYLLABUS: 'Syllabus',
 
     CLICK_TO_OPEN_SYLLABUS: 'Click to open syllabus.',
@@ -127,7 +128,7 @@ export default {
     CONFLICTS: 'Overlaps with: {titles}',
     NO_PLACE: 'Room to be announced',
     NO_TIME: 'Time to be announced',
-    NO_PROF: 'Professor to be announced',
+    NO_PROF: 'Professor TBA',
 
     EMPTY_TABLE: 'No courses yet',
     EMPTY_TABLE_HINT: 'Courses you add appear right here',

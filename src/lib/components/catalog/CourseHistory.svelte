@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	type History = [title: string, offerings: [key: number, sections: [group: string, prof: string, extra?: string][]][]];
+	type Section = [group: string, prof: string | string[], title?: string];
+	type History = [title: string, terms: [key: number, sections: Section[]][]];
 
 	const cache = new Map<string, Promise<Record<string, History>>>();
 
@@ -13,6 +14,20 @@
 		}
 		return courses;
 	}
+
+	/** Empty if nobody is named yet, which the Korean catalog says in words. */
+	function nameOf(prof: string | string[]) {
+		const name = [prof].flat().join(', ');
+		return /^(담당교수미정|Staff( 이름작성)?)$/.test(name) ? '' : name;
+	}
+
+	/** What sets this title apart from the heading: "별의 진화" in "천문학특강<별의 진화>", or a former title. */
+	function topicOf(title: string, heading: string) {
+		const [, name, topic] = /^(.*?)\s*<+(.*?)>*\s*$/s.exec(title) ?? ['', title.trim(), ''];
+		// Some catalogs have an empty topic such as <->.
+		if (/\p{L}/u.test(topic)) return topic;
+		return heading.startsWith(name) ? '' : name;
+	}
 </script>
 
 <script lang="ts">
@@ -20,6 +35,7 @@
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { syllabusUrl } from '../../core/links.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { fill } from '../../string/fill.ts';
 
 	const planner = getPlanner();
 
@@ -41,32 +57,41 @@
 			<button type="button" class="icon-button" aria-label={l.BACK_TO_LIST} title={l.BACK_TO_LIST} onclick={() => (planner.history = null)}>
 				<Icon icon="arrow_back" size={22} />
 			</button>
-			<h2 tabindex="-1" bind:this={heading}>
-				<span class="sr-only">{l.HISTORY}: </span>{lecture.title} <span class="code">{lecture.code}</span>
-			</h2>
+			<div>
+				<h2 tabindex="-1" bind:this={heading}>
+					<span class="sr-only">{l.HISTORY}: </span>{lecture.title} <span class="code">{lecture.code}</span>
+				</h2>
+				<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
+			</div>
 		</header>
-		<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
 		{#await history}
 			<div class="loading"><CircularProgress indeterminate aria-hidden="true" /><span class="sr-only" role="status">{l.LOADING}</span></div>
 		{:then courses}
+			{@const [usual, terms] = courses[lecture.code ?? ''] ?? ['', []]}
+			{@const lettered = terms.some(([, sections]) => sections.some(([group]) => group))}
 			<ul>
-				{#each courses[lecture.code ?? '']?.[1] ?? [] as [key, sections]}
+				{#each terms as [key, sections]}
 					{@const term = key % 10}
 					{@const year = (key - term) / 10 + 2000}
-					<li>
-						<h3>{year} {termName(term, l)}</h3>
-						<div class="sections">
-							{#each sections as [group, prof, extra]}
+					{@const titled = sections.some(([, , title = usual]) => title !== lecture.title && topicOf(title, lecture.title))}
+					{@const wide = titled || sections.some(([, prof]) => nameOf(prof).length > 26)}
+					<li class:below={sections.length > (wide ? 1 : 2)}>
+						<div class="term">
+							<h3>{year} {termName(term, l)}</h3>
+							{#if sections.length > 1}<span class="count">{fill(l.SECTION_COUNT, { n: sections.length })}</span>{/if}
+						</div>
+						<div class="sections" class:wide>
+							{#each sections as [group, prof, title = usual]}
+								{@const name = nameOf(prof)}
+								{@const topic = titled && topicOf(title, lecture.title)}
 								<a
 									href={syllabusUrl({ year, term, kcode: lecture.kcode, dept: lecture.dept, group })}
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									<span>
-										{#if group}<b>{group}</b>{/if}
-										{prof || l.NO_PROF}
-										{#if extra}<small>{extra}</small>{/if}
-									</span>
+									{#if lettered}<span class="group">{group}</span>{/if}
+									<span class="prof" class:unknown={!name}>{name || l.NO_PROF}</span>
+									{#if topic}<span class="topic">{topic}</span>{/if}
 									<Icon icon="open_in_new" size={15} />
 									<span class="sr-only">({l.SYLLABUS}, {l.NEW_TAB})</span>
 								</a>
@@ -90,8 +115,13 @@
 
 	header {
 		display: flex;
-		align-items: center;
-		gap: 4px;
+		gap: 2px;
+		padding-bottom: 12px;
+	}
+
+	header div {
+		min-width: 0;
+		padding-top: 11px;
 	}
 
 	button {
@@ -124,82 +154,136 @@
 	}
 
 	p {
-		margin: 0;
-		padding: 2px 12px 12px;
-		font-size: 14px;
+		margin: 2px 0 0;
+		font-size: 13.5px;
 		color: var(--text-muted);
 	}
 
+	/* A white card like the list's. */
 	ul {
+		--cell: 100px;
+		--prof: 132px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		overflow: hidden;
+		border-radius: 22px;
+		background: var(--card-solid);
+
+		&:lang(en) {
+			--cell: 150px;
+			--prof: 158px;
+		}
 	}
 
 	li {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 12px;
-		padding: 9px 12px;
+		padding: 4px 8px;
 
-		+ li {
-			box-shadow: inset 0 1px var(--line);
+		&:nth-child(even) {
+			background: var(--stripe);
 		}
 	}
 
-	h3 {
+	.term {
 		flex: none;
-		width: 104px;
+		box-sizing: border-box;
+		width: 108px;
+		padding: 10px 0 6px 8px;
+	}
+
+	h3 {
 		margin: 0;
-		font-size: 14px;
-		font-weight: 500;
-		line-height: 34px;
+		font-size: 14.5px;
+		font-weight: var(--title-weight);
+		letter-spacing: -0.02em;
+		line-height: 1.35;
+	}
+
+	.count {
+		display: block;
+		font-size: 12.5px;
+		line-height: 1.2;
 		color: var(--text-muted);
 	}
 
 	.sections {
-		flex: 1 1 200px;
+		flex: 1;
 		min-width: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 5px;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(var(--cell), 100%), 1fr));
+	}
+
+	.wide {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	a {
+		position: relative;
 		box-sizing: border-box;
 		display: flex;
-		align-items: center;
-		gap: 5px;
-		min-height: 34px;
-		max-width: 100%;
-		padding: 5px 9px 5px 12px;
-		border-radius: 13px;
-		background: var(--fill);
+		flex-wrap: wrap;
+		align-items: baseline;
+		align-content: start;
+		min-height: 40px;
+		padding: 11px 20px 11px 8px;
+		border-radius: 10px;
 		color: var(--text);
 		font-size: 14px;
-		line-height: 1.3;
+		line-height: 18px;
 		text-decoration: none;
 		overflow-wrap: anywhere;
+		word-break: keep-all;
 		transition: background-color var(--fade);
 
-		&:hover {
-			background: var(--fill-strong);
-		}
-
 		> :global(.notranslate) {
-			flex: none;
-			color: var(--icon-muted);
-		}
-
-		b {
-			margin-right: 2px;
-			font-weight: 600;
-		}
-
-		small {
-			display: block;
-			font-size: 12.5px;
+			position: absolute;
+			inset: 0 5px 0 auto;
+			display: grid;
+			align-content: center;
 			color: var(--text-muted);
+			opacity: 0;
+		}
+
+		&:is(:hover, :focus-visible) {
+			background: var(--fill-strong);
+
+			> :global(.notranslate) {
+				opacity: 1;
+			}
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.group {
+		flex: none;
+		width: 20px;
+		font-size: 12.5px;
+		color: var(--text-muted);
+	}
+
+	.prof {
+		flex: 1;
+		min-width: 0;
+		text-decoration: underline var(--separator);
+		text-underline-offset: 4px;
+	}
+
+	.unknown,
+	.topic {
+		color: var(--text-muted);
+	}
+
+	.topic {
+		flex: 0 0 100%;
+		box-sizing: border-box;
+		font-size: 13px;
+
+		.group ~ & {
+			padding-left: 20px;
 		}
 	}
 
@@ -211,9 +295,70 @@
 
 	.none {
 		display: block;
+		margin: 0;
 		padding: 60px 12px;
 		text-align: center;
 		font-size: 15px;
 		color: var(--text-muted);
+	}
+
+	/* Nothing to press. */
+	.history:has(.none) header p {
+		display: none;
+	}
+
+	/* On a phone, sections that do not fit next to their term go below it. */
+	@media (max-width: 1099.98px) {
+		.below {
+			display: block;
+
+			.term {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				width: auto;
+				padding: 9px 8px 3px;
+			}
+
+			.wide > a {
+				align-content: center;
+				padding-block: 5px;
+			}
+		}
+	}
+
+	@media (min-width: 1100px) {
+		ul {
+			border-radius: 0;
+			background: none;
+		}
+
+		li {
+			padding: 6px 0;
+			border-radius: 12px;
+		}
+
+		.term {
+			padding-block: 6px 2px;
+		}
+
+		a {
+			min-height: 32px;
+			padding-block: 7px;
+		}
+
+		.prof:has(+ .topic) {
+			flex: 0 1 auto;
+			min-width: var(--prof);
+			max-width: 50%;
+			box-sizing: border-box;
+			padding-right: 12px;
+		}
+
+		.topic,
+		.group ~ .topic {
+			flex: 1;
+			padding-left: 0;
+		}
 	}
 </style>

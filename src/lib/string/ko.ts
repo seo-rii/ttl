@@ -47,6 +47,7 @@ export default {
     COMPETITIVE: '경쟁률',
     TIME: '시간',
     HISTORY: '개설 이력',
+    SECTION_COUNT: '분반 {n}개',
     SYLLABUS: '강의계획서',
 
     CLICK_TO_OPEN_SYLLABUS: '누르면 강의계획서가 열립니다.',
