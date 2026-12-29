@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+import type { Catalog } from '../src/lib/core/types.ts';
+import { creditsOf } from '../src/lib/graduation/school/slot.ts';
+import type { Course } from '../src/lib/graduation/model.ts';
+import { CHECKED, SchoolRules, UNLISTED, type SchoolProfile, type SchoolReport } from '../src/lib/graduation/school/evaluate.ts';
+import type { Graduation } from '../src/lib/graduation/school/format.ts';
+import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
+import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
+
+const ko = (text: string) => text;
+const ids = ['snu', 'korea', 'sogang', 'gist', 'inha'];
+const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
+
+/** Every course of a university, the latest one of each code first. */
+const offered = new Map(ids.map((id) => [id, readdirSync(`static/${id}/ko`).filter((file) => /^result_\d{4}_\d\.json$/.test(file)).sort().reverse().flatMap((file) => {
+	const { data, deptMap }: Catalog = JSON.parse(readFileSync(`static/${id}/ko/${file}`, 'utf8'));
+	return data.flatMap((lecture) => toCourse(lecture, deptMap, '2024_1') ?? []);
+})]));
+
+const pick = (id: string, ...codes: string[]) => codes.map((code): Course => {
+	const course = offered.get(id)!.find((course) => course.code === code);
+	assert.ok(course, `${id} ${code}`);
+	return course;
+});
+
+const byHand = (title: string, type: string, credit: number, place?: string): Course => ({ code: '', title, type, credit, au: 0, semester: '2024_1', place });
+
+const count = (id: string, profile: SchoolProfile, courses: Course[] = [], ticks: string[] = []) =>
+	new SchoolRules(files.get(id)!, profile, ko).evaluate({ courses, ticks });
+
+const row = (report: SchoolReport, id: string) => {
+	const found = report.rows.find((row) => row.id === id);
+	assert.ok(found, id);
+	return found;
+};
+const amounts = (report: SchoolReport, ...ids: string[]) => ids.map((id) => [row(report, id).earned, row(report, id).target]);
+
+test('SNU, computer science 2024: 63 credits of the major with 8 courses by name, and 53 of general education', () => {
+	const profile: SchoolProfile = { year: 2024, department: 'cse', path: 'single', second: '' };
+	const report = count('snu', profile, pick('snu', '4190.101', 'M1522.000600', 'M1522.000900', '4190.308', 'M1522.000800', 'M1522.002400', 'M1522.001800', 'F11.101'));
+	// 이산수학 3, 컴퓨터프로그래밍 4 by the catalog, 자료구조 4, 컴퓨터구조 3, 시스템프로그래밍 4 of the 30 required.
+	const required = creditsOf(pick('snu', '4190.101', 'M1522.000600', 'M1522.000900', '4190.308', 'M1522.000800'));
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'ge-total'), [[required, 30], [creditsOf(pick('snu', 'M1522.002400', 'M1522.001800')), 33], [2, 53]]);
+	assert.equal(report.totalTarget, 130);
+	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['논리설계', '전기전자회로', '알고리즘', '공과대학 공통교과목 3학점']);
+	// A minor takes 48 of the own major and 21 there.
+	const minor = count('snu', { ...profile, path: 'minor', second: 'stat' });
+	assert.equal(row(minor, 'major.required').target! + row(minor, 'major.elective').target!, 48);
+	assert.equal(row(minor, 'second').target, 21);
+});
+
+test('Korea, Korean literature 2023 with computer science: 42 credits of each, and no course counts for both', () => {
+	const report = count('korea', { year: 2023, department: 'korean', path: 'double', second: 'computer' },
+		pick('korea', 'COSE101', 'COSE213', 'COSE214', 'COSE211', 'COSE242', 'KORE230', 'KORE212', 'KORE306', 'KORE151'));
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'second', 'foundation'), [[3, 6], [6, 36], [12, 42], [0, 4]]);
+	assert.equal(row(report, 'second').needs.length, 4);
+	// 학문의기초 of the other department and a general course of no known area count for the total only.
+	assert.deepEqual(report.unassigned.map(({ code }) => code).sort(), ['COSE101', 'KORE151']);
+	assert.deepEqual([report.total, report.totalTarget, report.remaining], [27, 130, 103]);
+});
+
+test('Inha, computer engineering 2022: 65 credits of the major, of which 18 are 6 courses by name', () => {
+	const profile: SchoolProfile = { year: 2022, department: 'computer', path: 'single', second: '' };
+	const report = count('inha', profile, pick('inha', 'CSE1103', 'CSE1312', 'CSE4205', 'CSE2104'));
+	// 이산구조 is a required course by its category, but not one of the six.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective'), [[6, 18], [6, 47]]);
+	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['객체지향프로그래밍 1', '컴퓨터공학입문', '논리회로', '자료구조']);
+	assert.equal(report.totalTarget, 130);
+	assert.deepEqual(row(report, 'major.required').used.map(({ code }) => code).sort(), ['CSE1103', 'CSE4205']);
+});
+
+test('GIST, physics 2023: 36 credits of the major, and the limit of 42 is for the student to check', () => {
+	const profile: SchoolProfile = { year: 2023, department: 'ps', path: 'major', second: '' };
+	const report = count('gist', profile, pick('gist', 'PS2103', 'PS3104', 'PS4209'));
+	assert.equal(report.totalTarget, 130);
+	const major = report.rows.filter(({ kind }) => ['major', 'required', 'elective'].includes(kind));
+	assert.equal(major.reduce((sum, { target }) => sum + target!, 0), 36);
+	assert.equal(creditsOf(major.flatMap(({ used }) => used)), 9);
+	assert.ok(major.some(({ review }) => review.some((text) => text.includes('42학점'))));
+});
+
+test('Sogang has no categories: the department says what is of the major', () => {
+	const report = count('sogang', { year: 2023, department: 'history', path: 'single', second: '' }, pick('sogang', 'HIS2006', 'HIS4005', 'COR1012'));
+	const major = report.rows.filter(({ kind }) => ['major', 'required', 'elective'].includes(kind));
+	assert.equal(major.reduce((sum, { target }) => sum + target!, 0), 48);
+	assert.equal(creditsOf(major.flatMap(({ used }) => used)), 6);
+	assert.ok(report.rows.some(({ kind, used }) => kind === 'general' && used.some(({ code }) => code === 'COR1012')));
+});
+
+test('what is not known has no amount, and the rest is counted', () => {
+	const business = count('korea', { year: 2024, department: 'business', path: 'advanced', second: '' });
+	const major = row(business, 'major');
+	assert.deepEqual([major.target, major.unknown], [null, true]);
+	assert.equal(business.totalTarget, 130);
+	assert.ok(business.review.length);
+	const history = count('sogang', { year: 2026, department: 'history', path: 'single', second: '' });
+	assert.equal(history.totalTarget, null);
+	assert.equal(schoolProgress(history, ko).complete, false);
+});
+
+/** All that a profile asks for, put in by hand, and every point ticked off. */
+function everything(id: string, profile: SchoolProfile) {
+	const rules = new SchoolRules(files.get(id)!, profile, ko);
+	const report = rules.evaluate({ courses: [], ticks: [] });
+	const items = report.rows.flatMap(({ needs }) => needs);
+	const courses = items.map(({ title, label }, i) => byHand(title ?? `${label} ${i}`, '', 3));
+	for (const { id } of rules.places) courses.push(...Array.from({ length: 40 }, (_, i) => byHand(`${id} ${i}`, '', 3, id)));
+	return { rules, courses, ticks: [...rules.promises.keys()] };
+}
+
+test('nothing is complete while a point is open, and never without all the data', () => {
+	let complete = 0;
+	for (const [id, graduation] of files) {
+		for (const [department, { cohorts, secondOnly }] of Object.entries(graduation.departments)) {
+			if (secondOnly) continue;
+			for (const { from } of cohorts) {
+				const year = Math.max(from, graduation.years[0]);
+				for (const path of pathsOf(graduation, { department, year })) {
+					const second = secondsOf(graduation, { path, department })[0] ?? '';
+					const profile = { year, department, path, second };
+					const { rules, courses, ticks } = everything(id, profile);
+					const at = `${id} ${JSON.stringify(profile)}`;
+					const report = rules.evaluate({ courses, ticks });
+					const done = schoolProgress(report, ko).complete;
+					if (report.totalTarget === null || report.partial || report.rows.some(({ target }) => target === null)) assert.equal(done, false, at);
+					if (done) complete++;
+					const asked = report.conditions.filter(({ none }) => !none);
+					for (const tick of [asked[0]?.id, report.rows.find(({ review }) => review.length)?.id].filter((tick) => tick !== undefined)) {
+						const open = schoolProgress(rules.evaluate({ courses, ticks: ticks.filter((other) => other !== tick && other !== CHECKED + tick) }), ko);
+						assert.equal(open.complete, false, `${at} without ${tick}`);
+					}
+					assert.equal(schoolProgress(rules.evaluate({ courses, ticks: [] }), ko).complete, false, `${at} without ticks`);
+					if (second) assert.equal(schoolProgress(new SchoolRules(graduation, { ...profile, second: '' }, ko).evaluate({ courses, ticks }), ko).complete, false, `${at} without a second`);
+				}
+			}
+		}
+	}
+	assert.ok(complete > 100, `only ${complete} can be completed at all`);
+});
+
+test('a course counts once, where it was put or where it is needed', () => {
+	const profile: SchoolProfile = { year: 2024, department: 'cse', path: 'single', second: '' };
+	const [course] = pick('snu', 'M1522.001800');
+	const twice = count('snu', profile, [course, { ...course, semester: '2025_1' }]);
+	assert.equal(twice.total, 3);
+	const general = twice.rows.find(({ kind }) => kind === 'general')!;
+	const moved = count('snu', profile, [{ ...course, place: general.id }]);
+	assert.deepEqual([row(moved, general.id).earned, row(moved, 'major.elective').earned, moved.total], [3, 0, 3]);
+	// A place of another path is no place, and the course counts where it does by itself.
+	assert.equal(row(count('snu', profile, [{ ...course, place: 'second' }]), 'major.elective').earned, 3);
+});
+
+test('in whatever order the courses were taken, they count for the same', () => {
+	const courses = pick('inha', 'CSE1103', 'CSE1312', 'CSE4205', 'CSE2104', 'MTH1902', 'CSE3212');
+	const rows = (courses: Course[]) => count('inha', { year: 2022, department: 'computer', path: 'single', second: '' }, courses).rows.map(({ id, earned }) => [id, earned]);
+	assert.deepEqual(rows(courses), rows([...courses].reverse()));
+});
+
+test('Inha offers only the paths of a department, and joint programmes only as the second one', () => {
+	const inha = files.get('inha')!;
+	const [medicine] = Object.entries(inha.departments).find(([, { name }]) => name.ko.startsWith('의예'))!;
+	assert.deepEqual(pathsOf(inha, { department: medicine, year: 2024 }), ['single']);
+	const joint = Object.keys(inha.departments).filter((id) => inha.departments[id].secondOnly);
+	assert.equal(joint.length, 61);
+	assert.deepEqual(secondsOf(inha, { path: 'linked', department: 'computer' }), joint);
+	assert.ok(!secondsOf(inha, { path: 'double', department: 'computer' }).some((id) => joint.includes(id)));
+	assert.equal(parsePlan(inha, JSON.stringify({ profile: { year: 2024, department: joint[0], path: 'single', second: '' }, courses: [] })), null);
+});
+
+test('a profile keeps what the new choice still has', () => {
+	const inha = files.get('inha')!;
+	const [medicine] = Object.entries(inha.departments).find(([, { name }]) => name.ko.startsWith('의예'))!;
+	const profile: SchoolProfile = { year: 2024, department: 'computer', path: 'minor', second: UNLISTED };
+	assert.deepEqual(tidyProfile(inha, profile), profile);
+	assert.deepEqual(tidyProfile(inha, { ...profile, department: medicine }), { year: 2024, department: medicine, path: 'single', second: '' });
+});
+
+test('a saved plan is read back, and a broken one is not', () => {
+	const snu = files.get('snu')!;
+	const plan = { profile: { year: 2024, department: 'cse', path: 'single', second: '' }, courses: pick('snu', '4190.101'), ticks: ['thesis'] };
+	assert.deepEqual(parsePlan(snu, JSON.stringify(plan)), JSON.parse(JSON.stringify(plan)));
+	for (const broken of ['', '{}', 'null', JSON.stringify({ ...plan, profile: { ...plan.profile, department: 'constructor' } }), JSON.stringify({ ...plan, profile: { ...plan.profile, year: 1999 } }),
+		JSON.stringify({ ...plan, courses: [{ ...plan.courses[0], credit: 1e9 }] }), JSON.stringify({ ...plan, ticks: [1] })]) {
+		assert.equal(parsePlan(snu, broken), null, broken.slice(0, 80));
+	}
+});

@@ -89,6 +89,8 @@ interface Card {
 	pool?: (course: Course) => boolean;
 	/** Only takes that while it is short of credits. */
 	strict?: boolean;
+	/** Its lists name all it asks for, so other courses are no use to it before those. */
+	listed?: boolean;
 	/** Rows that count those courses again, for what they need. */
 	rules: { slot: Slot; label?: string }[];
 	/** These cards have their courses here as well. */
@@ -243,7 +245,10 @@ export class SchoolRules {
 				first.review.push(t(`목록 ${listed}학점 중 ${least}학점`, `${least} of the ${listed} credits listed`));
 				// Not all of them are needed, but nobody says which.
 				first.rules = [];
-			} else first.rules = lists.map((row) => ({ slot: new Slot('', row, own), label: lists.length > 1 || row.courses ? this.text(row.label) : undefined }));
+			} else {
+				first.listed = listed === least;
+				first.rules = lists.map((row) => ({ slot: new Slot('', row, own), label: lists.length > 1 || row.courses ? this.text(row.label) : undefined }));
+			}
 		}
 		const rest = this.#card({
 			id: isSplit ? 'major.elective' : 'major', kind: isSplit ? 'elective' : 'major',
@@ -359,7 +364,7 @@ export class SchoolRules {
 					if (want && (!best || want > best.want)) best = { want, slot };
 				}
 			}
-			if (!best && !full && card.pool?.(course)) {
+			if (!best && !full && !card.listed && card.pool?.(course)) {
 				const taken = card.includes ? sum(cards.filter((other) => card.includes!(other.card)).map(earned)) : 0;
 				best = { want: card.target !== null && earned(at) + taken >= card.target ? 0 : 1 };
 			}
@@ -389,6 +394,14 @@ export class SchoolRules {
 			}
 			if (best) put(best.at, course, best.slot);
 			else unassigned.push(course);
+		}
+		// The credits of the lists may fall short of what they were once worth. Then others of the category make up for it.
+		const required = cards.find(({ card, slots }) => card.listed && !slots.some((slot) => slot.needs(this.#say).length));
+		const elective = cards.find(({ card }) => card.kind === 'elective');
+		for (const course of required && elective ? [...elective.used] : []) {
+			if (earned(required!) >= required!.card.target! || course.place || !required!.card.pool!(course)) continue;
+			elective!.used.splice(elective!.used.indexOf(course), 1);
+			required!.used.push(course);
 		}
 		return { cards, unassigned };
 	}

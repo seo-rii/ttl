@@ -205,7 +205,7 @@ const graduation: Graduation = {
 	checked: collected.checked, years: collected.years, types: TYPES[id], sources: {},
 	paths: Object.fromEntries(Object.entries(collected.paths).map(([path, { note, ...rules }]) => [path, {
 		...rules, ...(path === 'minor' && { minor: true as const }), ...(['linked', 'convergence'].includes(path) && { secondOnly: true as const }),
-		...(note && { note }), ...(id === 'gist' && /출처 물리광과학과/.test(note ?? '') && { unsure: true as const })
+		...(note && { note }), ...(id === 'gist' && /출처 물리광과학과|까지만 졸업학점/.test(note ?? '') && { unsure: true as const })
 	}])),
 	common: collected.common.map(general),
 	...(collected.colleges && {
