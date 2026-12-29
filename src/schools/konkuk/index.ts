@@ -22,7 +22,7 @@ const school: School = {
 	periods: { regular: [540, 630, 720, 810, 900, 990, 1095, 1185], short: [600, 780, 840] },
 
 	exams: false,
-	graduation: false,
+	graduation: true,
 	competition: false,
 	history: false,
 	otl: false,

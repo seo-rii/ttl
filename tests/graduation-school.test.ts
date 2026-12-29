@@ -11,7 +11,7 @@ import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
 
 const ko = (text: string) => text;
-const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'uos', 'dongguk', 'pusan'];
+const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'uos', 'dongguk', 'pusan', 'konkuk'];
 const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
 
 /** Every course of a university, the latest one of each code first. */
@@ -306,4 +306,26 @@ test('Pusan, a list with the required courses of the intensive major does not as
 	const single = count('pusan', { ...profile, path: 'single', second: '' });
 	assert.deepEqual(amounts(single, 'major.required', 'major.elective'), [[0, 73], [0, 33]]);
 	assert.ok(row(single, 'major.required').needs.some(({ label }) => label === '열역학'));
+});
+
+test('Konkuk, computer science 2023: no required courses, and new courses count for the old college-wide ones', () => {
+	const profile: SchoolProfile = { year: 2023, department: 'computer', path: 'single', second: '' };
+	// Three electives; C programming and linear algebra are of the new 기반교양, but have the titles of 지정교양; Eastern thought has not.
+	const report = count('konkuk', profile, pick('konkuk', 'BBAB11792', 'BBAB12001', 'BBAB12022', 'BKSA57369', 'BKSA11967', 'BKSA04059', 'BKSA16970', 'BKSA51402', 'BKSA11081', 'BKSA10962', 'BKSA11071', 'BKSA10999'));
+	assert.deepEqual(amounts(report, 'major', 'ge-designated', 'ge-basic', 'ge-advanced', 'ge-career'), [[9, 72], [6, 18], [8, 15], [6, 12], [0, 2]]);
+	assert.deepEqual(row(report, 'ge-basic').needs.map(({ label }) => label), ['S/W 2과목', '인성 1과목']);
+	assert.deepEqual(row(report, 'ge-advanced').needs.map(({ label }) => label), ['학문소양 및 인성함양 2과목', '글로벌 인재양성 1과목']);
+	assert.deepEqual([report.total, report.totalTarget], [32, 132]);
+});
+
+test('Konkuk, business 2026 with computer science: 36 credits of each, where one major alone takes 72', () => {
+	const profile: SchoolProfile = { year: 2026, department: 'business', path: 'double', second: 'computer' };
+	const report = count('konkuk', profile, pick('konkuk', 'BNBA09271', 'BNBA06828', 'BNBA54873', 'BNBA11847', 'BBAB12001', 'BBAB12016', 'BKSA16970', 'BKSA11088', 'BKSA54991', 'BKSA11736'));
+	// 전공기초 9 and 전공필수 22 of the 36, and 전공기초 15 and 전공필수 22 of the 72.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'second', 'ge-basic', 'ge-advanced', 'ge-foundation'), [[7, 31], [3, 5], [6, 36], [4, 13], [0, 12], [5, 13]]);
+	assert.deepEqual(row(report, 'ge-foundation').needs.map(({ label }) => label), ['진로탐색 1과목', '전공탐색 6학점']);
+	assert.deepEqual([report.total, report.totalTarget], [25, 124]);
+	const single = count('konkuk', { ...profile, path: 'single', second: '' });
+	assert.deepEqual(amounts(single, 'major.required', 'major.elective'), [[0, 37], [0, 35]]);
+	assert.ok(row(single, 'major.required').needs.some(({ label }) => label === '마케팅'));
 });
