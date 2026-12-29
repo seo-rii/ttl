@@ -1,13 +1,18 @@
 import school from '#school';
 import type { Place } from '../../schools/school.ts';
 import { fullPlace } from '../core/places.ts';
-import { BUILDINGS } from './drawing.ts';
+import { BUILDINGS, WITHIN } from './drawing.ts';
 
 const ON_MAP = new Set(BUILDINGS.map((building) => building.code));
 
 /** Where on the map a course meets: one place for every line of the catalog that names another one. */
 export function placesOf(where: string | null | undefined): Place[] {
-	const places = fullPlace(where).split('\n').map(school.building).filter((place) => place !== null && ON_MAP.has(place.code)) as Place[];
+	const places = fullPlace(where).split('\n').map(school.building).flatMap((place): Place[] => {
+		if (!place) return [];
+		const { code, room } = place;
+		if (ON_MAP.has(code)) return [place];
+		return WITHIN[code] ? [{ code: WITHIN[code], room: [code, room].filter(Boolean).join('-') }] : [];
+	});
 	return places.filter(({ code, room }, i) => places.findIndex((other) => other.code === code && other.room === room) === i);
 }
 

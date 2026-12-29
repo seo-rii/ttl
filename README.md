@@ -95,6 +95,21 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
 `docs/graduation`. Updating the crawler data alone does not extend the supported admission years. Run
 `node --test tests/graduation*.test.ts` to check the calculation rules independently of Svelte.
 
+## Other universities
+
+`TTL_SCHOOL` (default in `src/schools/build.ts`) picks the university that a build is for. What is its own is in
+`src/schools/<id>`, which package.json maps to `#school`; SNU, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
+
+1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
+   are read, and which of the features KAIST has. What it does not have is not shown.
+2. The catalogs, as `Catalog` of `src/lib/core/types.ts`, are `static/<id>/{ko,en}/result_<year>_<term>.json`, next to a
+   `favicon.ico`. Only that folder is published. Departments keep their numbers, as saved timetables and links have them.
+3. `src/schools/<id>/campus.json` lists the buildings with their codes and coordinates, the ids of the campus outline in
+   OpenStreetMap and the box to download (`Survey` in `scripts/campus.ts`). `node scripts/campus.ts <id> [overpass.json]`
+   draws `campus.ts` from it, and says which buildings it did not find.
+
+`node crawler_new.js` only saves KAIST's catalogs and does nothing for the others.
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):

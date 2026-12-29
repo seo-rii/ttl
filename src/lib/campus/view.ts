@@ -21,7 +21,7 @@ const MAX_ZOOM = 1.5;
 const MARGIN = 8;
 
 const CAMPUS: Box = (() => {
-	const land = parsePoints(GROUND.land);
+	const land = GROUND.land.flatMap(parsePoints);
 	const xs = land.map(([x]) => x), ys = land.map(([, y]) => y);
 	const buildings = boundsOf(BUILDINGS.flatMap((building) => building.parts));
 	return [

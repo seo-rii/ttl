@@ -60,6 +60,8 @@ export interface School {
 	/** Number of the department whose courses are added to the catalog by hand. */
 	addedByHand?: number;
 
+	/** A search first lists what has its text as it is, then what only has all its letters, as very large catalogs have many of those. */
+	exactFirst: boolean;
 	/** Course titles that are never offered for timetable planning. */
 	ignoredTitles: string[];
 	/** What the type filter offers: how the types of the catalogs begin. */
@@ -72,7 +74,7 @@ export interface School {
 	fullPlace(where: string): string;
 	/** What fits on a timetable block, from one line of that. */
 	shortPlace(line: string): string;
-	/** The building and the room in one line of it. */
+	/** The building, whose code may be on the map or not, and the room in one line of it. */
 	building(line: string): Place | null;
 	/** What the map calls a building, if not by its code. */
 	buildingName?(code: string, locale: Locale): string;

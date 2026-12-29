@@ -26,17 +26,26 @@ export function curve(points: Point[], { closed = false, tension = 1 } = {}): st
 	return closed ? `${path}Z` : path;
 }
 
+/** The point on the way to the next corner where the rounding of this one ends. */
+function towards(from: Point, to: Point, radius: number): Point {
+	const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+	const step = Math.min(radius, length / 2) / length;
+	return [from[0] + (to[0] - from[0]) * step, from[1] + (to[1] - from[1]) * step];
+}
+
+/** A line whose corners are rounded by up to `radius`. */
+export function roundedLine(points: Point[], radius = 24): string {
+	const bends = points.slice(1, -1).map((corner, i) =>
+		`L${at(towards(corner, points[i], radius))}Q${at(corner)} ${at(towards(corner, points[i + 2], radius))}`);
+	return `M${at(points[0])}${bends.join('')}L${at(points.at(-1)!)}`;
+}
+
 /** A polygon whose corners are rounded by up to `radius`. */
 export function roundedPolygon(points: Point[], radius: number): string {
-	const towards = (from: Point, to: Point): Point => {
-		const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-		const step = Math.min(radius, length / 2) / length;
-		return [from[0] + (to[0] - from[0]) * step, from[1] + (to[1] - from[1]) * step];
-	};
 	return points
 		.map((corner, i) => {
 			const before = points.at(i - 1)!, after = points[(i + 1) % points.length];
-			return `${i ? 'L' : 'M'}${at(towards(corner, before))}Q${at(corner)} ${at(towards(corner, after))}`;
+			return `${i ? 'L' : 'M'}${at(towards(corner, before, radius))}Q${at(corner)} ${at(towards(corner, after, radius))}`;
 		})
 		.join('') + 'Z';
 }

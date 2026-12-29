@@ -26,8 +26,10 @@ export interface Landmark {
 
 /** What lies on the ground, drawn in this order. Shapes are closed outlines. */
 export interface Ground {
-	/** The campus itself. Only the water and the roads are drawn outside it. */
-	land: string;
+	/** The outlines come from a survey, so they are drawn as they are, with their corners a little rounded, instead of as curves. */
+	traced?: boolean;
+	/** The campus itself, which can be in several places. Only the water and the roads are drawn outside it. */
+	land: string[];
 	/** Woods. Their middle is drawn lighter, as the top of a hill. */
 	hills?: string[];
 	/** Woods without a lighter middle. */
@@ -56,10 +58,12 @@ export interface Campus {
 	buildings: Building[];
 	/** What the buildings are called, by code. */
 	names: Partial<Record<string, readonly [ko: string, en: string]>>;
+	/** Buildings that are drawn as a part of another one, by code. Their rooms are listed with that. */
+	within?: Record<string, string>;
 	ground: Ground;
 	landmarks: Landmark[];
 	/** Whom the map has to name as the source of its data. */
 	attribution?: { text: string; href: string };
 }
 
-export const { width: WIDTH, height: HEIGHT, buildings: BUILDINGS, names: NAMES, ground: GROUND, landmarks: LANDMARKS, attribution: ATTRIBUTION } = campus;
+export const { width: WIDTH, height: HEIGHT, buildings: BUILDINGS, names: NAMES, within: WITHIN = {}, ground: GROUND, landmarks: LANDMARKS, attribution: ATTRIBUTION } = campus;

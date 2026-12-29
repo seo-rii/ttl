@@ -22,6 +22,7 @@ const school: School = {
 	syllabus: syllabusUrl,
 	addedByHand: 833,
 
+	exactFirst: false,
 	ignoredTitles: ['개별연구', 'Thesis Study(Undergraduate)'],
 	types: {
 		ko: ['기초필수', '기초선택', '전공필수', '전공선택', '교양필수', '인문사회선택', '공통필수', '자유선택'],

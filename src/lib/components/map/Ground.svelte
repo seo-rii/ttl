@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { GROUND, HEIGHT, WIDTH } from '../../campus/drawing.ts';
-	import { curve, parsePoints, roundedPolygon, type Point } from '../../campus/shapes.ts';
+	import { curve, parsePoints, roundedLine, roundedPolygon, type Point } from '../../campus/shapes.ts';
 
 	/** The outline drawn towards its middle and a little up, for the lighter top of a hill. */
 	function shrink(points: Point[], scale: number, rise: number): Point[] {
@@ -8,9 +8,10 @@
 		return points.map(([x, y]) => [middle[0] + (x - middle[0]) * scale, middle[1] + (y - middle[1]) * scale - rise]);
 	}
 
-	const outline = (list: string, tension: number) => curve(parsePoints(list), { closed: true, tension });
+	const outline = (list: string, tension: number) =>
+		GROUND.traced ? roundedPolygon(parsePoints(list), 14) : curve(parsePoints(list), { closed: true, tension });
 
-	const land = outline(GROUND.land, 0.5);
+	const land = GROUND.land.map((shore) => outline(shore, 0.5)).join('');
 	const hills = (GROUND.hills ?? []).map((hill) => ({
 		slope: outline(hill, 0.9),
 		top: curve(shrink(parsePoints(hill), 0.62, 6), { closed: true, tension: 0.9 })
@@ -20,10 +21,10 @@
 	const rounded = (lists: string[] = [], radius: number) => lists.map((list) => roundedPolygon(parsePoints(list), radius));
 	const parking = rounded(GROUND.parking, 6);
 	const grass = rounded(GROUND.grass, 10);
-	const courts = rounded(GROUND.courts, 10);
+	const courts = rounded(GROUND.courts, GROUND.traced ? 4 : 10);
 	const tracks = (GROUND.tracks ?? []).map((track) => outline(track, 0.9));
 	const water = (GROUND.water ?? []).map((shore) => outline(shore, 0.8));
-	const roads = (GROUND.roads ?? []).map(({ width, path }) => ({ width, path: curve(parsePoints(path)) }));
+	const roads = (GROUND.roads ?? []).map(({ width, path }) => ({ width, path: (GROUND.traced ? roundedLine : curve)(parsePoints(path)) }));
 	/** The campus is seen at an angle, which makes everything on the ground this much taller. */
 	const TILT = 1.62;
 </script>

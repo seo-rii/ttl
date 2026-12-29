@@ -460,7 +460,7 @@ const campus: Campus = {
 	buildings: BUILDINGS,
 	names: NAMES,
 	ground: {
-		land: LAND, hills: HILLS, trees: TREES, water: [POND], roads: ROADS,
+		land: [LAND], hills: HILLS, trees: TREES, water: [POND], roads: ROADS,
 		grass: [FIELD], courts: COURTS, parking: PARKING, stadiums: [STADIUM]
 	},
 	landmarks: [

@@ -23,6 +23,7 @@ export interface LectureFilters {
 	timed?: boolean;
 	deptMap?: Record<string, string>;
 	sortMode?: number;
+	exactFirst?: boolean;
 }
 
 /** Without the courses that are never offered for timetable planning. */
@@ -47,9 +48,16 @@ export function matchesSearch(lecture: Lecture, query: string, deptMap: Record<s
 	);
 }
 
+/** Whether the title, a professor, the department or the code has the query in it, whatever the spaces. */
+function hasText(lecture: Lecture, query: string, deptMap: Record<string, string>) {
+	const plain = (text: string) => text.toLowerCase().replace(/\s/g, '');
+	const needle = plain(query);
+	return [lecture.title, lecture.code, deptMap[String(lecture.dept)], ...(lecture.prof || [])].some((text) => plain(text || '').includes(needle));
+}
+
 export function filterLectures<T extends Lecture>(
 	lectures: T[],
-	{ query = '', dept = null, type = null, around = [], timed = false, deptMap = {}, sortMode = 0 }: LectureFilters
+	{ query = '', dept = null, type = null, around = [], timed = false, deptMap = {}, sortMode = 0, exactFirst = school.exactFirst }: LectureFilters
 ): T[] {
 	const matched = uniqueLectures(lectures).filter(
 		(lecture) =>
@@ -61,7 +69,10 @@ export function filterLectures<T extends Lecture>(
 	);
 	const mode = SORT_MODES[sortMode % SORT_MODES.length];
 	const key = (lecture: T) => (mode.by === 'code' ? lecture.code : competitionRatio(lecture));
-	return mode.descending ? sort(matched).desc(key) : sort(matched).asc(key);
+	const sorted = mode.descending ? sort(matched).desc(key) : sort(matched).asc(key);
+	if (!exactFirst || !query) return sorted;
+	const exact = new Set(sorted.filter((lecture) => hasText(lecture, query, deptMap)));
+	return [...exact, ...sorted.filter((lecture) => !exact.has(lecture))];
 }
 
 /** Department ids ordered by their display name. */
