@@ -2,6 +2,8 @@
  * Makes src/schools/<id>/graduation.json from collected requirements: `node scripts/graduation.ts <id> <collected.json>`.
  * It says of each row what it is a part of, moves notes on credits to where they belong, and leaves out what was only
  * noted for whoever collects them. What was not found goes to docs/graduation/missing.json.
+ *
+ * Only for a new university. The files that are there were corrected by hand since, so it does not overwrite them.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Condition, DepartmentCohort, GeneralCohort, Graduation, MajorCredits, Part, Row, Second } from '../src/lib/graduation/school/format.ts';
@@ -113,6 +115,8 @@ const harmless = (note: string) => note.split(/\s*[;·]\s+|, (?=\d영역|전공�
 const unsure = (note: string) => /해설서 기준|미확인|미기재|상이|어긋|표기|다름|확인된|출처에 없음/.test(note);
 
 const [id, file] = process.argv.slice(2);
+const target = `src/schools/${id}/graduation.json`;
+if (existsSync(target)) throw new Error(`${target} is there already and edited by hand. This only makes the file of a new university.`);
 if (!PARTS[id] || !file) throw new Error('node scripts/graduation.ts <id> <collected.json>');
 const collected: Collected = JSON.parse(readFileSync(file, 'utf8'));
 
@@ -229,7 +233,7 @@ graduation.sources = Object.fromEntries(Object.entries(collected.sources).filter
 	.map(([key, { title, url, date }]) => [key, { title, url, ...(date && { date }) }]));
 
 const text = JSON.stringify(graduation);
-writeFileSync(`src/schools/${id}/graduation.json`, text + '\n');
+writeFileSync(target, text + '\n');
 const report = 'docs/graduation/missing.json';
 const missing = existsSync(report) ? JSON.parse(readFileSync(report, 'utf8')) : {};
 writeFileSync(report, JSON.stringify({ ...missing, [id]: collected.missing }, null, '\t') + '\n');

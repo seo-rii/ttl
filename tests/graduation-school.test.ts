@@ -54,6 +54,21 @@ test('SNU, computer science 2024: 63 credits of the major with 8 courses by name
 	assert.equal(row(minor, 'second').target, 21);
 });
 
+test('SNU, one sum for several areas takes the courses of all of them', () => {
+	const mathematics = pick('snu', 'F31.104'), physics = pick('snu', 'F33.106');
+	for (const [year, department, id, target] of [[2022, 'physics', 'quant', 24], [2024, 'physics', 'quant', 24], [2026, 'tif', 'math', 20]] as const) {
+		const report = count('snu', { year, department, path: 'single', second: '' }, [...mathematics, ...physics]);
+		assert.deepEqual(amounts(report, id), [[creditsOf([...mathematics, ...physics]), target]], `${year} ${department}`);
+	}
+});
+
+test('SNU, statistics counts as science where the table of a department names it there', () => {
+	const mathematics = pick('snu', 'F31.104', 'F31.104L', 'F31.105', 'F31.105L', 'F31.201', 'F31.202');
+	const science = pick('snu', 'F33.106', 'F33.106L', 'F33.107', 'F33.107L', 'F32.102', 'F32.102L');
+	const report = count('snu', { year: 2024, department: 'x-eng-ae-20', path: 'single', second: '' }, [...science, ...mathematics]);
+	assert.deepEqual(amounts(report, 'quant', 'science'), [[12, 12], [12, 12]]);
+});
+
 test('Korea, Korean literature 2023 with computer science: 42 credits of each, and no course counts for both', () => {
 	const report = count('korea', { year: 2023, department: 'korean', path: 'double', second: 'computer' },
 		pick('korea', 'COSE101', 'COSE213', 'COSE214', 'COSE211', 'COSE242', 'KORE230', 'KORE212', 'KORE306', 'KORE151'));
