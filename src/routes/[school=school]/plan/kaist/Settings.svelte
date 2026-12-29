@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Checkbox, type SelectOption } from 'nunui';
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import { departments, minorPrograms, type Department, type MinorProgram, type Path } from '#lib/graduation/model.ts';
+	import { departments, minorPrograms, type Department, type MinorProgram, type Path, type Profile } from '#lib/graduation/model.ts';
 	import { years } from '#lib/graduation/storage.ts';
-	import type { Planner } from './planner.svelte.ts';
+	import type { Planner } from '../planner.svelte.ts';
 	import { pathNames } from './paths.ts';
 
-	let { planner, sheet, hideMet = $bindable() }: { planner: Planner; sheet: boolean; hideMet: boolean } = $props();
+	let { planner, sheet, hideMet = $bindable() }: { planner: Planner<Profile>; sheet: boolean; hideMet: boolean } = $props();
 
 	let { t, profile } = $derived(planner);
 	let second = $derived(profile.path === 'minor' || profile.path === 'double');

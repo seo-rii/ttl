@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { englishType } from '#lib/graduation/catalog.ts';
 	import type { Course } from '#lib/graduation/model.ts';
 	import type { Planner } from './planner.svelte.ts';
 
@@ -19,18 +18,17 @@
 
 	let { planner, course, quiet = false, highlighted = false, hint, end, ...rest }: Props = $props();
 	let { t } = $derived(planner);
-	/** The part before the parenthesis: "인문사회선택(문학예술-핵심)" does not fit. */
-	let type = $derived(t(course.type.split('(')[0], englishType(course.type)));
+	let [type, category] = $derived(planner.rules.category(course, t));
 	let codes = $derived(course.code + (course.old ? ' · ' + course.old : ''));
 </script>
 
 <button type="button" class="row" class:quiet class:highlighted {...rest}>
 	<span class="title">
 		<span class="name">{planner.title(course)}</span>
-		<span class="second">{course.code} · {t(course.type, englishType(course.type))} <b>{planner.credits([course])}</b></span>
+		<span class="second">{course.code} · {category} <b>{planner.credits([course])}</b></span>
 	</span>
 	<span class="code" title={codes}>{course.code}</span>
-	<span class="type" title={t(course.type, englishType(course.type))}>{type}</span>
+	<span class="type" title={category}>{type}</span>
 	<span class="credits">{planner.credits([course])}</span>
 	<span class="end">{@render end()}{#if hint}<span class="sr-only">{hint}</span>{/if}</span>
 </button>

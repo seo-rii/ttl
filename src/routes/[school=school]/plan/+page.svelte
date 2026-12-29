@@ -9,26 +9,29 @@
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import RollingNumber from '#lib/components/RollingNumber.svelte';
 	import { Capture } from '#lib/components/timetable/capture.svelte.ts';
-	import { decodePlan } from '#lib/graduation/share.ts';
+	import { getSchool } from '#lib/school.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import Cap from './Cap.svelte';
 	import CourseAdder from './CourseAdder.svelte';
 	import Light from './Light.svelte';
-	import Notes from './Notes.svelte';
 	import Poster from './Poster.svelte';
 	import Requirements from './Requirements.svelte';
-	import Settings from './Settings.svelte';
 	import SharedCourses from './SharedCourses.svelte';
 	import ShareMenu from './ShareMenu.svelte';
 	import TermPicker from './TermPicker.svelte';
 	import Wave from './Wave.svelte';
-	import { describeProfile } from './paths.ts';
-	import { hueOf, Planner } from './planner.svelte.ts';
+	import { Planner } from './planner.svelte.ts';
 
+	let { data } = $props();
 	const settings = getSettings();
+	const school = getSchool();
+	// The rules belong to the university, and that stays the same for as long as this page is there.
+	// svelte-ignore state_referenced_locally
+	const { rules } = data;
+	const { Settings, Notes, Conditions } = rules.parts;
 	/** The visitor's own plan, and the one from a share link. Only the first is ever saved. */
-	const own = new Planner(settings);
-	const guest = new Planner(settings);
+	const own = new Planner(settings, school, rules);
+	const guest = new Planner(settings, school, rules);
 	const wide = new MediaQuery('(min-width: 1100px)', true);
 	let compact = $derived(!wide.current);
 	/** The share link's hash. It never reaches the server, so it is read after hydration. */
@@ -49,7 +52,7 @@
 	const capture = new Capture();
 	const leaving = new AbortController();
 
-	let about = $derived(describeProfile(planner.profile, t).join(wide.current ? '\u2003\u2002' : ', '));
+	let about = $derived(planner.counter.about.join(wide.current ? '\u2003\u2002' : ', '));
 
 	onMount(() => own.load());
 	onDestroy(() => leaving.abort());
@@ -61,7 +64,7 @@
 		const completed = complete && !before.complete && openings === before.openings;
 		before = { complete, openings };
 		if (!completed || prefersReducedMotion.current) return;
-		const hues = own.rows.map((row) => hueOf(row.id));
+		const hues = own.rows.map((row) => own.hue(row.id));
 		import('./confetti.ts').then(({ celebrate }) => header && celebrate(header.getBoundingClientRect(), hues, leaving.signal), () => {});
 	});
 
@@ -75,7 +78,7 @@
 		opened = false;
 		if (!hash || !index) return;
 		let current = true;
-		decodePlan(hash, index.offerings).then((plan) => {
+		rules.open(hash, index.offerings).then((plan) => {
 			if (!current) return;
 			if (!plan) {
 				hash = '';
@@ -114,7 +117,7 @@
 </script>
 
 <svelte:head>
-	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · kaist/TTL</title>
+	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · {school.logo}TTL</title>
 </svelte:head>
 
 <main class="plan" class:adding>
@@ -203,6 +206,7 @@
 			<section class="requirements" aria-label={t('졸업요건', 'Requirements')}>
 				{#if progress.caveat}<p class="caveat">{progress.caveat}</p>{/if}
 				<Requirements {planner} hideMet={hideMet && !shared} onselect={select} />
+				{#if Conditions}<Conditions {planner} />{/if}
 				<div class="aside">
 					<h2>{t('확인할 점', 'Notes')}</h2>
 					<Notes {planner} />

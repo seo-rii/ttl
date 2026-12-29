@@ -1,4 +1,5 @@
 import type { Campus } from '../lib/campus/drawing.ts';
+import type { Graduation } from '../lib/graduation/school/format.ts';
 import type { School } from './school.ts';
 
 /** The universities of the site, in the order they are listed. Each one is the folder of its name, and its pages are below `/<name>`. */
@@ -16,6 +17,11 @@ export async function loadSchool(id: string): Promise<School> {
 
 export async function loadCampus(id: string): Promise<Campus> {
 	return (await import(`./${id}/campus.ts`)).default;
+}
+
+/** The graduation requirements of a university. KAIST has its own rules in `src/lib/graduation`. */
+export async function loadGraduation(id: string): Promise<Graduation> {
+	return (await import(`./${id}/graduation.json`)).default;
 }
 
 /**

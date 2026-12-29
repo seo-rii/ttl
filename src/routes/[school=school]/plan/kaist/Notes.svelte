@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
-	import { common, departments, minorPrograms } from '#lib/graduation/model.ts';
-	import type { Planner } from './planner.svelte.ts';
+	import { common, departments, minorPrograms, type Profile } from '#lib/graduation/model.ts';
+	import type { Report } from '#lib/graduation/simulator.ts';
+	import type { Planner } from '../planner.svelte.ts';
 
 	/** What the calculation cannot decide, and where to look it up. */
-	let { planner }: { planner: Planner } = $props();
+	let { planner }: { planner: Planner<Profile, Report> } = $props();
 
 	let { t, report, profile } = $derived(planner);
 	let additionalSource = $derived.by(() => {

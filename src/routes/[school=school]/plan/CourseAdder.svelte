@@ -4,8 +4,7 @@
 	import CourseChip from '#lib/components/CourseChip.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import SearchField from '#lib/components/SearchField.svelte';
-	import { courseKey } from '#lib/graduation/catalog.ts';
-	import type { Listed } from '#lib/graduation/planner.ts';
+	import type { Listed } from '#lib/graduation/index.ts';
 	import type { Course } from '#lib/graduation/model.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import { fill } from '#lib/string/fill.ts';
@@ -14,7 +13,7 @@
 	import RequirementDetail from './RequirementDetail.svelte';
 	import TakenCourses from './TakenCourses.svelte';
 	import TermPicker from './TermPicker.svelte';
-	import { hueOf, type Planner } from './planner.svelte.ts';
+	import type { Planner } from './planner.svelte.ts';
 
 	let { planner, compact }: { planner: Planner; compact: boolean } = $props();
 
@@ -55,6 +54,10 @@
 	/** The terms the arrows stop at: spring and fall, and any other one with courses. */
 	let semesters = $derived.by(() => {
 		const main = index?.semesters.filter((other) => /_[13]$/.test(other)) ?? [];
+		if (planner.rules.anyTerm) {
+			const last = Number(main.toSorted().at(-1)?.slice(0, 4) ?? 0);
+			for (let year = Number(planner.rules.entry(planner.profile).slice(0, 4)); year < last; year++) main.push(year + '_1', year + '_3');
+		}
 		return [...new Set([...main, ...planner.courses.map((course) => course.semester), term])].sort();
 	});
 	let place = $derived(semesters.indexOf(term));
@@ -92,7 +95,7 @@
 	}
 
 	function stateOf({ course }: Listed) {
-		const taken = planner.taken.get(courseKey(course));
+		const taken = planner.taken.get(planner.key(course));
 		return { taken, here: taken?.semester === term };
 	}
 
@@ -100,6 +103,7 @@
 		if (kind === 'missing') return t('남은 필수 과목', 'Still required');
 		if (kind === 'found') return need && !query ? planner.needTitle(need) : t('검색 결과', 'Results');
 		if (kind === 'elsewhere') return t('다른 학기 개설 과목', 'In other terms');
+		if (kind === 'any') return t('다른 학기 강의 목록', 'Courses of other terms');
 		return t('이 학기 개설 과목', 'Open this term');
 	}
 
@@ -202,9 +206,9 @@
 					</button>
 				</li>
 			{/if}
-			{#each planner.here as course (courseKey(course))}
+			{#each planner.here as course (planner.key(course))}
 				<li>
-					<CourseChip removable title={planner.title(course)} hue={hueOf(planner.category(course))}
+					<CourseChip removable title={planner.title(course)} hue={planner.hue(planner.category(course))}
 						aria-label={fill(l.DROP_COURSE, { title: planner.title(course) })} onclick={() => planner.remove(course)} />
 				</li>
 			{:else}

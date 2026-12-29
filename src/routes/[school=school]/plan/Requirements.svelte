@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { outstanding } from '#lib/graduation/simulator.ts';
 	import { courseStyle } from '#lib/core/palette.ts';
 	import Meter from './Meter.svelte';
-	import { hueOf, standing, type Planner } from './planner.svelte.ts';
+	import { standing, type Planner } from './planner.svelte.ts';
 
 	let { planner, hideMet, onselect }: {
 		planner: Planner;
@@ -13,7 +12,7 @@
 	} = $props();
 
 	let { t, progress } = $derived(planner);
-	let rows = $derived(planner.rows.filter((row) => !hideMet || outstanding(row) || row.target === null || row.review?.length));
+	let rows = $derived(planner.rows.filter((row) => !hideMet || standing(row, planner).state !== 'done'));
 
 	// How much each requirement just gained. Loading a plan or changing its settings is no gain.
 	let gains = $state<Record<string, { amount: number; count: number }>>({});
@@ -39,18 +38,19 @@
 		{@const { text, state } = standing(row, planner)}
 		{@const gain = gains[row.id]}
 		{@const goal = row.target === null ? '–' : planner.amount(row.target, row.unit)}
+		{@const note = row.review?.[0] ?? row.asides?.[0]}
 		<li>
-			<button type="button" class="course card" class:checking={state === 'check'} style={courseStyle(hueOf(row.id))}
+			<button type="button" class="course card" class:checking={state === 'check'} class:unknown={row.unknown} style={courseStyle(planner.hue(row.id))}
 				aria-pressed={planner.filter === row.id} onclick={() => onselect(row.id)}>
 				<span class="name">{row.label}</span>
 				<span class="standing" class:done={state === 'done'}>{text}</span>
 				<span class="value">
-					<b>{row.earned}</b> <span class="goal">/ {goal}</span>
+					<b>{row.earned}</b> <span class="goal">{#if row.unknown}{planner.amount(row.earned, row.unit).slice(String(row.earned).length)}{:else}/ {goal}{/if}</span>
 					{#if gain}
 						{#key gain.count}<span class="gain" aria-hidden="true">+{planner.amount(gain.amount, row.unit)}</span>{/key}
 					{/if}
 				</span>
-				<Meter value={row.target ? row.earned / row.target : 0} done={state === 'done'} />
+				{#if !row.unknown}<Meter value={row.target ? row.earned / row.target : 0} done={state === 'done'} />{/if}
 				<span class="lines">
 					{#if row.needs.length}
 						<span class="needs">{t('남은 과목', 'Still to take')}: {row.needs.map((need) => planner.needTitle(need)).join(', ')}</span>
@@ -60,6 +60,7 @@
 							{t('들은 과목', 'Taken')}: {row.used.map((course) => planner.title(course)).join(', ') || t('없음', 'none')}
 						</span>
 					{/if}
+					{#if row.asides && note}<span class="hint">{note}</span>{/if}
 				</span>
 			</button>
 		</li>
@@ -182,6 +183,32 @@
 		}
 
 		.needs + .used {
+			display: none;
+		}
+
+		.hint {
+			font-size: 12.5px;
+			color: var(--icon-muted);
+		}
+	}
+
+	/* Nobody knows how far this is, so there is no bar, and that is said in words. */
+	.unknown {
+		grid-template-rows: auto auto;
+		grid-template-areas: 'name value' 'lines lines';
+
+		.lines,
+		&.checking .lines {
+			display: block;
+			grid-area: lines;
+		}
+
+		&.checking .standing {
+			grid-area: value;
+			font-size: 14px;
+		}
+
+		.value {
 			display: none;
 		}
 	}

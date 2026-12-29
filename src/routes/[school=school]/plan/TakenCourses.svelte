@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { Checkbox, Icon } from 'nunui';
-	import { courseKey } from '#lib/graduation/catalog.ts';
+	import { Icon } from 'nunui';
 	import type { Course } from '#lib/graduation/model.ts';
-	import { canPreferProgram, programKey } from '#lib/graduation/simulator.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import { fill } from '#lib/string/fill.ts';
 	import type { Planner } from './planner.svelte.ts';
@@ -16,9 +14,10 @@
 	} = $props();
 
 	const settings = getSettings();
-	let { t, profile } = $derived(planner);
+	let { t } = $derived(planner);
+	let { Placement } = $derived(planner.rules.parts);
 	/** A requirement holds copies with canonical codes; show what is saved. */
-	let saved = $derived(courses?.flatMap((course) => planner.taken.get(courseKey(course)) ?? []) ?? planner.courses);
+	let saved = $derived(courses?.flatMap((course) => planner.taken.get(planner.key(course)) ?? []) ?? planner.courses);
 	let terms = $derived(courses
 		? [{ term: '', courses: saved }]
 		: [...new Set(saved.map((course) => course.semester))].sort().reverse()
@@ -35,7 +34,7 @@
 		</h4>
 	{/if}
 	<ul class="striped">
-		{#each courses as course (courseKey(course))}
+		{#each courses as course (planner.key(course))}
 			{@const title = planner.title(course)}
 			<li>
 				<div class="entry">
@@ -49,13 +48,7 @@
 						</button>
 					{/if}
 				</div>
-				{#if !readonly && canPreferProgram(profile, course, t)}
-					<div class="prefer">
-						<Checkbox checked={course.preferredProgram === programKey(profile)}
-							label={t('추가전공에 먼저 반영', 'Count towards the additional program first')}
-							onchange={(event) => planner.prefer(course, event.currentTarget.checked ? programKey(profile) : undefined)} />
-					</div>
-				{/if}
+				{#if !readonly}<Placement {planner} {course} />{/if}
 			</li>
 		{/each}
 	</ul>
@@ -159,11 +152,6 @@
 		color: var(--text-muted);
 	}
 
-	.prefer {
-		padding: 0 16px 10px;
-		font-size: 14px;
-	}
-
 	.clear {
 		display: flex;
 		justify-content: center;
@@ -215,10 +203,6 @@
 		.icon-button {
 			width: 34px;
 			height: 34px;
-		}
-
-		.prefer {
-			padding: 0 8px 8px;
 		}
 	}
 </style>

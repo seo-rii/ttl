@@ -6,15 +6,13 @@
 	import { renderImage } from '#lib/components/timetable/render.ts';
 	import { qrCode } from '#lib/components/timetable/share.ts';
 	import { courseStyle } from '#lib/core/palette.ts';
-	import { courseKey } from '#lib/graduation/catalog.ts';
 	import type { Course } from '#lib/graduation/model.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import Cap from './Cap.svelte';
 	import Light from './Light.svelte';
 	import Meter from './Meter.svelte';
 	import Wave from './Wave.svelte';
-	import { describeProfile } from './paths.ts';
-	import { hueOf, standing, type Planner } from './planner.svelte.ts';
+	import { standing, type Planner } from './planner.svelte.ts';
 
 	let { planner, name, qr, ondraw, onfail }: Drawing & { planner: Planner } = $props();
 
@@ -56,10 +54,11 @@
 	{@render light()}
 	<header>
 		<div>
-			<p class="profile">{#each describeProfile(planner.profile, t) as part}<span>{part}</span>{/each}</p>
+			<p class="profile">{#each planner.counter.about as part}<span>{part}</span>{/each}</p>
 			<h2>{name ? name + l.OF + ' ' : ''}{t('졸업 계획', name ? 'graduation plan' : 'Graduation plan')}</h2>
 			<p class="figures">
-				<span>{t(report.totalTarget + '학점 중 ', '')}<b>{report.total}</b>{t('학점', ' of ' + report.totalTarget + ' credits')}</span>
+				{#if report.totalTarget === null}<span><b>{report.total}</b>{t('학점', ' credits')}</span>{:else}
+				<span>{t(report.totalTarget + '학점 중 ', '')}<b>{report.total}</b>{t('학점', ' of ' + report.totalTarget + ' credits')}</span>{/if}
 				<span>{t('요건 ' + planner.rows.length + '개 중 ', '')}<b>{progress.met}</b>{t('개', ' of ' + planner.rows.length + ' requirements')}</span>
 			</p>
 			<p class="left">{progress.sentence}{#if progress.complete}<Cap still />{/if}</p>
@@ -71,9 +70,9 @@
 	<ul class="requirements">
 		{#each planner.rows as row (row.id)}
 			{@const { text, state } = standing(row, planner)}
-			<li class="course" style={courseStyle(hueOf(row.id))}>
+			<li class="course" style={courseStyle(planner.hue(row.id))}>
 				<span class="name">{row.label}</span>
-				<Meter still value={row.target ? row.earned / row.target : 0} done={state === 'done'} />
+				{#if row.unknown}<span></span>{:else}<Meter still value={row.target ? row.earned / row.target : 0} done={state === 'done'} />{/if}
 				<span class="standing" class:done={state === 'done'}>{text}</span>
 				<span class="value"><b>{row.earned}</b> / {row.target === null ? '–' : planner.amount(row.target, row.unit)}</span>
 			</li>
@@ -86,9 +85,9 @@
 					{#each terms as { term, courses } (term)}
 						<h3>{planner.shortTerm(term)} <span>{planner.brief(courses)}</span></h3>
 						<ul>
-							{#each courses as course (courseKey(course))}
+							{#each courses as course (planner.key(course))}
 								{@const category = planner.category(course)}
-								<li class="course" class:other={category === 'other'} style={courseStyle(hueOf(category))}>{planner.title(course)}</li>
+								<li class="course" class:other={category === 'other'} style={courseStyle(planner.hue(category))}>{planner.title(course)}</li>
 							{/each}
 						</ul>
 					{/each}
@@ -96,7 +95,7 @@
 			{/each}
 		</div>
 	{/if}
-	<footer><span>{progress.caveat}</span>kaist/TTL</footer>
+	<footer><span>{progress.caveat}</span>{planner.school.logo}TTL</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />

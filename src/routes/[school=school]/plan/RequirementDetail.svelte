@@ -7,14 +7,17 @@
 	let { planner, row }: { planner: Planner; row: Requirement } = $props();
 
 	let { t, need } = $derived(planner);
-	const id = (need: Need) => need.options?.join() ?? need.label;
+	let { About } = $derived(planner.rules.parts);
+	const id = (need: Need) => need.options?.join() || need.label;
+	/** Whether it is known which courses would do. */
+	const isListed = (need: Need) => !!(need.options?.length || need.match);
 	const isChosen = (other: Need) => !!need && id(need) === id(other);
 	// A condition that was just met stays until something else is chosen, along with its courses.
 	let choices = $derived.by(() => {
-		const open = row.needs.filter((other) => other.options?.length);
+		const open = row.needs.filter(isListed);
 		return need && !open.some(isChosen) ? [need, ...open] : open;
 	});
-	let rules = $derived(row.needs.filter((other) => !other.options?.length));
+	let rules = $derived(row.needs.filter((other) => !isListed(other)));
 </script>
 
 <div class="detail">
@@ -34,6 +37,7 @@
 			{/each}
 		</ul>
 	{/if}
+	{#if About}<About {planner} {row} />{/if}
 </div>
 
 <style>

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { Button, Input, Select } from 'nunui';
-	import { courseKey, courseTypes, englishType, normalize } from '#lib/graduation/catalog.ts';
-	import { canonical, type Course } from '#lib/graduation/model.ts';
-	import { years } from '#lib/graduation/storage.ts';
+	import { normalize } from '#lib/graduation/index.ts';
+	import type { Course } from '#lib/graduation/model.ts';
 	import type { Planner } from './planner.svelte.ts';
 
 	let { planner, query, mobile, onadd }: {
@@ -13,6 +12,9 @@
 		onadd: (course: Course) => void;
 	} = $props();
 	let { t } = $derived(planner);
+	// The university stays the same for as long as this is there.
+	// svelte-ignore state_referenced_locally
+	const { years, form } = planner.rules;
 
 	function findCourse(input: string) {
 		const key = normalize(input);
@@ -24,7 +26,7 @@
 	// svelte-ignore state_referenced_locally
 	let code = $state(record?.code ?? (/^[a-z]+[.]?\d+$/i.test(query) ? query : ''));
 	let title = $state(record?.title ?? '');
-	let type = $state(record?.type ?? '자유선택');
+	let type = $state(record?.type ?? form.type);
 	let credit = $state<number | ''>(record?.credit ?? '');
 	let au = $state(record?.au ?? 0);
 	// svelte-ignore state_referenced_locally
@@ -34,29 +36,25 @@
 		value: year + '_' + part,
 		label: planner.termLabel(year + '_' + part)
 	}))));
-	const additionalTypes: Record<string, string> = {
-		'교양필수(체육)': 'Physical education',
-		'인문사회선택(인문-일반)': 'Humanities · General',
-		'인문사회선택(사회-일반)': 'Social sciences · General',
-		'인문사회선택(문학예술-일반)': 'Literature and arts · General',
-		'인문사회선택(인문-핵심)': 'Humanities · Core',
-		'인문사회선택(사회-핵심)': 'Social sciences · Core',
-		'인문사회선택(문학예술-핵심)': 'Literature and arts · Core'
-	};
-	const types = new Set([...courseTypes, ...Object.keys(additionalTypes)]);
-	if (record) types.add(record.type);
-	let typeOptions = $derived([...types].map(value => ({
-		value, label: t(value, additionalTypes[value] ?? englishType(value))
-	})));
+	let types = $derived.by(() => {
+		const types = form.types(t);
+		return !record || types.some(({ value }) => value === record.type) ? types : [...types, { value: record.type, label: planner.rules.category({ ...record, semester }, t)[1] }];
+	});
+	/** Where it counts, if that does not follow from the rest. */
+	let place = $state('');
+	let places = $derived(planner.counter.places && [
+		{ value: '', label: t('자동', 'Automatic') }, ...planner.counter.places.map(({ id, label }) => ({ value: id, label }))
+	]);
 
 	let resolved = $derived.by(() => {
 		const input = code.trim();
-		return findCourse(input)?.code ?? canonical(input.toUpperCase()).replace(/^BIS\./, 'BiS.').replace(/^COE\./, 'CoE.');
+		return findCourse(input)?.code ?? form.tidy(input);
 	});
 	let course = $derived<Course>({
-		code: resolved, title: title.trim(), semester, type, credit: Number(credit), au: Number(au), subtitle: title.match(/<(.+)>/)?.[1]
+		code: resolved, title: title.trim(), semester, type, credit: Number(credit), au: Number(au), subtitle: title.match(/<(.+)>/)?.[1],
+		...(place && { place })
 	});
-	let duplicate = $derived(planner.taken.has(courseKey(course)));
+	let duplicate = $derived(planner.taken.has(planner.key(course)));
 	// Button forwards type to the native element, but its props only declare generic HTML attributes.
 	const submitButton = { type: 'submit', full: true };
 </script>
@@ -65,17 +63,17 @@
 	e.preventDefault();
 	if (course.code && course.title && !duplicate) onadd(course);
 }}>
-	<p>{t('학점과 이수구분은 성적표 기준. 특강은 과목명 뒤에 <부제> 입력',
-		'Credits and type as on your transcript. Append <subtitle> to special topics')}</p>
+	<p>{form.hint(t)}</p>
 	<div class="identity">
 		<Input block required placeholder={t('과목번호', 'Course code')} bind:value={code} />
 		<Select block remap {mobile} placeholder={t('수강 학기', 'Semester taken')} options={semesters} bind:value={semester} />
 	</div>
 	<Input block required placeholder={t('과목명', 'Title')} bind:value={title} />
-	<Select block remap {mobile} placeholder={t('이수구분', 'Type')} options={typeOptions} bind:value={type} />
+	{#if types.length}<Select block remap {mobile} placeholder={t('이수구분', 'Type')} options={types} bind:value={type} />{/if}
+	{#if places}<Select block remap {mobile} placeholder={t('반영할 요건', 'Counts towards')} options={places} bind:value={place} />{/if}
 	<div class="credits">
 		<Input block required type="number" min="0" max="66" step="0.5" placeholder={t('학점', 'Credits')} bind:value={credit} />
-		<Input block required type="number" min="0" max="9" placeholder="AU" bind:value={au} />
+		{#if form.units}<Input block required type="number" min="0" max="9" placeholder="AU" bind:value={au} />{/if}
 	</div>
 	{#if duplicate}
 		<p role="alert">{t('이미 담은 과목. 변경은 삭제 후 가능', 'Already in the plan. Remove it first to replace it')}</p>

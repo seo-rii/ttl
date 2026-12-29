@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Dropdown from '#lib/components/Dropdown.svelte';
-	import { getSettings, termName } from '#lib/settings.svelte.ts';
 	import type { Planner } from './planner.svelte.ts';
 
 	let { planner, sheet, onlist }: {
@@ -10,7 +9,6 @@
 		onlist: () => void;
 	} = $props();
 
-	const settings = getSettings();
 	let { t } = $derived(planner);
 
 	const coursesIn = (term: string) => planner.courses.filter((course) => course.semester === term);
@@ -47,7 +45,7 @@
 		<div class="terms" class:sheet>
 			<div class="head" aria-hidden="true">
 				<span></span>
-				{#each [1, 2, 3, 4] as part}<span>{t('봄 여름 가을 겨울'.split(' ')[part - 1], termName(part, settings.messages))}</span>{/each}
+				{#each [1, 2, 3, 4] as part}<span>{planner.season(part)}</span>{/each}
 			</div>
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div class="grid" onkeydown={walk} {@attach reveal}>
@@ -59,7 +57,7 @@
 							{@const courses = coursesIn(term)}
 							<button type="button" class:taken={courses.length} aria-pressed={term === planner.term}
 								aria-label={planner.termLabel(term) + (courses.length ? ', ' + planner.credits(courses) : '')}
-								disabled={!courses.length && !!planner.index && !planner.index.semesters.includes(term)}
+								disabled={!planner.rules.anyTerm && !courses.length && !!planner.index && !planner.index.semesters.includes(term)}
 								onclick={() => {
 									planner.goTo(term);
 									close();

@@ -1,35 +1,23 @@
 import { addDialog, addSnackbar, closeDialog, closeSnackbar } from 'nunui';
-import { courseKey, normalize, specialTopic, type CourseIndex, type Offering } from '#lib/graduation/catalog.ts';
-import { canonical, type Course, type Need, type Profile, type Requirement, type Translate } from '#lib/graduation/model.ts';
-import { categorizer, listCourses } from '#lib/graduation/planner.ts';
-import { progressOf } from '#lib/graduation/progress.ts';
-import { defaultProfile, simulate } from '#lib/graduation/simulator.ts';
-import { planUrl } from '#lib/graduation/share.ts';
-import { importTimetable, parsePlan, saved, storageKey, type Plan } from '#lib/graduation/storage.ts';
+import { normalize, type CourseIndex, type Offering } from '#lib/graduation/index.ts';
+import type { Course, Need, Requirement, Translate } from '#lib/graduation/model.ts';
+import type { Plan, Report, Rules } from '#lib/graduation/rules.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
+import type { School } from '#schools/school.ts';
 import { untrack } from 'svelte';
-
-/** One hue per requirement, for its card and for the courses that count towards it. */
-const HUE: Record<string, number> = {
-	general: 326, required: 282, elective: 230, hss: 62, basic: 160, basicElective: 205,
-	activities: 120, research: 28, advanced: 302, program: 350
-};
-
-/** The order of the cards: what the degree is about first. */
-const ORDER = ['general', 'required', 'elective', 'advanced', 'program', 'hss', 'basic', 'basicElective', 'activities', 'research'];
-
-export function hueOf(category: string) {
-	return HUE[category] ?? 258;
-}
 
 /**
  * Everything the planner page knows: a plan, what follows from it, and what is on screen. A plan is
  * only ever saved after `load()`, so one that is just put in with `open()` leaves the storage alone.
  */
-export class Planner {
+export class Planner<P extends object = any, R extends Report = any> {
 	#settings: Settings;
-	profile = $state<Profile>({ ...defaultProfile });
+	readonly school: School;
+	readonly rules: Rules<P, R>;
+	profile = $state() as P;
 	courses = $state.raw<Course[]>([]);
+	/** What was ticked off by hand. */
+	ticks = $state.raw<string[]>([]);
 	index = $state.raw<CourseIndex>();
 	failed = $state(false);
 	storage = $state<'loading' | 'ready' | 'error'>('loading');
@@ -42,18 +30,23 @@ export class Planner {
 	#need = $state.raw<Need>();
 
 	t = $derived.by<Translate>(() => (this.#settings.locale === 'ko' ? (ko) => ko : (_, en) => en));
-	report = $derived(simulate(this.profile, this.courses, this.t));
-	rows = $derived(this.report.rows.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)));
-	progress = $derived(progressOf(this.report, this.t));
-	taken = $derived(new Map(this.courses.map((course) => [courseKey(course), course])));
+	/** The rules for this profile. */
+	counter = $derived.by(() => this.rules.count($state.snapshot(this.profile) as P, this.t));
+	report = $derived(this.counter.report(this.courses, this.ticks));
+	rows = $derived(this.report.rows);
+	progress = $derived(this.counter.progress(this.report));
+	taken = $derived(new Map(this.courses.map((course) => [this.key(course), course])));
 	/** The term courses are added to. It stays until another one is chosen. */
-	term = $derived(this.#term || this.profile.year + '_' + this.profile.term);
+	term = $derived.by(() => this.#term || this.rules.entry(this.profile));
 	here = $derived(this.courses.filter((course) => course.semester === this.term));
 	filter = $derived(this.#filter === 'other' || this.rows.some((row) => row.id === this.#filter) ? this.#filter : '');
 	need = $derived(this.filter ? this.#need : undefined);
 
-	#categorize = $derived(categorizer($state.snapshot(this.profile) as Profile));
-	#counted = $derived(new Map(this.report.rows.flatMap((row) => row.used.map((course) => [courseKey(course), row.id]))));
+	#counted = $derived.by(() => {
+		const counted = new Map<string, string>();
+		for (const { used, id } of this.rows) for (const course of used) if (!counted.has(this.key(course))) counted.set(this.key(course), id);
+		return counted;
+	});
 	#records = $derived.by(() => {
 		const records = new Map<string, Offering>();
 		for (const offering of this.index?.offerings ?? []) {
@@ -65,32 +58,34 @@ export class Planner {
 	/** Follows what is searched, not what is added: a course keeps its place when it is added. */
 	groups = $derived.by(() => {
 		const { index, term, query, filter, need } = this;
-		const { major } = this.profile;
-		const categorize = this.#categorize;
-		return untrack(() => listCourses({
-			index, major, categorize, term, query, filter, need, rows: this.rows,
-			taken: (course) => (this.taken.get(courseKey(course))?.semester ?? term) !== term
+		const { counter } = this;
+		return untrack(() => counter.list({
+			index, term, query, filter, need, rows: this.rows,
+			taken: (course) => (this.taken.get(this.key(course))?.semester ?? term) !== term
 		}));
 	});
 
 	/** Courses in this term's saved timetable that are not in the plan. */
 	importable = $derived.by(() => {
 		if (!this.index) return 0;
-		return saved.readCurrent(this.term).filter(({ code }) => {
-			const record = code && this.#records.get(canonical(code));
+		return this.rules.saved.readCurrent(this.term).filter(({ code }) => {
+			const record = code && this.#records.get(this.rules.canonical(code));
 			if (!record) return false;
 			// The saved list may not say which special topic it was.
-			return specialTopic(record.code) ? !this.here.some((course) => course.code === record.code)
-				: !this.taken.has(courseKey({ ...record, semester: this.term }));
+			return this.rules.varies(record.code) ? !this.here.some((course) => course.code === record.code)
+				: !this.taken.has(this.key({ ...record, semester: this.term }));
 		}).length;
 	});
 
-	constructor(settings: Settings) {
+	constructor(settings: Settings, school: School, rules: Rules<P, R>) {
 		this.#settings = settings;
+		this.school = school;
+		this.rules = rules;
+		this.profile = { ...rules.profile };
 		$effect(() => {
 			if (this.storage !== 'ready') return;
 			try {
-				localStorage.setItem(storageKey, JSON.stringify({ profile: this.profile, courses: this.courses }));
+				localStorage.setItem(rules.key, rules.write({ profile: this.profile, courses: this.courses, ticks: this.ticks }));
 			} catch {
 				this.storage = 'error';
 			}
@@ -101,9 +96,9 @@ export class Planner {
 	load() {
 		this.loadIndex();
 		try {
-			const raw = localStorage.getItem(storageKey);
+			const raw = localStorage.getItem(this.rules.key);
 			if (raw !== null) {
-				const plan = parsePlan(raw);
+				const plan = this.rules.parse(raw);
 				if (!plan) {
 					this.storage = 'error';
 					return;
@@ -117,27 +112,28 @@ export class Planner {
 	}
 
 	/** Puts in a plan and goes to its last term. */
-	open({ profile, courses }: Plan) {
+	open({ profile, courses, ticks = [] }: Plan<P>) {
 		this.openings++;
 		this.profile = profile;
 		this.courses = courses;
+		this.ticks = ticks;
 		this.#term = courses.map((course) => course.semester).sort().at(-1) ?? '';
 	}
 
 	/** The plan as plain data. */
-	get plan(): Plan {
-		return { profile: $state.snapshot(this.profile) as Profile, courses: this.courses };
+	get plan(): Plan<P> {
+		return { profile: $state.snapshot(this.profile) as P, courses: this.courses, ticks: this.ticks };
 	}
 
 	/** A link that holds the whole plan. */
 	link() {
-		return planUrl(this.plan, this.index?.offerings ?? []);
+		return this.rules.link(this.plan, this.index?.offerings ?? []);
 	}
 
 	async loadIndex() {
 		this.failed = false;
 		try {
-			const response = await fetch('/kaist/plan/catalog.json');
+			const response = await fetch(`/${this.school.id}/plan/catalog.json`);
 			if (!response.ok) throw new Error();
 			const data: CourseIndex = await response.json();
 			if (!Array.isArray(data.offerings) || !data.semesters?.length) throw new Error();
@@ -160,11 +156,13 @@ export class Planner {
 
 	/** Adds a course, or moves it to its new term. */
 	add(course: Course) {
-		const key = courseKey(course);
+		const key = this.key(course);
 		const before = this.taken.get(key);
 		// Without this, the entry term would keep following the profile.
 		this.#term = course.semester;
-		this.courses = [...this.courses.filter((other) => courseKey(other) !== key), { ...course, preferredProgram: before?.preferredProgram }];
+		this.courses = [...this.courses.filter((other) => this.key(other) !== key), {
+			...course, preferredProgram: before?.preferredProgram, ...(before?.place && !course.place && { place: before.place })
+		}];
 		if (before) {
 			const term = this.termLabel(course.semester);
 			this.#undoable(this.t(this.#short(course) + ', ' + term + '로 이동됨', this.#short(course) + ' moved to ' + term), [before]);
@@ -172,12 +170,25 @@ export class Planner {
 	}
 
 	remove(course: Course) {
-		this.courses = this.courses.filter((other) => courseKey(other) !== courseKey(course));
+		this.courses = this.courses.filter((other) => this.key(other) !== this.key(course));
 		this.#undoable(this.t(this.#short(course) + ' 삭제됨', this.#short(course) + ' removed'), [course]);
 	}
 
-	prefer(course: Course, preferredProgram?: string) {
-		this.courses = this.courses.map((other) => (other === course ? { ...other, preferredProgram } : other));
+	/** Changes where a course counts. */
+	change(course: Course, placement: Pick<Course, 'preferredProgram' | 'place'>) {
+		this.courses = this.courses.map((other) => (other === course ? { ...other, ...placement } : other));
+	}
+
+	/** Ticks something off, or takes that back. */
+	tick(id: string, done: boolean) {
+		this.ticks = done ? [...new Set([...this.ticks, id])] : this.ticks.filter((other) => other !== id);
+	}
+
+	/** Changes who the student is. Ticks only stay where they still mean the same. */
+	enter(profile: P) {
+		const before = this.counter;
+		this.profile = profile;
+		this.ticks = this.counter.keep?.(this.ticks, before) ?? this.ticks;
 	}
 
 	clear() {
@@ -199,7 +210,7 @@ export class Planner {
 	}
 
 	/** Takes over a shared plan. Asks first if there are courses it would replace. */
-	replace(plan: Plan, onreplace: () => void) {
+	replace(plan: Plan<P>, onreplace: () => void) {
 		const { t, plan: before } = this;
 		const take = () => {
 			this.open(plan);
@@ -227,14 +238,14 @@ export class Planner {
 		this.importing = true;
 		try {
 			const added = new Map<string, Course>();
-			for (const course of await importTimetable(term)) {
-				if (!this.taken.has(courseKey(course))) added.set(courseKey(course), course);
+			for (const course of await this.rules.import(term)) {
+				if (!this.taken.has(this.key(course))) added.set(this.key(course), course);
 			}
 			this.#term = term;
 			this.courses = [...this.courses, ...added.values()];
 			if (added.size) {
 				this.#notify(t(added.size + '과목 가져옴 · 못 딴 과목은 삭제', `${added.size} imported. Remove failed ones`), () => {
-					this.courses = this.courses.filter((course) => !added.has(courseKey(course)));
+					this.courses = this.courses.filter((course) => !added.has(this.key(course)));
 				});
 			} else this.#notify(t('새로 가져올 과목 없음', 'Nothing new to import'));
 		} catch {
@@ -255,18 +266,28 @@ export class Planner {
 
 	#undoable(text: string, before: Course[]) {
 		this.#notify(text, () => {
-			const keys = new Set(before.map(courseKey));
-			this.courses = [...this.courses.filter((course) => !keys.has(courseKey(course))), ...before];
+			const keys = new Set(before.map((course) => this.key(course)));
+			this.courses = [...this.courses.filter((course) => !keys.has(this.key(course))), ...before];
 		});
 	}
 
+	/** Retakes of a course share a key. */
+	key(course: Course) {
+		return this.counter.key(course);
+	}
+
+	/** The colour of a requirement, for its card and for the courses that count towards it. */
+	hue(id: string) {
+		return this.rules.hue(id);
+	}
+
 	category(course: Course) {
-		return this.#counted.get(courseKey(course)) ?? 'other';
+		return this.#counted.get(this.key(course)) ?? 'other';
 	}
 
 	/** Imported courses have no English title of their own. */
 	title(course: Course) {
-		const record = this.#records.get(canonical(course.code));
+		const record = this.#records.get(this.rules.canonical(course.code));
 		return this.t(course.title, course.english || (record && normalize(record.title) === normalize(course.title) && record.english) || course.title);
 	}
 
@@ -277,7 +298,9 @@ export class Planner {
 
 	needTitle(need: Need) {
 		const [first, second] = need.options ?? [];
-		const record = first && (!second || canonical(need.label) === first) ? this.#records.get(first) : undefined;
+		const record = first && (!second || this.rules.canonical(need.label) === first) ? this.#records.get(first) : undefined;
+		// The list has its own title. That of the catalog says more only in English.
+		if (need.title) return this.t(need.title, record?.english || need.title);
 		return record ? this.t(record.title, record.english || record.title) : need.label;
 	}
 
@@ -289,7 +312,14 @@ export class Planner {
 	/** Without the word for "semester", for narrow places. */
 	shortTerm(term: string) {
 		const [year, part] = term.split('_');
-		return this.t(year + ' ' + '봄 여름 가을 겨울'.split(' ')[Number(part) - 1], this.termLabel(term));
+		return this.t(year + ' ' + this.season(Number(part)), this.termLabel(term));
+	}
+
+	/** The name of a term, `1` to `4`, as short as it gets. */
+	season(part: number) {
+		const { messages } = this.#settings;
+		const short = this.school.messages ? termName(part, messages).replace(/학기$/, '') : '봄 여름 가을 겨울'.split(' ')[part - 1];
+		return this.t(/^\d$/.test(short) ? short + '학기' : short, termName(part, messages));
 	}
 
 	amount(value: number, unit?: Requirement['unit']) {
@@ -317,7 +347,8 @@ export function standing(row: Requirement, planner: Planner) {
 	const left = row.target === null ? 0 : Math.max(0, row.target - row.earned);
 	if (left) return { text: t(planner.amount(left, row.unit) + ' 남음', planner.amount(left, row.unit) + ' left'), state: 'left' } as const;
 	if (row.target !== null && row.needs.length) return { text: t('남은 과목 있음', 'Courses left'), state: 'left' } as const;
-	if (row.target === null || row.review?.length) return { text: t('확인 필요', 'Needs a check'), state: 'check' } as const;
+	if (row.unknown) return { text: t('자료 없음', 'No data'), state: 'check' } as const;
+	if (row.target === null || (row.review?.length && !row.settled)) return { text: t('확인 필요', 'Needs a check'), state: 'check' } as const;
 	if (!row.target) return { text: t('의무 없음', 'Not required'), state: 'done' } as const;
 	return { text: t('충족', 'Met'), state: 'done' } as const;
 }

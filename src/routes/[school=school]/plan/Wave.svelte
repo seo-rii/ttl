@@ -2,7 +2,8 @@
 	import { LineMotion } from './motion.ts';
 
 	let { value, label, still = false }: {
-		value: number;
+		/** Undefined if nobody knows how far it is. Then the track is all there is. */
+		value?: number;
 		label: string;
 		/** Without movement, for an image. */
 		still?: boolean;
@@ -43,11 +44,11 @@
 </script>
 
 <div class="wave" class:full class:still role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100}
-	aria-valuenow={full ? 100 : Math.min(99, Math.round(goal * 100))} bind:clientWidth={width} bind:this={root}>
+	aria-valuenow={value === undefined ? undefined : full ? 100 : Math.min(99, Math.round(goal * 100))} bind:clientWidth={width} bind:this={root}>
 	<span class="glow" style:--progress={goal}></span>
 	<svg viewBox="0 0 {scale} 28" preserveAspectRatio="none" aria-hidden="true">
 		<path class="track" d="M{INSET} 14H{scale - INSET}" />
-		<path d={wave(0, 0, 0, 1000)} bind:this={line} />
+		{#if value !== undefined}<path d={wave(0, 0, 0, 1000)} bind:this={line} />{/if}
 	</svg>
 	{#if full}<span class="colours" style:--end="{(INSET / scale) * 100}%"></span>{/if}
 </div>
