@@ -24,7 +24,7 @@ const school: School = {
 	periods: { regular: periods, short: periods },
 
 	exams: false,
-	graduation: false,
+	graduation: true,
 	// The list of fall was made before the course registration, so nobody has applied in it.
 	competition: false,
 	history: false,

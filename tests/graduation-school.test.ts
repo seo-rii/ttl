@@ -11,7 +11,7 @@ import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
 
 const ko = (text: string) => text;
-const ids = ['snu', 'korea', 'sogang', 'gist', 'inha'];
+const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'uos'];
 const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
 
 /** Every course of a university, the latest one of each code first. */
@@ -202,6 +202,31 @@ test('Inha offers only the paths of a department, and joint programmes only as t
 	assert.deepEqual(secondsOf(inha, { path: 'linked', department: 'computer' }), joint);
 	assert.ok(!secondsOf(inha, { path: 'double', department: 'computer' }).some((id) => joint.includes(id)));
 	assert.equal(parsePlan(inha, JSON.stringify({ profile: { year: 2024, department: joint[0], path: 'single', second: '' }, courses: [] })), null);
+});
+
+test('Seoul, materials 2024: courses that were given another name count for the old ones', () => {
+	const profile: SchoolProfile = { year: 2024, department: 'materials', path: 'single', second: '' };
+	const report = count('uos', profile, pick('uos', '02115', '01966', '01545', '01546', '01951', '02116', '02117', '02121', '02122', '02125', '01407', '01033', '39144', '39044', '40121'));
+	// 의사소통 4, 영어 4, 진로개발 1 of 2, 수학 6, 학문기초 12 and 공학소양 2 of 8. 한문 is in an area that engineers do not need.
+	assert.deepEqual(amounts(report, 'communication', 'english', 'career', 'math', 'basic', 'engineering', 'ge-total'),
+		[[4, 4], [4, 4], [1, 2], [6, 6], [12, 12], [2, 8], [32, 36]]);
+	// 신소재공학개론Ⅱ was 신소재공학 until 2025. C프로그래밍 is of another department, which the list of electives accepts.
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective'), [[3, 12], [6, 60]]);
+	assert.deepEqual(row(report, 'major.required').needs.map(({ label }) => label), ['창의공학기초설계', '신소재종합설계', '신소재공학개론(현 신소재공학개론Ⅰ) 1과목']);
+	assert.deepEqual([report.total, report.totalTarget], [41, 130]);
+});
+
+test('Seoul, economics 2026 with statistics: 36 credits of the one and 42 of the other', () => {
+	const report = count('uos', { year: 2026, department: 'economics', path: 'double', second: 'statistics' },
+		pick('uos', '02115', '01966', '01545', '02111', '01404', '28003', '28004', '28012', '28015', '28020', '47002', '47740', '47011'));
+	assert.deepEqual(amounts(report, 'major.required', 'major.elective', 'second'), [[12, 12], [3, 24], [9, 42]]);
+	assert.deepEqual(row(report, 'second').needs.map(({ label }) => label), ['기초확률론', '회귀분석I']);
+	assert.deepEqual(amounts(report, 'communication', 'english', 'career', 'ai', 'creative', 'nature', 'ge-total'),
+		[[4, 4], [2, 4], [0, 2], [3, 6], [0, 3], [3, 3], [12, 35]]);
+	// The majors across departments are only there as the second one, and architecture takes nobody for that.
+	const uos = files.get('uos')!;
+	assert.ok(secondsOf(uos, { path: 'fusion', department: 'economics' }).every((id) => uos.departments[id].secondOnly));
+	assert.ok(!uos.departments.architecture.cohorts.some(({ asDouble, asMinor }) => asDouble || asMinor));
 });
 
 test('a profile keeps what the new choice still has', () => {
