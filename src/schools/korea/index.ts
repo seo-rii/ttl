@@ -14,6 +14,7 @@ const school: School = {
 	name: { ko: '고려대학교', en: 'Korea University' },
 	title: { ko: '고려대학교 시간표 · korea/TTL', en: 'Korea University timetable · korea/TTL' },
 	colours: COLOURS.korea,
+	collected: '2026-12-30',
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
 	// The hours of the short terms are not known and taken to be the same.

@@ -115,7 +115,7 @@ test('the pages of KAIST look as they always did', () => {
 		assert.equal(light(name), day);
 		assert.equal(dark(name), night);
 	}
-	for (const [name, value] of Object.entries({ hue: '--hue', tint: '--tint', hue2: '--hue-2', tint2: '--tint-2', lean: '--lean', neutral: '--neutral', depth: '--depth' })) {
+	for (const [name, value] of Object.entries({ hue: '--hue', tint: '--tint', hue2: '--hue-2', tint2: '--tint-2', night2: '--night-2', lean: '--lean', neutral: '--neutral', depth: '--depth' })) {
 		assert.equal(String(lightOf(COLOURS.kaist)[name as 'hue']), DEFAULTS[value]);
 	}
 });

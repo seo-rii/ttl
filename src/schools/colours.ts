@@ -19,6 +19,8 @@ export interface Light {
 	tint: number;
 	hue2: number;
 	tint2: number;
+	/** As `tint2`, but in the dark, where a beige would be a brown. */
+	night2: number;
 	lean: number;
 	neutral: number;
 	depth: number;
@@ -27,7 +29,7 @@ export interface Light {
 /** What the universities say about their colours. Those without a folder here are ready for whoever adds one. */
 export const COLOURS = {
 	/** What the site has always looked like. */
-	kaist: { main: '#4a4e94', light: { hue: 268, tint: 1, hue2: 268, tint2: 1, lean: 1, neutral: 1, depth: 0 } },
+	kaist: { main: '#4a4e94', light: { hue: 268, tint: 1, hue2: 268, tint2: 1, night2: 1, lean: 1, neutral: 1, depth: 0 } },
 	/** SNU Blue (Pantone 2748 C) and SNU Beige (453 C): https://identity.snu.ac.kr/color/1 */
 	snu: { main: '#0f0f70', second: '#dcdab2', light: { hue2: 92, tint2: 0.8, lean: 0.3, depth: 0.05 } },
 	/** Crimson (Pantone 202 C, C0 M100 Y70 K60 in the UI manual of korea.ac.kr) and beige, as on screens in the university's symbol. */
@@ -58,6 +60,7 @@ export function lightOf({ main, second, light }: Colours): Light {
 		tint: round(clamp(0.6, one.chroma / 0.16, 1.1)),
 		hue2: round(two.hue),
 		tint2: round(clamp(0, two.chroma / 0.03, 1)),
+		night2: 0.25,
 		lean: 1,
 		neutral: 0.6,
 		depth: 0,
@@ -70,8 +73,8 @@ const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 
 /** The colours of the page, as CSS declarations for its root or for an element with the class `tinted`. */
 export function lightStyle(colours: Colours): string {
-	const { hue, tint, hue2, tint2, lean, neutral, depth } = lightOf(colours);
-	const style = `--hue:${hue};--tint:${tint};--hue-2:${hue2};--tint-2:${tint2};--lean:${lean};--neutral:${neutral};--depth:${depth}`;
+	const { hue, tint, hue2, tint2, night2, lean, neutral, depth } = lightOf(colours);
+	const style = `--hue:${hue};--tint:${tint};--hue-2:${hue2};--tint-2:${tint2};--night-2:${night2};--lean:${lean};--neutral:${neutral};--depth:${depth}`;
 	return apart(hue, HOT) < 40 ? `${style};${hotStyle(hue)}` : style;
 }
 
@@ -87,8 +90,8 @@ function hotStyle(hue: number) {
 
 /** The colour of the page behind everything, for the browser's own bars. The same as `--page` in styles/theme.css. */
 export function pageColour(colours: Colours, dark: boolean): string {
-	const { hue, tint, lean } = lightOf(colours);
+	const { hue, tint, neutral, lean } = lightOf(colours);
 	return dark
-		? toHex({ lightness: 0.171, chroma: 0.017 * tint, hue: hue + 10 * lean })
+		? toHex({ lightness: 0.171, chroma: 0.017 * neutral, hue: hue + 10 * lean })
 		: toHex({ lightness: 0.946, chroma: 0.015 * tint, hue: hue + 2 * lean });
 }

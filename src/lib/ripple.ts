@@ -6,7 +6,7 @@ const TOUCH_DELAY = 90;
 
 /** What a press at this element lights up. Nothing where nunui has a ripple of its own. */
 function surfaceOf(target: EventTarget | null) {
-	const button = target instanceof Element ? target.closest<HTMLElement>('button, a') : null;
+	const button = target instanceof Element ? target.closest<HTMLElement>('button, a, [role="option"]') : null;
 	if (!button || button.matches(':disabled, [aria-disabled="true"]')) return null;
 	if (button.closest('[data-nnr]') || button.querySelector('[data-nnr]')) return null;
 	// Links within a text have no shape.

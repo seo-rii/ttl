@@ -112,6 +112,9 @@ export default {
     GRADUATION: 'Graduation',
     CURRENT_CHOICE: '{name}: {value}',
     CHOOSE_SEMESTER: 'Choose a semester',
+    CHOOSE_SCHOOL: 'Choose a university',
+    ALL_SCHOOLS: 'All universities',
+    SEMESTER_COUNT: 'Semesters: {n}',
 
     CHOOSE_TABLE: 'Choose a timetable',
     MY_TABLES: 'My timetables',

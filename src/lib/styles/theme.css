@@ -18,6 +18,7 @@ html:root {
 	/* The other light, in the far corner of the page and further down in the header. */
 	--hue-2: 268;
 	--tint-2: 1;
+	--night-2: 1;
 	/* Which way and how far gradients turn away from the hue. */
 	--lean: 1;
 	/* How much of the hue is in texts and dark surfaces. */
@@ -30,12 +31,12 @@ html:root {
 html:root,
 .tinted {
 	/* Surfaces, from the page up. Cards are translucent; use the solid one under scrolling content. */
-	--page: light-dark(oklch(0.946 calc(0.015 * var(--tint)) calc(var(--hue) + 2 * var(--lean))), oklch(0.171 calc(0.017 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
+	--page: light-dark(oklch(0.946 calc(0.015 * var(--tint)) calc(var(--hue) + 2 * var(--lean))), oklch(0.171 calc(0.017 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 	--card: light-dark(#fffc, oklch(0.216 calc(0.02 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.78));
 	--card-solid: light-dark(#fff, oklch(0.234 calc(0.021 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 	--card-rim: light-dark(#ffffffb3, #ffffff12);
 	--card-raised: light-dark(#ffffffe6, oklch(0.239 calc(0.023 * var(--neutral)) calc(var(--hue) + 10 * var(--lean)) / 0.902));
-	--list-page: light-dark(oklch(0.951 calc(0.015 * var(--tint)) calc(var(--hue) + 10 * var(--lean))), oklch(0.186 calc(0.018 * var(--tint)) calc(var(--hue) + 10 * var(--lean))));
+	--list-page: light-dark(oklch(0.951 calc(0.015 * var(--tint)) calc(var(--hue) + 10 * var(--lean))), oklch(0.186 calc(0.018 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 	--menu: light-dark(#fff, oklch(0.282 calc(0.03 * var(--neutral)) calc(var(--hue) + 10 * var(--lean))));
 
 	/* Neutral fills on any surface, and the tint behind every other table row. */
@@ -59,6 +60,12 @@ html:root,
 
 	/* Accents. --hot marks more applicants than seats; glass needs its darker variant. */
 	--primary-soft: light-dark(oklch(0.941 calc(0.022 * var(--tint)) calc(var(--hue) + 15 * var(--lean))), oklch(0.313 calc(0.052 * var(--tint)) calc(var(--hue) + 12 * var(--lean))));
+	/* A small mark that stands for the university. */
+	--mark: linear-gradient(
+		145deg,
+		light-dark(oklch(calc(0.72 - 3 * var(--depth)) calc(0.13 * var(--tint)) var(--hue)), oklch(0.8 calc(0.11 * var(--tint)) var(--hue))),
+		light-dark(oklch(calc(0.52 - 3 * var(--depth)) calc(0.18 * var(--tint)) var(--hue)), oklch(calc(0.64 - 2 * var(--depth)) calc(0.17 * var(--tint)) var(--hue)))
+	);
 	--primary-bright: light-dark(oklch(0.686 calc(0.106 * var(--tint)) calc(var(--hue) + 1 * var(--lean))), oklch(0.701 calc(0.12 * var(--tint)) var(--hue)));
 	--hot: light-dark(#c93a4c, #ff8b97);
 	--hot-on-glass: light-dark(#b52c40, #ff8b97);
@@ -93,12 +100,12 @@ html:root,
 
 	/* Lights, and what they fall on. */
 	--silk-near: light-dark(oklch(calc(0.835 - var(--depth)) calc(0.08 * var(--tint)) var(--hue)), oklch(0.43 calc(0.112 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
-	--silk-far: light-dark(oklch(0.925 calc(0.034 * var(--tint-2)) calc(var(--hue-2) + 6 * var(--lean))), oklch(0.3 calc(0.06 * var(--tint-2)) calc(var(--hue-2) + 6 * var(--lean))));
+	--silk-far: light-dark(oklch(0.925 calc(0.034 * var(--tint-2)) calc(var(--hue-2) + 6 * var(--lean))), oklch(0.3 calc(0.06 * var(--night-2)) calc(var(--hue-2) + 6 * var(--lean))));
 	--silk-stipple: light-dark(oklch(calc(0.73 - var(--depth)) calc(0.115 * var(--tint)) var(--hue) / 0.62), oklch(0.6 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean)) / 0.6));
 	--silk-sand: light-dark(oklch(0.68 calc(0.13 * var(--tint)) var(--hue)), oklch(0.66 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
-	--page-near: light-dark(oklch(0.95 calc(0.018 * var(--tint-2)) calc(var(--hue-2) + 16 * var(--lean))), oklch(0.2 calc(0.026 * var(--tint-2)) calc(var(--hue-2) + 16 * var(--lean))));
-	--page-far: light-dark(oklch(0.945 calc(0.02 * var(--tint)) calc(var(--hue) - 16 * var(--lean))), oklch(0.195 calc(0.024 * var(--tint)) calc(var(--hue) - 16 * var(--lean))));
-	--page-base: light-dark(oklch(0.955 calc(0.012 * var(--tint)) var(--hue)), oklch(0.18 calc(0.016 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
+	--page-near: light-dark(oklch(0.95 calc(0.018 * var(--tint-2)) calc(var(--hue-2) + 16 * var(--lean))), oklch(0.2 calc(0.026 * var(--night-2)) calc(var(--hue-2) + 16 * var(--lean))));
+	--page-far: light-dark(oklch(0.945 calc(0.02 * var(--tint)) calc(var(--hue) - 16 * var(--lean))), oklch(0.195 calc(0.024 * var(--neutral)) calc(var(--hue) - 16 * var(--lean))));
+	--page-base: light-dark(oklch(0.955 calc(0.012 * var(--tint)) var(--hue)), oklch(0.18 calc(0.016 * var(--neutral)) calc(var(--hue) + 2 * var(--lean))));
 	--map-ground: light-dark(oklch(0.972 calc(0.009 * var(--tint)) calc(var(--hue) + 7 * var(--lean))), oklch(0.205 calc(0.016 * var(--tint)) calc(var(--hue) + 6 * var(--lean))));
 	--progress-glow: light-dark(oklch(0.72 calc(0.12 * var(--tint)) var(--hue)), oklch(0.6 calc(0.15 * var(--tint)) calc(var(--hue) + 2 * var(--lean))));
 }

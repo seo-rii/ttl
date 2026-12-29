@@ -1,6 +1,10 @@
-# kaist/TTL
+# TTL
 
-KAIST timetable planner built with SvelteKit 3, Svelte 5 and [nunui](https://www.npmjs.com/package/nunui).
+Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST and Inha University, built
+with SvelteKit 3, Svelte 5 and [nunui](https://www.npmjs.com/package/nunui).
+
+`/` is the page to choose a university, and each has its planner below its own path: `/kaist`, `/snu`, `/korea`, `/sogang`,
+`/gist` and `/inha`. What follows is about KAIST's unless it says otherwise. See [Universities](#universities) for the others.
 
 ## Requirements
 
@@ -14,7 +18,7 @@ pnpm install
 pnpm dev          # start the dev server
 pnpm test         # unit tests for src/lib and the crawler (node:test)
 pnpm check        # svelte-check / TypeScript
-pnpm build        # crawl the current semesters, then build
+pnpm build        # crawl KAIST's current semesters, then build
 ```
 
 `pnpm build` runs `crawler_new.js` first. It probes the term in session and the next three terms (dates in Korean
@@ -42,6 +46,7 @@ They are saved in the browser. The first one has the keys it always had, such as
 `2026_3hue` for their colours, and the others have a number after them: `2026_3data:2`. `2026_3tables` has their order and
 names, the one chosen last and the link that a shared one came from. It is left out while there is only one without a
 name. Favorites and entered exam times belong to the semester. The graduation planner imports the timetable chosen last.
+These are KAIST's keys. Those of any other university begin with its path, such as `snu:2026_3data`.
 
 ## Campus map
 
@@ -63,7 +68,7 @@ weekdays only.
 
 ## Graduation planner
 
-Open `/plan` from the timetable header. Choose an admission term, a home department and, if applicable,
+Open `/kaist/plan` from the timetable header. Choose an admission term, a home department and, if applicable,
 an additional program. The planner supports 2012–2026 entry, 22 home departments, departmental minors and
 double majors, five stand-alone minors, advanced and individually designed majors, and the AI and semiconductor
 special majors. See [the Korean reference and source links](docs/graduation/README.md) for coverage and exceptions.
@@ -91,29 +96,49 @@ special majors. See [the Korean reference and source links](docs/graduation/READ
 - The plan stays in the browser under `ttl-graduation-v1`. Timetable import is read-only. Neither the selected
   courses nor the student's settings are sent to the catalog endpoint.
 
-Both build targets prerender `/plan/catalog.json` from the term archives in `static` and the bulletin data in
+Both build targets prerender `/kaist/plan/catalog.json` from the term archives in `static` and the bulletin data in
 `docs/graduation`. Updating the crawler data alone does not extend the supported admission years. Run
 `node --test tests/graduation*.test.ts` to check the calculation rules independently of Svelte.
 
-## Other universities
+## Universities
 
-`TTL_SCHOOL` (default in `src/schools/build.ts`) picks the university that a build is for. What is its own is in
-`src/schools/<id>`, which package.json maps to `#school`; SNU, Korea University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
-`src/schools/<id>`, which package.json maps to `#school`; SNU, Sogang University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
-`src/schools/<id>`, which package.json maps to `#school`; SNU, Inha University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
+The `[school]` in the path picks the university. The pages load its `School` (`src/schools/<id>/index.ts`) and hand it down
+as a context (`src/lib/school.ts`), so nothing in the code knows a current university by itself. A visitor downloads the code,
+the campus and the catalog of the chosen one only. Language and dark mode are the same for all.
+
+- The name in the header is a menu of all universities. It leads to the same kind of page, if the other one has it.
+- `/` leads whoever has been here before to the university that was open last, which is saved as `ttl-school`. "All
+  universities" at the end of the menu is `/?all`, which always shows them all.
+- The site was KAIST's alone at first. `/` with a shared timetable (`/#…`) or a term (`/?semester=…`), and `/plan` with a
+  shared plan, still open KAIST's pages with everything that follows the path. A browser with timetables from that time is
+  taken to `/kaist`, where they are as before. See `src/lib/core/start.ts`.
+
+To add a university:
 
 1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
-   are read, and which of the features KAIST has. What it does not have is not shown.
-2. The catalogs, as `Catalog` of `src/lib/core/types.ts`, are `static/<id>/{ko,en}/result_<year>_<term>.json`, next to a
-   `favicon.ico`. Only that folder is published. Departments keep their numbers, as saved timetables and links have them.
+   are read, its colours, and which of the features KAIST has. What it does not have is not shown.
+2. The catalogs, as `Catalog` of `src/lib/core/types.ts`, are `static/<id>/{ko,en}/result_<year>_<term>.json`. Departments
+   keep their numbers, as saved timetables and links have them.
 3. `src/schools/<id>/campus.json` lists the buildings with their codes and coordinates, the ids of the campus outline in
    OpenStreetMap and the box to download (`Survey` in `scripts/campus.ts`). `node scripts/campus.ts <id> [overpass.json]`
    draws `campus.ts` from it, and says which buildings it did not find.
+4. `<id>` goes into `SCHOOLS` in `src/schools/index.ts`, in the place that it is to have on the first page and in the menu.
+   Its pages, card, menu entry, colours and icon come from that.
 
-`node crawler_new.js` only saves KAIST's catalogs and does nothing for the others.
+`colours` needs one official colour, `main`, and can have a `second` one. `src/schools/colours.ts` makes everything else from
+their hues: the background, the light of the header, the accents, the map, the icon and what the browser's bars have. `light`
+adjusts what does not come out well, such as where the light leans to. The tests check the contrast of every text, and that
+no two universities look the same. The colours of all universities and where they are from are in that file, also those of
+Yonsei, Sungkyunkwan, Hanyang and Chung-Ang University, which are not on the site yet.
+
+### Their catalogs
+
+`node crawler_new.js` only saves KAIST's catalogs, so a build has the others as they are in the repository.
+
 Those of GIST come from its public course search: `node crawler/gist.ts 2026_3` saves every term named, separated by commas,
 with the answers in `node_modules/.cache/gist` or a folder given after the terms, and sets the terms to choose from. The
 staff numbers in it are not kept. A term in which few courses have a time yet is left out.
+
 Those of SNU come from its public course search: `node crawler/snu.ts 2026_3,2027_1` saves every term named, with the
 downloaded sheets in `node_modules/.cache/snu` or a folder given after the terms, and sets the terms to choose from.
 It leaves out the research for a thesis and the courses that SNU has marked to be cancelled.
@@ -136,8 +161,8 @@ copy(JSON.stringify(rows.filter((row) => row.length === head.length && row.some(
 The server does not send its intermediate certificate, which browsers find on their own. A script needs it, "Sectigo Public Server
 Authentication CA OV R36", as a PEM file in `NODE_EXTRA_CA_CERTS`. `node crawler/sogang.ts 2026_3,2027_1` makes the catalogs of every
 term named and sets the terms to choose from. The list is only in Korean, so course titles and departments are Korean in English too.
-It does not say whether a course is required: the type of a course is the years it is recommended for. Rooms come later than times,
-as those of spring 2027 were not there yet in December 2026. `DB` before the number of one is the basement of 다산관 (D).
+It does not say whether a course is required: the type of a course is the years it is recommended for, and each year in the filter
+finds all ranges with it. Rooms come later than times, as those of spring 2027 were not there yet in December 2026. `DB` before the number of one is the basement of 다산관 (D).
 
 Those of Inha University come from its public course list, which only has the current semester: `node crawler/inha.ts` saves that, with
 the answers in `node_modules/.cache/inha` or the folder given, and adds it to the terms to choose from. The list writes times as periods
@@ -157,5 +182,5 @@ The same code builds for two Cloudflare targets (see `vite.config.ts`):
 `pnpm deploy` builds and runs `wrangler deploy` with `wrangler.jsonc`. A Workers build of a spring catalog
 (~1.4 MB of JSON) parses the catalog on every request, which may not fit the Workers Free plan's CPU limit.
 
-SvelteKit is configured in `vite.config.ts`; `src/lib` is imported through the `#lib/*` subpath import declared in
-`package.json`.
+SvelteKit is configured in `vite.config.ts`; `src/lib` and `src/schools` are imported through the subpath imports
+`#lib/*` and `#schools/*` declared in `package.json`.

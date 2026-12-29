@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseProfessors, parseRooms, parseTimes, toCatalogs, yearsOf, type Row } from '../crawler/sogang.ts';
 import { lectureKey } from '../src/lib/core/lectures.ts';
+import { filterLectures } from '../src/lib/core/catalog.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
 import campus from '../src/schools/sogang/campus.ts';
 import school from '../src/schools/sogang/index.ts';
@@ -88,9 +89,24 @@ test('the catalogs have each course once, with what the filters offer', () => {
 		for (const locale of ['ko', 'en'] as const) {
 			const { data, deptMap } = catalogOf(locale, term);
 			assert.equal(new Set(data.map(lectureKey)).size, data.length);
-			assert.deepEqual(data.filter(({ type }) => !school.types[locale].includes(type ?? '')), []);
+			assert.deepEqual(data.filter(({ type = '' }) => !school.types[locale].some((year) => school.isType!(type, year))), []);
 			assert.deepEqual(Object.values(deptMap).filter((name) => shortDept(name).length > 5), []);
 		}
 	}
 	assert.deepEqual(['컴퓨터공학과', '수학과', '공공인재 연계전공', '물리학과'].map(shortDept), ['컴공', '수학', '공공인재', '물리']);
+});
+
+test('a year in the filter finds every course that is recommended for it', () => {
+	const found = (year: string, locale: 'ko' | 'en') => {
+		const lectures = filterLectures(catalogOf(locale, '2026_3').data, { type: year }, school);
+		return [...new Set(lectures.map(({ type }) => type))].sort();
+	};
+	assert.deepEqual(school.types.ko.map((year) => found(year, 'ko')), [
+		['1-2학년', '1-3학년', '1-4학년', '1학년'],
+		['1-2학년', '1-3학년', '1-4학년', '2-3학년', '2-4학년', '2학년'],
+		['1-3학년', '1-4학년', '2-3학년', '2-4학년', '3-4학년', '3학년'],
+		['1-4학년', '2-4학년', '3-4학년', '4학년']
+	]);
+	assert.deepEqual(school.types.en.map((year) => found(year, 'en').length), [4, 6, 6, 4]);
+	assert.equal(school.isType!('', '1학년'), false);
 });

@@ -10,8 +10,9 @@ const school: School = {
 	logo: 'kaist/',
 	shortName: 'KAIST',
 	name: { ko: '한국과학기술원', en: 'KAIST' },
-	title: { ko: 'TTL', en: 'TTL' },
+	title: { ko: 'KAIST 시간표 · kaist/TTL', en: 'KAIST timetable · kaist/TTL' },
 	colours: COLOURS.kaist,
+	icon: '/favicon.ico',
 	semesters,
 	periods: { regular: [540, 630, 720, 780, 870, 960, 1050, 1140], short: [540, 660, 780, 900, 1020, 1140] },
 

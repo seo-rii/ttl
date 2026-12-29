@@ -80,6 +80,7 @@ function countWords(text: string) {
 }
 
 function joinWords(text: string): string {
+	if (id !== 'snu') return text;
 	const joined = text.replace(/([가-힣]+) (?=([가-힣]+))/g, (found, one, other) => {
 		const [together, first, second] = [one + other, one, other].map((word) => words.get(word) ?? 0);
 		return together > 2 && together > Math.min(first, second) ? one : found;

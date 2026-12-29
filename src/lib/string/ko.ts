@@ -111,6 +111,9 @@ export default {
     /* Accessible name of a dropdown button, e.g. "구분: 전공필수". */
     CURRENT_CHOICE: '{name}: {value}',
     CHOOSE_SEMESTER: '학기 선택',
+    CHOOSE_SCHOOL: '대학 선택',
+    ALL_SCHOOLS: '전체 대학',
+    SEMESTER_COUNT: '{n}개 학기',
 
     CHOOSE_TABLE: '시간표 선택',
     MY_TABLES: '내 시간표',

@@ -111,7 +111,8 @@
 		height,
 		side: mobile ? 10 : 14,
 		top,
-		bottom: bottom + (mobile ? Math.max(36, reserved) + 8 : Math.max(55, reserved) + 11)
+		bottom: bottom + (mobile ? Math.max(36, reserved) + 8 : Math.max(55, reserved) + 11),
+		spare: elsewhereHeight ? 0 : mobile ? 40 : 62
 	});
 	let view = $derived.by(() => {
 		if (!camera) return wholeCampus(frame);
