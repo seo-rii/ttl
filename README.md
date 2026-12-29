@@ -215,6 +215,23 @@ with each period, also those of the summer and winter terms, and the students en
 문화관 (102), and one for 사회과학관 (201) and 경영관 (202), which are told apart by their numbers. Classes at the Bio-Medi Campus in Goyang, at the
 영상센터 in Chungmuro, in the swimming pool and on the sports field are not on the map.
 
+Those of Pusan National University come from its public course list (수강편람,
+https://onestop.pusan.ac.kr/page?menuCD=000000000000335), which only works in a browser. Paste this into the console there, so that
+its Excel button saves JSON:
+
+```js
+gfn_com_excelDownloadFile = (columns, data) => saveAs(new Blob([JSON.stringify(data)]),
+	`${data[0].SYEAR}_${data[0].TERM_GCD}_${$('#SCH_COLL_GRAD_GCD').val()}_${$('#SCH_SUBJ_GBN').val()}.json`);
+```
+
+Then choose the semester and 대학 as 대학/대학원, search for each 과목구분, and press Excel after each search. Do the same once with 대학 as
+개설과정 and 대학원 as 대학/대학원, for what the professional schools offer to undergraduates. A summer or winter has two parts, 계절수업 and
+도약수업. With the files in `node_modules/.cache/pusan` or a folder given after the terms, `node crawler/pusan.ts 2026_2,2026_3` makes the
+catalogs of every term named. The list has the hours of every class, so no table of periods is needed. Courses of 도약수업 say so in their
+type, as they are not held in the same weeks. The list has "21/30" as 제한인원 without saying what the first number is, so only the limit is
+kept, as the capacity. Buildings are known by the numbers of the university's campus map, which its rooms begin with. Classes in
+Yangsan (양산Y…) and Miryang (밀양M…) are not on the map.
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):

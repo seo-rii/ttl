@@ -3,7 +3,7 @@ import type { Graduation } from '../lib/graduation/school/format.ts';
 import type { School } from './school.ts';
 
 /** The universities of the site, in the order they are listed. Each one is the folder of its name, and its pages are below `/<name>`. */
-export const SCHOOLS = ['kaist', 'snu', 'korea', 'sogang', 'gist', 'inha', 'uos', 'dongguk'] as const;
+export const SCHOOLS = ['kaist', 'snu', 'korea', 'sogang', 'gist', 'inha', 'uos', 'dongguk', 'pusan'] as const;
 
 export type SchoolId = (typeof SCHOOLS)[number];
 

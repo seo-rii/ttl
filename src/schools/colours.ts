@@ -44,6 +44,11 @@ export const COLOURS = {
 	uos: { main: '#00b398', second: '#004094' },
 	/** The orange and the yellow of the logo that the university has for download: https://www.dongguk.edu/page/103 */
 	dongguk: { main: '#f29300', second: '#fbc400', light: { hue: 74, hue2: 92, lean: 0.2 } },
+	/**
+	 * Green #00A651 is its second colour, and blue #005BAA the first: https://www.pusan.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN156
+	 * Green leads here, as the blue is all but Inha's.
+	 */
+	pusan: { main: '#00a651', second: '#005baa', light: { lean: 0.3 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */
