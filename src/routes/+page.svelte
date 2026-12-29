@@ -98,6 +98,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>TTL</title>
+</svelte:head>
+
 <svelte:window bind:innerWidth onhashchange={readAddress} />
 
 <div class="page" data-view={view}>
