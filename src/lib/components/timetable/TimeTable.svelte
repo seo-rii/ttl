@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade } from 'svelte/transition';
 	import { CircularProgress, Icon } from 'nunui';
@@ -82,8 +83,31 @@
 	    In the old one the classes behind the map would first have to fade out. */
 	let grids = $state(0);
 
+	let section: HTMLElement;
+	let figures: HTMLElement;
+	let content: HTMLElement;
+	let resizing: Animation[] = [];
+
+	/** Whichever table the map gives way to is complete beneath it: nothing in it makes an entrance,
+	    and where the card or its head gets another height, it does so while the map fades. */
+	async function uncover() {
+		const heights = () => [section, figures].map((box) => `${box.getBoundingClientRect().height}px`);
+		const before = heights();
+		await tick();
+		for (const part of [figures, content]) {
+			for (const animation of part.getAnimations({ subtree: true })) animation.finish();
+		}
+		const after = heights();
+		const timing = { duration: prefersReducedMotion.current ? 0 : 270, easing: 'ease-out' };
+		resizing = [section, figures].map((box, i) => box.animate({ height: [before[i], after[i]] }, timing));
+	}
+
 	function show(next: TableMode) {
-		if (mode === 'map' && next !== 'class') grids += 1;
+		for (const animation of resizing) animation.cancel();
+		if (mode === 'map') {
+			uncover();
+			if (next !== 'class') grids += 1;
+		}
 		planner.mode = next;
 	}
 
@@ -128,7 +152,7 @@
 	</ul>
 {/snippet}
 
-<section class:compact id={shared ? undefined : 'timetable'} tabindex="-1" aria-label={shared ? l.SHARED_TABLE : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}>
+<section bind:this={section} class:compact id={shared ? undefined : 'timetable'} tabindex="-1" aria-label={shared ? l.SHARED_TABLE : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}>
 	<div class="light"><Silk height="224px" fade /></div>
 	<div class="head" bind:clientHeight={headHeight}>
 		{#if shared}
@@ -141,7 +165,7 @@
 		<span class="sr-only" role="status">
 			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}
 		</span>
-		<div class="figures">
+		<div class="figures" bind:this={figures}>
 			<div>
 				{#if summary}
 					<p class="credits exams enter" aria-hidden="true">{summary.count}</p>
@@ -171,7 +195,7 @@
 				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, show} over={mobile && mode === 'map'} />
 			</div>
 		{/if}
-		<div class="content" class:away={mode === 'map'} inert={mode === 'map'}>
+		<div class="content" class:away={mode === 'map'} inert={mode === 'map'} bind:this={content}>
 			<!-- Kept mounted so the warning is announced when it appears. -->
 			<div role="status">
 				{#if hasOverlap(lectures.map((lecture) => ({ time: planner.timesOf(lecture, exam) })))}
