@@ -1,4 +1,6 @@
+import { Codes, chooseTerm } from '../core/codes.ts';
 import { SITE_URL } from '../core/links.ts';
+import { chooseNumber, evenly, fromText, pack, powers, toText, unpack, type Choose } from '../core/pack.ts';
 import { courseKey, type Offering } from './catalog.ts';
 import { minorPrograms, type Course, type Department, type MinorProgram, type Path } from './model.ts';
 import { programKey } from './simulator.ts';
@@ -12,15 +14,21 @@ import { validPlan, type Plan } from './storage.ts';
  *
  *   version 1: 1 + base32(deflate(JSON.stringify([profile, listed, own courses])))
  *   version 2: 2 + [base32(deflate(JSON.stringify(own courses))) + '-'] + packed profile and listed
+ *   version 3: the profile, listed and deflate(JSON.stringify(own courses)), all packed by `describe()`
  *
- * Only the shorter version 2 is still written.
+ * Only the shortest version 3 is still written.
  */
 type SharedProfile = [
 	year: number, term: number, major: string, path: Path, program: string, curriculum: string, international: number, talent: number
 ];
-/** The codes of each term in one text. In `CS20004CS49900-gq*`, `gq` is a special topic and `*` a preference. */
-type Listed = Record<string, string>;
-const LISTED = /([A-Za-z]+)(\d{5})(?:-(..))?(\*?)/g;
+/** A course of the catalog, and the digest of its title if other special topics have its code too. */
+interface Listed {
+	semester: string;
+	code: string;
+	topic?: number;
+	preferred: boolean;
+}
+type Contents = [profile: SharedProfile, listed: Listed[], own: Uint8Array<ArrayBuffer>];
 
 /** Links hold a place in this list, so new paths go to its end. */
 const PATHS: Path[] = ['undecided', 'advanced', 'minor', 'double', 'flexible', 'ai', 'semiconductor'];
@@ -35,20 +43,70 @@ export interface SharedPlan extends Plan {
 	missing: string[];
 }
 
-/** Capital letters and digits only: QR codes hold those in 5.5 bits each, any other text in 8. */
-function toBase32(bytes: Uint8Array) {
-	let text = '';
-	let rest = 0;
-	let bits = 0;
-	for (const byte of bytes) {
-		rest = (rest << 8) | byte;
-		for (bits += 8; bits >= 5; rest &= (1 << bits) - 1) {
-			bits -= 5;
-			text += (rest >> bits).toString(32);
+/* The weights of version 3, which are part of the format as well. */
+/** There is room for 16 paths. */
+const PATH = powers('4334222000000000');
+const CURRICULUM = powers('10');
+const FLAG = powers('40');
+/** The end of the plan, or 0 to 399 terms after the last one: mostly two, from one spring or fall to the next. */
+const STEP = powers('7269463'.padEnd(401, '0'));
+/** Special topics mostly share their code with others of the same term. */
+const SPECIAL = powers('02');
+const PLAIN = powers('60');
+const PREFERRED = powers('50');
+const TOPIC = evenly(1024);
+const OWN = powers('30');
+const BYTE = evenly(256);
+
+/** Terms from 2000 to 2099, counted. */
+const termNumber = (term: string) => (Number(term.slice(0, 4)) - 2000) * 4 + Number(term.slice(5)) - 1;
+const termAt = (number: number) => `${2000 + Math.floor(number / 4)}_${(number % 4) + 1}`;
+
+function describeProfile(choose: Choose, codes: Codes, profile?: SharedProfile): SharedProfile {
+	const [year, term, major, path, program, curriculum, international, talent] = profile ?? [];
+	const admission = chooseTerm(choose, `${year}_${term}`);
+	const department = codes.department(major);
+	const chosen = PATHS[choose(PATH, PATHS.indexOf(path!))];
+	const second = chosen === 'minor' || chosen === 'double';
+	return [
+		Number(admission.slice(0, 4)), Number(admission.slice(5)), department, chosen,
+		second ? codes.department(program) : '',
+		second && choose(CURRICULUM, curriculum ? 1 : 0) ? chooseTerm(choose, curriculum) : '',
+		choose(FLAG, international), choose(FLAG, talent)
+	];
+}
+
+/** Version 3. The terms are in order, and so are the codes in each of them, as that takes the least room. */
+function describe(choose: Choose, plan?: Contents): Contents {
+	const [givenProfile, givenCourses = [], givenOwn] = plan ?? [];
+	const codes = new Codes(choose);
+	const profile = describeProfile(choose, codes, givenProfile);
+	const courses: Listed[] = [];
+	const semesters = [...new Set(givenCourses.map(({ semester }) => semester))].sort();
+	// The first courses are mostly from the term of admission.
+	let number = termNumber(`${profile[0]}_${profile[1]}`) - 2;
+	for (;;) {
+		const next = semesters.shift();
+		const step = choose(STEP, next ? ((termNumber(next) - number + 400) % 400) + 1 : 0);
+		if (!step) break;
+		number = (number + step - 1) % 400;
+		const semester = termAt(number);
+		const before = courses.length;
+		const given = codes.sort(givenCourses.filter((course) => course.semester === semester));
+		for (let code = ''; (code = codes.next(given[0]?.code, code)); ) {
+			const { topic, preferred } = given.shift() ?? {};
+			courses.push({
+				semester, code,
+				topic: choose(/\.\d99/.test(code) ? SPECIAL : PLAIN, topic === undefined ? 0 : 1) ? choose(TOPIC, topic) : undefined,
+				preferred: !!choose(PREFERRED, preferred ? 1 : 0)
+			});
+			if (courses.length > MAX_COURSES) throw new Error('Too long');
 		}
+		if (courses.length === before) throw new Error('Empty term');
 	}
-	if (bits) text += (rest << (5 - bits)).toString(32);
-	return text.toUpperCase();
+	const size = choose(OWN, givenOwn?.length ? 1 : 0) ? chooseNumber(choose, givenOwn?.length) : 0;
+	if (size > MAX_HASH) throw new Error('Too long');
+	return [profile, courses, Uint8Array.from({ length: size }, (_, i) => choose(BYTE, givenOwn?.[i]))];
 }
 
 function fromBase32(text: string) {
@@ -69,41 +127,8 @@ function fromBase32(text: string) {
 	return bytes;
 }
 
-/**
- * One large number of many small ones, in base 36. Each of them takes only the room that a number
- * below its limit needs. The order and the limits are the format, so changing them breaks old links.
- */
-function pack([year, term, major, path, program, curriculum, international, talent]: SharedProfile, listed: Listed) {
-	const fields: [value: number, limit: number][] = [];
-	const addTerm = (year: number, term: number) => fields.push([year - 2000, 100], [term - 1, 4]);
-	const addLetters = (text: string) => fields.push(...Array.from(text, (char): [number, number] => [char.charCodeAt(0) - 64, 59]), [0, 59]);
-	addTerm(year, term);
-	addLetters(major);
-	fields.push([PATHS.indexOf(path), 16]);
-	addLetters(program);
-	fields.push([curriculum ? 1 : 0, 2]);
-	if (curriculum) addTerm(Number(curriculum.slice(0, 4)), Number(curriculum.slice(5)));
-	fields.push([international, 2], [talent, 2]);
-	const prefixes: string[] = [];
-	for (const [semester, codes] of Object.entries(listed)) {
-		for (const { index, 1: prefix, 2: number, 3: topic, 4: star } of codes.matchAll(LISTED)) {
-			const marks = (topic ? 2 : 0) + (star ? 1 : 0);
-			// 0 is the end. An even number starts a term, and only the ones above 2 have marks.
-			fields.push([(index ? 1 : 2) + (marks ? 2 : 0), 5]);
-			if (!index) addTerm(Number(semester.slice(0, 4)), Number(semester.slice(5)));
-			// Letters follow only the first time.
-			const known = prefixes.indexOf(prefix);
-			fields.push([known < 0 ? prefixes.length : known, prefixes.length + 1]);
-			if (known < 0) addLetters(prefixes[prefixes.length] = prefix);
-			fields.push([Number(number), 100_000]);
-			if (marks) fields.push([marks, 4]);
-			if (topic) fields.push([parseInt(topic, 32), 1024]);
-		}
-	}
-	return fields.reduceRight((packed, [value, limit]) => packed * BigInt(limit) + BigInt(value), 0n).toString(36).toUpperCase();
-}
-
-function unpack(text: string): [profile: SharedProfile, listed: Listed] {
+/** Version 2: many small numbers in one large one, in base 36. */
+function unpackSecond(text: string): [profile: SharedProfile, listed: Record<string, string>] {
 	let packed = 0n;
 	for (const char of text) packed = packed * 36n + BigInt(parseInt(char, 36));
 	const take = (limit: number) => {
@@ -118,7 +143,7 @@ function unpack(text: string): [profile: SharedProfile, listed: Listed] {
 		return letters;
 	};
 	const profile: SharedProfile = [...takeTerm(), takeLetters(), PATHS[take(16)], takeLetters(), take(2) ? takeTerm().join('_') : '', take(2), take(2)];
-	const listed: Listed = {};
+	const listed: Record<string, string> = {};
 	const prefixes: string[] = [];
 	let semester = '';
 	for (let kind; (kind = take(5)); ) {
@@ -132,6 +157,15 @@ function unpack(text: string): [profile: SharedProfile, listed: Listed] {
 	}
 	if (packed) throw new Error('Too long');
 	return [profile, listed];
+}
+
+/** The courses of versions 1 and 2, with all codes of a term in one text. In `CS20004CS49900-gq*`, `gq` is a special topic and `*` a preference. */
+function parseListed(listed: Record<string, string>): Listed[] {
+	return Object.entries(listed).flatMap(([semester, codes]) => {
+		if (!/^(?:[A-Za-z]+\d{5}(?:-[\da-v]{2})?\*?)+$/.test(codes)) throw new Error('Not a list of codes');
+		return Array.from(codes.matchAll(/([A-Za-z]+)(\d{5})(?:-(..))?(\*?)/g), ([, prefix, number, topic, star]) =>
+			({ semester, code: `${prefix}.${number}`, topic: topic ? parseInt(topic, 32) : undefined, preferred: !!star }));
+	});
 }
 
 async function deflate(text: string) {
@@ -155,11 +189,11 @@ async function inflate(bytes: Uint8Array<ArrayBuffer>) {
 	}
 }
 
-/** Two characters that tell apart the few special topics which share a code in one term. */
+/** A number below 1024 that tells apart the few special topics which share a code in one term. */
 function digest(title: string) {
 	let hash = 0;
 	for (const char of title) hash = (hash * 31 + char.codePointAt(0)!) % 1024;
-	return hash.toString(32).padStart(2, '0');
+	return hash;
 }
 
 function offeredIn(offerings: Offering[], code: string, term: string) {
@@ -167,14 +201,14 @@ function offeredIn(offerings: Offering[], code: string, term: string) {
 }
 
 /** How to find a course in the catalog again, if what is found there is the same in every respect. */
-function reference(course: Course, offerings: Offering[]) {
-	if (!/^[A-Za-z]+\.\d{5}$/.test(course.code)) return;
-	const records = offeredIn(offerings, course.code, course.semester);
-	const topic = records.length > 1 ? digest(course.title) : '';
-	const record = topic ? records.find(({ title }) => digest(title) === topic) : records[0];
-	if (!record || (record.old ?? '') !== (course.old ?? '')) return;
+function reference({ code, semester, old, ...course }: Course, offerings: Offering[]) {
+	if (!/^[A-Za-z]+\.\d{5}$/.test(code)) return;
+	const records = offeredIn(offerings, code, semester);
+	const topic = records.length > 1 ? digest(course.title) : undefined;
+	const record = topic === undefined ? records[0] : records.find(({ title }) => digest(title) === topic);
+	if (!record || (record.old ?? '') !== (old ?? '')) return;
 	if ((['title', 'type', 'credit', 'au'] as const).some((key) => record[key] !== course[key])) return;
-	return course.code.replace('.', '') + (topic && '-' + topic);
+	return { semester, code, topic };
 }
 
 export async function encodePlan({ profile, courses }: Plan, offerings: Offering[]) {
@@ -184,33 +218,52 @@ export async function encodePlan({ profile, courses }: Plan, offerings: Offering
 	const program = second ? minorProgram ?? secondary : '';
 	const curriculum = second && secondaryYear ? secondaryYear + '_' + secondaryTerm : '';
 	const key = programKey(profile);
-	const listed: Listed = {};
+	const listed: Listed[] = [];
 	const own: unknown[] = [];
 	for (const course of courses) {
 		const { code, semester, title, type, credit, au, old } = course;
 		const preferred = !!key && course.preferredProgram === key;
 		const found = reference(course, offerings);
-		if (found) listed[semester] = (listed[semester] ?? '') + found + (preferred ? '*' : '');
+		if (found) listed.push({ ...found, preferred });
 		else own.push([code, semester, title, type, credit, au, old ?? '', +preferred]);
 	}
-	return '2' + (own.length ? toBase32(await deflate(JSON.stringify(own))) + '-' : '')
-		+ pack([year, term, major, path, program, curriculum, +international, +talent], listed);
+	const contents: Contents = [
+		[year, term, major, path, program, curriculum, +international, +talent], listed,
+		own.length ? await deflate(JSON.stringify(own)) : new Uint8Array()
+	];
+	return toText(pack((choose) => describe(choose, contents)));
+}
+
+/** What a link of any version holds, not checked yet. */
+async function read(payload: string): Promise<[profile: SharedProfile, listed: Listed[], own: any[]]> {
+	const parse = async (deflated: Uint8Array<ArrayBuffer>) => JSON.parse(await inflate(deflated));
+	const packed = fromText(payload);
+	if (packed !== undefined) {
+		const [profile, listed, own] = unpack(packed, describe);
+		return [profile, listed, own.length ? await parse(own) : []];
+	}
+	const version = payload[0];
+	if (version === '1') {
+		const [profile, listed, own] = await parse(fromBase32(payload.slice(1)));
+		return [profile, parseListed(listed), own];
+	}
+	if (version !== '2') throw new Error('Not a plan');
+	const parts = payload.slice(1).split('-');
+	const [profile, listed] = unpackSecond(parts.pop()!);
+	return [profile, parseListed(listed), parts.length ? await parse(fromBase32(parts.join('-'))) : []];
 }
 
 /** The plan in a share hash, with or without the leading `#`. Null for anything that is not one. */
 export async function decodePlan(hash: string, offerings: Offering[]): Promise<SharedPlan | null> {
 	const payload = hash.replace(/^#/, '');
-	if (!/^[12]/.test(payload) || payload.length > MAX_HASH) return null;
+	if (payload.length > MAX_HASH) return null;
 	try {
-		const parts = payload.slice(1).split('-');
-		const packed = payload[0] === '2' && unpack(parts.pop()!);
-		const json = parts.length ? JSON.parse(await inflate(fromBase32(parts.join('-')))) : [];
-		const [profile, listed, own] = packed ? [...packed, json] : json;
+		const [profile, listed, own] = await read(payload);
 		const [year, term, major, path, program, curriculum, international, talent] = profile;
 		const minor = Object.hasOwn(minorPrograms, program);
 		const plan: Plan = {
 			profile: {
-				year, term, major: String(major) as Department, path,
+				year, term: term as 1 | 3, major: String(major) as Department, path,
 				secondary: program && !minor ? String(program) as Department : major === 'EE' ? 'CS' : 'EE',
 				...(minor && { minorProgram: String(program) as MinorProgram }),
 				...(curriculum && { secondaryYear: Number(curriculum.slice(0, 4)), secondaryTerm: Number(curriculum.slice(5)) as 1 | 3 }),
@@ -222,16 +275,12 @@ export async function decodePlan(hash: string, offerings: Offering[]): Promise<S
 		if (!validPlan(plan)) return null;
 		const preferredProgram = programKey(plan.profile) || undefined;
 		const missing: string[] = [];
-		for (const [semester, codes] of Object.entries<string>(listed)) {
-			if (!/^(?:[A-Za-z]+\d{5}(?:-[\da-v]{2})?\*?)+$/.test(codes)) return null;
-			for (const [, prefix, number, topic, star] of codes.matchAll(LISTED)) {
-				const code = prefix + '.' + number;
-				const record = offeredIn(offerings, code, semester).find(({ title }) => !topic || digest(title) === topic);
-				if (record) {
-					const { semesters, ...course } = record;
-					plan.courses.push({ ...course, semester, ...(star && { preferredProgram }) });
-				} else missing.push(code);
-			}
+		for (const { semester, code, topic, preferred } of listed) {
+			const record = offeredIn(offerings, code, semester).find(({ title }) => topic === undefined || digest(title) === topic);
+			if (record) {
+				const { semesters, ...course } = record;
+				plan.courses.push({ ...course, semester, ...(preferred && { preferredProgram }) });
+			} else missing.push(code);
 		}
 		for (const [code, semester, title, type, credit, au, old, preferred] of own) {
 			// What the form for such courses allows, and a year that the term menu can show.

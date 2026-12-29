@@ -1,5 +1,7 @@
+import { Codes, chooseTerm, chooseWord } from './codes.ts';
 import { namedProfessors } from './lectures.ts';
 import otlId from './otlMap.ts';
+import { chooseNumber, fromText, pack, powers, toText, unpack, type Choose } from './pack.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import type { Locale } from './preferences.ts';
 import type { Lecture, LectureIdentity } from './types.ts';
@@ -56,29 +58,49 @@ export interface SharedTable {
 	lectures: LectureIdentity[];
 }
 
+/** Links come from anyone. This is far more than any real timetable needs. */
+const MAX_LECTURES = 2000;
+
+const HAS_DEPARTMENT = powers('90');
+
+/** What the hash of a link holds: the semester, then the code and section of each course, and seldom its department. */
+function describe(choose: Choose, shared?: SharedTable): SharedTable {
+	const semester = chooseTerm(choose, shared?.semester);
+	const codes = new Codes(choose);
+	const lectures: LectureIdentity[] = [];
+	while (lectures.length < MAX_LECTURES) {
+		const lecture = shared?.lectures[lectures.length];
+		const code = codes.next(lecture?.code);
+		if (!code) return { semester, lectures };
+		const group = chooseWord(choose, lecture?.group);
+		const named = choose(HAS_DEPARTMENT, lecture?.dept ? 1 : 0);
+		lectures.push({ code, group, ...(named && { dept: chooseNumber(choose, lecture?.dept) }) });
+	}
+	throw new Error('Too long');
+}
+
 /**
- * A link that opens these courses of a semester, e.g. `/#263-CS20004A-HSS10007`: the year and term,
- * then the code and section of each course. Its department follows, as in `BIZ91200.8561`, only if
- * the semester's `catalog` has another course with the same code and section. Custom entries have no
- * place in the catalog and are left out.
+ * A link that opens these courses of a semester. It names their departments only where the semester's
+ * `catalog` has another course with the same code and section. Custom entries have no place in the
+ * catalog and are left out.
  */
 export function shareUrl(lectures: LectureIdentity[], semester: string, catalog: LectureIdentity[]) {
 	const courses = lectures.filter((lecture) => !lecture.custom && lecture.code).map(({ code = '', group, dept }) => ({ code, group, dept }));
-	// The few codes of another form, such as 19.495, only fit the older and longer links.
+	// The few codes of another form, such as 19.495, only fit the oldest links.
 	if (!courses.every(({ code, group }) => /^[A-Za-z]+\.\d{5}$/.test(code) && /^[A-Za-z\d]*$/.test(group ?? ''))) {
 		return `${SITE_URL}/?semester=${semester}#${btoa(JSON.stringify(courses))}`;
 	}
 	const items = courses.map(({ code, group, dept }) => {
 		const ambiguous = catalog.some((other) => other.code === code && other.group === group && other.dept !== dept);
-		return code.replace('.', '') + (group ?? '') + (ambiguous ? `.${dept}` : '');
+		return { code, group: group ?? '', ...(ambiguous && { dept }) };
 	});
-	return `${SITE_URL}/#${[semester.slice(2).replace('_', ''), ...items].join('-')}`;
+	return `${SITE_URL}/#${toText(pack((choose) => describe(choose, { semester, lectures: items })))}`;
 }
 
 /**
- * Decodes a share hash (with or without the leading `#`), also of the older links, which hold JSON
- * in base64 and have their semester in `?semester=`. Returns null for anything that is not a valid
- * share payload instead of throwing.
+ * Decodes a share hash (with or without the leading `#`), also of the older links: `263-CS20004A-CS20006`,
+ * and before that JSON in base64, which has its semester in `?semester=`. Returns null for anything that
+ * is not a valid share payload instead of throwing.
  */
 export function decodeShare(hash: string | null | undefined, semester?: string | null): SharedTable | null {
 	const payload = (hash || '').replace(/^#/, '');
@@ -94,6 +116,8 @@ export function decodeShare(hash: string | null | undefined, semester?: string |
 		return { semester: `20${term.slice(0, 2)}_${term[2]}`, lectures };
 	}
 	try {
+		const packed = fromText(payload);
+		if (packed !== undefined) return unpack(packed, describe);
 		const decoded: unknown = JSON.parse(atob(payload));
 		if (!Array.isArray(decoded) || !decoded.length) return null;
 		// Only catalog references may cross the share boundary. Custom entries are local.
