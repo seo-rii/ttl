@@ -54,6 +54,7 @@ interface MajorRules extends Rules {
 		required: string[];
 		elective?: string[];
 		graduateElective?: string[];
+		graduateElectiveThroughFall2026?: string[];
 		requiredMax: number;
 		electiveMaxIncludingExcess?: number;
 	};
@@ -61,7 +62,7 @@ interface MajorRules extends Rules {
 
 const capstones = ['CD.40001', 'CD.40002'];
 const coeLimits: Partial<Record<Department, number>> = {
-	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3, AX: 6
+	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3, AX: 6, AIC: 6, AIS: 6, AIF: 6
 };
 const coeCounts: Partial<Record<Department, number>> = { ID: 1, CBE: 1, MS: 2 };
 
@@ -88,7 +89,7 @@ function advancedOptions(major: Department, year: number, rules: MajorRules, gro
 }
 
 /** Use the curriculum at admission, but the credits and classification at the time of study. */
-export function evaluateMajor(profile: Profile, courses: Course[], t: Translate): Requirement[] {
+export function evaluateMajor(profile: Profile, courses: Course[], t: Translate, asSecondary = false): Requirement[] {
 	const { major, year, term, path, international } = profile;
 	const dept: MajorRules = departments[major];
 	const eligibilityYear = ['AIC', 'AIS', 'AX', 'AIF'].includes(major) ? 2025 : major === 'TS' ? 2021 : year;
@@ -176,6 +177,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 				'Verify equivalence of the old and new required courses.'));
 	} else {
 		for (const code of fixed) one(required, code, substitute[canonical(code)]);
+		if (major === 'AX' && required.needs.some(n => ['AX.40001', 'AX.40002'].includes(n.label))) review(required,
+			t('AX 리빙랩 I·II는 2028년부터 열립니다.', 'AX Living Lab I and II are offered from 2028.'));
 	}
 	if (rules.requiredCourses?.allOfTitles) {
 		const normalize = (title: string) => title.normalize('NFKC').replaceAll(/\s/g, '');
@@ -384,8 +387,14 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 			}
 		} else if ((code.startsWith('CoE.') && (major !== 'AE' || code === 'CoE.49901')) ||
 			(major === 'CS' && code === 'CS.49900' && semester >= '2023_3')) {
+			const websiteOnly = ['AIC', 'AIS', 'AIF'].includes(major);
+			// The College of AI accepts only major electives, and these three only for the home major.
+			if ((major === 'AX' || websiteOnly) && (c.type !== '전공선택' || (websiteOnly && asSecondary))) continue;
 			if (major === 'CS' && semester < '2023_3') review(elective, crossDeptReview);
 			else if (coeLimits[major] || coeCounts[major]) limited(c, 'CoE', coeLimits[major] ?? Infinity, coeCounts[major]);
+			if (websiteOnly) review(elective,
+				t('CoE 전공선택을 6학점까지 인정하는 것은 학과 홈페이지 기준이며 2026 학사요람에는 없습니다. 학과에 확인하세요.',
+					'Up to 6 credits of CoE electives count under the department website, not the 2026 bulletin. Check with the department.'));
 		} else if ((major === 'CH' && ['CH.91101', 'CH.93000', 'CH.91100'].includes(code)) ||
 			(['CS', 'AIC', 'AIS', 'AX', 'AIF'].includes(major) && code.endsWith('.91100')) ||
 			((major === 'EE' || major === 'SSE') && home && code.endsWith('.91100'))) {
@@ -403,7 +412,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 			assign(elective, c);
 		} else if (major === 'AIC' && code.startsWith('CS.') &&
 			(isMajorCourse(c) || (semester <= '2026_1' && (dept.transition?.required.includes(code) ||
-				dept.transition?.elective?.includes(code) || dept.transition?.graduateElective?.includes(code))))) {
+				dept.transition?.elective?.includes(code) || dept.transition?.graduateElective?.includes(code))) ||
+				(semester <= '2026_3' && dept.transition?.graduateElectiveThroughFall2026?.includes(code)))) {
 			limited(c, 'CS', dept.transition?.electiveMaxIncludingExcess ?? 12);
 		} else if ((major === 'SSE' || major === 'AIS') && code.startsWith('EE.') &&
 			(c.type === '전공선택' || (major === 'AIS' && isMajorCourse(c)) || allowedExcess.includes(code))) {

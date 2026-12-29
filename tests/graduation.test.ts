@@ -60,6 +60,23 @@ test('an AX double major uses the 2025 rules for older students and says where t
 	assert.ok(!run([], { major: 'ME' }).review.some(note => note.includes('AX')));
 });
 
+test('AI departments count six CoE elective credits for the home major only and say where the rule is', () => {
+	const coe = ['단백질과 인공지능', '스타트업 설계 및 실습', '스마트 팩토리'].map(subtitle => ({ ...taken('CoE.49901'), subtitle }));
+	const noted = (report: ReturnType<typeof run>) => report.rows.some(row => row.review?.some(note => note.includes('CoE')));
+	for (const major of ['AIC', 'AIS', 'AIF'] as const) {
+		for (const path of ['undecided', 'advanced', 'double'] as const) {
+			const report = run(coe, { year: 2025, major, path, secondary: 'MAS' });
+			assert.deepEqual([report.row('elective').earned, noted(report)], [6, true]);
+			assert.equal(report.row('advanced')?.earned ?? 0, 0);
+		}
+		assert.equal(noted(run([], { year: 2025, major })), false);
+		for (const path of ['double', 'minor'] as const) {
+			const report = run(coe, { year: 2025, major: 'MAS', path, secondary: major });
+			assert.deepEqual([report.row('program').earned, noted(report)], [0, false]);
+		}
+	}
+});
+
 test('older students opting into advanced or flexible majors use the newer degree rules', () => {
 	const before = run([], { year: 2015 });
 	assert.equal(before.totalTarget, 132);

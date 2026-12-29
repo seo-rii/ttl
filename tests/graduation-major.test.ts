@@ -87,6 +87,10 @@ test('the AI transition checks semester taken and limits replacement to one cour
 	assert.equal(evaluate('AIS', [spring, fall], { year: 2025 })[0].earned, 3);
 	assert.equal(evaluate('AIS', [fall], { year: 2025 })[0].earned, 0);
 	assert.equal(evaluate('AIC', [course('CS.40700')], { year: 2026, term: 3 })[0].earned, 3);
+	const graduate = (code: string, semester: string) =>
+		evaluate('AIC', [course(code, 3, semester, '선택(석/박사)')], { year: 2025 })[1].earned;
+	assert.deepEqual(['2026_1', '2026_3', '2027_1'].map(term => graduate('CS.50706', term)), [3, 3, 0]);
+	assert.deepEqual(['2026_1', '2026_3'].map(term => graduate('CS.50705', term)), [3, 0]);
 });
 
 test('AX needs its six required courses and caps outside electives without assuming approvals', () => {
@@ -100,7 +104,12 @@ test('AX needs its six required courses and caps outside electives without assum
 	assert.ok(elective.review?.some(note => note.includes('멘토교수')));
 	assert.equal(research.earned, 3);
 	assert.ok(!required.review?.length);
+	const withoutLab = courses.filter(c => c.code !== 'AX.40002');
+	assert.ok(evaluate('AX', withoutLab, { year: 2025 })[0].review?.some(note => note.includes('2028')));
 	assert.ok(evaluate('AX', [], { year: 2024 })[0].review?.length);
+	// Only AI departments insist on CoE major electives.
+	const basic = [course('CoE.20002', 3, '2024_3', '기초선택')];
+	assert.deepEqual((['AX', 'AIC', 'CS'] as const).map(major => evaluate(major, basic, { year: 2025 })[1].earned), [0, 0, 3]);
 	const own = Array.from({ length: 12 }, (_, index) => course('AX.400' + (30 + index)));
 	const [, full, , advanced] = evaluate('AX', own, { year: 2026, path: 'advanced' });
 	assert.deepEqual([full.earned, advanced.earned], [24, 12]);

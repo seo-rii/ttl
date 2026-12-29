@@ -194,7 +194,7 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 		return row;
 	}
 
-	const [required, elective, research] = evaluateMajor({...profile, year, term, major, path: 'double'}, courses, t);
+	const [required, elective, research] = evaluateMajor({...profile, year, term, major, path: 'double'}, courses, t, true);
 	const own = courses.filter(c => majorCourse(c) && organization(c) === major);
 	const requiredChoices = required.needs.flatMap(n => n.options ?? []);
 	const requiredCount = (n: number) => {
