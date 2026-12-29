@@ -61,7 +61,7 @@ test('reads the building of a room', () => {
 
 test('nearly every room of the main campus is on the map', () => {
 	const drawn = new Set([...campus.buildings.map(({ code }) => code), ...Object.keys(campus.within ?? {})]);
-	for (const term of ['2026_3', '2027_1']) {
+	for (const term of ['2026_2', '2026_3', '2026_4', '2027_1']) {
 		const { data }: Catalog = JSON.parse(readFileSync(`static/snu/ko/result_${term}.json`, 'utf8'));
 		const rooms = data.flatMap(({ where }) => where?.split('\n') ?? []).filter((room) => !/^(연건|평창)/.test(room));
 		const missing = rooms.filter((room) => !drawn.has(building(room)?.code));
@@ -71,6 +71,8 @@ test('nearly every room of the main campus is on the map', () => {
 
 test('department names stay short', () => {
 	assert.deepEqual(['컴퓨터공학부', '수리과학부', '철학과', '화학부', '학부대학', '협동과정 인공지능전공'].map(shortDept), ['컴공', '수리', '철학', '화학', '학부', '인공지능']);
-	const { deptMap }: Catalog = JSON.parse(readFileSync('static/snu/ko/result_2026_3.json', 'utf8'));
-	assert.deepEqual(Object.values(deptMap).filter((name) => shortDept(name).length > 4), []);
+	for (const term of ['2026_2', '2026_3', '2026_4']) {
+		const { deptMap }: Catalog = JSON.parse(readFileSync(`static/snu/ko/result_${term}.json`, 'utf8'));
+		assert.deepEqual(Object.values(deptMap).filter((name) => shortDept(name).length > 4), []);
+	}
 });

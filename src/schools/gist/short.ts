@@ -17,9 +17,9 @@ const DEPARTMENTS: Record<string, string> = {
 	'대학 공통': '대학'
 };
 
-/** "수리" for "수리과학과", and "지능로봇" for "지능로봇 부전공". */
+/** "수리" for "수리과학과", and "지능로봇" for "지능로봇 부전공" and "지능로봇 프로그램". */
 export function shortDept(name: string): string {
-	const field = name.replace(/ 부전공$/, '');
+	const field = name.replace(/ (?:부전공|프로그램)$/, '');
 	return DEPARTMENTS[name] ?? /^(.{2,}?)(?:과학과|공학과|학부|학과|대학원|과|부)$/.exec(field)?.[1] ?? field;
 }
 

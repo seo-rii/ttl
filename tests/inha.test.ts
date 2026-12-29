@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { departmentName, parseRooms, parseRows, parseTerm, parseTimes, toCatalogs, type List, type Row } from '../crawler/inha.ts';
+import { departmentName, parseRooms, parseRows, parseSeasonalRows, parseSeasonalTerm, parseTerm, parseTimes, seasonalLists, toCatalogs, withCodesOf, type List, type Row } from '../crawler/inha.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
 import campus from '../src/schools/inha/campus.ts';
 import { BUILDINGS, building, buildingName, fullPlace, shortPlace } from '../src/schools/inha/places.ts';
@@ -31,6 +31,25 @@ test('reads periods as times', () => {
 	assert.deepEqual(parseTimes('월1,2(4-214) /월1,2(4-215)').length, 1);
 	assert.deepEqual(parseTimes('셀3(웹강의) /수7,8'), [{ date: 2, sh: 12, sm: 0, eh: 13, em: 0 }]);
 	for (const none of ['', '셀0(웹강의)']) assert.deepEqual(parseTimes(none), [], none);
+});
+
+test('reads the list of a summer or winter term', () => {
+	assert.deepEqual(['2026 학년도 동계 계절학기 강의시간표', '2027 학년도 하계 계절학기', 'Winter Session Course Schedule for 2026', '2026 학년도 2학기'].map(parseSeasonalTerm), ['2026_4', '2027_2', '2026_4', null]);
+	const cells = (major: string, id: string, title: string, type: string, time: string) =>
+		`<tr><td>${[major, `<a href="#">${id}</a>`, '&nbsp;', title, '3.0', type, time, '홍길동', '상대평가', '', 'Y', 'N'].join('</td><td align="center">')}</td></tr>`;
+	const ko = parseSeasonalRows(cells('수학', 'ABC1001-902', '일반수학', '전공기초', '월~목1,2,3(5동102)') + cells('교양선택', 'XYZ1002-901', '온라인', '교양선택', '웹0(웹강의)'));
+	const en = parseSeasonalRows(cells('Mathematics', 'ABC1001-902', 'Calculus', 'M-F', 'Mon~Fri1,2,3(5동102)') + cells('General Education-Elective', 'XYZ1002-901', 'Online', 'GE-E', 'WEB0(WEB)'));
+	assert.deepEqual([ko[0].row.type, en[0].row.type, en[1].row.type], ['전공기초', 'Major-Foundation', 'General Education-Elective']);
+	const korean = seasonalLists(ko, [{ kind: 'dept', code: '063', name: '수학과 / 수학' }]);
+	assert.deepEqual(korean.map(({ kind, code, name }) => [kind, code, name]), [['dept', '063', '수학과 / 수학'], ['etc', '교양선택', '교양선택']]);
+	const catalogs = toCatalogs({ ko: korean, en: withCodesOf(korean, seasonalLists(en, [{ kind: 'dept', code: '063', name: 'Mathematics / Mathematics' }])) }, { 수학과: 7 }, 5);
+	assert.deepEqual([catalogs.ko.deptMap, catalogs.en.deptMap], [{ 7: '수학과', 8: '교양선택' }, { 7: 'Mathematics', 8: 'General Education-Elective' }]);
+	// The English list has "Mon~Fri" for what are four days, by the Korean one and the university's calendar.
+	assert.deepEqual(catalogs.en.data[0].time, [0, 1, 2, 3].map((date) => ({ date, sh: 9, sm: 0, eh: 10, em: 30 })));
+	assert.deepEqual([catalogs.en.data[0].title, catalogs.en.data[1].where, catalogs.en.data[1].time], ['Calculus', 'WEB', []]);
+	assert.deepEqual(parseTimes('월~목1,2,5(하-222) /월~화10,11(하-324)').map(({ date, sh, eh }) => [date, sh, eh]).sort(), [
+		[0, 11, 11], [0, 13, 14], [0, 9, 10], [1, 11, 11], [1, 13, 14], [1, 9, 10], [2, 11, 11], [2, 9, 10], [3, 11, 11], [3, 9, 10]
+	]);
 });
 
 test('reads the rooms, with the online part last', () => {
@@ -106,8 +125,10 @@ test('the map has every building of the catalogs, under the same names', () => {
 	// What is not on the campus or not a building.
 	const others = /^(?:항공-|송-|반바-|AI|병원|웹강의|WEB|임상실습|외부실습|실습실|교수연구실|운동장|테니스장|농구장|피클볼장)/;
 	for (const locale of ['ko', 'en']) {
-		const { data }: Catalog = JSON.parse(readFileSync(`static/inha/${locale}/result_2026_3.json`, 'utf8'));
-		const rooms = data.flatMap(({ where }) => where?.split('\n') ?? []);
+		const rooms = ['2026_3', '2026_4'].flatMap((term) => {
+			const { data }: Catalog = JSON.parse(readFileSync(`static/inha/${locale}/result_${term}.json`, 'utf8'));
+			return data.flatMap(({ where }) => where?.split('\n') ?? []);
+		});
 		assert.ok(rooms.length > 2700);
 		assert.deepEqual(rooms.filter((room) => !building(room) && !others.test(room)), []);
 	}

@@ -1,18 +1,20 @@
 /**
- * Saves the catalog of Inha University from its public course list, without signing in: `node crawler/inha.ts [folder]`.
- * The list only has the current semester. It is asked for each department and each kind of general course, in both
- * languages, and what it answers is kept in the folder, and read from there if it is in it.
+ * Saves the catalogs of Inha University from its public course lists, without signing in: `node crawler/inha.ts [folder]`.
+ * There is one of the current semester, which is asked for each department and each kind of general course, and one of the
+ * latest summer or winter term (계절학기), which is a single page. `node crawler/inha.ts regular|seasonal [folder]` saves only
+ * one of them. What they answer in both languages is kept in the folder, and read from there if it is in it.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate, koreaDay } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/inha/places.ts';
+import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.inha.ac.kr/sugang/';
 const PAGE = `${SITE}SU_51001/Lec_Time_Search.aspx`;
+const SEASONAL = `${SITE}SU_54002/S_Lec_Time_Search.aspx`;
 
 /** What is kept of a section, as the list writes it. The remarks are not kept. */
 export interface Row {
@@ -39,10 +41,12 @@ const decode = (text: string) => text
 	.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&(middot|amp);/g, (_, name) => (name === 'amp' ? '&' : '·'))
 	.replace(/\s+/g, ' ').trim();
 
+const cellsOf = (html: string) => [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
+	.map(([, row]) => [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => decode(cell)));
+
 /** The sections in a table of the list. */
 export function parseRows(html: string): Row[] {
-	return [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].flatMap(([, row]) => {
-		const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => decode(cell));
+	return cellsOf(html).flatMap((cells) => {
 		if (cells.length < 13 || !/^\w+-\w+$/.test(cells[0])) return [];
 		const [id, , title, , credit, type, time, prof] = cells;
 		return [{ id, title, credit, type, time, prof }];
@@ -55,7 +59,56 @@ export function parseTerm(html: string): string | null {
 	return year ? `${year}_${/^(?:1|Spring)/.test(part) ? 1 : 3}` : null;
 }
 
-async function download(locale: Locale): Promise<{ term: string; lists: List[] }> {
+/** The sections in the list of a summer or winter term, each with its major or kind of general course. */
+export function parseSeasonalRows(html: string): { major: string; row: Row }[] {
+	return cellsOf(html).flatMap((cells) => {
+		if (cells.length < 10 || !/^\w+-\w+$/.test(cells[1])) return [];
+		const [major, id, , title, credit, type, time, prof] = cells;
+		return [{ major, row: { id, title, credit, type: SEASONAL_TYPES[type] ?? type, time, prof } }];
+	});
+}
+
+/** The types of the English one, as the list of the semester writes them. */
+const SEASONAL_TYPES: Record<string, string> = {
+	'GE-R': 'General Education-Required',
+	'GE-E': 'General Education-Elective',
+	'M-R': 'Major-Required',
+	'M-E': 'Major-Elective',
+	'M-F': 'Major-Foundation'
+};
+
+/** "2026_4" for "2026 학년도 동계 계절학기" or "Winter Session Course Schedule for 2026" above the table. */
+export function parseSeasonalTerm(html: string): string | null {
+	const text = decode(html.replace(/<(script|select)[\s\S]*?<\/\1>/g, ''));
+	const [, year, part] = /(20\d\d)\s*학년도\s*(하계|동계)/.exec(text) ?? [];
+	const [, season, of] = /(Summer|Winter) Session Course Schedule for (20\d\d)/.exec(text) ?? [];
+	return year ? `${year}_${part === '하계' ? 2 : 4}` : of ? `${of}_${season === 'Summer' ? 2 : 4}` : null;
+}
+
+/** What the list of a semester can be asked for. */
+type Option = Pick<List, 'kind' | 'code' | 'name'>;
+
+/**
+ * The rows of a summer or winter term in lists like those of a semester: "수학" is that of "수학과 / 수학". What is none of
+ * its majors or kinds is a list of its own.
+ */
+export function seasonalLists(rows: { major: string; row: Row }[], options: Option[]): List[] {
+	const lists = new Map<string, List>();
+	for (const { major, row } of rows) {
+		const option = options.find(({ kind, name }) => (kind === 'dept' ? name.split(' / ')[1] : name) === major) ?? { kind: 'etc', code: major, name: major };
+		if (!lists.has(major)) lists.set(major, { ...option, rows: [] });
+		lists.get(major)!.rows.push(row);
+	}
+	return [...lists.values()];
+}
+
+/** The English lists have the code of the Korean ones with the same sections. */
+export function withCodesOf(korean: List[], english: List[]): List[] {
+	const codes = new Map(korean.flatMap(({ kind, code, rows }) => rows.map(({ id }) => [id, { kind, code }] as const)));
+	return english.map((list) => ({ ...list, ...codes.get(list.rows[0].id) }));
+}
+
+async function download(locale: Locale, seasonal: boolean): Promise<{ term: string; lists: List[] }> {
 	const cookies = new Map<string, string>();
 	const ask = async (url: string, form?: Record<string, string>) => {
 		await new Promise((resolve) => setTimeout(resolve, 700));
@@ -83,11 +136,16 @@ async function download(locale: Locale): Promise<{ term: string; lists: List[] }
 		await ask(head, { ...hidden(await ask(head)), btnChange: 'ENGLISH' });
 	}
 	const page = await ask(PAGE);
-	const term = parseTerm(page);
 	const asked = { ...hidden(page), rdoKwamokGubun: '99' };
 	const departments = options(page, 'ddlDept'), kinds = options(page, 'ddlKita');
+	const list = seasonal ? await ask(SEASONAL) : page;
+	const term = seasonal ? parseSeasonalTerm(list) : parseTerm(list);
 	if (!term || !departments.length || !kinds.length) throw new Error('The course list looks different');
 
+	if (seasonal) {
+		const named = [...departments.map((option) => ({ kind: 'dept' as const, ...option })), ...kinds.map((option) => ({ kind: 'etc' as const, ...option }))];
+		return { term, lists: seasonalLists(parseSeasonalRows(list), named) };
+	}
 	const lists: List[] = [];
 	for (const { code, name } of departments) {
 		lists.push({ kind: 'dept', code, name, rows: parseRows(await ask(PAGE, { ...asked, ddlDept: code, ddlKita: kinds[0].code, ibtnSearch1: '조회' })) });
@@ -111,17 +169,23 @@ const MIDNIGHT = 1440;
 /** "화4,5,6(60주년-107) /목4,5,6(1-041)": periods and a room, for each room. */
 const meetings = (text: string) => text.split(/\s+\//).map((part) => /^([^(]*)(?:\((.*)\))?$/.exec(part.trim())).filter((match) => match !== null);
 
-/** Periods in a row are one class. The 셀 of online lectures are on no day and have no time. */
+/** Periods in a row are one class. "월~목1,2" is on each day until Thursday. The 셀 and 웹 of online lectures are on no day and have no time. */
 export function parseTimes(text: string): TimeSlot[] {
 	const slots: [date: number, start: number, end: number][] = [];
+	const add = (date: number, start: number) => {
+		const last = slots.findLast(([on]) => on === date);
+		if (last?.[2] === start) last[2] += LENGTH;
+		else if (!slots.some(([on, from, to]) => on === date && from <= start && start < to)) slots.push([date, start, start + LENGTH]);
+	};
 	for (const [, periods] of meetings(text)) {
-		let date = -1;
-		for (const [, day, number] of periods.matchAll(/(\D?)(\d+)/g)) {
-			if (day && day !== ',') date = DAYS.indexOf(day);
-			const start = FIRST + (Number(number) - 1) * LENGTH, last = slots.at(-1);
-			if (date < 0 || start < FIRST || start >= MIDNIGHT) continue;
-			if (last?.[0] === date && last[2] === start) last[2] += LENGTH;
-			else if (!slots.some(([on, from, to]) => on === date && from <= start && start < to)) slots.push([date, start, start + LENGTH]);
+		let dates: number[] = [];
+		for (const [, from, day, number] of periods.matchAll(/(?:(\D)~)?(\D?)(\d+)/g)) {
+			if (day && day !== ',') {
+				const last = DAYS.indexOf(day), first = from ? DAYS.indexOf(from) : last;
+				dates = first < 0 ? [] : Array.from({ length: last - first + 1 }, (_, i) => first + i);
+			}
+			const start = FIRST + (Number(number) - 1) * LENGTH;
+			if (start >= FIRST && start < MIDNIGHT) for (const date of dates) add(date, start);
 		}
 	}
 	return slots.map(([date, start, end]) => ({ date, sh: Math.floor(start / 60), sm: start % 60, eh: Math.floor(end / 60), em: end % 60 }));
@@ -204,34 +268,36 @@ export function toCatalogs(lists: Record<Locale, List[]>, numbers: Record<string
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const [folder = 'node_modules/.cache/inha'] = process.argv.slice(2);
+	const args = process.argv.slice(2);
+	const kinds = ['regular', 'seasonal'].includes(args[0]) ? [args.shift()!] : ['regular', 'seasonal'];
+	const [folder = 'node_modules/.cache/inha'] = args;
 	mkdirSync(folder, { recursive: true });
-	const kept = (locale: Locale) => readdirSync(folder).filter((name) => /^courses_20\d\d_[13]_(ko|en)\.json$/.test(name) && name.includes(`_${locale}.`)).sort().at(-1);
-	const load = async (locale: Locale): Promise<{ term: string; file: string; lists: List[] }> => {
-		const name = kept(locale);
-		if (name) return { term: name.slice(8, 14), file: join(folder, name), lists: JSON.parse(readFileSync(join(folder, name), 'utf8')).lists };
-		const { term, lists } = await download(locale);
-		const file = join(folder, `courses_${term}_${locale}.json`);
-		writeFileSync(file, JSON.stringify({ lists }));
-		return { term, file, lists };
-	};
-	const ko = await load('ko'), en = await load('en');
-	if (ko.term !== en.term) throw new Error(`Korean is of ${ko.term}, and English of ${en.term}`);
-
-	const departments = 'src/schools/inha/departments.json', semesters = 'src/schools/inha/semesters.json';
+	const departments = 'src/schools/inha/departments.json';
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
-	const catalogs = toCatalogs({ ko: ko.lists, en: en.lists }, numbers, Math.round(statSync(ko.file).mtimeMs));
-	const { data } = catalogs.ko;
-	const timed = data.filter(({ time }) => time.length).length;
-	if (!data.length || timed < data.length / 2) throw new Error(`${ko.term} is not published: ${timed} of ${data.length} courses have a time`);
-	for (const locale of ['ko', 'en'] as const) {
-		mkdirSync(`static/inha/${locale}`, { recursive: true });
-		writeFileSync(`static/inha/${locale}/result_${ko.term}.json`, JSON.stringify(catalogs[locale]));
+	for (const kind of kinds) {
+		const seasonal = kind === 'seasonal', parts = seasonal ? '[24]' : '[13]';
+		const load = async (locale: Locale): Promise<{ term: string; file: string; lists: List[] }> => {
+			const kept = readdirSync(folder).filter((name) => new RegExp(`^courses_20\\d\\d_${parts}_${locale}\\.json$`).test(name)).sort().at(-1);
+			if (kept) return { term: kept.slice(8, 14), file: join(folder, kept), lists: JSON.parse(readFileSync(join(folder, kept), 'utf8')).lists };
+			const { term, lists } = await download(locale, seasonal);
+			const file = join(folder, `courses_${term}_${locale}.json`);
+			writeFileSync(file, JSON.stringify({ lists }));
+			return { term, file, lists };
+		};
+		const ko = await load('ko'), en = await load('en');
+		if (ko.term !== en.term) throw new Error(`Korean is of ${ko.term}, and English of ${en.term}`);
+
+		const lists = { ko: ko.lists, en: seasonal ? withCodesOf(ko.lists, en.lists) : en.lists };
+		const catalogs = toCatalogs(lists, numbers, Math.round(statSync(ko.file).mtimeMs));
+		const { data } = catalogs.ko;
+		const timed = data.filter(({ time }) => time.length).length;
+		if (!data.length || timed < data.length / 2) throw new Error(`${ko.term} is not published: ${timed} of ${data.length} courses have a time`);
+		for (const locale of ['ko', 'en'] as const) {
+			mkdirSync(`static/inha/${locale}`, { recursive: true });
+			writeFileSync(`static/inha/${locale}/result_${ko.term}.json`, JSON.stringify(catalogs[locale]));
+		}
+		console.log(`${ko.term}: ${data.length} courses, ${timed} with a time, ${data.filter(({ where }) => where).length} with a room`);
+		writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
+		addTerms('inha', [ko.term]);
 	}
-	console.log(`${ko.term}: ${data.length} courses, ${timed} with a time, ${data.filter(({ where }) => where).length} with a room`);
-	// The terms saved before stay.
-	const saved: string[] = existsSync(semesters) ? JSON.parse(readFileSync(semesters, 'utf8')).selectable : [];
-	const selectable = [...new Set([...saved, ko.term])].sort();
-	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync(semesters, JSON.stringify({ selectable, default: defaultTerm(selectable, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
 }

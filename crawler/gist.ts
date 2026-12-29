@@ -7,9 +7,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate, koreaDay, parseTermKey } from '../src/lib/core/terms.ts';
+import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/gist/places.ts';
+import { addTerms } from './semesters.ts';
 
 const SITE = 'https://zeus.gist.ac.kr';
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
@@ -94,6 +95,9 @@ const TYPES: Record<string, readonly [ko: string, en: string]> = {
 };
 const GRADUATE_TYPE: Record<Locale, string> = { ko: '대학원 ', en: 'Graduate ' };
 
+/** The type of research in the Korean list. */
+const RESEARCH = '연구';
+
 const DAYS = '월화수목금토일';
 
 /** Reads "화 10:30~12:00\n목 10:30~12:00". "All 00:00~00:00" stands for no time. */
@@ -157,9 +161,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const saved: string[] = [];
 	for (const term of terms.split(',').filter(Boolean).sort()) {
 		const ko = await load(term, 'ko');
-		const timed = ko.filter((row) => parseTimes(row.TMTBL_NM).length).length;
-		if (timed < ko.length / 2 || !ko.length) {
-			console.log(`${term}: not published, ${timed} of ${ko.length} courses have a time`);
+		// Research never has a time, and is most of what there is in summer and winter.
+		const taught = ko.filter((row) => row.CPTN_DIV_NM !== RESEARCH);
+		const timed = taught.filter((row) => parseTimes(row.TMTBL_NM).length).length;
+		if (timed < taught.length / 2 || !taught.length) {
+			console.log(`${term}: not published, ${timed} of ${taught.length} courses have a time`);
 			continue;
 		}
 		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs));
@@ -172,5 +178,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	}
 	if (!saved.length) throw new Error('No courses');
 	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync('src/schools/gist/semesters.json', JSON.stringify({ selectable: saved, default: defaultTerm(saved, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
+	addTerms('gist', saved);
 }

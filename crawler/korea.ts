@@ -7,9 +7,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate, koreaDay, parseTermKey } from '../src/lib/core/terms.ts';
+import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { building } from '../src/schools/korea/places.ts';
+import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.korea.ac.kr';
 const TERMS = ['', '1R', '1S', '2R', '2W'];
@@ -79,16 +80,26 @@ const PERIODS = [
 	[1080, 1130], [1140, 1190], [1200, 1250], [1260, 1310]
 ];
 
+/**
+ * The classes of summer and winter (계절수업) have periods of their own, of 50 minutes with 10 between them. From the notices
+ * of both in 2026, https://stat.korea.ac.kr/stat/community/notice_under.do?mode=view&articleNo=806705 and 1587910.
+ */
+const SHORT_PERIODS = Array.from({ length: 9 }, (_, i) => (i ? [480 + 60 * i, 530 + 60 * i] : []));
+
+/** The periods of a term. */
+const periodsOf = (term: string) => (parseTermKey(term).term % 2 ? PERIODS : SHORT_PERIODS);
+
 /** "월(4) L-P 206호": a day, periods and a room. The day can be 미정, not decided, and the periods and the room can be missing. */
 const MEETING = /^(\S+?)(?:\((\d+)(?:-(\d+))?\)|\s|$)\s*(.*)$/;
 
 const meetings = (text: string) => text.split(/<br>|[\r\n]+/).map((line) => MEETING.exec(line.trim())).filter((match) => match !== null);
 
-/** The times in Korean, without those of periods that have no hours. */
-export function parseTimes(text: string): TimeSlot[] {
+/** The times in Korean, without those of periods that have no hours in that term. */
+export function parseTimes(text: string, term: string): TimeSlot[] {
+	const hours = periodsOf(term);
 	const slots = meetings(text).flatMap(([, day, first, last = first]): TimeSlot[] => {
 		const date = DAYS.indexOf(day);
-		const periods = first === undefined ? [] : PERIODS.slice(Number(first), Number(last) + 1);
+		const periods = first === undefined ? [] : hours.slice(Number(first), Number(last) + 1).filter((period) => period.length);
 		if (date < 0 || !periods.length) return [];
 		const [[start], [, end]] = [periods[0], periods.at(-1)!];
 		return [{ date, sh: Math.floor(start / 60), sm: start % 60, eh: Math.floor(end / 60), em: end % 60 }];
@@ -98,7 +109,7 @@ export function parseTimes(text: string): TimeSlot[] {
 }
 
 /** Whether a class is in a period that the table has no hours for. */
-export const untimed = (text: string) => meetings(text).some(([, , first, last = first]) => Number(last) >= PERIODS.length);
+export const untimed = (text: string, term: string) => meetings(text).some(([, , first, last = first]) => Number(last) >= periodsOf(term).length);
 
 /** The rooms of all meetings, one per line: "L-P 206호" in Korean, and "142-206" in English, with the university's code of the building. */
 export function parseRooms(text: string, locale: Locale): string | null {
@@ -119,10 +130,10 @@ const sectionOf = (row: Row) => `${row.COUR_CD} ${row.COUR_CLS}`;
 const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /**
- * Both catalogs of a term. `numbers` are those of the departments by their Korean name, which go on
+ * Both catalogs of a term, whose key tells its periods. `numbers` are those of the departments by their Korean name, which go on
  * with every new one, as timetables and links are saved with them.
  */
-export function toCatalogs(rows: Record<Locale, Row[]>, numbers: Record<string, number>, version: number): Record<Locale, Catalog> {
+export function toCatalogs(rows: Record<Locale, Row[]>, numbers: Record<string, number>, version: number, term: string): Record<Locale, Catalog> {
 	const english = new Map(rows.en.map((row) => [sectionOf(row), row]));
 	for (const name of [...new Set(rows.ko.map(({ DEPARTMENT }) => clean(DEPARTMENT)))].sort()) {
 		if (name) numbers[name] ??= Math.max(0, ...Object.values(numbers)) + 1;
@@ -146,7 +157,7 @@ export function toCatalogs(rows: Record<Locale, Row[]>, numbers: Record<string, 
 				...(dept !== undefined && { dept }),
 				...(prof.length && { prof }),
 				where: parseRooms(row.TIME_ROOM, locale),
-				time: parseTimes(row.TIME_ROOM),
+				time: parseTimes(row.TIME_ROOM, term),
 				credit: Number(row.CREDIT) || 0
 			};
 		});
@@ -169,23 +180,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const saved: string[] = [];
 	for (const term of terms.split(',').filter(Boolean).sort()) {
 		const ko = await load(term, 'ko');
-		const timed = ko.filter(({ TIME_ROOM }) => parseTimes(TIME_ROOM).length).length;
+		const timed = ko.filter(({ TIME_ROOM }) => parseTimes(TIME_ROOM, term).length).length;
 		if (timed < ko.length / 2 || !ko.length) {
 			console.log(`${term}: not published, ${timed} of ${ko.length} courses have a time`);
 			continue;
 		}
-		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs));
+		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs), term);
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/korea/${locale}`, { recursive: true });
 			const text = JSON.stringify(catalogs[locale]);
 			writeFileSync(`static/korea/${locale}/result_${term}.json`, text);
 			console.log(`${term} ${locale}: ${catalogs[locale].data.length} courses, ${(text.length / 1e6).toFixed(1)} MB`);
 		}
-		const hidden = ko.filter(({ TIME_ROOM }) => untimed(TIME_ROOM));
+		const hidden = ko.filter(({ TIME_ROOM }) => untimed(TIME_ROOM, term));
 		console.log(`${timed} with a time. In periods without hours: ${hidden.map(sectionOf).join(', ') || 'none'}`);
 		saved.push(term);
 	}
 	if (!saved.length) throw new Error('No courses');
 	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync('src/schools/korea/semesters.json', JSON.stringify({ selectable: saved, default: defaultTerm(saved, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
+	addTerms('korea', saved);
 }

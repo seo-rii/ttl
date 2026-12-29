@@ -11,20 +11,40 @@ const row = (COUR_CD: string, COUR_CLS: string, COUR_NM: string, ISU_NM: string,
 	({ COUR_CD, COUR_CLS, COUR_NM, ISU_NM, DEPARTMENT, PROF_NM, TIME_ROOM, CREDIT });
 
 test('reads periods as times', () => {
-	assert.deepEqual(parseTimes('월(4) L-P 206호\r<br>수(5-7) '), [
+	assert.deepEqual(parseTimes('월(4) L-P 206호\r<br>수(5-7) ', '2026_3'), [
 		{ date: 0, sh: 13, sm: 30, eh: 14, em: 45 }, { date: 2, sh: 15, sm: 0, eh: 18, em: 50 }
 	]);
-	assert.deepEqual(parseTimes('토(0) 교육관 407호<br>일(0-1) '), [
+	assert.deepEqual(parseTimes('토(0) 교육관 407호<br>일(0-1) ', '2026_3'), [
 		{ date: 5, sh: 8, sm: 0, eh: 8, em: 50 }, { date: 6, sh: 8, sm: 0, eh: 10, em: 15 }
 	]);
-	assert.equal(parseTimes('금(4-6) 신공학관 B103호\r<br>금(4-6) 신공학관 B113호-전산실습실').length, 1);
-	for (const none of ['', ' ', '미정 ', '화 <br>목 ', '미정(5-7) 공학관 335호']) assert.deepEqual(parseTimes(none), [], none);
+	assert.equal(parseTimes('금(4-6) 신공학관 B103호\r<br>금(4-6) 신공학관 B113호-전산실습실', '2026_3').length, 1);
+	for (const none of ['', ' ', '미정 ', '화 <br>목 ', '미정(5-7) 공학관 335호']) assert.deepEqual(parseTimes(none, '2026_3'), [], none);
 });
 
 test('gives no hours to the periods that the university has none for', () => {
-	assert.deepEqual(parseTimes('수(11) 하나과학관 307호'), []);
-	assert.deepEqual(parseTimes('화(10-12) '), [{ date: 1, sh: 21, sm: 0, eh: 21, em: 50 }]);
-	assert.deepEqual(['수(11) 하나과학관 307호', '화(10-12) ', '화(9-10) ', '미정 '].map(untimed), [true, true, false, false]);
+	assert.deepEqual(parseTimes('수(11) 하나과학관 307호', '2026_3'), []);
+	assert.deepEqual(parseTimes('화(10-12) ', '2026_3'), [{ date: 1, sh: 21, sm: 0, eh: 21, em: 50 }]);
+	assert.deepEqual(['수(11) 하나과학관 307호', '화(10-12) ', '화(9-10) ', '미정 '].map((text) => untimed(text, '2026_3')), [true, true, false, false]);
+});
+
+test('has periods of 50 minutes for the seasonal classes', () => {
+	const clock = (text: string, term: string) => parseTimes(text, term).map(({ date, sh, sm, eh, em }) => `${date} ${sh}:${sm}-${eh}:${em}`);
+	assert.deepEqual(clock('월(1-3) L-P 432호<br>화(1-3) L-P 432호', '2026_4'), ['0 9:0-11:50', '1 9:0-11:50']);
+	assert.deepEqual(clock('월(5-8) <br>수(8) ', '2026_2'), ['0 13:0-16:50', '2 16:0-16:50']);
+	assert.deepEqual(clock('월(1-3) L-P 432호', '2027_1'), ['0 9:0-13:15'], 'and only for those');
+	assert.deepEqual(clock('월(0) <br>화(9-10) <br>미정(1-4) ', '2026_4'), [], 'the notices have eight');
+	assert.deepEqual(['월(8) ', '화(8-9) '].map((text) => untimed(text, '2026_4')), [false, true]);
+});
+
+test('a seasonal course of 3 credits has about 45 hours in its 16 days', () => {
+	for (const term of ['2026_2', '2026_4']) {
+		const { data }: Catalog = JSON.parse(readFileSync(`static/korea/ko/result_${term}.json`, 'utf8'));
+		// Languages have more, on five days, and some courses with exercises have four periods a day.
+		const taught = data.filter(({ credit, time }) => credit === 3 && time.length === 4);
+		const lessons = taught.map(({ time }) => time.reduce((sum, { sh, eh }) => sum + eh - sh + 1, 0) * 4);
+		assert.ok(taught.length > 50 && lessons.every((count) => count === 48 || count === 64), String([...new Set(lessons)]));
+		assert.ok(lessons.filter((count) => count === 48).length > lessons.length * 0.7);
+	}
 });
 
 test('reads the rooms of every meeting', () => {
@@ -50,7 +70,7 @@ test('makes a catalog in each language with the same departments', () => {
 		en: [
 			row('COSE101', '01', 'COMPUTER PROGRAMMING', 'Major Required', 'Department of Computer Science and Engineering', 'hong,gil dong', 'Mon(2) 251-205')
 		]
-	}, numbers, 5);
+	}, numbers, 5, '2026_3');
 	assert.deepEqual(numbers, { 경영학과: 7, 컴퓨터학과: 8, 학부대학: 9 });
 	const time = [{ date: 0, sh: 10, sm: 30, eh: 11, em: 45 }, { date: 2, sh: 10, sm: 30, eh: 11, em: 45 }];
 	assert.deepEqual(ko, {
@@ -92,9 +112,11 @@ test('reads and shortens a place', () => {
 test('every room is in a building on the map, which has the same names', () => {
 	const drawn = new Set([...campus.buildings.map(({ code }) => code), ...Object.keys(campus.within ?? {})]);
 	for (const locale of ['ko', 'en']) {
-		const { data }: Catalog = JSON.parse(readFileSync(`static/korea/${locale}/result_2026_3.json`, 'utf8'));
-		const rooms = data.flatMap(({ where }) => where?.split('\n') ?? []);
-		assert.ok(rooms.length > 2400);
+		const rooms = ['2026_2', '2026_3', '2026_4'].flatMap((term) => {
+			const { data }: Catalog = JSON.parse(readFileSync(`static/korea/${locale}/result_${term}.json`, 'utf8'));
+			return data.flatMap(({ where }) => where?.split('\n') ?? []);
+		});
+		assert.ok(rooms.length > 2500);
 		assert.deepEqual(rooms.filter((room) => !building(room)?.room || !drawn.has(building(room)?.code)), []);
 	}
 	assert.deepEqual([...drawn].filter(Boolean).sort(), Object.keys(BUILDINGS).sort());
