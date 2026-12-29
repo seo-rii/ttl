@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import school from '#school';
 	import LectureBlock from './LectureBlock.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -62,7 +63,7 @@
 		const courses = lectures.filter((lecture) => !lecture.custom);
 		if (!exam || !courses.length) return visible.length ? null : { title: l.EMPTY_TABLE, hint: l.EMPTY_TABLE_HINT };
 		if (courses.every((lecture) => planner.examOf(lecture, exam) === null)) return { title: l.NO_EXAM, hint: '' };
-		return { title: '', hint: l.EXAMS_PENDING };
+		return { title: '', hint: fill(l.EXAMS_PENDING, { school: school.shortName }) };
 	});
 	/** What the time filter of the course list covers here, on each of its days. */
 	let picked = $derived.by(() => {

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { BUILDINGS, HEIGHT, WIDTH } from '../src/lib/campus/drawing.ts';
-import { NAMES } from '../src/lib/campus/names.ts';
+import { BUILDINGS, HEIGHT, NAMES, WIDTH } from '../src/lib/campus/drawing.ts';
 import { placesOf, visits } from '../src/lib/campus/places.ts';
 import { BOXES, CODE_LABELS, SHAPES, spreadLabels, type Box } from '../src/lib/campus/shapes.ts';
 import {

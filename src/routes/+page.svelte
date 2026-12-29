@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import school from '#school';
 	import { Button, CircularProgress, Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
@@ -12,7 +13,6 @@
 	import TimeTable, { type Heights, type OtherTable } from '#lib/components/timetable/TimeTable.svelte';
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
-	import semesters from '#lib/core/semesters.json';
 	import { counterparts, diffCourses, differs, type Highlight } from '#lib/core/lectures.ts';
 	import { decodeShare, semesterUrl } from '#lib/core/links.ts';
 	import type { TableInfo } from '#lib/core/tables.ts';
@@ -29,6 +29,7 @@
 		list: { icon: 'format_list_bulleted', label: 'COURSES', name: 'LECTURE_LIST' }
 	};
 
+	const { semesters } = school;
 	const settings = getSettings();
 	// Seeded with the catalog the load function fetched on the server (or at prerender time).
 	// svelte-ignore state_referenced_locally
@@ -162,7 +163,7 @@
 </script>
 
 <svelte:head>
-	<title>TTL</title>
+	<title>{school.title[settings.locale]}</title>
 </svelte:head>
 
 <svelte:window bind:innerWidth onhashchange={readAddress} />

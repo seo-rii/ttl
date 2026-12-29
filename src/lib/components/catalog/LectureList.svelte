@@ -2,6 +2,7 @@
 	import { tick, untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { cubicOut } from 'svelte/easing';
+	import school from '#school';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import CourseChip from '../CourseChip.svelte';
 	import SearchField from '../SearchField.svelte';
@@ -132,7 +133,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<div class="courses" class:exam={planner.exam}>
+		<div class="courses" class:exam={planner.exam} class:plain={!school.competition}>
 			<div class="columns" aria-hidden="true">
 				<span>{l.COURSES}</span>
 				<span>{l.CODE_COLUMN}</span>
@@ -140,8 +141,10 @@
 				<span>{planner.exam ? l.EXAM : l.TIME}</span>
 				<span class="place">{l.PLACE}</span>
 				<span class="type">{l.TYPE}</span>
-				<span class="number">{l.APPLIED_SEATS}</span>
-				<span class="number ratio">{l.COMPETITIVE}</span>
+				{#if school.competition}
+					<span class="number">{l.APPLIED_SEATS}</span>
+					<span class="number ratio">{l.COMPETITIVE}</span>
+				{/if}
 			</div>
 			<ul class="rows striped" aria-label={l.LECTURE_LIST} bind:this={list}>
 				{#each rows as lecture (lectureKey(lecture))}

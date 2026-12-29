@@ -32,9 +32,9 @@
 
 <script lang="ts">
 	import { CircularProgress, Icon } from 'nunui';
+	import school from '#school';
 	import { getSettings, termName } from '../../settings.svelte.ts';
 	import { isAddedByHand, namedProfessors } from '../../core/lectures.ts';
-	import { syllabusUrl } from '../../core/links.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 
@@ -87,7 +87,7 @@
 							{#each sections as { group, prof, title }}
 								{@const name = namedProfessors(prof).join(', ')}
 								{@const topic = titled && topicOf(title, lecture.title)}
-								{@const href = inErp ? syllabusUrl({ code: lecture.code, prof }, sections, { year, term, locale: settings.locale }) : undefined}
+								{@const href = inErp ? school.syllabus?.({ code: lecture.code, group, prof }, sections, { year, term, locale: settings.locale }) : undefined}
 								<a {href} target="_blank" rel="noopener noreferrer">
 									{#if lettered}<span class="group">{group}</span>{/if}
 									<span class="prof" class:unknown={!name}>{name || l.NO_PROF}</span>

@@ -84,7 +84,8 @@ export function fromText(text: string): bigint | undefined {
 
 /** The same link for a QR code, which holds capitals and digits in 5.5 bits each and small letters in 8. */
 export function qrUrl(url: string) {
-	const [page, text = ''] = url.split('#');
+	const [page, hash = ''] = url.split('#');
+	const [, mark, text] = /^(\.?)(.*)$/s.exec(hash)!;
 	const packed = fromText(text);
-	return packed === undefined ? url : `${page}#-${toDigits(packed * CHECK + 1n, QR)}`;
+	return packed === undefined ? url : `${page}#${mark}-${toDigits(packed * CHECK + 1n, QR)}`;
 }

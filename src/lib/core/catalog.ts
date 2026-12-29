@@ -1,26 +1,9 @@
 import { sort } from 'fast-sort';
+import school from '#school';
 import { uniqueLectures } from './lectures.ts';
 import { competitionRatio } from './compete.ts';
 import { conflictsWith } from './time.ts';
 import type { Lecture } from './types.ts';
-
-/** Course titles that are never offered for timetable planning. */
-export const IGNORED_TITLES = ['개별연구', 'Thesis Study(Undergraduate)'];
-
-/** Course type filters, by locale. */
-export const COURSE_TYPES = {
-	ko: ['기초필수', '기초선택', '전공필수', '전공선택', '교양필수', '인문사회선택', '공통필수', '자유선택'],
-	en: [
-		'Basic Required',
-		'Basic Elective',
-		'Major Required',
-		'Major Elective',
-		'Mandatory General Courses',
-		'Humanities & Social Elective',
-		'General Required',
-		'Other Elective'
-	]
-};
 
 /** Sort modes cycled by the sort button: by code or competition, ascending or descending. */
 export const SORT_MODES = [
@@ -42,8 +25,9 @@ export interface LectureFilters {
 	sortMode?: number;
 }
 
+/** Without the courses that are never offered for timetable planning. */
 export function visibleLectures<T extends { title: string }>(lectures: T[]): T[] {
-	return lectures.filter((lecture) => !IGNORED_TITLES.some((title) => lecture.title.includes(title)));
+	return lectures.filter((lecture) => !school.ignoredTitles.some((title) => lecture.title.includes(title)));
 }
 
 /**

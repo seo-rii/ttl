@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { CircularProgress } from 'nunui';
+	import school from '#school';
 	import Silk from '../Silk.svelte';
 	import QrCard from './QrCard.svelte';
 	import WeekGrid from './WeekGrid.svelte';
@@ -63,7 +64,7 @@
 		{#if code}<QrCard {code} size={110} {light} />{/if}
 	</header>
 	<div class="grid"><WeekGrid {lectures} {exam} {hueOf} still /></div>
-	<footer>kaist/TTL</footer>
+	<footer>{school.logo}TTL</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />

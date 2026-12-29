@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ThemeProvider } from 'nunui';
+	import school from '#school';
 	import { ripple } from '#lib/ripple.ts';
 	import { Settings, setSettings } from '#lib/settings.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -22,7 +23,7 @@
 
 <svelte:document onpointerdowncapture={ripple} />
 
-<GA />
+{#if school.site}<GA />{/if}
 <!-- The palette is in theme.css. ThemeProvider brings the snackbars, dialogs and ripples. -->
 <ThemeProvider>
 	{@render children()}

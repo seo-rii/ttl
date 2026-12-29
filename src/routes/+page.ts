@@ -1,7 +1,8 @@
-import semesters from '#lib/core/semesters.json';
+import school from '#school';
 import { fetchCatalog } from '#lib/state/catalog.ts';
 
 export async function load({ fetch, url, parent }) {
+	const { semesters } = school;
 	const { preferences } = await parent();
 	// `?semester=` picks the semester on the server. A prerendered page cannot vary by query,
 	// so the Pages build always renders the default and the page switches after hydration.

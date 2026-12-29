@@ -101,9 +101,11 @@
 	});
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
+	/** "봄" for "봄학기", but not a mere number for "1학기". */
+	const shortTerm = (term: number) => termName(term, l).replace(/(?<!\d)학기/, '');
 	const semesterName = (key: string, short = false) => {
 		const { year, term } = parseTermKey(key);
-		return short ? `${year % 100} ${termName(term, l).replace('학기', '')}` : `${year} ${termName(term, l)}`;
+		return short ? `${year % 100} ${shortTerm(term)}` : `${year} ${termName(term, l)}`;
 	};
 	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 

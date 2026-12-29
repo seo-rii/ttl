@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { SelectOption } from 'nunui';
+	import school from '#school';
 	import Dropdown from '../Dropdown.svelte';
 	import TimeFilter from './TimeFilter.svelte';
 	import type { Filters } from './filters.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { COURSE_TYPES, SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
+	import { SORT_MODES, sortedDepartments } from '../../core/catalog.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -27,13 +28,13 @@
 	]);
 	let typeOptions = $derived<SelectOption[]>([
 		{ value: null, label: l.ALL_TYPES },
-		...(COURSE_TYPES[settings.locale] ?? COURSE_TYPES.en).map((type) => ({ value: type, label: type }))
+		...school.types[settings.locale].map((type) => ({ value: type, label: type }))
 	]);
 	let sortOptions = $derived<SelectOption[]>(
 		SORT_MODES.map((mode, index) => ({
 			value: index,
 			label: `${mode.by === 'code' ? l.CODE : l.COMPETITIVE} · ${mode.descending ? l.DESCENDING : l.ASCENDING}`
-		}))
+		})).slice(0, school.competition ? undefined : 2)
 	);
 
 	// The type filter stores a translated label, so reset it when switching languages.

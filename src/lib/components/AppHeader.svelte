@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
+	import school from '#school';
 	import { getSettings } from '../settings.svelte.ts';
 	import { fill } from '../string/fill.ts';
 
@@ -31,7 +32,7 @@
 
 <header>
 	<div class="brand">
-		<h1><span class="kaist">kaist/</span><span class="ttl">TTL</span></h1>
+		<h1><span class="kaist">{school.logo}</span><span class="ttl">TTL</span></h1>
 		<p>
 			{#if version !== undefined}
 				{@const time = format(version, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}
@@ -43,10 +44,12 @@
 		</p>
 	</div>
 	<div class="actions">
-		<a class="press" href={other.href}>
-			<Icon icon={other.icon} size={22} outlined />
-			<span>{other.label}</span>
-		</a>
+		{#if school.graduation}
+			<a class="press" href={other.href}>
+				<Icon icon={other.icon} size={22} outlined />
+				<span>{other.label}</span>
+			</a>
+		{/if}
 		<IconButton
 			size={44}
 			icon="dark_mode"

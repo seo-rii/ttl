@@ -1,0 +1,82 @@
+import type { Locale } from '../lib/core/preferences.ts';
+import type { TermManifest } from '../lib/core/terms.ts';
+import type { Lecture } from '../lib/core/types.ts';
+import type ko from '../lib/string/ko.ts';
+
+type Messages = Record<keyof typeof ko, string>;
+
+/** A text in each language of the site. */
+export type Texts = Record<Locale, string>;
+
+export interface Place {
+	/** A building on the map, "E3-1". */
+	code: string;
+	/** What says where in the building, "1501호", if the catalog has it. */
+	room: string;
+}
+
+/** The course and section to open, and the term it is in. */
+export interface SyllabusTerm {
+	year: number;
+	term: number;
+	locale: Locale;
+}
+
+/**
+ * What differs between universities. `src/schools/<id>/index.ts` exports one of these as its default,
+ * and `src/schools/<id>/campus.ts` the drawing of its campus, a `Campus`. The app reads them as `#school`
+ * and `#school/campus.ts`, which package.json points to the university that the build is for.
+ */
+export interface School {
+	id: string;
+	/** What is before "TTL" in the header and on images, "kaist/". */
+	logo: string;
+	/** What notes call the university, "KAIST". */
+	shortName: string;
+	name: Texts;
+	/** Title of the timetable page. */
+	title: Texts;
+	/** Origin of share links and QR codes. Without one, it is that of the page. */
+	site?: string;
+	/** The terms to choose from. */
+	semesters: TermManifest;
+	/** What the interface says differently for this university, such as the names of its terms. */
+	messages?: Record<Locale, Partial<Messages>>;
+	/** When classes usually start, in minutes: in spring and fall, and in the shorter summer and winter terms. */
+	periods: { regular: number[]; short: number[] };
+
+	/** Exam times: the tables of midterms and finals, and the exams of a course. */
+	exams: boolean;
+	/** The graduation planner. */
+	graduation: boolean;
+	/** Applicants and seats of a course. */
+	competition: boolean;
+	/** Former offerings of a course, in `other.json` next to the catalogs. */
+	history: boolean;
+	/** Pages of the courses on OTL. */
+	otl: boolean;
+	/** The syllabus of a course, among all `sections` of it in that term. */
+	syllabus?(lecture: Pick<Lecture, 'code' | 'group' | 'prof'>, sections: Pick<Lecture, 'prof'>[], term: SyllabusTerm): string | undefined;
+	/** Number of the department whose courses are added to the catalog by hand. */
+	addedByHand?: number;
+
+	/** Course titles that are never offered for timetable planning. */
+	ignoredTitles: string[];
+	/** What the type filter offers: how the types of the catalogs begin. */
+	types: Record<Locale, string[]>;
+	/** Short names of types and departments, where the full ones are too long for the course list. */
+	shortType(type: string): string;
+	shortDept(name: string): string;
+
+	/** A `where` text written out, one place per line. */
+	fullPlace(where: string): string;
+	/** What fits on a timetable block, from one line of that. */
+	shortPlace(line: string): string;
+	/** The building and the room in one line of it. */
+	building(line: string): Place | null;
+	/** What the map calls a building, if not by its code. */
+	buildingName?(code: string, locale: Locale): string;
+
+	/** Course codes look like `CS.20004`, which short links have a form for. Any other codes take a little more room. */
+	kaistCodes: boolean;
+}

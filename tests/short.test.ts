@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import type {Catalog} from '../src/lib/core/types.ts';
-import {shortDept, shortType} from '../src/lib/string/short.ts';
+import {shortDept, shortType} from '../src/schools/kaist/short.ts';
 
 const folder = new URL('../static/ko/', import.meta.url);
 const catalogs = readdirSync(folder)

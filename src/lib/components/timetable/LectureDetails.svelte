@@ -19,6 +19,7 @@
 
 <script lang="ts">
 	import { Icon } from 'nunui';
+	import school from '#school';
 	import CoursePopover from './CoursePopover.svelte';
 	import MiniWeek from './MiniWeek.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
@@ -26,11 +27,10 @@
 	import { fill } from '../../string/fill.ts';
 	import { examLine, examSummary } from '../../string/exams.ts';
 	import { commonSection, meetingLines } from '../../string/schedule.ts';
-	import { compete } from '../../config.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import { EXAMS, hasExams } from '../../core/exams.ts';
 	import { isAddedByHand } from '../../core/lectures.ts';
-	import { otlUrl, syllabusUrl } from '../../core/links.ts';
+	import { otlUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -74,12 +74,14 @@
 	/** Exams follow the class times, so courses whose classes overlap are not named again. */
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam)).filter((other) => !conflicts.includes(other))));
 	let syllabus = $derived.by(() => {
-		if (lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
+		if (!school.syllabus || lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
 		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];
-		return syllabusUrl(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
+		return school.syllabus(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
 	});
-	let otl = $derived(otlUrl(lecture, numbers));
-	$effect(loadNumbers);
+	let otl = $derived(school.otl ? otlUrl(lecture, numbers) : undefined);
+	$effect(() => {
+		if (school.otl) loadNumbers();
+	});
 </script>
 
 {#snippet link(href: string, icon: string, title: string)}
@@ -119,7 +121,7 @@
 				</div>
 				{#if mobile && !lecture.custom}{@render heart()}{/if}
 			</div>
-			{#if compete && !lecture.custom}
+			{#if school.competition && !lecture.custom}
 				<dl>
 					<div class:hot={isCrowded(lecture)}><dt>{l.COMPETITIVE}</dt><dd>{formatCompetition(lecture)}</dd></div>
 					<div><dt>{l.APPLIED}</dt><dd>{fill(l.PEOPLE, { n: lecture.reg ?? 0 })}</dd></div>
@@ -135,7 +137,7 @@
 			{/if}
 			<div class="actions">
 				{#if syllabus}{@render link(syllabus, 'description', l.SYLLABUS)}{/if}
-				{#if lecture.code}
+				{#if school.history && lecture.code}
 					<button type="button" class="action" onclick={() => { close(); planner.history = lecture; }}><Icon icon="history" size={20} />{l.HISTORY}</button>
 				{/if}
 				{#if otl}{@render link(otl, 'open_in_new', 'OTL')}{/if}

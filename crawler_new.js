@@ -6,6 +6,12 @@ import { fetchLiveCatalog } from './crawler/live.ts';
 import { fetchOtlNumbers } from './crawler/otl.ts';
 import { reason } from './crawler/retry.ts';
 import { koreaDate, resolveTerms } from './src/lib/core/terms.ts';
+import { SCHOOL } from './src/schools/build.ts';
+
+if (SCHOOL !== 'kaist') {
+	console.log(`${SCHOOL}: its catalogs are not saved before each build`);
+	process.exit();
+}
 
 /** The ERP does not name this department in a term whose courses were all added by hand. */
 const MATH = { ko: '수리과학과', en: 'Department of Mathematical Sciences' };

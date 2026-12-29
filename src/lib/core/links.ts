@@ -1,38 +1,10 @@
-import { Codes, chooseTerm, chooseWord } from './codes.ts';
-import { namedProfessors } from './lectures.ts';
+import school from '#school';
+import { Codes, Words, chooseTerm, chooseWord } from './codes.ts';
 import { chooseNumber, fromText, pack, powers, toText, unpack, type Choose } from './pack.ts';
-import semesters from './semesters.json' with { type: 'json' };
-import type { Locale } from './preferences.ts';
-import type { Lecture, LectureIdentity } from './types.ts';
+import type { LectureIdentity } from './types.ts';
 
 /** Public origin used for share links and QR codes. */
-export const SITE_URL = 'https://ttl.seorii.page';
-
-/**
- * The page of KAIST's ERP for a section's syllabus. It takes the text to search for and can open the
- * syllabus of the first result, but it cannot be asked for a section: "B" is ignored. So it opens the
- * syllabus only if the course and, among several `sections` of it in that term, a part of the
- * professor's name lead to one result. Otherwise it lists what it found.
- *
- * The names are those of the page's language, and `locale` sets that.
- */
-export function syllabusUrl(
-	{ code, prof }: Pick<Lecture, 'code' | 'prof'>,
-	sections: Pick<Lecture, 'prof'>[],
-	{ year, term, locale }: { year: number; term: number; locale: Locale }
-) {
-	let found = sections;
-	let chrgNm: string | undefined;
-	// English names are saved in two parts, "Kim" and "Jung-in". Either is enough if nobody else has it.
-	for (const name of namedProfessors(prof)) {
-		const matching = sections.filter((section) => section.prof?.some((other) => other.toLowerCase().includes(name.toLowerCase())));
-		if (matching.length < found.length) [found, chrgNm] = [matching, name];
-	}
-	const search = { syy: String(year), smtDivCd: String(term), subjtCd: code, chrgNm, syllabusOpenYn: found.length === 1 ? '1' : '0' };
-	// btoa() only takes Latin letters. JSON can have the others as \uXXXX.
-	const json = JSON.stringify(search).replace(/[^\0-\x7f]/g, (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`);
-	return `https://erp.kaist.ac.kr/com/lgin/SsoCtr/initExtPageWork.do?${new URLSearchParams({ link: 'estblSubjt', locale, params: btoa(json) })}`;
-}
+export const siteUrl = () => school.site ?? globalThis.location?.origin ?? '';
 
 /** Numbers of OTL's courses by code, as the crawler saves them in /otl.json. */
 export type OtlNumbers = Record<string, number>;
@@ -53,7 +25,7 @@ export function otlUrl({ code, old }: LectureIdentity, numbers: OtlNumbers | und
 export function semesterUrl(href: string, semester: string) {
 	const url = new URL(href);
 	url.hash = '';
-	if (semester === semesters.default) url.searchParams.delete('semester');
+	if (semester === school.semesters.default) url.searchParams.delete('semester');
 	else url.searchParams.set('semester', semester);
 	return url;
 }
@@ -84,22 +56,40 @@ function describe(choose: Choose, shared?: SharedTable): SharedTable {
 	throw new Error('Too long');
 }
 
+/** The same for the codes of other universities, which can have any form. */
+function describeAny(choose: Choose, shared?: SharedTable): SharedTable {
+	const semester = chooseTerm(choose, shared?.semester);
+	const codes = new Words(choose), groups = new Words(choose);
+	const lectures: LectureIdentity[] = [];
+	while (lectures.length < MAX_LECTURES) {
+		const lecture = shared?.lectures[lectures.length];
+		const code = codes.next(lecture?.code);
+		if (!code) return { semester, lectures };
+		const group = groups.next(lecture?.group);
+		const named = choose(HAS_DEPARTMENT, lecture?.dept ? 1 : 0);
+		lectures.push({ code, group, ...(named && { dept: chooseNumber(choose, lecture?.dept) }) });
+	}
+	throw new Error('Too long');
+}
+
 /**
  * A link that opens these courses of a semester. It names their departments only where the semester's
  * `catalog` has another course with the same code and section. Custom entries have no place in the
  * catalog and are left out.
  */
-export function shareUrl(lectures: LectureIdentity[], semester: string, catalog: LectureIdentity[]) {
+export function shareUrl(lectures: LectureIdentity[], semester: string, catalog: LectureIdentity[], kaistCodes = school.kaistCodes) {
 	const courses = lectures.filter((lecture) => !lecture.custom && lecture.code).map(({ code = '', group, dept }) => ({ code, group, dept }));
 	// The few codes of another form, such as 19.495, only fit the oldest links.
-	if (!courses.every(({ code, group }) => /^[A-Za-z]+\.\d{5}$/.test(code) && /^[A-Za-z\d]*$/.test(group ?? ''))) {
-		return `${SITE_URL}/?semester=${semester}#${btoa(JSON.stringify(courses))}`;
+	if (kaistCodes && !courses.every(({ code, group }) => /^[A-Za-z]+\.\d{5}$/.test(code) && /^[A-Za-z\d]*$/.test(group ?? ''))) {
+		return `${siteUrl()}/?semester=${semester}#${btoa(JSON.stringify(courses))}`;
 	}
 	const items = courses.map(({ code, group, dept }) => {
 		const ambiguous = catalog.some((other) => other.code === code && other.group === group && other.dept !== dept);
 		return { code, group: group ?? '', ...(ambiguous && { dept }) };
 	});
-	return `${SITE_URL}/#${toText(pack((choose) => describe(choose, { semester, lectures: items })))}`;
+	// A dot in front keeps the two forms apart.
+	const [mark, form] = kaistCodes ? ['', describe] : ['.', describeAny];
+	return `${siteUrl()}/#${mark}${toText(pack((choose) => form(choose, { semester, lectures: items })))}`;
 }
 
 /**
@@ -121,8 +111,9 @@ export function decodeShare(hash: string | null | undefined, semester?: string |
 		return { semester: `20${term.slice(0, 2)}_${term[2]}`, lectures };
 	}
 	try {
-		const packed = fromText(payload);
-		if (packed !== undefined) return unpack(packed, describe);
+		const any = payload.startsWith('.');
+		const packed = fromText(any ? payload.slice(1) : payload);
+		if (packed !== undefined) return unpack(packed, any ? describeAny : describe);
 		const decoded: unknown = JSON.parse(atob(payload));
 		if (!Array.isArray(decoded) || !decoded.length) return null;
 		// Only catalog references may cross the share boundary. Custom entries are local.

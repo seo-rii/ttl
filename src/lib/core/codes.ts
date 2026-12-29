@@ -1,4 +1,4 @@
-import { powers, type Choose } from './pack.ts';
+import { chooseNumber, powers, type Choose } from './pack.ts';
 
 /*
  * How course codes and terms are packed into links. These tables are part of the format, so they stay as
@@ -171,5 +171,40 @@ export class Codes {
 			digits += this.#choose(weights, Number(number[digits.length]), from);
 		}
 		return chosen + '.' + digits;
+	}
+}
+
+/** What codes and sections are made of in other universities, after nothing for the end of one. */
+const ANY_SIGNS = ['', ...'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-_/ abcdefghijklmnopqrstuvwxyz'];
+/** The last option is any other letter, which follows as its number. */
+const ANY_WEIGHTS = [6, ...Array(10).fill(8), ...Array(26).fill(2), 6, 6, ...Array(29).fill(1), 1];
+/** The weight that a sign gains if the word before has it at the same place. */
+const AS_BEFORE = 160;
+
+/** Codes or sections of any form, such as `M1522.000900` and `001`. Each is likely to be like the one before. */
+export class Words {
+	#choose: Choose;
+	#before: string[] = [];
+
+	constructor(choose: Choose) {
+		this.#choose = choose;
+	}
+
+	next(word = ''): string {
+		const letters = [...word], chosen: string[] = [];
+		for (;;) {
+			const at = chosen.length;
+			const weights = [...ANY_WEIGHTS];
+			if (at <= this.#before.length) {
+				const same = ANY_SIGNS.indexOf(this.#before[at] ?? '');
+				if (same >= 0 && (same || at)) weights[same] += AS_BEFORE;
+			}
+			const known = ANY_SIGNS.indexOf(letters[at] ?? '');
+			const sign = this.#choose(weights, known < 0 ? ANY_SIGNS.length : known);
+			if (!sign) break;
+			chosen.push(sign < ANY_SIGNS.length ? ANY_SIGNS[sign] : String.fromCodePoint(chooseNumber(this.#choose, letters[at]?.codePointAt(0))));
+		}
+		this.#before = chosen;
+		return chosen.join('');
 	}
 }

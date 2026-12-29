@@ -1,5 +1,5 @@
 import { Codes, chooseTerm } from '../core/codes.ts';
-import { SITE_URL } from '../core/links.ts';
+import { siteUrl } from '../core/links.ts';
 import { chooseNumber, evenly, fromText, pack, powers, toText, unpack, type Choose } from '../core/pack.ts';
 import { courseKey, type Offering } from './catalog.ts';
 import { minorPrograms, type Course, type Department, type MinorProgram, type Path } from './model.ts';
@@ -300,5 +300,5 @@ export async function decodePlan(hash: string, offerings: Offering[]): Promise<S
 }
 
 export async function planUrl(plan: Plan, offerings: Offering[]) {
-	return `${SITE_URL}/plan#${await encodePlan(plan, offerings)}`;
+	return `${siteUrl()}/plan#${await encodePlan(plan, offerings)}`;
 }

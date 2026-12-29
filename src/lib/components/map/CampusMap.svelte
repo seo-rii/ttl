@@ -11,6 +11,7 @@
 	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { Icon } from 'nunui';
+	import school from '#school';
 	import CourseChip from '../CourseChip.svelte';
 	import BuildingSheet from './BuildingSheet.svelte';
 	import Buildings from './Buildings.svelte';
@@ -19,8 +20,7 @@
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingSummary } from '../../string/schedule.ts';
-	import { HEIGHT, LANDMARKS, WIDTH } from '../../campus/drawing.ts';
-	import { NAMES } from '../../campus/names.ts';
+	import { ATTRIBUTION, HEIGHT, LANDMARKS, NAMES, WIDTH } from '../../campus/drawing.ts';
 	import { haloStyle } from '../../campus/paint.ts';
 	import { visits, type Visit } from '../../campus/places.ts';
 	import { BOXES, CODE_LABELS, spreadLabels, type Box, type Point } from '../../campus/shapes.ts';
@@ -118,6 +118,8 @@
 	let zoomButtons = $derived<Box>([width - (mobile ? 50 : 54), height - zoomBottom - 80, width, height - zoomBottom]);
 
 	const title = (code: string) => NAMES[code]?.[settings.locale === 'ko' ? 0 : 1] ?? '';
+	/** What a building is called next to its title, "E3-1" or "26동". */
+	const nameOf = (code: string) => school.buildingName?.(code, settings.locale) ?? code;
 
 	const measure = (() => {
 		let context: CanvasRenderingContext2D | null | undefined;
@@ -158,7 +160,7 @@
 				const text = single ? single.lecture.title : courses.length ? fill(l.COURSE_COUNT, { n: courses.length }) : title(code);
 				const room = single && focused.includes(code) ? single.room : '';
 				const dots = single ? [single] : courses;
-				const least = 26 + measure(code, 700) + (dots.length ? dots.length * 12 + 4 : 0) + (text ? 7 + measure(text, 550) : 0);
+				const least = 26 + measure(nameOf(code), 700) + (dots.length ? dots.length * 12 + 4 : 0) + (text ? 7 + measure(text, 550) : 0);
 				return {
 					code, courses, dots, text, room, card, building,
 					width: card ? CARD_WIDTH : Math.min(width - 24, 260, least),
@@ -171,12 +173,18 @@
 	});
 
 	let landmarks = $derived(
-		LANDMARKS.map(({ name, ...rest }) => ({ ...rest, text: l[name], width: measureLabel(l[name]), height: 16 }))
+		LANDMARKS.map(({ name: [ko, en], ...rest }) => {
+			const text = settings.locale === 'ko' ? ko : en;
+			return { ...rest, code: '', text, width: measureLabel(text), height: 16 };
+		})
 	);
 	let labels = $derived(
 		spreadLabels(
-			[...landmarks, ...CODE_LABELS.map((label) => ({ ...label, kind: 'code', turn: 0 }))],
-			({ text, kind }) => kind !== 'road' && !(kind === 'code' && text.includes('-'))
+			[...landmarks, ...CODE_LABELS.map((label) => {
+				const text = nameOf(label.code);
+				return { ...label, text, width: label.width + measureLabel(text) - measureLabel(label.code), kind: 'code', turn: 0 };
+			})],
+			({ code, kind }) => kind !== 'road' && !(kind === 'code' && code.includes('-'))
 		)
 	);
 
@@ -184,8 +192,8 @@
 		return [...text].reduce((sum, letter) => sum + (letter > '\u00ff' ? 11.5 : 6.6), 6);
 	}
 
-	function labelShown({ text, kind, x, y, width: w, zoom }: (typeof labels)[number]) {
-		if (view.zoom < zoom - 0.001 || (kind === 'code' && (buildings.has(text) || text === hovered))) return false;
+	function labelShown({ code, kind, x, y, width: w, zoom }: (typeof labels)[number]) {
+		if (view.zoom < zoom - 0.001 || (kind === 'code' && (buildings.has(code) || code === hovered))) return false;
 		const [left, middle] = [x * view.zoom + view.x, y * view.zoom + view.y];
 		const box: Box = [left - w / 2, middle - 8, left + w / 2, middle + 8];
 		return middle > top - 10 && box[0] > 4 && box[2] < width - 4 && !tags.some((tag) => overlapArea(box, tag.box) > 0);
@@ -316,7 +324,7 @@
 	};
 
 	const dot = (lecture: Lecture) => courseStyle(planner.hueOf(lecture));
-	const about = (code: string, courses: Visit<Lecture>[]) => `${[code, title(code)].filter(Boolean).join(' ')}: ${courses.map(({ lecture }) => lecture.title).join(', ')}`;
+	const about = (code: string, courses: Visit<Lecture>[]) => `${[nameOf(code), title(code)].filter(Boolean).join(' ')}: ${courses.map(({ lecture }) => lecture.title).join(', ')}`;
 </script>
 
 {#snippet halos(kind: 'light' | 'sand' | 'dust')}
@@ -362,7 +370,7 @@
 				{@render halos('sand')}
 				<Buildings {marked} />
 				{@render halos('dust')}
-				{#each labels as label (label.text)}
+				{#each labels as label (label.kind + label.text)}
 					<span
 						class={['label', label.kind]}
 						class:shown={labelShown(label)}
@@ -384,7 +392,7 @@
 					aria-label={about(code, courses)}
 					style="transform:translate({box[0]}px,{box[1]}px);max-height:{box[3] - box[1]}px"
 				>
-					<p><b>{code}</b> {title(code)}</p>
+					<p><b>{nameOf(code)}</b> {title(code)}</p>
 					{#each courses as { lecture, room: where } (lecture)}
 						<button type="button" class="course" style={dot(lecture)} {...pointing(code, lecture)} onclick={(event) => ondetails(lecture, event.currentTarget)}>
 							<i></i>
@@ -409,7 +417,7 @@
 					{...pointing(code)}
 					onclick={() => toggle(code)}
 				>
-					<b>{code}</b>
+					<b>{nameOf(code)}</b>
 					{#if dots.length}
 						<span class="dots">{#each dots as { lecture } (lecture)}<i class="course" style={dot(lecture)}></i>{/each}</span>
 					{/if}
@@ -425,6 +433,10 @@
 				<Icon icon="remove" size={20} />
 			</button>
 		</div>
+
+		{#if ATTRIBUTION}
+			<a class="source" href={ATTRIBUTION.href} target="_blank" rel="noopener noreferrer" style:bottom="{bottom - 14}px">{ATTRIBUTION.text}</a>
+		{/if}
 
 		{#if elsewhere.length}
 			<div class="elsewhere" style:bottom="{bottom}px" bind:clientHeight={elsewhereHeight}>
@@ -449,7 +461,7 @@
 
 {#if mobile && opened && buildings.has(opened)}
 	<BuildingSheet
-		code={opened}
+		code={nameOf(opened)}
 		name={title(opened)}
 		courses={buildings.get(opened)!}
 		anchor={root?.querySelector<HTMLElement>(`[data-tag="${opened}"]`) ?? undefined}
@@ -492,7 +504,7 @@
 	}
 
 	/* What lies on the campus comes after it. */
-	.map:not(.arrived) > :is(.tag, .card, .zoom, .elsewhere) {
+	.map:not(.arrived) > :is(.tag, .card, .zoom, .elsewhere, .source) {
 		animation: fade-in 240ms 200ms ease-out backwards;
 	}
 
@@ -817,6 +829,21 @@
 				color: var(--icon-muted);
 				cursor: default;
 			}
+		}
+	}
+
+	/* In the margin below the courses and the buttons. */
+	.source {
+		position: absolute;
+		right: 16px;
+		font-size: 10.5px;
+		line-height: 14px;
+		letter-spacing: -0.01em;
+		color: var(--text-muted);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
 		}
 	}
 

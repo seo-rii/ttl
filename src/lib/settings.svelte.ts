@@ -1,5 +1,6 @@
 import { createContext } from 'svelte';
 import { on } from 'svelte/events';
+import school from '#school';
 import ko from './string/ko.ts';
 import en from './string/en.ts';
 import { COOKIES, preferenceCookie, readCookie, resolvePreferences, type Locale, type Preferences, type Theme } from './core/preferences.ts';
@@ -8,7 +9,7 @@ export type Messages = typeof ko;
 export type MessageKey = keyof Messages;
 export type { Locale };
 
-export const strings: Record<Locale, Messages> = { ko, en };
+export const strings: Record<Locale, Messages> = { ko: { ...ko, ...school.messages?.ko }, en: { ...en, ...school.messages?.en } };
 
 /**
  * Locale and theme for one visitor. It is created per request (never shared at module

@@ -1,4 +1,4 @@
-import { BUILDINGS, LAND } from './drawing.ts';
+import { BUILDINGS, GROUND } from './drawing.ts';
 import { boundsOf, parsePoints, type Box, type Point } from './shapes.ts';
 
 /** How the map lies in its frame: a map point p is at p * zoom + (x, y), in pixels. */
@@ -21,7 +21,7 @@ const MAX_ZOOM = 1.5;
 const MARGIN = 8;
 
 const CAMPUS: Box = (() => {
-	const land = parsePoints(LAND);
+	const land = parsePoints(GROUND.land);
 	const xs = land.map(([x]) => x), ys = land.map(([, y]) => y);
 	const buildings = boundsOf(BUILDINGS.flatMap((building) => building.parts));
 	return [

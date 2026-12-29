@@ -28,7 +28,23 @@
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib",
-		"#lib/*": "./src/lib/*"
+		"#lib/*": "./src/lib/*",
+		"#school": {
+			"snu": "./src/schools/snu/index.ts",
+			"postech": "./src/schools/postech/index.ts",
+			"unist": "./src/schools/unist/index.ts",
+			"gist": "./src/schools/gist/index.ts",
+			"dgist": "./src/schools/dgist/index.ts",
+			"default": "./src/schools/kaist/index.ts"
+		},
+		"#school/*": {
+			"snu": "./src/schools/snu/*",
+			"postech": "./src/schools/postech/*",
+			"unist": "./src/schools/unist/*",
+			"gist": "./src/schools/gist/*",
+			"dgist": "./src/schools/dgist/*",
+			"default": "./src/schools/kaist/*"
+		}
 	},
 	"dependencies": {
 		"fast-sort": "^3.4.0",

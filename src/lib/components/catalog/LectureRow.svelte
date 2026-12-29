@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
+	import school from '#school';
 	import CourseCode from './CourseCode.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { examSummary } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
-	import { shortType } from '../../string/short.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import { shortPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
@@ -39,11 +39,13 @@
 	</span>
 	<span class="place" title={lecture.where}>{shortPlace(lecture.where)}</span>
 	<span class="type" title={lecture.type}>
-		{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{shortType(lecture.type)}</span>{/if}
+		{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{school.shortType(lecture.type)}</span>{/if}
 		{lecture.credit}
 	</span>
-	<span class="seats" class:hot={isCrowded(lecture)}><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
-	<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
+	{#if school.competition}
+		<span class="seats" class:hot={isCrowded(lecture)}><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
+		<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
+	{/if}
 </button>
 <button
 	type="button"

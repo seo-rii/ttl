@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { COURTS, FIELD, HEIGHT, HILLS, LAND, PARKING, POND, ROADS, TRACK, TREES, WIDTH } from '../../campus/drawing.ts';
+	import { GROUND, HEIGHT, WIDTH } from '../../campus/drawing.ts';
 	import { curve, parsePoints, roundedPolygon, type Point } from '../../campus/shapes.ts';
 
 	/** The outline drawn towards its middle and a little up, for the lighter top of a hill. */
@@ -10,17 +10,20 @@
 
 	const outline = (list: string, tension: number) => curve(parsePoints(list), { closed: true, tension });
 
-	const land = outline(LAND, 0.5);
-	const hills = HILLS.map((hill) => ({
+	const land = outline(GROUND.land, 0.5);
+	const hills = (GROUND.hills ?? []).map((hill) => ({
 		slope: outline(hill, 0.9),
 		top: curve(shrink(parsePoints(hill), 0.62, 6), { closed: true, tension: 0.9 })
 	}));
-	const trees = TREES.split(' ').map((tree) => tree.split(',').map(Number));
-	const parking = PARKING.map((lot) => roundedPolygon(parsePoints(lot), 6));
-	const field = roundedPolygon(parsePoints(FIELD), 10);
-	const courts = COURTS.map((court) => roundedPolygon(parsePoints(court), 10));
-	const pond = outline(POND, 0.8);
-	const roads = ROADS.map(({ width, path }) => ({ width, path: curve(parsePoints(path)) }));
+	const woods = (GROUND.woods ?? []).map((wood) => outline(wood, 0.7));
+	const trees = (GROUND.trees?.split(' ') ?? []).map((tree) => tree.split(',').map(Number));
+	const rounded = (lists: string[] = [], radius: number) => lists.map((list) => roundedPolygon(parsePoints(list), radius));
+	const parking = rounded(GROUND.parking, 6);
+	const grass = rounded(GROUND.grass, 10);
+	const courts = rounded(GROUND.courts, 10);
+	const tracks = (GROUND.tracks ?? []).map((track) => outline(track, 0.9));
+	const water = (GROUND.water ?? []).map((shore) => outline(shore, 0.8));
+	const roads = (GROUND.roads ?? []).map(({ width, path }) => ({ width, path: curve(parsePoints(path)) }));
 	/** The campus is seen at an angle, which makes everything on the ground this much taller. */
 	const TILT = 1.62;
 </script>
@@ -43,20 +46,24 @@
 	<g clip-path="url(#{id}-land)">
 		{#each hills as { slope }}<path d={slope} fill="url(#{id}-hill)" />{/each}
 		{#each hills as { top }}<path class="hilltop" d={top} />{/each}
+		{#each woods as wood}<path class="wood" d={wood} />{/each}
 		{#each trees as [x, y, radius], i}
 			<ellipse class={i % 2 ? 'tree other' : 'tree'} cx={x} cy={y} rx={radius} ry={radius * 0.86} />
 		{/each}
 		{#each parking as lot}<path class="parking" d={lot} />{/each}
-		<path class="grass" d={field} />
+		{#each grass as lawn}<path class="grass" d={lawn} />{/each}
 		{#each courts as court}<path class="court" d={court} />{/each}
-		<g transform="translate({TRACK.x} {TRACK.y}) scale(1 {TILT}) rotate(-14)">
-			<rect class="track" x="-96" y="-96" width="192" height="192" rx="92" />
-			<rect class="grass" x="-68" y="-68" width="136" height="136" rx="62" />
-			<path class="marking" d="M-42 -52h84a4 4 0 0 1 4 4v96a4 4 0 0 1 -4 4h-84a4 4 0 0 1 -4 -4v-96a4 4 0 0 1 4 -4zM-46 0h92" />
-			<circle class="marking" r="15" />
-		</g>
+		{#each tracks as track}<path class="lane" d={track} />{/each}
+		{#each GROUND.stadiums ?? [] as { x, y }}
+			<g transform="translate({x} {y}) scale(1 {TILT}) rotate(-14)">
+				<rect class="track" x="-96" y="-96" width="192" height="192" rx="92" />
+				<rect class="grass" x="-68" y="-68" width="136" height="136" rx="62" />
+				<path class="marking" d="M-42 -52h84a4 4 0 0 1 4 4v96a4 4 0 0 1 -4 4h-84a4 4 0 0 1 -4 -4v-96a4 4 0 0 1 4 -4zM-46 0h92" />
+				<circle class="marking" r="15" />
+			</g>
+		{/each}
 	</g>
-	<path d={pond} fill="url(#{id}-pond)" />
+	{#each water as shore}<path d={shore} fill="url(#{id}-pond)" />{/each}
 	{#each roads as { width, path }}<path class="road" stroke-width={width} d={path} />{/each}
 </svg>
 
@@ -75,6 +82,10 @@
 
 	.hilltop {
 		fill: light-dark(oklch(0.945 0.038 155 / 0.75), oklch(0.35 0.036 160 / 0.5));
+	}
+
+	.wood {
+		fill: light-dark(oklch(0.915 0.046 164), oklch(0.305 0.033 170));
 	}
 
 	.tree {
@@ -114,6 +125,13 @@
 
 	.track {
 		fill: light-dark(oklch(0.925 0.03 32), oklch(0.34 0.024 30));
+	}
+
+	/* The lanes around a pitch. */
+	.lane {
+		fill: light-dark(oklch(0.93 0.04 158), oklch(0.315 0.03 162));
+		stroke: light-dark(oklch(0.925 0.03 32), oklch(0.34 0.024 30));
+		stroke-width: 11;
 	}
 
 	.marking {

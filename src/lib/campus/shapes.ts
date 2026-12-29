@@ -137,7 +137,7 @@ export const CODE_LABELS = BUILDINGS.flatMap(({ code, parts }) => {
 	const width = (outline: Point[]) => Math.max(...outline.map(([x]) => x)) - Math.min(...outline.map(([x]) => x));
 	const widest = outlines.reduce((best, outline) => (width(outline) > width(best) ? outline : best));
 	const middle = (axis: 0 | 1) => widest.reduce((sum, point) => sum + point[axis], 0) / widest.length;
-	return [{ text: code, x: middle(0), y: middle(1), width: code.length * 6.6 + 5, height: 14 }];
+	return [{ code, text: code, x: middle(0), y: middle(1), width: code.length * 6.6 + 5, height: 14 }];
 }).sort((a, b) => Number(a.text.includes('-')) - Number(b.text.includes('-')));
 
 export interface BuildingShape {

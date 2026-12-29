@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
+	import school from '#school';
 	import CourseCode from './CourseCode.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
@@ -28,10 +29,12 @@
 			<CourseCode {lecture} />{' · '}{times}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
 		</span>
 	</span>
-	<span class="numbers">
-		<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
-		<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
-	</span>
+	{#if school.competition}
+		<span class="numbers">
+			<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
+			<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
+		</span>
+	{/if}
 </button>
 
 <style>

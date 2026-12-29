@@ -1,3 +1,4 @@
+import school from '#school';
 import { validSlot } from './lectures.ts';
 import { courseKey } from './palette.ts';
 import type { Lecture, Segment, TimeSlot } from './types.ts';
@@ -22,7 +23,7 @@ const EXAM_WEEKS: Record<string, Record<Exam, [month: number, day: number]>> = {
 
 /** Only spring and fall have midterm and final exams. */
 export function hasExams(term: number) {
-	return term === 1 || term === 3;
+	return school.exams && (term === 1 || term === 3);
 }
 
 /** The date of a weekday (0 = Monday) in the exam week, as midnight UTC. Null while it is not known. */

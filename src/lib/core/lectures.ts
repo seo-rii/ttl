@@ -1,3 +1,4 @@
+import school from '#school';
 import { toMinutes } from './time.ts';
 import type { Lecture, LectureIdentity, TimeSlot } from './types.ts';
 
@@ -107,7 +108,7 @@ export function namedProfessors(prof: string[] = []) {
  * is used until KAIST's ERP has them. They meet at some time, but nothing is known of their seats.
  */
 export function isAddedByHand({ dept, time, cap, reg }: Lecture) {
-	return dept === 833 && time.length > 0 && !cap && !reg;
+	return dept !== undefined && dept === school.addedByHand && time.length > 0 && !cap && !reg;
 }
 
 function matchLecture<T extends LectureIdentity>(entry: LectureIdentity, catalog: T[]) {

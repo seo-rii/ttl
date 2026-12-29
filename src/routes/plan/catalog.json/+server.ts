@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import school from '#school';
 import { lectureKey } from '#lib/core/lectures.ts';
 import type { Catalog } from '#lib/core/types.ts';
 import { fromLecture, type Offering } from '#lib/graduation/catalog.ts';
@@ -6,7 +7,7 @@ import common from '../../../../docs/graduation/common-courses.json' with { type
 import major from '../../../../docs/graduation/major-courses.json' with { type: 'json' };
 
 // Workers and Pages serve the same static index. No student data goes to the server.
-export const prerender = true;
+export const prerender = school.graduation;
 
 function read(locale: string, term: string): Catalog {
 	return JSON.parse(readFileSync('static/' + locale + '/result_' + term + '.json', 'utf8'));
