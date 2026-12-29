@@ -171,6 +171,15 @@ const general = <T extends { rows?: CollectedRow[]; conditions?: Condition[] }>(
 });
 
 /** Null is what was not found, so a path without numbers has them all null. */
+/** What the interface calls the paths in English, where the documents do not say. The rows keep the names they have there. */
+const PATHS: Record<string, Record<string, string>> = {
+	snu: { single: 'Single major', double: 'Double major', minor: 'Minor' },
+	korea: { advanced: 'Advanced major', double: 'Double major', convergence: 'Interdisciplinary major', dual: 'Dual degree' },
+	sogang: { single: 'Single major', applied: 'Applied major', double: 'Double major' },
+	gist: { major: 'Single major' },
+	inha: { linked: 'Interdisciplinary or student-designed major' }
+};
+
 function toPaths(paths: Record<string, MajorCredits>, note?: string) {
 	return Object.fromEntries(Object.keys(collected.paths).flatMap((path) => {
 		const credits = paths[path];
@@ -203,8 +212,8 @@ const departments = Object.fromEntries(Object.entries(collected.departments).map
 
 const graduation: Graduation = {
 	checked: collected.checked, years: collected.years, types: TYPES[id], sources: {},
-	paths: Object.fromEntries(Object.entries(collected.paths).map(([path, { note, ...rules }]) => [path, {
-		...rules, ...(path === 'minor' && { minor: true as const }), ...(['linked', 'convergence'].includes(path) && { secondOnly: true as const }),
+	paths: Object.fromEntries(Object.entries(collected.paths).map(([path, { name, note, ...rules }]) => [path, {
+		name: { ...name, ...(!name.en && PATHS[id]?.[path] && { en: PATHS[id][path] }) }, ...rules, ...(path === 'minor' && { minor: true as const }), ...(['linked', 'convergence'].includes(path) && { secondOnly: true as const }),
 		...(note && { note }), ...(id === 'gist' && /출처 물리광과학과|까지만 졸업학점/.test(note ?? '') && { unsure: true as const })
 	}])),
 	common: collected.common.map(general),
