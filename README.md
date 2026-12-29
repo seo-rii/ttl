@@ -109,6 +109,9 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
    draws `campus.ts` from it, and says which buildings it did not find.
 
 `node crawler_new.js` only saves KAIST's catalogs and does nothing for the others.
+Those of SNU come from its public course search: `node crawler/snu.ts 2026_3,2027_1` saves every term named, with the
+downloaded sheets in `node_modules/.cache/snu` or a folder given after the terms, and sets the terms to choose from.
+It leaves out the research for a thesis and the courses that SNU has marked to be cancelled.
 
 ## Deploying
 
