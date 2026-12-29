@@ -59,6 +59,7 @@ export default {
     DEPT: 'Dept',
     TYPE: 'Type',
     CODE: 'Code',
+    CODE_COLUMN: 'Code',
     PROF: 'Prof',
 
     CUSTOM_HEADING: 'Add a custom entry',

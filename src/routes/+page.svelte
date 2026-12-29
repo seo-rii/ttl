@@ -333,7 +333,7 @@
 
 		.page .list {
 			display: block;
-			flex: 1.3 1 var(--list-basis, 540px);
+			flex: 1.7 1 var(--list-basis, 540px);
 			min-width: 0;
 			padding: 14px 12px 8px;
 			border-radius: 28px;
