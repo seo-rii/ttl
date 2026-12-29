@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { CircularProgress } from 'nunui';
-	import Silk from '#lib/components/Silk.svelte';
 	import type { Drawing } from '#lib/components/timetable/capture.svelte.ts';
 	import QrCard from '#lib/components/timetable/QrCard.svelte';
 	import { renderImage } from '#lib/components/timetable/render.ts';
@@ -10,6 +9,8 @@
 	import { courseKey } from '#lib/graduation/catalog.ts';
 	import type { Course } from '#lib/graduation/model.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
+	import Cap from './Cap.svelte';
+	import Light from './Light.svelte';
 	import Meter from './Meter.svelte';
 	import Wave from './Wave.svelte';
 	import { describeProfile } from './paths.ts';
@@ -19,8 +20,7 @@
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	let { t, report } = $derived(planner);
-	let left = $derived(planner.amount(report.remaining));
+	let { t, report, progress } = $derived(planner);
 	/** Whole terms in three columns, one after another. The browser's own columns do not survive the copy into the image. */
 	let columns = $derived.by(() => {
 		const terms = [...new Set(planner.courses.map((course) => course.semester))].sort()
@@ -50,7 +50,7 @@
 	}
 </script>
 
-{#snippet light()}<div class="light"><Silk sand /></div>{/snippet}
+{#snippet light()}<div class="light"><Light complete={progress.complete} /></div>{/snippet}
 
 <div class="poster" aria-hidden="true" inert bind:this={poster}>
 	{@render light()}
@@ -60,14 +60,14 @@
 			<h2>{name ? name + l.OF + ' ' : ''}{t('졸업 계획', name ? 'graduation plan' : 'Graduation plan')}</h2>
 			<p class="figures">
 				<span>{t(report.totalTarget + '학점 중 ', '')}<b>{report.total}</b>{t('학점', ' of ' + report.totalTarget + ' credits')}</span>
-				<span>{t('요건 ' + planner.rows.length + '개 중 ', '')}<b>{planner.met}</b>{t('개', ' of ' + planner.rows.length + ' requirements')}</span>
+				<span>{t('요건 ' + planner.rows.length + '개 중 ', '')}<b>{progress.met}</b>{t('개', ' of ' + planner.rows.length + ' requirements')}</span>
 			</p>
-			<p class="left">{report.remaining ? t('졸업까지 ' + left + ' 남았어요', left + ' to graduation') : t('졸업 학점을 다 채웠어요', 'All credits complete')}</p>
+			<p class="left">{progress.sentence}{#if progress.complete}<Cap still />{/if}</p>
 		</div>
 		<!-- Larger than on a timetable, as a whole plan makes a denser code. -->
 		{#if code}<QrCard {code} size={156} {light} />{/if}
 	</header>
-	<div class="progress"><Wave still value={report.total / report.totalTarget} label="" /></div>
+	<div class="progress"><Wave still value={progress.value} label="" /></div>
 	<ul class="requirements">
 		{#each planner.rows as row (row.id)}
 			{@const { text, state } = standing(row, planner)}
@@ -96,7 +96,7 @@
 			{/each}
 		</div>
 	{/if}
-	<footer>kaist/TTL</footer>
+	<footer><span>{progress.caveat}</span>kaist/TTL</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />
@@ -308,12 +308,20 @@
 
 	footer {
 		position: relative;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
 		padding-top: 10px;
-		text-align: right;
 		font-size: 15px;
 		font-weight: 350;
 		letter-spacing: -0.03em;
 		color: var(--text-muted);
+
+		span {
+			font-size: 12px;
+			font-weight: 500;
+			letter-spacing: -0.02em;
+		}
 	}
 
 	.cover {

@@ -2,7 +2,8 @@ import { addDialog, addSnackbar, closeDialog, closeSnackbar } from 'nunui';
 import { courseKey, normalize, specialTopic, type CourseIndex, type Offering } from '#lib/graduation/catalog.ts';
 import { canonical, type Course, type Need, type Profile, type Requirement, type Translate } from '#lib/graduation/model.ts';
 import { categorizer, listCourses } from '#lib/graduation/planner.ts';
-import { defaultProfile, outstanding, simulate } from '#lib/graduation/simulator.ts';
+import { progressOf } from '#lib/graduation/progress.ts';
+import { defaultProfile, simulate } from '#lib/graduation/simulator.ts';
 import { planUrl } from '#lib/graduation/share.ts';
 import { importTimetable, parsePlan, storageKey, type Plan } from '#lib/graduation/storage.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
@@ -34,6 +35,8 @@ export class Planner {
 	failed = $state(false);
 	storage = $state<'loading' | 'ready' | 'error'>('loading');
 	importing = $state(false);
+	/** How many plans were put in as a whole, rather than changed step by step. */
+	openings = $state(0);
 	query = $state('');
 	#term = $state('');
 	#filter = $state('');
@@ -42,7 +45,7 @@ export class Planner {
 	t = $derived.by<Translate>(() => (this.#settings.locale === 'ko' ? (ko) => ko : (_, en) => en));
 	report = $derived(simulate(this.profile, this.courses, this.t));
 	rows = $derived(this.report.rows.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)));
-	met = $derived(this.rows.filter((row) => !outstanding(row)).length);
+	progress = $derived(progressOf(this.report, this.t));
 	taken = $derived(new Map(this.courses.map((course) => [courseKey(course), course])));
 	/** The term courses are added to. It stays until another one is chosen. */
 	term = $derived(this.#term || this.profile.year + '_' + this.profile.term);
@@ -114,6 +117,7 @@ export class Planner {
 
 	/** Puts in a plan and goes to its last term. */
 	open({ profile, courses }: Plan) {
+		this.openings++;
 		this.profile = profile;
 		this.courses = courses;
 		this.#term = courses.map((course) => course.semester).sort().at(-1) ?? '';
