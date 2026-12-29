@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
+	import CourseCode from './CourseCode.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { examLine, examSummary } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
+	import { shortType } from '../../string/short.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
 	import type { Lecture } from '../../core/types.ts';
 
@@ -15,7 +17,6 @@
 	let l = $derived(settings.messages);
 	let favorite = $derived(planner.isFavorite(lecture));
 	let prof = $derived(lecture.prof?.join(', '));
-	let type = $derived(`${lecture.type ?? ''} ${lecture.credit}`.trim());
 	let exam = $derived(planner.exam && planner.examOf(lecture, planner.exam));
 	let times = $derived(planner.exam ? examSummary(l, exam) : meetingSummary(l, lecture));
 	let conflicts = $derived(planner.conflictsOf(lecture, planner.exam));
@@ -29,15 +30,22 @@
 	{text}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
 {/snippet}
 
+{#snippet type()}
+	{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{shortType(lecture.type)}</span>{/if}
+	{lecture.credit}
+{/snippet}
+
 <button type="button" class="row" onclick={onselect}>
 	<span class="name">
 		<span class="title" aria-hidden="true">{lecture.title}</span>
 		<span class="sr-only">{fill(l.ADD_COURSE, { title: lecture.title })},</span>
-		<span class="second"><span class="when">{@render when(planner.exam ? examLine(l, exam) : times)}{' · '}</span>{[prof, type].filter(Boolean).join(' · ')}</span>
+		<span class="second">
+			<CourseCode {lecture} /><span class="when">{' · '}{@render when(planner.exam ? examLine(l, exam) : times)}</span><span class="rest">{#if prof}{' · '}{prof}{/if}{' · '}<span title={lecture.type}>{@render type()}</span></span>
+		</span>
 	</span>
 	<span class="prof">{prof}</span>
 	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>{@render when(times)}</span>
-	<span class="type" title={lecture.type}>{type}</span>
+	<span class="type" title={lecture.type}>{@render type()}</span>
 	<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
 	<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
 </button>
@@ -105,13 +113,14 @@
 		color: var(--text);
 	}
 
-	.row .second,
-	.when {
+	.when,
+	.rest {
 		display: none;
 	}
 
 	.second {
 		font-size: 12.5px;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.prof {
@@ -193,7 +202,7 @@
 		}
 	}
 
-	/* Where columns run out of room, the professor and type move under the title, then the time too.
+	/* Where columns run out of room, the professor and type move next to the code, then the time too.
 	   English names need the room earlier. */
 	.row:lang(en) {
 		.prof,
@@ -201,8 +210,8 @@
 			display: none;
 		}
 
-		.second {
-			display: block;
+		.rest {
+			display: inline;
 		}
 	}
 
@@ -213,8 +222,8 @@
 			display: none;
 		}
 
-		.row .second {
-			display: block;
+		.rest {
+			display: inline;
 		}
 
 		.row:lang(en) .when {

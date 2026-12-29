@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
+	import CourseCode from './CourseCode.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { examLine } from '../../string/exams.ts';
@@ -24,7 +25,7 @@
 			{#if planner.isFavorite(lecture)}<Icon icon="favorite" size={16} style="--fill:1" /><span class="sr-only">{l.FAVORITE}</span>{/if}
 		</span>
 		<span class="second">
-			{times}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
+			<CourseCode {lecture} />{' · '}{times}{#if conflicting}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}{#if prof}{' · '}{prof}{/if}
 		</span>
 	</span>
 	<span class="numbers">
@@ -37,7 +38,7 @@
 	button {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 8px;
 		width: 100%;
 		height: 62px;
 		padding: 0 16px;
@@ -87,13 +88,17 @@
 		text-overflow: ellipsis;
 	}
 
+	/* Small enough for the code, time and professor side by side on a phone 360px wide. */
+	.second,
+	.seats {
+		font-size: 12.5px;
+	}
+
 	.second {
-		font-size: 13.5px;
 		letter-spacing: -0.02em;
 	}
 
 	.conflict {
-		font-size: 12.5px;
 		color: var(--hot);
 	}
 
@@ -114,9 +119,5 @@
 			color: var(--hot);
 			font-weight: 500;
 		}
-	}
-
-	.seats {
-		font-size: 12.5px;
 	}
 </style>
