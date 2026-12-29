@@ -461,8 +461,9 @@
 		}
 
 		&[aria-pressed='true'] {
-			background: light-dark(var(--primary-soft), var(--switch-thumb, var(--primary-soft)));
-			color: var(--switch-text, var(--primary));
+			--ripple: currentColor;
+			background: var(--primary);
+			color: var(--on-primary);
 		}
 	}
 
