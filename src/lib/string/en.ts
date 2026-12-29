@@ -59,6 +59,7 @@ export default {
     DEPT: 'Dept',
     TYPE: 'Type',
     CODE: 'Code',
+    CODE_COLUMN: 'Code',
     PROF: 'Prof',
 
     CUSTOM_HEADING: 'Add a custom entry',
@@ -107,7 +108,6 @@ export default {
     RETRY: 'Retry',
 
     GRADUATION: 'Graduation',
-    MADE_BY: 'Made by',
     CURRENT_CHOICE: '{name}, now {value}',
     CHOOSE_SEMESTER: 'Choose a semester',
 

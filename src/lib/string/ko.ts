@@ -57,6 +57,7 @@ export default {
     DEPT: '학과',
     TYPE: '구분',
     CODE: '과목 코드',
+    CODE_COLUMN: '코드',
     PROF: '교수',
 
     CUSTOM_HEADING: '수동 시간표 추가',
@@ -105,7 +106,6 @@ export default {
     RETRY: '다시 시도',
 
     GRADUATION: '졸업 시뮬레이션',
-    MADE_BY: '만든 사람',
     /* Accessible name of a dropdown button, e.g. "구분, 지금은 전공필수". */
     CURRENT_CHOICE: '{name}, 지금은 {value}',
     CHOOSE_SEMESTER: '학기 선택',
