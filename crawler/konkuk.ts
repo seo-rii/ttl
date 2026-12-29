@@ -19,8 +19,8 @@ const PAGE = `${SITE}jsp/search/searchMainOuter.jsp`;
 const TERMS: Record<string, string> = { 1: 'B01011', 2: 'B01014', 3: 'B01012', 4: 'B01015' };
 
 /**
- * The types of courses that it wants a college for (전선, 전필, 전기, 지교, 지필, 융필, 융선), and those that it has for the whole
- * university. Without a college it finds none of the first, and does not say so.
+ * The types of courses that colleges have (전선, 전필, 전기, 지교, 지필, 융필, 융선), and those that only the whole university has.
+ * Asked for the whole university, the search leaves out what is of a college, and does not say so.
  */
 const OF_COLLEGES = ['B04045', 'B04044', 'B0404O', 'B04043', 'B04061', 'B04071', 'B04072'];
 const OF_ALL = ['B04046', 'B04047', 'B0404P', 'B04054', 'B04065'];
@@ -85,7 +85,7 @@ async function download(term: string): Promise<Answers> {
 	const colleges = await rows<Unit>('cbxList&gbn=U', { pUniv: '', pSustMjCd: '', lang: 'ko' });
 	const units = await rows<Unit>('cbxList&gbn=M', { pUniv: ALL, pSustMjCd: '', lang: 'ko' });
 	const found: Row[] = [];
-	for (const type of OF_ALL) found.push(...await list(type, ALL));
+	for (const type of [...OF_ALL, ...OF_COLLEGES]) found.push(...await list(type, ALL));
 	for (const { code } of colleges) if (code !== ALL) for (const type of OF_COLLEGES) found.push(...await list(type, code));
 	const none = [...OF_ALL, ...OF_COLLEGES].filter((type) => !found.some(({ pobt_div }) => pobt_div === type));
 	if (none.length) console.warn(`${term}: no courses of the types ${none.join(', ')}`);
