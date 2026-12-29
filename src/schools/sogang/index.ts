@@ -7,6 +7,9 @@ import { shortDept, shortType } from './short.ts';
 /** Classes last 75 minutes, or two of these with the break between them. */
 const periods = [540, 630, 720, 810, 900, 990, 1080, 1170, 1260];
 
+/** Both ends of "1-4학년" or "1st–4th year", and the only year of "2학년". */
+const yearsIn = (type: string) => (type.match(/\d/g) ?? []).map(Number);
+
 const school: School = {
 	id: 'sogang',
 	logo: 'sogang/',
@@ -31,9 +34,10 @@ const school: School = {
 	exactFirst: false,
 	ignoredTitles: [],
 	// The course list does not say whether a course is required, only the years that it is recommended for.
-	types: {
-		ko: ['1학년', '2학년', '3학년', '4학년', '1-2학년', '1-3학년', '1-4학년', '2-3학년', '2-4학년', '3-4학년'],
-		en: ['1st year', '2nd year', '3rd year', '4th year', '1st–2nd year', '1st–3rd year', '1st–4th year', '2nd–3rd year', '2nd–4th year', '3rd–4th year']
+	types: { ko: ['1학년', '2학년', '3학년', '4학년'], en: ['1st year', '2nd year', '3rd year', '4th year'] },
+	isType(type, chosen) {
+		const [first, last = first] = yearsIn(type), [year] = yearsIn(chosen);
+		return first <= year && year <= last;
 	},
 	creditsByType: false,
 	shortType,
