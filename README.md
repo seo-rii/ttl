@@ -117,8 +117,9 @@ loads that of its own university. They are counted in `src/lib/graduation/school
 - What the documents do not say is "no data", and there is no amount for it. Notes that a count cannot follow, and conditions such as a
   thesis or language scores, are for the student to tick off. A plan with any of these left is never complete.
 
-`node scripts/graduation.ts <id> <collected.json>` makes the file from requirements collected from official documents, and leaves what
-it could not find in `docs/graduation/missing.json`. Every row has its source, which the page links to.
+`node scripts/graduation.ts <id> <collected.json>` makes the file of a new university from requirements collected from official
+documents, and leaves what it could not find in `docs/graduation/missing.json`. After that `src/schools/<id>/graduation.json` is
+edited by hand, so the script does not overwrite it. Every row has its source, which the page links to.
 
 ## Universities
 
