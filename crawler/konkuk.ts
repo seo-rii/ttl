@@ -32,7 +32,8 @@ export interface Row {
 	haksu_id: string;
 	sbjt_id: string;
 	typl_nm: string;
-	/** "전선" */
+	/** "B04045" and its name, "전선" */
+	pobt_div?: string;
 	pobt_div_nm: string;
 	open_sust_nm: string;
 	pnt: number;
