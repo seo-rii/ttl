@@ -96,7 +96,7 @@ export function schoolRules(school: School, graduation: Graduation): Rules<Schoo
 			type: graduation.types.major.at(-1) ?? '', units: false,
 			tidy: (code) => code.toUpperCase()
 		},
-		parts: { Settings, Notes, Placement, About, Conditions }
+		parts: { Settings, Notes, Placement, placedBeside: true, About, Conditions }
 	};
 }
 
