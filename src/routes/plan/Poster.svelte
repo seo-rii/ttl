@@ -3,6 +3,7 @@
 	import { CircularProgress } from 'nunui';
 	import Silk from '#lib/components/Silk.svelte';
 	import type { Drawing } from '#lib/components/timetable/capture.svelte.ts';
+	import QrCard from '#lib/components/timetable/QrCard.svelte';
 	import { renderImage } from '#lib/components/timetable/render.ts';
 	import { qrCode } from '#lib/components/timetable/share.ts';
 	import { courseStyle } from '#lib/core/palette.ts';
@@ -43,14 +44,16 @@
 	});
 
 	async function draw() {
-		if (qr) code = await qrCode(await planner.link());
+		if (qr) code = await qrCode(await planner.link(), '#0000');
 		await tick();
 		return renderImage(poster);
 	}
 </script>
 
+{#snippet light()}<div class="light"><Silk sand /></div>{/snippet}
+
 <div class="poster" aria-hidden="true" inert bind:this={poster}>
-	<div class="light"><Silk sand /></div>
+	{@render light()}
 	<header>
 		<div>
 			<p class="profile">{#each describeProfile(planner.profile, t) as part}<span>{part}</span>{/each}</p>
@@ -61,7 +64,8 @@
 			</p>
 			<p class="left">{report.remaining ? t('졸업까지 ' + left + ' 남았어요', left + ' to graduation') : t('졸업 학점을 다 채웠어요', 'All credits complete')}</p>
 		</div>
-		{#if code}<img src={code} alt="" />{/if}
+		<!-- Larger than on a timetable, as a whole plan makes a denser code. -->
+		{#if code}<QrCard {code} size={156} {light} />{/if}
 	</header>
 	<div class="progress"><Wave still value={report.total / report.totalTarget} label="" /></div>
 	<ul class="requirements">
@@ -193,15 +197,6 @@
 		font-size: 20px;
 		font-weight: 700;
 		letter-spacing: -0.035em;
-	}
-
-	/* Larger than on a timetable, as a whole plan makes a denser code. */
-	img {
-		flex: none;
-		width: 156px;
-		height: 156px;
-		margin: -8px -8px 0 0;
-		border-radius: 14px;
 	}
 
 	.progress {
