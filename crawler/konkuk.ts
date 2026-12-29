@@ -86,6 +86,8 @@ async function download(term: string): Promise<Answers> {
 	const found: Row[] = [];
 	for (const type of OF_ALL) found.push(...await list(type, ALL));
 	for (const { code } of colleges) if (code !== ALL) for (const type of OF_COLLEGES) found.push(...await list(type, code));
+	const none = [...OF_ALL, ...OF_COLLEGES].filter((type) => !found.some(({ pobt_div }) => pobt_div === type));
+	if (none.length) console.warn(`${term}: no courses of the types ${none.join(', ')}`);
 	return { units: [...colleges, ...units].map(({ code, name, name_en }) => ({ code, name: name.trim(), name_en: name_en.trim() })), rows: found };
 }
 
