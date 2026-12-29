@@ -18,6 +18,9 @@ test('reads the building and room from the catalog and from custom entries', () 
 	assert.deepEqual(placesOf('(E11) Creative Learning B/D 304'), [{ code: 'E11', room: '304' }]);
 	assert.deepEqual(placesOf('(E6-0) 중앙부 (1322호)강의실'), [{ code: 'E6', room: '1322호' }]);
 	assert.deepEqual(placesOf('(E11) 창의학습관 터만홀'), [{ code: 'E11', room: '' }]);
+	assert.deepEqual(placesOf('(W14) 롯데 × 카이스트 R&D 센터 202호'), [{ code: 'W14', room: '202호' }]);
+	assert.deepEqual(placesOf('(W14) 롯데 × 카이스트 R&D 센터 (202호)이상엽 강의실'), [{ code: 'W14', room: '202호' }]);
+	assert.deepEqual(placesOf('(W14) LOTTE × KAIST R&D Center '), [{ code: 'W14', room: '' }]);
 	assert.deepEqual(placesOf('n1 102호'), [{ code: 'N1', room: '102호' }]);
 	assert.deepEqual(placesOf('창의 311'), [{ code: 'E11', room: '311호' }]);
 	assert.deepEqual(placesOf('(N7) 기계공학동 2424\n(N7) 기계공학동 1418\n(N7) 기계공학동 2424'), [
