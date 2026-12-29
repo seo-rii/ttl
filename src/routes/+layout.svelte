@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ThemeProvider } from 'nunui';
+	import { ripple } from '#lib/ripple.ts';
 	import { Settings, setSettings } from '#lib/settings.svelte.ts';
 	import type { LayoutProps } from './$types';
 	import GA from './GA.svelte';
@@ -19,6 +20,8 @@
 	<!-- html-to-image embeds every font face at export time. Use one readable stylesheet and font file. -->
 	<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 </svelte:head>
+
+<svelte:document onpointerdowncapture={ripple} />
 
 <GA />
 <!-- The palette is in theme.css. ThemeProvider brings the snackbars, dialogs and ripples. -->

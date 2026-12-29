@@ -95,10 +95,6 @@
 		cursor: pointer;
 		transition: box-shadow var(--fade), background-color var(--fade), transform var(--move-fast);
 
-		&:active {
-			background-color: var(--fill);
-		}
-
 		&:focus-visible {
 			outline-offset: -3px;
 		}

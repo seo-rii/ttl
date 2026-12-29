@@ -260,6 +260,7 @@
 		min-height: calc(var(--row) + 2px);
 		padding: 0 14px;
 		border-radius: 19px;
+		--ripple: currentColor;
 		background: var(--primary);
 		color: var(--on-primary);
 		font-size: 14.5px;
