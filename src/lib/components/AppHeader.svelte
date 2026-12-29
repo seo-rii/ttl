@@ -1,25 +1,27 @@
 <script lang="ts">
 	import { Icon, IconButton } from 'nunui';
+	import SchoolMenu from './SchoolMenu.svelte';
 	import { getSchool } from '../school.ts';
 	import { getSettings } from '../settings.svelte.ts';
 	import { fill } from '../string/fill.ts';
 
 	interface Props {
-		/** Which page this is; the header links to the other one. */
-		page: 'timetable' | 'planner';
+		/** Which page this is. Those of a university link to its other one, and lead to the other universities. */
+		page: 'schools' | 'timetable' | 'planner';
 		/** When the catalog was crawled. Shown on wide screens. */
 		version?: number;
 	}
 
 	let { page, version }: Props = $props();
 
-	const school = getSchool();
+	// svelte-ignore state_referenced_locally
+	const school = page === 'schools' ? null : getSchool();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let other = $derived(
 		page === 'planner'
-			? { href: `/${school.id}`, label: l.TABLE, icon: 'calendar_view_week' }
-			: { href: `/${school.id}/plan`, label: l.GRADUATION, icon: 'school' }
+			? { href: `/${school?.id}`, label: l.TABLE, icon: 'calendar_view_week' }
+			: { href: `/${school?.id}/plan`, label: l.GRADUATION, icon: 'school' }
 	);
 
 	// Same output on the server and in the browser, whatever their own locale and time zone.
@@ -33,7 +35,13 @@
 
 <header>
 	<div class="brand">
-		<h1><span class="kaist">{school.logo}</span><span class="ttl">TTL</span></h1>
+		<h1 class:menu={school}>
+			{#if school}
+				<SchoolMenu planner={page === 'planner'}><span class="kaist">{school.logo}</span><span class="ttl">TTL</span></SchoolMenu>
+			{:else}
+				<span class="ttl">TTL</span>
+			{/if}
+		</h1>
 		<p>
 			{#if version !== undefined}
 				{@const time = format(version, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}
@@ -45,7 +53,7 @@
 		</p>
 	</div>
 	<div class="actions">
-		{#if school.graduation}
+		{#if school?.graduation}
 			<a class="press" href={other.href}>
 				<Icon icon={other.icon} size={22} outlined />
 				<span>{other.label}</span>
@@ -106,6 +114,30 @@
 			font-size: 0.7em;
 			background-image: var(--logo-kaist);
 		}
+
+		/* The menu's button lies around the name, which stays where it would be without. */
+		:global(button) {
+			gap: 1px;
+			max-width: none;
+			margin: -9px 0 -8px -10px;
+			padding-right: 4px;
+			letter-spacing: inherit;
+		}
+
+		:global(.text) {
+			overflow: visible;
+		}
+
+		:global(.arrow) {
+			margin-top: 5px;
+			color: var(--ink-soft);
+			opacity: 0.8;
+		}
+	}
+
+	.menu {
+		/* The end of its button is as wide as the gap after it. */
+		margin-right: -11px;
 	}
 
 	.brand {
@@ -131,6 +163,11 @@
 				text-decoration: underline;
 				text-underline-offset: 3px;
 			}
+		}
+
+		/* No room for it on the narrowest phones. */
+		@media (max-width: 349.98px) {
+			display: none;
 		}
 
 		/* No room beside the buttons on phones. */

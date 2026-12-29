@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Icon, Paper, SelectBody, type SelectOption } from 'nunui';
+	import { Icon, Paper, SelectBody, type SelectOption, type SelectOptionSnippetState } from 'nunui';
 	import { getSettings } from '../settings.svelte.ts';
 	import { fill } from '../string/fill.ts';
 
@@ -26,6 +26,10 @@
 		noResultText?: string;
 		minWidth?: string;
 		onselect?: (value: SelectOption['value']) => void;
+		/** What is on the button instead of the text, which then only says it to assistive technology. */
+		face?: Snippet;
+		/** What is in the row of an option, if not just its label. */
+		option?: Snippet<[SelectOption, SelectOptionSnippetState]>;
 		/** Replaces the option list. Call `close` when something was chosen. */
 		children?: Snippet<[close: () => void]>;
 	}
@@ -45,6 +49,8 @@
 		noResultText,
 		minWidth = '196px',
 		onselect,
+		face,
+		option,
 		children
 	}: Props = $props();
 
@@ -107,7 +113,7 @@
 			{#if icon}
 				<Icon {icon} size={look === 'pill' ? 20 : 23} />
 			{:else}
-				<span class="text">{text}</span>
+				<span class="text">{#if face}{@render face()}{:else}{text}{/if}</span>
 				<span class="arrow"><Icon icon="keyboard_arrow_down" size={look === 'pill' ? 18 : 20} /></span>
 			{/if}
 		</button>
@@ -123,6 +129,7 @@
 				{search}
 				searchPlaceholder={searchPlaceholder ?? l.SEARCH}
 				{noResultText}
+				optionSnippet={option}
 				ariaLabel={name}
 				minWidth={sheet ? '0' : minWidth}
 				maxHeight="min(60dvh, 400px)"
