@@ -143,7 +143,7 @@
 
 	let tags = $derived.by((): Tag[] => {
 		if (!root || !width) return [];
-		const named = hovered && !buildings.has(hovered) && title(hovered) ? [hovered] : [];
+		const named = hovered && !buildings.has(hovered) ? [hovered] : [];
 		const rank = (code: string) => [Number(code === opened), Number(!tagged && focused.includes(code)), buildings.get(code)?.length ?? 0];
 		const items = [...buildings.keys(), ...named]
 			.map((code) => ({ code, rank: rank(code), building: toFrame(view, BOXES.get(code)!) }))
@@ -158,7 +158,7 @@
 				const text = single ? single.lecture.title : courses.length ? fill(l.COURSE_COUNT, { n: courses.length }) : title(code);
 				const room = single && focused.includes(code) ? single.room : '';
 				const dots = single ? [single] : courses;
-				const least = 26 + measure(code, 700) + 7 + (dots.length ? dots.length * 12 + 4 : 0) + measure(text, 550);
+				const least = 26 + measure(code, 700) + (dots.length ? dots.length * 12 + 4 : 0) + (text ? 7 + measure(text, 550) : 0);
 				return {
 					code, courses, dots, text, room, card, building,
 					width: card ? CARD_WIDTH : Math.min(width - 24, 260, least),
@@ -336,7 +336,7 @@
 <div class="map" class:mobile class:arrived role="group" aria-label={l.CAMPUS_MAP} bind:this={root} bind:clientWidth={width} bind:clientHeight={height} onkeydown={keydown} onwheel={wheel}>
 	{#if width}
 		<!-- The tags are the buttons for what a click here does. -->
-		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events, a11y_mouse_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 		<div
 			class="view"
 			class:zoomed={camera}
@@ -346,8 +346,8 @@
 			onpointermove={drag}
 			onpointerup={release}
 			onpointercancel={release}
-			onmouseover={(event) => !following && (hovered = buildingAt(event))}
-			onmouseleave={() => (hovered = null)}
+			onpointerover={(event) => event.pointerType !== 'touch' && !following && (hovered = buildingAt(event))}
+			onpointerleave={(event) => event.pointerType !== 'touch' && (hovered = null)}
 			onclick={click}
 			onanimationend={() => (arrived = true)}
 		>
@@ -413,7 +413,7 @@
 					{#if dots.length}
 						<span class="dots">{#each dots as { lecture } (lecture)}<i class="course" style={dot(lecture)}></i>{/each}</span>
 					{/if}
-					<span class="text" class:quiet={!courses.length}>{text}</span>
+					{#if text}<span class="text" class:quiet={!courses.length}>{text}</span>{/if}
 					{#if room}<span class="quiet">{room}</span>{/if}
 				</button>
 			{/if}
