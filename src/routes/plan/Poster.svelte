@@ -44,7 +44,7 @@
 	});
 
 	async function draw() {
-		if (qr) code = await qrCode(await planner.link(), '#0000');
+		if (qr) code = qrCode(await planner.link());
 		await tick();
 		return renderImage(poster);
 	}

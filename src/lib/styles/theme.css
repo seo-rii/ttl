@@ -66,6 +66,8 @@ html:root {
 	--glass-sheet: light-dark(#ffffffb8, #262838b0);
 	--glass-shadow: inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--line), 0 14px 36px #14162a33;
 	--glass-radius: 20px;
+	/* Behind a QR code, light in dark mode too, or it could not be scanned. */
+	--glass-code: light-dark(#ffffff80, #dee2ffc2);
 	--scrim: light-dark(#14162a2e, #0006);
 	--scrim-blur: blur(8px);
 
