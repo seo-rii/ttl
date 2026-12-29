@@ -174,7 +174,7 @@
 
 	@media (min-width: 1100px) {
 		header {
-			max-width: 1440px;
+			max-width: var(--page-width);
 			min-height: 68px;
 			padding: 6px 32px 0;
 			color: var(--text);

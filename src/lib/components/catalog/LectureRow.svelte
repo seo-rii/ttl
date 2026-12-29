@@ -8,6 +8,7 @@
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
 	import { shortType } from '../../string/short.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
+	import { shortPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	let { lecture, onselect }: { lecture: Lecture; onselect: (event: MouseEvent) => void } = $props();
@@ -36,6 +37,7 @@
 	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>
 		{times}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
 	</span>
+	<span class="place" title={lecture.where}>{shortPlace(lecture.where)}</span>
 	<span class="type" title={lecture.type}>
 		{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{shortType(lecture.type)}</span>{/if}
 		{lecture.credit}
@@ -103,6 +105,7 @@
 
 	.code,
 	.time,
+	.place,
 	.type,
 	.seats,
 	.ratio {

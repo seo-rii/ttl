@@ -318,7 +318,7 @@
 
 		main:not(.notice) {
 			box-sizing: border-box;
-			max-width: 1440px;
+			max-width: var(--page-width);
 			flex: none;
 			flex-flow: row wrap;
 			align-items: stretch;

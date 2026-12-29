@@ -71,6 +71,9 @@ html:root {
 	--scrim: light-dark(#14162a2e, #0006);
 	--scrim-blur: blur(8px);
 
+	/* How wide a page gets on a wide screen: all of 1440px, then two thirds of what the window has beyond that. */
+	--page-width: clamp(1440px, 504px + 65vw, 2064px);
+
 	/* Duration and easing together. The springs overshoot slightly, so keep them off opacity. */
 	--move-fast: 350ms linear(0, 0.083, 0.27, 0.49, 0.697, 0.863, 0.982, 1.054, 1.088, 1.094, 1.084, 1.065, 1.044, 1.025, 1.01, 1, 0.994, 0.991, 0.991, 0.992, 0.994, 0.996, 1);
 	--spring: linear(0, 0.055, 0.179, 0.33, 0.481, 0.617, 0.731, 0.821, 0.89, 0.939, 0.972, 0.994, 1.006, 1.013, 1.015, 1.015, 1.013, 1.011, 1.009, 1.007, 1.005, 1.003, 1);

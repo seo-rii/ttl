@@ -75,7 +75,7 @@
 <div class="entry">
 	<h2>{l.CUSTOM_HEADING}</h2>
 	<Input placeholder={l.CUSTOM_TITLE} bind:value={entry.title} block />
-	<Input placeholder={l.CUSTOM_PLACE} bind:value={entry.where} block />
+	<Input placeholder={l.PLACE} bind:value={entry.where} block />
 	<DayPicker days={WEEKDAYS} bind:value={entry.date} />
 	<div class="range">
 		{@render clock(false)}

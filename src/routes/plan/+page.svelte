@@ -614,7 +614,7 @@
 		.plan {
 			box-sizing: border-box;
 			width: 100%;
-			max-width: 1440px;
+			max-width: var(--page-width);
 			height: auto;
 			min-height: 100dvh;
 			margin: 0 auto;
@@ -755,6 +755,32 @@
 			background: var(--card);
 			box-shadow: inset 0 0 0 1px var(--card-rim);
 			overflow: hidden;
+		}
+	}
+
+	/* Room for three requirements in a row, which leaves a place for the notes below them. */
+	@media (min-width: 1720px) {
+		.panes {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		}
+
+		.requirements {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.notes {
+			display: none;
+		}
+
+		.aside {
+			flex: 1 0 auto;
+			display: block;
+			margin: 0;
+			padding: 14px 18px 10px;
+			background: var(--card);
+			box-shadow: inset 0 0 0 1px var(--card-rim);
 		}
 	}
 </style>

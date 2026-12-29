@@ -62,7 +62,7 @@ export default {
 
     CUSTOM_HEADING: '수동 시간표 추가',
     CUSTOM_TITLE: '제목',
-    CUSTOM_PLACE: '장소',
+    PLACE: '장소',
     START_TIME: '시작',
     END_TIME: '종료',
     INVALID_TIME_RANGE: '종료 시간을 시작 시간보다 늦게 설정해 주세요.',

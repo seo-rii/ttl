@@ -636,7 +636,7 @@
 
 		/* Next to a shared timetable there is no room beside the figures: a row of its own below them.
 		   The shared one has the courses in common there, or nothing, so that both weeks are level. */
-		@container (max-width: 440px) {
+		@container (max-width: 454px) {
 			.head {
 				padding-bottom: 68px;
 			}

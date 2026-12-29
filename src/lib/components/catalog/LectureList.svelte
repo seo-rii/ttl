@@ -131,12 +131,13 @@
 			{/each}
 		</ul>
 	{:else}
-		<div class="courses">
+		<div class="courses" class:exam={planner.exam}>
 			<div class="columns" aria-hidden="true">
 				<span>{l.COURSES}</span>
 				<span>{l.CODE_COLUMN}</span>
 				<span class="prof">{l.PROF}</span>
 				<span>{planner.exam ? l.EXAM : l.TIME}</span>
+				<span class="place">{l.PLACE}</span>
 				<span class="type">{l.TYPE}</span>
 				<span class="number">{l.APPLIED_SEATS}</span>
 				<span class="number ratio">{l.COMPETITIVE}</span>
@@ -336,12 +337,13 @@
 		.courses {
 			--prof: 50px;
 			--time: 131px;
+			--place: ;
 			--type: 47px;
 			--ratio: 41px;
 			display: grid;
 			grid-template-columns:
 				minmax(0, 1fr) max-content var(--prof) minmax(var(--time), max-content)
-				var(--type) 55px var(--ratio) 34px;
+				var(--place) var(--type) 55px var(--ratio) 34px;
 			column-gap: 10px;
 
 			&:lang(en) {
@@ -350,6 +352,10 @@
 				--type: 180px;
 				--ratio: 66px;
 			}
+		}
+
+		.courses :global(.place) {
+			display: none;
 		}
 
 		.columns,
@@ -454,6 +460,53 @@
 
 			:global(.prof) {
 				display: none;
+			}
+		}
+	}
+
+	/* On a window wider than the page once was, the columns get more air and cut fewer names. */
+	@media (width > 1440px) {
+		@container (min-width: 756px) {
+			.courses {
+				--room: calc(100cqi - 756px);
+				--prof: calc(50px + var(--room) * 0.14);
+				column-gap: calc(10px + var(--room) * 0.04);
+
+				&:lang(en) {
+					--prof: calc(90px + var(--room) * 0.08);
+				}
+			}
+		}
+
+		/* The English catalogs do not have the rooms, and nobody knows them for the exams. */
+		@container (min-width: 930px) {
+			.courses:lang(ko) {
+				&:not(.exam) {
+					--place: 90px;
+
+					:global(.place) {
+						display: block;
+					}
+				}
+
+				&.exam {
+					column-gap: calc(10px + var(--room) * 0.07);
+				}
+			}
+
+			.courses:lang(en) {
+				--type: calc(104px + (100cqi - 930px) * 0.1);
+
+				:global(.type) {
+					display: flex;
+					gap: 4px;
+				}
+
+				/* The credits stay in view behind a long type. */
+				:global(.type > span) {
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
 			}
 		}
 	}
