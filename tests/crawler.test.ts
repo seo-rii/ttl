@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fetchCatalog, parseTimes, searchForm, type Row } from '../crawler/erp.ts';
 import { collectHistory } from '../crawler/history.ts';
+import { fetchLiveCatalog } from '../crawler/live.ts';
 import { retry } from '../crawler/retry.ts';
 
 const row: Row = {
@@ -91,4 +92,20 @@ test('the history has the usual title and the newest term first', () => {
 		'CS.20004': ['이산구조', [[263, [['A', ['박진아', '김철수']], ['B', '박진아', '이산구조<특강>']]], [251, [['A', '박진아']]]]]
 	});
 	assert.deepEqual(numbers, { CS204: 'CS.20004', CS490: 'CS.49000' });
+});
+
+test('the live site gives its courses without those added by hand, or nothing for a term it lacks', async (t) => {
+	const files: Record<string, unknown> = {
+		'/ko/result_2027_1.json': { data: ['a', 'b', 'added'], version: 7, deptMap: { 833: '수리과학과' } },
+		'/ko/add_2027_1.json': ['added'],
+		'/ko/result_2026_3.json': { data: ['c'], version: 7, deptMap: {} }
+	};
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		const file = files[new URL(url).pathname];
+		return file ? Response.json(file) : new Response('<html>', { headers: { 'content-type': 'text/html' } });
+	});
+
+	assert.deepEqual(await fetchLiveCatalog('2027_1', 'ko'), { data: ['a', 'b'], version: 7, deptMap: { 833: '수리과학과' } });
+	assert.deepEqual((await fetchLiveCatalog('2026_3', 'ko'))?.data, ['c']);
+	assert.equal(await fetchLiveCatalog('2027_2', 'ko'), null);
 });

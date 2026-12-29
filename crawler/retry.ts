@@ -2,7 +2,7 @@
 const WAITS = [2_000, 4_000, 8_000, 16_000, 32_000];
 
 /** `fetch` only says "fetch failed" and keeps what happened in the cause. */
-function reason(error: unknown) {
+export function reason(error: unknown) {
 	const { message, cause } = error as Error & { cause?: { code?: string; message?: string } };
 	const detail = cause?.code ?? cause?.message;
 	return detail ? `${message} (${detail})` : message;
