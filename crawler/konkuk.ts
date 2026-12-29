@@ -18,9 +18,12 @@ const PAGE = `${SITE}jsp/search/searchMainOuter.jsp`;
 /** What the search calls the terms. */
 const TERMS: Record<string, string> = { 1: 'B01011', 2: 'B01014', 3: 'B01012', 4: 'B01015' };
 
-/** The types of courses that it wants a college for (전선, 전필, 지교, 지필), and those that it has for the whole university. */
-const OF_COLLEGES = ['B04045', 'B04044', 'B04043', 'B04061'];
-const OF_ALL = ['B0404O', 'B04046', 'B04047', 'B0404P', 'B04054', 'B04065', 'B04071', 'B04072'];
+/**
+ * The types of courses that it wants a college for (전선, 전필, 전기, 지교, 지필, 융필, 융선), and those that it has for the whole
+ * university. Without a college it finds none of the first, and does not say so.
+ */
+const OF_COLLEGES = ['B04045', 'B04044', 'B0404O', 'B04043', 'B04061', 'B04071', 'B04072'];
+const OF_ALL = ['B04046', 'B04047', 'B0404P', 'B04054', 'B04065'];
 const ALL = '006751';
 
 /** What is used of a section, as the search has it. */
