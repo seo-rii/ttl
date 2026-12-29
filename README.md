@@ -201,6 +201,13 @@ of half an hour from 9:00 on, and give the hours of 24 of them; the few classes 
 neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
 campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.
 
+Those of Dongguk University's Seoul campus come from the course list that its front page opens for visitors (시간표 및 강의계획서):
+`node crawler/dongguk.ts 2026_3,2026_4` saves every term named, with the answers in `node_modules/.cache/dongguk` or a folder given
+after the terms. The staff numbers in them are not kept. A term that the list does not show yet is left out. The list gives the hours
+with each period, also those of the summer and winter terms, and the students enrolled next to the seats, so there are no applicants. It has one name for 학술관 (101) and
+문화관 (102), and one for 사회과학관 (201) and 경영관 (202), which are told apart by their numbers. Classes at the Bio-Medi Campus in Goyang, at the
+영상센터 in Chungmuro, in the swimming pool and on the sports field are not on the map.
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):
