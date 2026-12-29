@@ -31,7 +31,7 @@
 	let filters = $state(emptyFilters());
 	let page = $state(1);
 
-	let filtering = $derived(!!(filters.search || filters.type || filters.dept || filters.fits || planner.slot));
+	let filtering = $derived(!!(filters.search || filters.type || filters.dept || filters.fits || filters.timed || planner.slot));
 	// Courses on the timetable are chips above the list.
 	let matching = $derived(
 		filterLectures(planner.catalog?.data ?? [], {
@@ -40,6 +40,7 @@
 			type: filters.type,
 			sortMode: filters.sortMode,
 			around: filters.fits ? planner.selected : [],
+			timed: filters.timed,
 			deptMap: planner.catalog?.deptMap ?? {}
 		}).filter((lecture) => !planner.isSelected(lecture))
 	);
@@ -57,13 +58,13 @@
 	let top = $state<HTMLDivElement>();
 
 	$effect.pre(() => {
-		void [filters.search, filters.dept, filters.type, filters.fits, filters.sortMode, planner.slot, settings.locale];
+		void [filters.search, filters.dept, filters.type, filters.fits, filters.timed, filters.sortMode, planner.slot, settings.locale];
 		page = 1;
 	});
 
 	// The search field stays on top, so a new search can start from far down the old results.
 	$effect(() => {
-		void [filters.search, filters.dept, filters.type, filters.fits, filters.sortMode, planner.slot];
+		void [filters.search, filters.dept, filters.type, filters.fits, filters.timed, filters.sortMode, planner.slot];
 		if (untrack(() => mobile)) top?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 	});
 

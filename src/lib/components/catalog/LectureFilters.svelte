@@ -56,7 +56,7 @@
 	minWidth="240px"
 	sheet={mobile}
 />
-<TimeFilter bind:fits={filters.fits} {courses} {mobile} />
+<TimeFilter bind:fits={filters.fits} bind:timed={filters.timed} {courses} {mobile} />
 <Dropdown
 	name={l.SORT_BY}
 	icon="swap_vert"

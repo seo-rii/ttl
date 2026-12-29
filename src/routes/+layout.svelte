@@ -16,7 +16,6 @@
 </script>
 
 <svelte:head>
-	<title>TTL</title>
 	<!-- render.ts puts this font into images, so it has to be one file, in a style sheet that scripts may read. -->
 	<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 </svelte:head>

@@ -1,5 +1,6 @@
 /**
- * The main campus, redrawn from the campus map of OTL (https://otl.sparcs.org/campus_map.svg).
+ * The main campus, redrawn from the campus map of OTL (https://otl.sparcs.org/campus_map.svg), with
+ * the newer buildings of KAIST's own map (https://www.kaist.ac.kr/site/map/index.html).
  *
  * Coordinates are "x,y" pairs in map units, seen from the south at an angle: a building is the
  * outline of its roof, and its walls hang `height` units below it.
@@ -182,14 +183,16 @@ export const BUILDINGS: Building[] = [
 	{ code: 'E10-1', parts: [{ height: 18, roof: '1342,1328 1358,1322 1372,1341 1352,1354' }] },
 	{ code: 'W5-3', parts: [{ height: 20, roof: '133,1328 195,1345 192,1362 130,1350' }] },
 	{ code: 'E16-1', parts: [{ height: 20, roof: '943,1266 963,1259 1004,1298 1050,1326 1029,1362 969,1324' }] },
+	{ code: 'E12-1', parts: [{ height: 12, roof: '1290,1320 1322,1315 1324,1338 1292,1345' }] },
+	{ code: 'E10', parts: [{ height: 14, roof: '1322,1396 1350,1390 1358,1418 1330,1426' }] },
+	{ code: 'E14', parts: [{ height: 24, roof: '729,1359 848,1326 849,1347 732,1382' }] },
 	{
-		code: 'E10',
+		code: 'E14-1',
 		parts: [
-			{ height: 12, roof: '1290,1320 1322,1315 1324,1338 1292,1345' },
-			{ height: 14, roof: '1322,1396 1350,1390 1358,1418 1330,1426' }
+			{ height: 7, roof: '711,1387 727,1384 728,1393 713,1396' },
+			{ height: 9, roof: '699,1391 714,1388 717,1401 702,1405' }
 		]
 	},
-	{ code: 'E14', parts: [{ height: 24, roof: '729,1359 848,1326 849,1347 732,1382' }] },
 	{ code: 'W5-2', parts: [{ height: 16, roof: '55,1368 114,1378 111,1394 52,1387' }] },
 	{ code: 'E12', parts: [{ height: 14, roof: '1200,1358 1283,1341 1286,1385 1190,1405' }] },
 	{
@@ -293,6 +296,7 @@ export const BUILDINGS: Building[] = [
 		]
 	},
 	{ code: 'E3-3', parts: [{ height: 17, roof: '1346,1761 1407,1752 1413,1789 1364,1808' }] },
+	{ code: 'E23', parts: [{ height: 25, roof: '1281,1787 1328,1776 1340,1795 1330,1806 1307,1812 1298,1805 1295,1797 1285,1800' }] },
 	{ code: 'W4-1', parts: [{ height: 16, roof: '145,1761 156,1759 167,1801 196,1808 211,1780 220,1782 196,1831 155,1822' }] },
 	{
 		code: 'W2',
@@ -337,6 +341,7 @@ export const BUILDINGS: Building[] = [
 			{ height: 50, roof: '352,1889 368,1894 376,1910 376,1938 368,1954 352,1960 336,1954 328,1938 328,1910 336,1894', round: true }
 		]
 	},
+	{ parts: [{ height: 11, roof: '206,2117 286,2100 291,2115 308,2114 311,2131 268,2143 216,2148' }] },
 	{ code: 'W1', parts: [{ height: 15, roof: '534,1985 563,1981 584,2035 568,2044 555,2003 534,2005' }] },
 	{ code: 'W1-2', parts: [{ height: 27, roof: '588,2020 655,2049 648,2074 580,2044' }] },
 	{ code: 'W15', parts: [{ height: 25, roof: '652,2057 690,2051 695,2082 650,2083' }] },

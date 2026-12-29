@@ -77,10 +77,12 @@ export class Planner {
 	/** Courses in this term's saved timetable that are not in the plan. */
 	importable = $derived.by(() => {
 		if (!this.index) return 0;
-		const codes = new Set(this.courses.map((course) => canonical(course.code)));
 		return readSaved(this.term, 'selected').filter(({ code }) => {
-			const known = code && this.#records.has(canonical(code));
-			return known && (specialTopic(canonical(code)) ? !this.here.some((course) => course.code === canonical(code)) : !codes.has(canonical(code)));
+			const record = code && this.#records.get(canonical(code));
+			if (!record) return false;
+			// The saved list may not say which special topic it was.
+			return specialTopic(record.code) ? !this.here.some((course) => course.code === record.code)
+				: !this.taken.has(courseKey({ ...record, semester: this.term }));
 		}).length;
 	});
 
