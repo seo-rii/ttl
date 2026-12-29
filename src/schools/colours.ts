@@ -49,6 +49,11 @@ export const COLOURS = {
 	 * Green leads here, as the blue is all but Inha's.
 	 */
 	pusan: { main: '#00a651', second: '#005baa', light: { lean: 0.3 } },
+	/**
+	 * Heritage Green. The university names it without a value, so this is the one of its communication mark there:
+	 * https://www.konkuk.ac.kr/konkuk/2109/subview.do
+	 */
+	konkuk: { main: '#00703e' },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

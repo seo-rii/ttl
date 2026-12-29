@@ -1,10 +1,11 @@
 # TTL
 
-Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University and the University of
-Seoul, built with SvelteKit 3, Svelte 5 and [nunui](https://www.npmjs.com/package/nunui).
+Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University, Konkuk University,
+Dongguk University, the University of Seoul and Pusan National University, built with SvelteKit 3, Svelte 5 and
+[nunui](https://www.npmjs.com/package/nunui).
 
-`/` is the page to choose a university, and each has its planner below its own path: `/kaist`, `/snu`, `/korea`, `/sogang`,
-`/gist`, `/inha` and `/uos`. What follows is about KAIST's unless it says otherwise. See [Universities](#universities) for the others.
+`/` is the page to choose a university, and each has its planner below its own path, such as `/kaist` or `/snu`. What follows is about
+KAIST's unless it says otherwise. See [Universities](#universities) for the others.
 
 ## Requirements
 
@@ -171,6 +172,7 @@ university's public pages, without signing in.
 | University of Seoul | `node crawler/uos.ts 2026_3,2026_4` | those on the first page of its board | 10 s a term | | 2026-12-30 |
 | Dongguk University | `node crawler/dongguk.ts 2026_3,2026_4` | those that its list shows | 15 s a term | | 2026-12-30 |
 | Pusan National University | `node crawler/pusan.ts 2026_3,2026_4` | 2023 to 2026, as in its form | 30 to 60 s a term | a browser | 2026-12-30 |
+| Konkuk University | `node crawler/konkuk.ts 2026_3,2026_4` | any in its search | 2 min a term, and about 2 s for every course without its English title yet | | 2026-12-30 |
 
 "Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
 a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
@@ -252,6 +254,14 @@ two parts, 계절수업 and 도약수업. The list has the hours of every class,
 their type, as they are not held in the same weeks. The list has "21/30" as 제한인원 without saying what the first number is, so
 only the limit is kept, as the capacity. Buildings are known by the numbers of the university's campus map, which its rooms
 begin with. Classes in Yangsan (양산Y…) and Miryang (밀양M…) are not on the map.
+
+Those of Konkuk University come from the public course search of its Seoul campus (종합강의시간표): `node crawler/konkuk.ts 2026_3` saves
+every term named, separated by commas, with the answers in `node_modules/.cache/konkuk` or a folder given after the terms. The search
+wants a college for major courses, so a term takes about a hundred requests, one a second. It only has Korean titles. The English ones are
+from the descriptions of the courses, one request for each new course, and a course without a description keeps its Korean title. The hours are from
+[the university's table](https://www.konkuk.ac.kr/konkuk/2367/subview.do), which has other periods for summer and winter. The search says
+that spring 2027 opens on 29 January 2027, 18:00. The number of a section (과목번호) opens its syllabus. The rooms are written with short
+names of the buildings, which are explained there and in [the table of the graduate school](https://grad.konkuk.ac.kr/grad/10324/subview.do).
 
 ## Deploying
 

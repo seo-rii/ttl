@@ -1,0 +1,39 @@
+{
+	"bbox": [37.5355, 127.068, 37.5475, 127.0855],
+	"area": ["way/26281749"],
+	"margin": 60,
+	"landmarks": [
+		{"name": ["일감호", "Ilgamho"], "kind": "water", "lat": 37.54066, "lon": 127.07633}
+	],
+	"buildings": [
+		{"code": "1", "ko": "행정관", "en": "Administration Building", "lat": 37.54321, "lon": 127.0752},
+		{"code": "2", "ko": "경영관", "en": "Business Administration Building", "lat": 37.54437, "lon": 127.07607},
+		{"code": "3", "ko": "상허연구관", "en": "College of Business Administration", "lat": 37.54415, "lon": 127.07527},
+		{"code": "4", "ko": "교육과학관", "en": "Education Science Building", "lat": 37.54401, "lon": 127.07429},
+		{"code": "5", "ko": "예술문화관", "en": "Art & Design Building", "lat": 37.5429, "lon": 127.07309},
+		{"code": "6", "ko": "언어교육원", "en": "Konkuk Language Institute", "lat": 37.54255, "lon": 127.07465},
+		{"code": "7", "ko": "박물관", "en": "University Museum", "lat": 37.54238, "lon": 127.07564},
+		{"code": "8", "ko": "법학관", "en": "Law School Building", "lat": 37.5416, "lon": 127.07512},
+		{"code": "9", "ko": "상허기념도서관", "en": "Sanghuh Memorial Library", "lat": 37.54198, "lon": 127.07381},
+		{"code": "10", "ko": "의생명과학연구관", "en": "Biomedical Science Building", "lat": 37.54149, "lon": 127.07233},
+		{"code": "11", "ko": "생명과학관", "en": "Life Science Building", "lat": 37.54093, "lon": 127.07419},
+		{"code": "12", "ko": "동물생명과학관", "en": "Animal Science Building", "lat": 37.54028, "lon": 127.07422},
+		{"code": "13", "ko": "입학정보관", "en": "Admissions & Information Technology Building", "lat": 37.54025, "lon": 127.07345},
+		{"code": "14", "ko": "산학협동관", "en": "Industry-University Cooperation Building", "lat": 37.53976, "lon": 127.07323},
+		{"code": "15", "ko": "수의학관", "en": "Veterinary Medicine Building", "lat": 37.53922, "lon": 127.07473},
+		{"code": "16", "ko": "새천년관", "en": "New Millennium Hall", "lat": 37.54358, "lon": 127.07745},
+		{"code": "17", "ko": "건축관", "en": "Architecture Building", "lat": 37.54358, "lon": 127.07845},
+		{"code": "18", "ko": "해봉부동산학관", "en": "Hae-Bong Real Estate Building", "lat": 37.54332, "lon": 127.07824},
+		{"code": "19", "ko": "인문학관", "en": "Liberal Arts Building", "lat": 37.54269, "lon": 127.07832},
+		{"code": "20", "ko": "학생회관", "en": "Student Union Building", "lat": 37.54186, "lon": 127.07786},
+		{"code": "21", "ko": "공학관", "en": "Engineering Building", "lat": 37.54161, "lon": 127.07918},
+		{"code": "22", "ko": "신공학관", "en": "New Engineering Building", "lat": 37.54051, "lon": 127.07935},
+		{"code": "23", "ko": "과학관", "en": "Science Building", "lat": 37.54145, "lon": 127.08053},
+		{"code": "24", "ko": "창의관", "en": "Chang-ui Building", "lat": 37.54122, "lon": 127.08174},
+		{"code": "26", "ko": "쿨하우스", "en": "KU:L House", "lat": 37.53924, "lon": 127.07784},
+		{"code": "성신", "ko": "성신재", "en": "Seongsinjae", "lat": 37.53919, "lon": 127.07812},
+		{"code": "공예", "ko": "공예관", "en": "Crafts Building", "lat": 37.54212, "lon": 127.08101},
+		{"code": "중장비", "ko": "중장비실험동", "en": "Heavy Equipment Laboratory", "lat": 37.54231, "lon": 127.07994},
+		{"code": "체육관", "ko": "실내체육관", "en": "Gymnasium", "lat": 37.54449, "lon": 127.07978}
+	]
+}
