@@ -66,6 +66,8 @@ export interface School {
 	ignoredTitles: string[];
 	/** What the type filter offers: how the types of the catalogs begin. */
 	types: Record<Locale, string[]>;
+	/** The credits of a timetable are also summed up by type, unless that does not say what they count for. */
+	creditsByType?: false;
 	/** Short names of types and departments, where the full ones are too long for the course list. */
 	shortType(type: string): string;
 	shortDept(name: string): string;

@@ -19,6 +19,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade } from 'svelte/transition';
 	import { CircularProgress, Icon } from 'nunui';
+	import school from '#school';
 	import CourseChip from '../CourseChip.svelte';
 	import Dropdown from '../Dropdown.svelte';
 	import ModeSwitch from '../ModeSwitch.svelte';
@@ -96,7 +97,7 @@
 	let courses = $derived(lectures.filter((lecture) => !lecture.custom).length);
 	let types = $derived.by(() => {
 		const sums = new Map<string, number>();
-		for (const { type, credit } of lectures) if (type && credit) sums.set(type, (sums.get(type) ?? 0) + credit);
+		for (const { type, credit } of school.creditsByType === false ? [] : lectures) if (type && credit) sums.set(type, (sums.get(type) ?? 0) + credit);
 		return [...sums].sort(([, a], [, b]) => b - a);
 	});
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
