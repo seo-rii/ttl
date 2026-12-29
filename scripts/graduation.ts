@@ -3,7 +3,7 @@
  * It says of each row what it is a part of, moves notes on credits to where they belong, and leaves out what was only
  * noted for whoever collects them. What was not found goes to docs/graduation/missing.json.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Condition, DepartmentCohort, GeneralCohort, Graduation, MajorCredits, Part, Row, Second } from '../src/lib/graduation/school/format.ts';
 
 type CollectedRow = Omit<Row, 'part'>;
@@ -69,6 +69,24 @@ const ASIDE = [
 	/colleges의 교양 합계 우선|학과별 기준은 departments 우선/g,
 	/원문 구분: /g
 ];
+/*
+ * Lines of a table that were read from a PDF have spaces in the middle of words, "과학기 술글쓰기". Two parts that are
+ * a word of its own elsewhere belong together, unless they are both more common than that.
+ */
+const words = new Map<string, number>();
+
+function countWords(text: string) {
+	for (const word of text.match(/[가-힣]+/g) ?? []) words.set(word, (words.get(word) ?? 0) + 1);
+}
+
+function joinWords(text: string): string {
+	const joined = text.replace(/([가-힣]+) (?=([가-힣]+))/g, (found, one, other) => {
+		const [together, first, second] = [one + other, one, other].map((word) => words.get(word) ?? 0);
+		return together > 2 && together > Math.min(first, second) ? one : found;
+	});
+	return joined === text ? text : joinWords(joined);
+}
+
 const dropped = new Map<string, number>();
 
 function cleaned(note: string | undefined, titles: string[] = []) {
@@ -80,7 +98,7 @@ function cleaned(note: string | undefined, titles: string[] = []) {
 			return '';
 		});
 	}
-	text = text.replace(/^[\s,;·]+|[\s,;:·]+$/g, '').replace(/([,;]|\s·)(\s*([,;]|·\s))+/g, '$1').trim();
+	text = joinWords(text).replace(/^[\s,;·]+|[\s,;:·]+$/g, '').replace(/([,;]|\s·)(\s*([,;]|·\s))+/g, '$1').trim();
 	// Some notes only repeat the titles of the courses.
 	return text && !titles.includes(text) ? text : undefined;
 }
@@ -96,6 +114,9 @@ const unsure = (note: string) => /해설서 기준|미확인|미기재|상이|�
 const [id, file] = process.argv.slice(2);
 if (!PARTS[id] || !file) throw new Error('node scripts/graduation.ts <id> <collected.json>');
 const collected: Collected = JSON.parse(readFileSync(file, 'utf8'));
+
+countWords(JSON.stringify(collected));
+for (const name of readdirSync(`static/${id}/ko`)) countWords(readFileSync(`static/${id}/ko/${name}`, 'utf8'));
 
 /** Some titles were cut out of a table badly. The same course has a whole one elsewhere in the file. */
 const titles = new Map<string, string>();

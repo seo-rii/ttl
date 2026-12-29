@@ -10,10 +10,14 @@
 	let { t, report } = $derived(planner);
 	let asked = $derived(report.conditions.filter(({ none }) => !none));
 	let done = $derived(asked.filter(({ done }) => done).length);
+	/** Each document once, with all its pages. */
+	let sources = $derived([...Map.groupBy(report.conditions, ({ source }) => source)].map(([source, cited]) => ({
+		source, page: [...new Set(cited.flatMap(({ page }) => page?.split(/, */) ?? []))].join(', ') || undefined
+	})));
 </script>
 
 {#if report.conditions.length}
-	<section aria-label={t('졸업조건', 'Other conditions')}>
+	<section class="conditions" aria-label={t('졸업조건', 'Other conditions')}>
 		<h3>{t('졸업조건', 'Other conditions')}<span>{done} / {asked.length}</span></h3>
 		<ul>
 			{#each report.conditions as condition (condition.id)}
@@ -23,10 +27,13 @@
 					{:else}
 						<Checkbox checked={condition.done} label={condition.label} onchange={(event) => planner.tick(condition.id, event.currentTarget.checked)} />
 					{/if}
-					<p>{#if condition.detail}<span>{condition.detail}</span>{/if}<Source {planner} cited={condition} /></p>
+					{#if condition.detail}<p>{condition.detail}</p>{/if}
 				</li>
 			{/each}
 		</ul>
+		<div class="sources">
+			{#each sources as cited (cited.source)}<Source {planner} {cited} />{/each}
+		</div>
 	</section>
 {/if}
 
@@ -68,8 +75,6 @@
 	}
 
 	p {
-		display: grid;
-		gap: 1px;
 		/* Below the label of the box. */
 		margin: 1px 0 0;
 		padding-left: 28px;
@@ -81,12 +86,26 @@
 		overflow-wrap: anywhere;
 	}
 
+	.sources {
+		display: grid;
+		gap: 2px;
+		margin-top: 10px;
+		font-size: 12.5px;
+		line-height: 1.4;
+		color: var(--text-muted);
+	}
+
 	.none {
 		padding-left: 28px;
 		color: var(--text-muted);
 	}
 
 	@media (min-width: 1100px) {
+		/* The cards leave room for these. */
+		:global(.cards:has(+ .conditions)) {
+			height: auto;
+		}
+
 		section {
 			padding: 14px 18px 15px;
 			background: var(--card);

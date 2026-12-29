@@ -22,7 +22,7 @@
 	let codes = $derived(course.code + (course.old ? ' · ' + course.old : ''));
 </script>
 
-<button type="button" class="row" class:quiet class:highlighted {...rest}>
+<button type="button" class="row" class:quiet class:highlighted style:--code={planner.rules.codeWidth && planner.rules.codeWidth + 'px'} {...rest}>
 	<span class="title">
 		<span class="name">{planner.title(course)}</span>
 		<span class="second">{course.code} · {category} <b>{planner.credits([course])}</b></span>
@@ -159,7 +159,7 @@
 			}
 
 			.code {
-				width: 92px;
+				width: var(--code, 92px);
 			}
 
 			.type {

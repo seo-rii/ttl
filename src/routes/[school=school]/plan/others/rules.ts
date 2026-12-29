@@ -32,6 +32,9 @@ export function schoolRules(school: School, graduation: Graduation): Rules<Schoo
 	const ids = [...new Set([...graduation.common, ...Object.values(graduation.colleges ?? {}).flatMap(({ cohorts }) => cohorts)]
 		.flatMap(({ rows }) => rows.map(({ id }) => id)))];
 
+	const longest = Math.max(...Object.values(graduation.departments).flatMap(({ cohorts }) => cohorts)
+		.flatMap(({ rows = [] }) => rows.flatMap(({ all = [] }) => all.map(({ code = '' }) => code.length))));
+
 	function count(profile: SchoolProfile, t: Translate): SchoolCounter {
 		const rules = new SchoolRules(graduation, profile, t);
 		const known = new Map<string, string>();
@@ -74,6 +77,7 @@ export function schoolRules(school: School, graduation: Graduation): Rules<Schoo
 		category({ type, dept = '' }) {
 			return graduation.types.major.length ? [type.split('(')[0], [dept, type].filter(Boolean).join(' · ')] : [dept, dept];
 		},
+		codeWidth: longest > 9 ? longest * 8.5 + 8 : undefined,
 		anyTerm: true,
 		parse: (raw) => parsePlan(graduation, raw),
 		write: ({ profile, courses, ticks }) => JSON.stringify({ profile, courses, ticks }),

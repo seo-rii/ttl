@@ -94,6 +94,8 @@ export interface Rules<P = any, R extends Report = any> {
 	varies(code: string): boolean;
 	/** The category of a course for its row, in short and in full. */
 	category(course: Course, t: Translate): [short: string, full: string];
+	/** The room that a code takes, if it is more than usual. */
+	codeWidth?: number;
 	/** Terms without a catalog take the courses of the others. */
 	anyTerm: boolean;
 	/** The plan in what was saved. Null if it is damaged. */
