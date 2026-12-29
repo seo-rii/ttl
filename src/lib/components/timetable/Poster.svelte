@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { CircularProgress } from 'nunui';
 	import Silk from '../Silk.svelte';
+	import QrCard from './QrCard.svelte';
 	import WeekGrid from './WeekGrid.svelte';
 	import type { Drawing } from './capture.svelte.ts';
 	import { renderImage } from './render.ts';
@@ -36,14 +37,16 @@
 	});
 
 	async function draw() {
-		if (qr) code = await qrCode(planner.link(lectures));
+		if (qr) code = await qrCode(planner.link(lectures), '#0000');
 		await tick();
 		return renderImage(poster);
 	}
 </script>
 
+{#snippet light()}<Silk height="260px" fade />{/snippet}
+
 <div class="poster" aria-hidden="true" inert bind:this={poster}>
-	<Silk height="260px" fade />
+	{@render light()}
 	<header>
 		<div>
 			<p class="term">{planner.year} {termName(planner.term, l)}</p>
@@ -57,7 +60,7 @@
 				{/if}
 			</p>
 		</div>
-		{#if code}<img src={code} alt="" />{/if}
+		{#if code}<QrCard {code} size={110} {light} />{/if}
 	</header>
 	<div class="grid"><WeekGrid {lectures} {exam} {hueOf} still /></div>
 	<footer>kaist/TTL</footer>
@@ -92,6 +95,7 @@
 		gap: 16px;
 		padding: 26px 24px 6px;
 		color: var(--ink);
+		--below: -8px;
 
 		> div {
 			min-width: 0;
@@ -131,14 +135,6 @@
 			font-weight: 750;
 			color: var(--ink);
 		}
-	}
-
-	img {
-		flex: none;
-		width: 110px;
-		height: 110px;
-		margin: -8px -8px -8px 0;
-		border-radius: 12px;
 	}
 
 	.grid {

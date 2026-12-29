@@ -8,16 +8,17 @@ const MAX_MODULES = 101;
 
 /**
  * An image of a QR code for `url`, or an empty string if the URL is too long for a code that can be
- * scanned. Always dark on white, as not every scanner reads inverted codes.
+ * scanned. Always dark on light, as not every scanner reads inverted codes. The ground is white unless
+ * `ground` says otherwise.
  */
-export async function qrCode(url: string) {
+export async function qrCode(url: string, ground = '#fff') {
 	const options = { errorCorrectionLevel: 'L' } as const;
 	try {
 		if (qrcode.create(url, options).modules.size > MAX_MODULES) return '';
 	} catch {
 		return ''; // Longer than any code can be.
 	}
-	const svg = await qrcode.toString(url, { ...options, type: 'svg', margin: 4 });
+	const svg = await qrcode.toString(url, { ...options, type: 'svg', margin: 4, color: { light: ground } });
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
