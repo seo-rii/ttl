@@ -8,7 +8,7 @@
 	import type { ImageOptions } from './capture.svelte.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { shareUrl } from '../../core/links.ts';
+	import { semesterUrl } from '../../core/links.ts';
 	import type { Lecture } from '../../core/types.ts';
 
 	interface Props {
@@ -26,12 +26,10 @@
 	const planner = getPlanner();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	let url = $derived(shareUrl(lectures, planner.semester));
+	let url = $derived(planner.link(lectures));
 
 	function closeShare() {
-		const url = new URL(location.href);
-		url.hash = '';
-		goto(url, { shallow: true, reset: false });
+		goto(semesterUrl(location.href, planner.semester), { shallow: true, reset: false });
 	}
 </script>
 

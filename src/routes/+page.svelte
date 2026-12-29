@@ -13,7 +13,7 @@
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
-	import { decodeShare } from '#lib/core/links.ts';
+	import { decodeShare, semesterUrl } from '#lib/core/links.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,13 +32,14 @@
 
 	let innerWidth = $state<number>();
 	let chosenView = $state<View | null>(null);
+	let address = $derived(page.shallow?.url ?? page.url);
 	/** The share link's hash never reaches the server, so it is read after hydration. */
 	let hash = $state('');
 
 	let l = $derived(settings.messages);
 	let shared = $derived.by(() => {
-		const identities = decodeShare(hash);
-		const lectures = identities && planner.status === 'ready' && planner.resolve(identities);
+		const share = decodeShare(hash);
+		const lectures = share && planner.status === 'ready' && planner.resolve(share.lectures);
 		return lectures && lectures.length ? lectures : null;
 	});
 	/** On narrow screens only one pane is shown at a time. */
@@ -50,20 +51,21 @@
 
 	// Read the semester and its share together, including shallow and history navigation.
 	$effect(() => {
-		const url = page.shallow?.url ?? page.url;
-		const requested = url.searchParams.get('semester') ?? semesters.default;
+		const named = address.searchParams.get('semester');
+		const requested = decodeShare(address.hash, named)?.semester ?? named ?? semesters.default;
 		const valid = semesters.selectable.includes(requested);
 		planner.selectSemester(valid ? requested : semesters.default);
-		hash = valid ? url.hash : '';
+		hash = valid ? address.hash : '';
 	});
+
+	/** SvelteKit misses the way back from a link that was pasted over this one, as only the hash differs. */
+	function readAddress() {
+		if (location.pathname === address.pathname) address = new URL(location.href);
+	}
 
 	function selectSemester(semester: string) {
 		if (semester === planner.semester) return;
-		const url = new URL(location.href);
-		url.hash = '';
-		if (semester === semesters.default) url.searchParams.delete('semester');
-		else url.searchParams.set('semester', semester);
-		goto(url, { state: page.state, shallow: true, replace: true, reset: false });
+		goto(semesterUrl(location.href, semester), { state: page.state, shallow: true, replace: true, reset: false });
 	}
 
 	async function show(next: View) {
@@ -87,7 +89,7 @@
 	}
 </script>
 
-<svelte:window bind:innerWidth />
+<svelte:window bind:innerWidth onhashchange={readAddress} />
 
 <div class="page" data-view={view}>
 	<div class="light"><Silk /></div>

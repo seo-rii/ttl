@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
-import {decodeShare, encodeShare, imageName, otlUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
+import {resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
+import {decodeShare, imageName, otlUrl, semesterUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
+import semesters from '../src/lib/core/semesters.json' with {type: 'json'};
 import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
 import {filterLectures, matchesSearch, sortedDepartments, visibleLectures} from '../src/lib/core/catalog.ts';
 
@@ -118,21 +121,62 @@ test('syllabus and OTL links', () => {
     assert.equal(otlUrl({code: 'XX.00000', old: 'XX000'}), undefined);
 });
 
-test('share links keep catalog identity only and decode defensively', () => {
-    const selected = [{code: 'MAS.10001', group: 'A', dept: 833, title: 'Calculus'}, {custom: true, title: 'Study', time: []}];
-    const hash = encodeShare(selected);
-    assert.deepEqual(decodeShare(hash), [{code: 'MAS.10001', group: 'A', dept: 833}]);
-    assert.deepEqual(decodeShare(`#${hash}`), [{code: 'MAS.10001', group: 'A', dept: 833}]);
-    const url = new URL(shareUrl(selected, '2026_2'));
-    assert.equal(url.searchParams.get('semester'), '2026_2');
-    assert.equal(url.hash, `#${hash}`);
-    assert.equal(decodeShare(''), null);
-    assert.equal(decodeShare('#not-base64!'), null);
-    assert.equal(decodeShare(btoa('{"a":1}')), null);
-    assert.equal(decodeShare(encodeShare([])), null);
-    assert.equal(decodeShare(btoa('[{"code":"CS101","custom":true}]')), null);
-    assert.equal(decodeShare(btoa('[{}]')), null);
-    assert.deepEqual(decodeShare(btoa('[{"code":"CS101","group":"A"}]')), [{code: 'CS101', group: 'A'}]);
+const catalogOf = (semester: string): Lecture[] => JSON.parse(readFileSync(new URL(`../static/ko/result_${semester}.json`, import.meta.url), 'utf8')).data;
+
+test('a share link names the semester and the code and section of each course', () => {
+    const selected = [
+        {code: 'CS.20004', group: 'A', dept: 4421, title: '이산구조'}, {code: 'CoE.49901', group: '', dept: 25461},
+        {custom: true, title: 'Study', time: []}, {code: 'HSS.10007', group: '1B', dept: 4425}
+    ];
+    const url = shareUrl(selected, '2026_3', selected);
+    assert.equal(url, 'https://ttl.seorii.page/#263-CS20004A-CoE49901-HSS100071B');
+    assert.deepEqual(decodeShare(new URL(url).hash, '2026_2'), {
+        semester: '2026_3',
+        lectures: [{code: 'CS.20004', group: 'A'}, {code: 'CoE.49901', group: ''}, {code: 'HSS.10007', group: '1B'}]
+    });
+    assert.equal(shareUrl([], '2026_2', selected), 'https://ttl.seorii.page/#262');
+    assert.deepEqual(decodeShare('262'), {semester: '2026_2', lectures: []}, 'an empty timetable still has a semester');
+});
+
+test('a share link brings back every course of a catalog', () => {
+    // With courses that differ only in the department, and codes that only the long links can hold.
+    for (const semester of ['2026_2', '2026_3', '2021_4']) {
+        const catalog = catalogOf(semester).map((lecture) => ({...lecture, group: lecture.group ?? ''}));
+        for (const lectures of [catalog, ...catalog.filter(({code}) => /^(BIZ|19|BiS)/.test(code!)).map((lecture) => [lecture])]) {
+            const url = new URL(shareUrl(lectures, semester, catalog));
+            const share = decodeShare(url.hash, url.searchParams.get('semester'))!;
+            assert.equal(share.semester, semester);
+            assert.deepEqual(resolveLectures(share.lectures, catalog), uniqueLectures(lectures));
+        }
+    }
+    const twins = catalogOf('2026_2').filter(({code}) => code === 'BIZ.91200');
+    assert.equal(new URL(shareUrl(twins, '2026_2', twins)).hash, '#262-BIZ91200.8561-BIZ91200.21245');
+    const old = {code: '19.495', group: 'A', dept: 151};
+    assert.deepEqual(decodeShare(new URL(shareUrl([old], '2021_4', [old])).hash)?.lectures, [old]);
+});
+
+test('older share links stay readable', () => {
+    const hash = '#W3siY29kZSI6IkNTLjIwMDA0IiwiZ3JvdXAiOiJBIiwiZGVwdCI6NDQyMX0seyJjb2RlIjoiQ1MuMjAwMDYiLCJncm91cCI6IiIsImRlcHQiOjQ0MjF9XQ==';
+    const lectures = [{code: 'CS.20004', group: 'A', dept: 4421}, {code: 'CS.20006', group: '', dept: 4421}];
+    assert.deepEqual(decodeShare(hash, '2026_2'), {semester: '2026_2', lectures});
+    assert.deepEqual(decodeShare(hash.slice(1), '2026_2'), {semester: '2026_2', lectures});
+    assert.deepEqual(decodeShare(hash, null), {semester: '2026_3', lectures}, 'links without a semester are from the fall of 2026, whatever the default is now');
+    assert.deepEqual(decodeShare('#W3siY29kZSI6IkNTMTAxIiwiZ3JvdXAiOiJBIn1d')?.lectures, [{code: 'CS101', group: 'A'}], 'without a department');
+});
+
+test('share links are decoded defensively', () => {
+    for (const hash of [
+        '', '#', '#not-base64!', '#-', '#263-', '#263-CS2000', '#263-CS.20004A', '#263-CS20004A-', '#263--CS20004A', '#263-CS20004A.', '#263-CS20004A.x',
+        '#263-20004A', '#263-CS20004A-<b>', '#265-CS20004A', '#26-CS20004A', '#2026_3-CS20004A', `#263-${'A'.repeat(1e6)}`, `#263-CS20004${'A'.repeat(1e6)}!`,
+        btoa('{"a":1}'), btoa('[]'), btoa('[{}]'), btoa('[{"code":"CS101","custom":true}]')
+    ]) assert.equal(decodeShare(hash), null, hash.slice(0, 40));
+    assert.equal(decodeShare(null), null);
+});
+
+test('the address of a semester has no shared timetable, and no parameter for the default', () => {
+    const other = semesters.selectable.find((semester) => semester !== semesters.default) ?? '2020_1';
+    assert.equal(semesterUrl('https://ttl.seorii.page/?utm=a#262-CS20004A', other).href, `https://ttl.seorii.page/?utm=a&semester=${other}`);
+    assert.equal(semesterUrl('https://ttl.seorii.page/?semester=2020_1#W10=', semesters.default).href, 'https://ttl.seorii.page/');
 });
 
 test('images are named after the time they were made', () => {
