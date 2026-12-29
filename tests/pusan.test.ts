@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { departmentName, parseRooms, parseTeacher, parseTimes, toCatalogs, type Departments, type Row } from '../crawler/pusan.ts';
+import { departmentName, parseRooms, parseTeacher, parseTimes, toCatalogs, toRow, type Departments, type Row } from '../crawler/pusan.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
 import campus from '../src/schools/pusan/campus.ts';
 import { BUILDINGS, building, fullPlace, shortPlace } from '../src/schools/pusan/places.ts';
@@ -21,6 +21,11 @@ const catalogs = ['2026_2', '2026_3', '2026_4'].map((term) => ({
 	ko: JSON.parse(readFileSync(`static/pusan/ko/result_${term}.json`, 'utf8')) as Catalog,
 	en: JSON.parse(readFileSync(`static/pusan/en/result_${term}.json`, 'utf8')) as Catalog
 }));
+
+test('keeps neither telephone nor staff numbers of what the list has', () => {
+	const kept = toRow({ ...row({}), MNG_DEPT_NM: '물리학과<br/>(051-000-0000)', PROF_NO: '000000', REMARK: '문의 000-0000' });
+	assert.deepEqual(kept, row({ MNG_DEPT_NM: '물리학과' }));
+});
 
 test('reads times with a length or an end', () => {
 	assert.deepEqual(parseTimes('월 09:00(75) 306-204,<br/> 수 10:30(75) 306-204'), [slot(0, 9, 0, 10, 15), slot(2, 10, 30, 11, 45)]);

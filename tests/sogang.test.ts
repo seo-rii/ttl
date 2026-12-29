@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { parseProfessors, parseRooms, parseTimes, toCatalogs, yearsOf, type Row } from '../crawler/sogang.ts';
+import { parseProfessors, parseRooms, parseTimes, toCatalogs, toRow, yearsOf, type Row } from '../crawler/sogang.ts';
 import { lectureKey } from '../src/lib/core/lectures.ts';
 import { filterLectures } from '../src/lib/core/catalog.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
@@ -14,6 +14,12 @@ const row = (fields: Partial<Row>): Row => ({
 	학과: '수학과', 과목번호: 'MAT1001', 분반: '01', 과목명: '미분적분학', 학점: '3.0', '수업시간/강의실': '', 교수진: '', 권장학년: '1학년', ...fields
 });
 const catalogOf = (locale: string, term: string): Catalog => JSON.parse(readFileSync(`static/sogang/${locale}/result_${term}.json`, 'utf8'));
+
+test('keeps the columns it needs, without phone numbers and mail addresses', () => {
+	assert.deepEqual(toRow({ ...row({ 과목명: '글쓰기 02-000-0000 name@example.com' }), 비고: '문의 000-0000' }), row({ 과목명: '글쓰기  ' }));
+	assert.deepEqual(toRow(row({ '수업시간/강의실': '월 09:00~10:15 [J118]' })), row({ '수업시간/강의실': '월 09:00~10:15 [J118]' }));
+	assert.throws(() => toRow({ 학과: '수학과' }), /과목번호/);
+});
 
 test('reads times in the order of the week, on weekends too', () => {
 	assert.deepEqual(parseTimes('화,목 12:00~13:15 [J118]'), [{ date: 1, sh: 12, sm: 0, eh: 13, em: 15 }, { date: 3, sh: 12, sm: 0, eh: 13, em: 15 }]);

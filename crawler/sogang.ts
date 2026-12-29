@@ -1,19 +1,74 @@
 /**
  * Makes the catalogs of Sogang University from its public course list 개설교과목 정보, which works in a browser only:
- * `node crawler/sogang.ts 2026_3,2027_1 [folder]` reads the rows that were saved there, as the README says,
- * as `courses_<term>.json` in the folder. A term in which few courses have a time yet is left out.
+ * `node crawler/sogang.ts 2026_3,2027_1 [folder]`, with Playwright as the README says. The rows are kept in the folder, and
+ * read from there if they are in it, which needs no browser. A term in which few courses have a time yet is left out.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
+import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { namedPlace } from '../src/schools/sogang/places.ts';
+import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
+
+const PAGE = 'https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016?sap-language=KO';
+const TERMS = ['', '1학기', '하계학기', '2학기', '동계학기'];
+/** Undergraduate courses. */
+const LEVEL = '대학';
+/** What the page calls its fields. */
+const FORM = { year: '#WD2A', term: '#WD54', level: '#WD88', search: '#WDCA' };
 
 /** What is read of a section, by the heads of the columns. The notes, some with phone numbers, are not. */
 const FIELDS = ['학과', '과목번호', '분반', '과목명', '학점', '수업시간/강의실', '교수진', '권장학년'] as const;
 export type Row = Record<(typeof FIELDS)[number], string>;
+
+const CONTACTS = /(?:\(?0\d{1,2}\)?[-. )]\s?)?(?<!\d)\d{3,4}-\d{4}(?!\d)|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/** The columns that are kept of a row, without phone numbers and mail addresses, which the notes have. */
+export function toRow(cells: Record<string, string>): Row {
+	const lacking = FIELDS.filter((field) => typeof cells[field] !== 'string');
+	if (lacking.length) throw new Error(`The course list has no ${lacking.join(', ')}`);
+	return Object.fromEntries(FIELDS.map((field) => [field, cells[field].replace(CONTACTS, '')])) as Row;
+}
+
+/** Fills in the form and reads the table, whose rows have the heads of its columns as names. */
+async function search(page: any, term: string): Promise<Record<string, string>[]> {
+	const { year, term: part } = parseTermKey(term);
+	const settle = async () => {
+		await page.waitForTimeout(700);
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(500);
+	};
+	const chosen = async (field: string, text: string) => (await page.inputValue(field)).trim().startsWith(text);
+	/** Chooses the entry of a list that begins with a text, which the page may answer with another form. */
+	const pick = async (field: string, text: string) => {
+		if (await chosen(field, text)) return;
+		await page.click(field);
+		await page.waitForTimeout(700);
+		const entries = page.locator('[ct=LIB_I]:visible'), names: string[] = await entries.allInnerTexts();
+		const at = names.findIndex((name) => name.trim().startsWith(text));
+		if (at < 0) throw new Error(`The form has no ${text}, but ${names.join(', ')}`);
+		await entries.nth(at).click();
+		await settle();
+		if (!(await chosen(field, text))) throw new Error(`The form did not take ${text}`);
+	};
+	await page.goto(PAGE, { waitUntil: 'networkidle', timeout: PATIENCE });
+	if (!(await page.$(FORM.search))) throw new Error('The search form looks different');
+	await pick(FORM.year, String(year));
+	await pick(FORM.term, TERMS[part]);
+	await pick(FORM.level, LEVEL);
+	await page.waitForTimeout(1500);
+	await page.click(FORM.search);
+	await page.waitForFunction(() => document.querySelectorAll('tr[rr]').length > 1, null, { timeout: PATIENCE, polling: 1000 });
+	await page.waitForTimeout(3000);
+	const [head, ...rows]: string[][] = await page.$$eval('tr[rr], tr[role=row]', (rows: Element[]) => rows.map((row) =>
+		[...row.querySelectorAll<HTMLElement>(':scope > td, :scope > th')].map((cell) => cell.innerText.replace(/\u00a0/g, ' ').trim())));
+	return rows.filter((row) => row.length === head.length && row.some(Boolean))
+		// Two columns can have the same head, and the first one is meant.
+		.map((row) => Object.fromEntries(row.map((cell, i) => [head[i], cell] as const).reverse()));
+}
 
 const DAYS = '월화수목금토일';
 
@@ -84,12 +139,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const [terms = '', folder = 'node_modules/.cache/sogang'] = process.argv.slice(2);
 	const departments = 'src/schools/sogang/departments.json';
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
+	const wanted = terms.split(',').filter(Boolean).sort();
+	mkdirSync(folder, { recursive: true });
+	const fileOf = (term: string) => join(folder, `courses_${term}.json`);
+	const missing = wanted.filter((term) => !existsSync(fileOf(term)));
+	if (missing.length) {
+		// The server leaves out its intermediate certificate.
+		const browser = await openBrowser('sogang.ac.kr', readFileSync(new URL('./sectigo-ov-r36.pem', import.meta.url), 'utf8'));
+		try {
+			for (const term of missing) writeFileSync(fileOf(term), JSON.stringify((await browser.visit(`Sogang ${term}`, (page) => search(page, term))).map(toRow)));
+		} finally {
+			await browser.close();
+		}
+	}
 	const saved: string[] = [];
-	for (const term of terms.split(',').filter(Boolean).sort()) {
-		const file = join(folder, `courses_${term}.json`);
+	for (const term of wanted) {
+		const file = fileOf(term);
 		const rows: Row[] = JSON.parse(readFileSync(file, 'utf8'));
-		const missing = FIELDS.filter((field) => rows.some((row) => typeof row[field] !== 'string'));
-		if (missing.length) throw new Error(`${file}: no ${missing.join(', ')}`);
 		const catalogs = toCatalogs(rows, numbers, Math.round(statSync(file).mtimeMs));
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
