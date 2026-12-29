@@ -112,6 +112,9 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
 Those of GIST come from its public course search: `node crawler/gist.ts 2026_3` saves every term named, separated by commas,
 with the answers in `node_modules/.cache/gist` or a folder given after the terms, and sets the terms to choose from. The
 staff numbers in it are not kept. A term in which few courses have a time yet is left out.
+Those of SNU come from its public course search: `node crawler/snu.ts 2026_3,2027_1` saves every term named, with the
+downloaded sheets in `node_modules/.cache/snu` or a folder given after the terms, and sets the terms to choose from.
+It leaves out the research for a thesis and the courses that SNU has marked to be cancelled.
 
 ## Deploying
 
