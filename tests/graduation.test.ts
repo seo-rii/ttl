@@ -75,6 +75,8 @@ test('AI departments count six CoE elective credits for the home major only and 
 			assert.deepEqual([report.row('program').earned, noted(report)], [0, false]);
 		}
 	}
+	assert.equal(run(coe, { year: 2025, major: 'AX' }).row('elective').earned, 6);
+	assert.equal(run(coe, { year: 2025, major: 'MAS', path: 'double', secondary: 'AX' }).row('program').earned, 0);
 });
 
 test('AI departments count outside courses up to level 5 when undergraduates can take them for credit', () => {

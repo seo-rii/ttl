@@ -391,8 +391,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		} else if ((code.startsWith('CoE.') && (major !== 'AE' || code === 'CoE.49901')) ||
 			(major === 'CS' && code === 'CS.49900' && semester >= '2023_3')) {
 			const websiteOnly = ['AIC', 'AIS', 'AIF'].includes(major);
-			// The College of AI accepts only major electives, and these three only for the home major.
-			if ((major === 'AX' || websiteOnly) && (c.type !== '전공선택' || (websiteOnly && asSecondary))) continue;
+			// The College of AI accepts only major electives, and only for the home major.
+			if ((major === 'AX' || websiteOnly) && (asSecondary || c.type !== '전공선택')) continue;
 			if (major === 'CS' && semester < '2023_3') review(elective, crossDeptReview);
 			else if (coeLimits[major] || coeCounts[major]) limited(c, 'CoE', coeLimits[major] ?? Infinity, coeCounts[major]);
 			if (websiteOnly) review(elective,
