@@ -107,7 +107,6 @@ export default {
     RETRY: 'Retry',
 
     GRADUATION: 'Graduation',
-    MADE_BY: 'Made by',
     CURRENT_CHOICE: '{name}, now {value}',
     CHOOSE_SEMESTER: 'Choose a semester',
 

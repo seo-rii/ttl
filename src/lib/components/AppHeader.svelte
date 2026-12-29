@@ -39,7 +39,7 @@
 					{fill(l.AS_OF, { time })}
 				</time>
 			{/if}
-			<a href="https://seorii.page"><span class="sr-only">{l.MADE_BY} </span>@seo-rii</a>
+			<span>by <a href="https://seorii.page">@seo-rii</a></span>
 		</p>
 	</div>
 	<div class="actions">
@@ -104,12 +104,19 @@
 		}
 	}
 
+	.brand {
+		display: flex;
+		align-items: baseline;
+		gap: 9px;
+		min-width: 0;
+		white-space: nowrap;
+	}
+
 	p {
-		display: none;
 		margin: 0;
 		font-size: 13px;
 		font-weight: 500;
-		color: var(--text-muted);
+		color: var(--ink-soft);
 
 		a {
 			color: inherit;
@@ -122,9 +129,14 @@
 			}
 		}
 
-		time + a::before {
+		/* No room beside the buttons on phones. */
+		time {
+			display: none;
+		}
+
+		time + span::before {
 			content: '·';
-			display: inline-block;
+			display: none;
 			margin-inline: 2px 6px;
 		}
 	}
@@ -169,13 +181,16 @@
 		}
 
 		.brand {
-			display: flex;
-			align-items: baseline;
 			gap: 12px;
 		}
 
 		p {
-			display: block;
+			color: var(--text-muted);
+
+			time,
+			time + span::before {
+				display: inline-block;
+			}
 		}
 
 		.actions > a {
