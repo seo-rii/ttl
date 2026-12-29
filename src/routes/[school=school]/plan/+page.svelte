@@ -10,6 +10,7 @@
 	import RollingNumber from '#lib/components/RollingNumber.svelte';
 	import { Capture } from '#lib/components/timetable/capture.svelte.ts';
 	import { decodePlan } from '#lib/graduation/share.ts';
+	import { getSchool } from '#lib/school.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import Cap from './Cap.svelte';
 	import CourseAdder from './CourseAdder.svelte';
@@ -25,6 +26,7 @@
 	import { describeProfile } from './paths.ts';
 	import { hueOf, Planner } from './planner.svelte.ts';
 
+	const school = getSchool();
 	const settings = getSettings();
 	/** The visitor's own plan, and the one from a share link. Only the first is ever saved. */
 	const own = new Planner(settings);
@@ -114,7 +116,7 @@
 </script>
 
 <svelte:head>
-	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · kaist/TTL</title>
+	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · {school.logo}TTL</title>
 </svelte:head>
 
 <main class="plan" class:adding>

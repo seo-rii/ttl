@@ -106,10 +106,13 @@ export interface Tag {
 
 const GAP = 8;
 const EDGE = 12;
+/** How far apart the places are that a tag is tried at when there is none next to its building. */
+const STEP = 12;
 
 /**
  * Finds a place next to its building for each tag: above it if possible, clear of the tags before
- * it and of what is `taken`, and off the other marked buildings.
+ * it and of what is `taken`, and off the other marked buildings. Where no place next to it is free, the tag goes to the
+ * nearest one that is.
  */
 export function placeTags(tags: Tag[], buildings: Box[], frame: Frame, taken: Box[] = []): Box[] {
 	const placed = [...taken];
@@ -129,16 +132,31 @@ export function placeTags(tags: Tag[], buildings: Box[], frame: Frame, taken: Bo
 			[middle, top - 2 * (height + GAP), 110],
 			[middle, bottom + height + 2 * GAP, 130]
 		];
+		const [lowX, lowY] = [EDGE, frame.top - GAP];
+		const highX = Math.max(lowX, frame.width - EDGE - width), highY = Math.max(lowY, frame.height - frame.bottom - height);
 		let best: Box = [0, 0, 0, 0], lowest = Infinity;
-		for (const [wantedX, wantedY, cost] of spots) {
-			const x = clamp(EDGE, wantedX, Math.max(EDGE, frame.width - EDGE - width));
-			const y = clamp(frame.top - GAP, wantedY, Math.max(frame.top - GAP, frame.height - frame.bottom - height));
+		const attempt = (x: number, y: number, cost: number, own = 40, others = 12) => {
 			const box: Box = [x, y, x + width, y + height];
-			const total = (large ? 0 : cost)
-				+ (Math.abs(x - wantedX) + Math.abs(y - wantedY)) * 0.4
+			const total = cost
 				+ placed.reduce((sum, [l, t, r, b]) => sum + overlapArea(box, [l - 6, t - 6, r + 6, b + 6]) * 40, 0)
-				+ buildings.reduce((sum, other) => sum + overlapArea(box, other) * (other === building ? 40 : 12), 0);
+				+ buildings.reduce((sum, other) => sum + overlapArea(box, other) * (other === building ? own : others), 0);
 			if (total < lowest) [best, lowest] = [box, total];
+		};
+		for (const [wantedX, wantedY, cost] of spots) {
+			const x = clamp(lowX, wantedX, highX), y = clamp(lowY, wantedY, highY);
+			attempt(x, y, (large ? 0 : cost) + (Math.abs(x - wantedX) + Math.abs(y - wantedY)) * 0.4);
+		}
+		const covers = (box: Box) => placed.some((other) => overlapArea(box, other) > 0);
+		if (covers(best)) {
+			lowest = Infinity;
+			// Counted from the building, so that the tag moves along with it. A tag over a building does less harm here than
+			// one that is far from its own.
+			for (let x = middle - Math.floor((middle - lowX) / STEP) * STEP; x <= highX; x += STEP) {
+				for (let y = centre - Math.floor((centre - lowY) / STEP) * STEP; y <= highY; y += STEP) {
+					const apart = Math.hypot(Math.max(0, left - x - width, x - right), Math.max(0, top - y - height, y - bottom));
+					attempt(x, y, apart * 40 + Math.hypot(x - middle, y - centre) + (covers([x, y, x + width, y + height]) ? 1e6 : 0), 3, 1);
+				}
+			}
 		}
 		placed.push(best);
 	}

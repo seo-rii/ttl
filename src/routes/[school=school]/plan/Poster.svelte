@@ -8,6 +8,7 @@
 	import { courseStyle } from '#lib/core/palette.ts';
 	import { courseKey } from '#lib/graduation/catalog.ts';
 	import type { Course } from '#lib/graduation/model.ts';
+	import { getSchool } from '#lib/school.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import Cap from './Cap.svelte';
 	import Light from './Light.svelte';
@@ -18,6 +19,7 @@
 
 	let { planner, name, qr, ondraw, onfail }: Drawing & { planner: Planner } = $props();
 
+	const school = getSchool();
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 	let { t, report, progress } = $derived(planner);
@@ -96,7 +98,7 @@
 			{/each}
 		</div>
 	{/if}
-	<footer><span>{progress.caveat}</span>kaist/TTL</footer>
+	<footer><span>{progress.caveat}</span>{school.logo}TTL</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />

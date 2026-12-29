@@ -140,3 +140,25 @@ test('tags stay in the frame and off each other', () => {
 	assert.equal(moved.length, buildings.length);
 	for (const box of moved) assert.equal(overlapArea(box, taken), 0);
 });
+
+test('tags do not cover each other on a phone, wherever six buildings are lit', () => {
+	const zoomButtons: Box = [phone.width - 58, phone.height - phone.bottom - 100, phone.width - 12, phone.height - phone.bottom];
+	const codes = [...BOXES.keys()];
+	let nudged = 0;
+	for (let i = 0; i < 400; i++) {
+		// Also those next to each other, which are close in the list.
+		const picked = Array.from({ length: 6 }, (_, k) => codes[(i * 7 + k * (1 + (i % 9))) % codes.length]);
+		for (const zoom of [1, 1.6]) {
+			const whole = wholeCampus(phone);
+			const view = zoom === 1 ? whole : zoomTo(whole.zoom * zoom, [WIDTH / 2, HEIGHT / 2], centreOf(phone), phone)!;
+			const lit = [...new Set(picked)].map((code) => toFrame(view, BOXES.get(code)!));
+			const boxes = placeTags(lit.map((building, k) => ({ building, width: 130 + ((i * 31 + k * 47) % 130), height: 34 })), lit, phone, [zoomButtons]);
+			for (const [k, box] of boxes.entries()) {
+				assert.ok(box[0] >= 12 && box[2] <= phone.width - 12 && box[1] >= phone.top - 8 && box[3] <= phone.height - phone.bottom, 'in the frame');
+				for (const other of [zoomButtons, ...boxes.slice(k + 1)]) assert.equal(overlapArea(box, other), 0, picked.join());
+				if (Math.abs(box[1] - (lit[k][1] - 42)) > 1) nudged++;
+			}
+		}
+	}
+	assert.ok(nudged > 100, 'some of them have to move');
+});
