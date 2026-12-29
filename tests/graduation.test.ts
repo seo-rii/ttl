@@ -44,6 +44,22 @@ test('CS required courses go to the CS double major before optional MAS cross-cr
 	assert.equal(run(core, { major: 'MAS' }).row('elective').earned, 6);
 });
 
+test('an AX double major uses the 2025 rules for older students and says where they come from', () => {
+	const courses = ['FX.20001', 'AX.20001', 'AX.20002', 'AX.30001', 'AX.40001', 'AX.40002', 'AX.40021'].map(code => taken(code));
+	for (const year of [2023, 2026]) {
+		const report = run(courses, { year, major: 'ME', path: 'double', secondary: 'AX' });
+		assert.deepEqual([report.row('program').target, report.row('program').earned], [42, 21]);
+		assert.equal(report.row('research').target, 0);
+		assert.ok(report.review.some(note => note.includes('학과 홈페이지')));
+		assert.ok(report.review.some(note => note.includes('6학점')));
+	}
+	const home = run([taken('MAS.10009', 3, '2025_1', '기초선택')], { year: 2025, major: 'AX', path: 'double', secondary: 'ME' });
+	assert.equal(home.row('basicElective').target, 3);
+	assert.equal(outstanding(home.row('basicElective')), false);
+	assert.deepEqual(run([], { year: 2025, major: 'AX' }).row('basicElective').needs[0].options, ['MAS.10010', 'MAS.10009']);
+	assert.ok(!run([], { major: 'ME' }).review.some(note => note.includes('AX')));
+});
+
 test('older students opting into advanced or flexible majors use the newer degree rules', () => {
 	const before = run([], { year: 2015 });
 	assert.equal(before.totalTarget, 132);

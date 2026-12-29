@@ -1,5 +1,5 @@
 {
-  "scope": "majors.json의 departments에서 과목 코드로 명시된 값과 키를 ttl에서 검색하기 위한 색인. 설명 문장 안의 예시·과목명만 있는 조건·미확정 AX 자료는 제외했다.",
+  "scope": "majors.json의 departments에서 과목 코드로 명시된 값과 키를 ttl에서 검색하기 위한 색인. 설명 문장 안의 예시·과목명만 있는 조건은 제외했다.",
   "ttl": {
     "commit": "43997f430087acc2a151aff33dd5e5cbc8415a45",
     "files": "static/ko/result_YYYY_T.json",
@@ -558,6 +558,12 @@
     "AIS.20007": {"title": "물리전자개론", "credit": 3, "source": "AIS courseList 1"},
     "AIS.20014": {"title": "AI 기초 및 실습", "credit": null, "source": "AIS requirements 1, departmentGuide"},
     "AIS.91000": {"title": "졸업연구", "credit": 3, "source": "AIS courseList 1"},
+    "AX.20001": {"title": "AI를 위한 확률, 통계 및 최적화", "credit": 3, "source": "AX courseList"},
+    "AX.20002": {"title": "AI모델 및 알고리즘의 이해", "credit": 3, "source": "AX courseList"},
+    "AX.30001": {"title": "AI 시스템 설계 및 플랫폼 구현", "credit": 3, "source": "AX courseList"},
+    "AX.40001": {"title": "AX 리빙랩 I", "credit": 3, "source": "AX courseList"},
+    "AX.40002": {"title": "AX 리빙랩 II", "credit": 3, "source": "AX courseList"},
+    "AX.91000": {"title": "졸업연구", "credit": 3, "source": "AX courseList"},
     "BiS.40026": {"title": "뇌기반 기계지능", "credit": null, "source": "MAS requirements 5"},
     "CE.40076": {"title": "인공지능과 스마트기술을 이용한 사회기반구조물 및 환경 설계", "credit": 3, "source": "CE courseList 3-4"},
     "CS.30703": {"title": "인공지능개론", "credit": 3, "source": "CS courseList 2, 5"},

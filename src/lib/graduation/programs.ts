@@ -3,7 +3,7 @@ import { evaluateMajor } from './major.ts';
 import { canonical, cohort, common, credits, departments, organization, type Course, type Profile, type Requirement, type Translate } from './model.ts';
 
 const floors = common.degree.additionalMajorFloor;
-const aiDepartments = ['AIC', 'AIS', 'AIF'];
+const aiDepartments = ['AIC', 'AIS', 'AX', 'AIF'];
 
 function majorCourse(c: Course) {
 	return c.credit > 0 && (c.type === '전공필수' || c.type === '전공선택');
@@ -242,7 +242,9 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 		}
 		if (required.target && !required.needs.length) requiredCredits(required.target);
 		const includeElectives = double || major === 'AIS';
-		const accepted = includeElectives ? elective.used : own.filter(c => !required.used.includes(c));
+		let accepted = includeElectives ? elective.used : own.filter(c => !required.used.includes(c));
+		// An AX minor is exactly its six required courses. One elective can only stand in for FX.20001.
+		if (major === 'AX' && !double) accepted = accepted.slice(0, replaceFX ? 1 : 0);
 		row.used = [...required.used, ...accepted].filter(c => !replaceFX || c.code !== 'FX.20001');
 		row.earned = required.earned + (includeElectives ? elective.earned : credits(accepted));
 		if (replaceFX) row.earned -= credits(required.used.filter(c => c.code === 'FX.20001'));

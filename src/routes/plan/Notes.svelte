@@ -18,8 +18,8 @@
 	});
 	let sources = $derived([
 		[common.catalogs[2026].url, t('공통요건', 'General rules')],
-		[report.source, t('주전공 요람', 'Major bulletin')],
-		...(additionalSource ? [[additionalSource, t('추가전공 요람', 'Program bulletin')]] : []),
+		[report.source, t('주전공 이수요건', 'Major requirements')],
+		...(additionalSource ? [[additionalSource, t('추가전공 이수요건', 'Program requirements')]] : []),
 		[common.sources.bulletin, t('연도별 요람', 'All bulletins')]
 	]);
 </script>
