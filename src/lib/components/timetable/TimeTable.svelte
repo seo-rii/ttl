@@ -16,8 +16,9 @@
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
+	import { commonSection } from '../../string/schedule.ts';
 	import { hasExams } from '../../core/exams.ts';
-	import { assignHues, courseKey } from '../../core/palette.ts';
+	import { courseKey } from '../../core/palette.ts';
 	import { parseTermKey } from '../../core/terms.ts';
 	import { hasOverlap } from '../../core/time.ts';
 	import type { Lecture } from '../../core/types.ts';
@@ -28,6 +29,10 @@
 		/** A shared timetable is read-only and can be copied over the user's own. */
 		shared?: boolean;
 		mobile?: boolean;
+		/** The courses that are both in a shared timetable and in the user's own, from `commonCourses()`. */
+		common?: ReadonlyMap<unknown, Lecture> | null;
+		/** They stand out from the others. */
+		together?: boolean;
 		/** The course list is on screen instead: keep the semester and a one-line summary. */
 		compact?: boolean;
 		semesters?: string[];
@@ -35,7 +40,9 @@
 		onapply?: () => void;
 	}
 
-	let { lectures, shared = false, mobile = false, compact = false, semesters = [], onsemester, onapply }: Props = $props();
+	let {
+		lectures, shared = false, mobile = false, common = null, together = $bindable(false), compact = false, semesters = [], onsemester, onapply
+	}: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -43,7 +50,7 @@
 	/** Another semester is on its way. The courses still shown do not belong to it. */
 	let loading = $derived(planner.status === 'loading');
 
-	let sharedHues = $derived(shared ? assignHues(lectures) : null);
+	let sharedHues = $derived(shared ? planner.sharedHues(lectures) : null);
 	const hueOf = (lecture: Lecture) => sharedHues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
 
 	let pointed = $derived(planner.pointed ?? planner.details?.lecture ?? planner.preview);
@@ -60,6 +67,7 @@
 		for (const { type, credit } of lectures) if (type && credit) sums.set(type, (sums.get(type) ?? 0) + credit);
 		return [...sums].sort(([, a], [, b]) => b - a);
 	});
+	let commonCount = $derived(lectures.filter((lecture) => commonSection(l, lecture, common)).length);
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
 	const semesterName = (key: string) => {
@@ -138,12 +146,14 @@
 	<ul aria-label={label}>
 		{#each list as lecture (lecture)}
 			{@const none = exam && planner.examOf(lecture, exam) === null}
-			<li>
+			{@const section = together && commonSection(l, lecture, common)}
+			{@const title = section ? `${lecture.title} · ${section}` : lecture.title}
+			<li class:aside={together && !section}>
 				<CourseChip
-					title={lecture.title}
+					{title}
 					hue={hueOf(lecture)}
 					note={none ? l.NO_EXAM : undefined}
-					aria-label={exam ? fill(none ? l.CHANGE_EXAM : l.ENTER_EXAM, { title: none ? `${lecture.title}, ${l.NO_EXAM}` : lecture.title }) : undefined}
+					aria-label={exam ? fill(none ? l.CHANGE_EXAM : l.ENTER_EXAM, { title: none ? `${title}, ${l.NO_EXAM}` : title }) : undefined}
 					aria-haspopup="dialog"
 					onclick={({ currentTarget }) => planner.showDetails(lecture, currentTarget, exam ?? undefined)}
 				/>
@@ -194,6 +204,16 @@
 			<div class="modes">
 				<ModeSwitch label={l.TABLE_VIEW} {modes} bind:value={() => mode, show} over={mobile && mode === 'map'} />
 			</div>
+		{:else if common}
+			<div class="modes">
+				{#if commonCount}
+					<button type="button" class="press common" aria-pressed={together} onclick={() => (together = !together)}>
+						{fill(l.COMMON_COUNT, { n: commonCount })}
+					</button>
+				{:else}
+					<p class="common">{l.NO_COMMON}</p>
+				{/if}
+			</div>
 		{/if}
 		<div class="content" class:away={mode === 'map'} inert={mode === 'map'} bind:this={content}>
 			<!-- Kept mounted so the warning is announced when it appears. -->
@@ -209,6 +229,8 @@
 					{hueOf}
 					{preview}
 					focused={pointed}
+					{common}
+					{together}
 					slots={!shared && !exam}
 					onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
 					label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
@@ -438,6 +460,37 @@
 		padding: 8px 8px 8px 14px;
 	}
 
+	/* As tall as the switch that the user's own timetable has here, so that both weeks start at the same height. */
+	.common {
+		display: flex;
+		align-items: center;
+		width: fit-content;
+		height: 42px;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	p.common {
+		padding: 0 4px;
+		color: var(--switch-muted, var(--text-muted));
+	}
+
+	button.common {
+		padding: 0 15px;
+		border-radius: 21px;
+		background: var(--fill);
+
+		&:hover {
+			background: var(--fill-strong);
+		}
+
+		&[aria-pressed='true'] {
+			--ripple: currentColor;
+			background: var(--primary);
+			color: var(--on-primary);
+		}
+	}
+
 	/* On a phone the map is what is left of the screen under the head. On a wide screen it lies under
 	   the card's head and follows the page, so that the whole campus is in view however long the card is. */
 	.map {
@@ -537,6 +590,18 @@
 			padding: 0;
 			list-style: none;
 		}
+
+		/* Without colour, like the chip of a course that has no exam. */
+		.aside {
+			:global(.chip) {
+				background: var(--fill);
+				color: var(--text-muted);
+			}
+
+			:global(.noise) {
+				display: none;
+			}
+		}
 	}
 
 	@media (min-width: 1100px) {
@@ -570,7 +635,7 @@
 		}
 
 		/* Next to a shared timetable there is no room beside the figures: a row of its own below them.
-		   The shared one keeps that row free, so that both weeks are level. */
+		   The shared one has the courses in common there, or nothing, so that both weeks are level. */
 		@container (max-width: 440px) {
 			.head {
 				padding-bottom: 68px;
@@ -639,6 +704,10 @@
 		.types {
 			margin-top: 10px;
 			font-size: 14px;
+		}
+
+		.common {
+			height: 40px;
 		}
 
 		.short {

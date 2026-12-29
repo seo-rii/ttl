@@ -1,6 +1,7 @@
 import type { Messages } from '../settings.svelte.ts';
+import { lectureKey, sameLecture } from '../core/lectures.ts';
 import { DAY_KEYS, meetings } from '../core/time.ts';
-import type { TimeSlot } from '../core/types.ts';
+import type { Lecture, TimeSlot } from '../core/types.ts';
 import { fill } from './fill.ts';
 
 /** When a course meets, one line per distinct time: "월·수 10:30–12:00". */
@@ -12,6 +13,12 @@ export function meetingLines(l: Messages, lecture: { time: TimeSlot[] }): string
 export function meetingSummary(l: Messages, lecture: { time: TimeSlot[] }): string {
 	const [first, ...others] = meetingLines(l, lecture);
 	return first ? first + (others.length ? ` +${others.length}` : '') : l.NO_TIME;
+}
+
+/** "같은 분반" or "다른 분반" for a course that is in both timetables, going by `commonCourses()`. */
+export function commonSection(l: Messages, lecture: Lecture, common: ReadonlyMap<unknown, Lecture> | null | undefined): string | undefined {
+	const other = common?.get(lectureKey(lecture));
+	return other && (sameLecture(lecture, other) ? l.SAME_SECTION : l.OTHER_SECTION);
 }
 
 /** "1시간 반", "2시간", "45분" or "1시간 15분". */

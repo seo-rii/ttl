@@ -13,6 +13,7 @@
 	import { getSettings, termName, type MessageKey } from '#lib/settings.svelte.ts';
 	import { Planner, setPlanner } from '#lib/state/planner.svelte.ts';
 	import semesters from '#lib/core/semesters.json';
+	import { commonCourses } from '#lib/core/lectures.ts';
 	import { decodeShare, semesterUrl } from '#lib/core/links.ts';
 	import type { PageProps } from './$types';
 
@@ -41,6 +42,14 @@
 		const share = decodeShare(hash);
 		const lectures = share && planner.status === 'ready' && planner.resolve(share.lectures);
 		return lectures && lectures.length ? lectures : null;
+	});
+	/** What the shared timetable has in common with the user's own, unless there is nothing to compare it with. */
+	let common = $derived(shared && planner.selected.some(({ custom }) => !custom) ? commonCourses(planner.selected, shared) : null);
+	let compared = $derived(common?.size ? hash : '');
+	/** Those courses stand out from the others. Starts over with another link, and when none of them is left. */
+	let together = $derived.by(() => {
+		void compared;
+		return false;
 	});
 	/** On narrow screens only one pane is shown at a time. */
 	let mobile = $derived(innerWidth !== undefined && innerWidth < 1100);
@@ -100,13 +109,15 @@
 		<main class:shared aria-busy={refreshing}>
 			{#if shared}
 				<div class="pane shared-table">
-					<TimeTable shared lectures={shared} {mobile} onapply={applyShared} />
+					<TimeTable shared lectures={shared} {mobile} {common} bind:together onapply={applyShared} />
 				</div>
 			{/if}
 			<div class="pane table">
 				<TimeTable
 					lectures={planner.selected}
 					{mobile}
+					common={mobile ? null : common}
+					together={together && !mobile}
 					compact={mobile && view === 'list'}
 					semesters={semesters.selectable}
 					onsemester={selectSemester}
@@ -137,7 +148,7 @@
 				{#if exam}
 					<ExamTime {lecture} {exam} {anchor} {mobile} {onclose} />
 				{:else}
-					<LectureDetails {lecture} {anchor} {mobile} {onclose} />
+					<LectureDetails {lecture} {anchor} {mobile} {common} {onclose} />
 				{/if}
 			{/key}
 		{/if}
