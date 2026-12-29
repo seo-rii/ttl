@@ -80,15 +80,15 @@ function cleaned(note: string | undefined, titles: string[] = []) {
 			return '';
 		});
 	}
-	text = text.replace(/^[\s,;·]+|[\s,;·]+$/g, '').replace(/([,;]|\s·)(\s*([,;]|·\s))+/g, '$1').trim();
+	text = text.replace(/^[\s,;·]+|[\s,;:·]+$/g, '').replace(/([,;]|\s·)(\s*([,;]|·\s))+/g, '$1').trim();
 	// Some notes only repeat the titles of the courses.
 	return text && !titles.includes(text) ? text : undefined;
 }
 
 /** Parts of notes that say nothing a person has to check: what is counted anyway, and what is accepted too. */
 const HARMLESS = [
-	/대체(과목 인정| 가능|$)/, /^(\S+ ?: ?)?(택 ?\d(과목)?|\d+과목 ?중 ?(택 ?\d+|\d+과목))( ?선택| ?필수| 이상)*$/, /전공학점 제외$/, /^(문과대학 )?계열교양/, /^교직이론영역/,
-	/^\d+과목( 이상|중 1과목 3학점)$/, /^부전공 제외$/, /^교양필수 19학점 (포함|별도)/, /^일반선택$/, /면제(\(0학점\))?$/, /^다전공\(타전공\) 제외$/
+	/^(\d영역 )?대체과목 인정: /, /^[^()]{1,60}대체 가능$/, /전필로 인정$/, /^(\S+ ?: ?)?(택 ?\d(과목)?|\d+과목 ?중 ?(택 ?\d+|\d+과목))( ?선택| ?필수| 이상)*$/, /전공학점 제외$/, /^(문과대학 )?계열교양/, /^교직이론영역/,
+	/^\d+과목( 이상|중 1과목 3학점)$/, /^부전공 제외$/, /^2학기 이수$/, /^교양필수 19학점 (포함|별도)/, /^일반선택$/, /면제(\(0학점\))?$/, /^다전공\(타전공\) 제외$/
 ];
 const harmless = (note: string) => note.split(/\s*[;·]\s+|, (?=\d영역|전공학점|일반선택)/).every((part) => HARMLESS.some((pattern) => pattern.test(part)));
 const unsure = (note: string) => /해설서 기준|미확인|미기재|상이|어긋|표기|다름|확인된|출처에 없음/.test(note);
@@ -123,7 +123,7 @@ function toGroups(groups: Row['groups'], note = ''): Row['groups'] {
 function toRow({ note, match, all, groups, ...row }: CollectedRow): Row {
 	const known = all?.map(({ code, title }) => ({ code, title: code && broken(title) ? titles.get(code) ?? title : title }));
 	const listed = new Set(known?.flatMap(({ code, title }) => [code, title]));
-	const same = known && match && Object.entries(match).every(([kind, values]) => /codes|titles/.test(kind) && values.every((value) => listed.has(value)));
+	const same = known && match && Object.entries(match).every(([kind, values]) => /codes|titles/.test(kind) && values.every((value: string) => listed.has(value)));
 	const text = cleaned(note, known && [known.map(({ title }) => title).join(', ')]);
 	return {
 		...row, part: partOf(row as CollectedRow),

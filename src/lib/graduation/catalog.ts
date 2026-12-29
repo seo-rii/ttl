@@ -1,15 +1,8 @@
 import type { Lecture } from '../core/types.ts';
+import { matchesText, normalize, type Offering } from './index.ts';
 import { canonical, departments, type Course } from './model.ts';
 
-/** Group sections only when the transcript fields are identical. */
-export interface Offering extends Omit<Course, 'semester'> {
-	semesters: string[];
-}
-
-export interface CourseIndex {
-	semesters: string[];
-	offerings: Offering[];
-}
+export { matchesText, normalize, type CourseIndex, type Offering } from './index.ts';
 
 export function fromLecture(lecture: Lecture, semester: string): Course | null {
 	const { code, title, old, type, credit, au } = lecture;
@@ -17,10 +10,6 @@ export function fromLecture(lecture: Lecture, semester: string): Course | null {
 		|| /\((박사|석사|석\/박사)\)/.test(title)) return null;
 	const subtitle = title.match(/<(.+)>/)?.[1];
 	return { code, old, title, type, credit, au: au ?? 0, semester, subtitle };
-}
-
-export function normalize(text: string) {
-	return text.normalize('NFKC').toLowerCase().replace(/[.\s·-]/g, '').replaceAll('데이타', '데이터');
 }
 
 export function specialTopic(code: string) {
@@ -36,11 +25,6 @@ export function courseKey(course: Course) {
 		return code + '/' + course.semester;
 	}
 	return retakes[code] ?? code;
-}
-
-/** `query` is already normalized. */
-export function matchesText(course: Omit<Course, 'semester'>, query: string) {
-	return [course.code, course.old, course.title, course.english, course.type].some(s => s && normalize(s).includes(query));
 }
 
 export function matchCourses(

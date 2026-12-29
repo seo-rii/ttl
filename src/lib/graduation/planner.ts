@@ -1,17 +1,9 @@
-import { matchCourses, matchesText, normalize, specialTopic, type CourseIndex, type Offering } from './catalog.ts';
+import { matchCourses, specialTopic } from './catalog.ts';
+import { matchesText, nearestTerm, normalize, type CourseGroup, type CourseIndex, type Listed, type Offering } from './index.ts';
 import { canonical, organization, type Course, type Department, type Need, type Profile, type Requirement } from './model.ts';
 import { simulate } from './simulator.ts';
 
-/** A course as the planner lists it: `category` is the requirement it would count towards. */
-export interface Listed {
-	course: Course;
-	category: string;
-}
-
-export interface CourseGroup {
-	kind: 'missing' | 'open' | 'found' | 'elsewhere';
-	items: Listed[];
-}
+export { nearestTerm, type CourseGroup, type Listed } from './index.ts';
 
 /** Requirements with more alternatives than this read as a free choice, not as a required course. */
 const FEW = 10;
@@ -33,22 +25,6 @@ export function categorizer(profile: Profile): Categorize {
 		}
 		return category;
 	};
-}
-
-function position(term: string) {
-	const [year, part] = term.split('_').map(Number);
-	return year * 4 + part;
-}
-
-/** The term closest to `from`, the later one of two that are equally close. */
-export function nearestTerm(terms: Iterable<string>, from: string): string {
-	let best = '';
-	for (const term of terms) {
-		const distance = Math.abs(position(term) - position(from));
-		const shortest = best ? Math.abs(position(best) - position(from)) : Infinity;
-		if (distance < shortest || (distance === shortest && term > best)) best = term;
-	}
-	return best;
 }
 
 /** Special topics share a code, so theirs have to agree on the subtitle too. */

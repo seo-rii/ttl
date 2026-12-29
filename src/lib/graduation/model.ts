@@ -2,6 +2,7 @@ import common from '../../../docs/graduation/common.json' with { type: 'json' };
 import majors from '../../../docs/graduation/majors.json' with { type: 'json' };
 import index from '../../../docs/graduation/major-courses.json' with { type: 'json' };
 import mutual from '../../../docs/graduation/mutual-courses.json' with { type: 'json' };
+import type { Match } from './school/format.ts';
 
 export { common };
 export const departments = majors.departments;
@@ -47,12 +48,20 @@ export interface Course {
 	subtitle?: string;
 	/** Explicit placement of a dual-eligible course for this particular program. */
 	preferredProgram?: string;
+	/** Universities other than KAIST: the department that offers it, */
+	dept?: string;
+	/** and the requirement it was put into by hand. */
+	place?: string;
 }
 
 export interface Need {
 	label: string;
 	/** Alternatives for this unfulfilled condition, in canonical catalog codes. */
 	options?: string[];
+	/** Universities other than KAIST: any of these would do, */
+	match?: Match;
+	/** or it is this course. */
+	title?: string;
 }
 
 export interface Requirement {
@@ -62,8 +71,14 @@ export interface Requirement {
 	target: number | null;
 	unit?: 'AU' | 'courses';
 	needs: Need[];
-	/** Questions the transcript alone cannot answer. */
+	/** Questions the transcript alone cannot answer, */
 	review?: string[];
+	/** whether the student has settled them, */
+	settled?: boolean;
+	/** and what is good to know without a question. */
+	asides?: string[];
+	/** Nobody knows how much is needed. */
+	unknown?: boolean;
 	/** Selected courses used in this category, not every eligible course. */
 	used: Course[];
 }

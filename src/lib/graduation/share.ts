@@ -2,6 +2,7 @@ import { Codes, chooseTerm } from '../core/codes.ts';
 import { pageUrl } from '../core/links.ts';
 import { chooseNumber, evenly, fromText, pack, powers, toText, unpack, type Choose } from '../core/pack.ts';
 import { courseKey, type Offering } from './catalog.ts';
+import { deflate, digest, inflate, STEP, termAt, termNumber } from './link.ts';
 import { minorPrograms, type Course, type Department, type MinorProgram, type Path } from './model.ts';
 import { programKey } from './simulator.ts';
 import { validPlan, type Plan } from './storage.ts';
@@ -35,7 +36,6 @@ const PATHS: Path[] = ['undecided', 'advanced', 'minor', 'double', 'flexible', '
 
 /* Links come from anyone. These are far more than any real plan needs. */
 const MAX_HASH = 40_000;
-const MAX_TEXT = 200_000;
 const MAX_COURSES = 500;
 
 export interface SharedPlan extends Plan {
@@ -48,8 +48,6 @@ export interface SharedPlan extends Plan {
 const PATH = powers('4334222000000000');
 const CURRICULUM = powers('10');
 const FLAG = powers('40');
-/** The end of the plan, or 0 to 399 terms after the last one: mostly two, from one spring or fall to the next. */
-const STEP = powers('7269463'.padEnd(401, '0'));
 /** Special topics mostly share their code with others of the same term. */
 const SPECIAL = powers('02');
 const PLAIN = powers('60');
@@ -57,10 +55,6 @@ const PREFERRED = powers('50');
 const TOPIC = evenly(1024);
 const OWN = powers('30');
 const BYTE = evenly(256);
-
-/** Terms from 2000 to 2099, counted. */
-const termNumber = (term: string) => (Number(term.slice(0, 4)) - 2000) * 4 + Number(term.slice(5)) - 1;
-const termAt = (number: number) => `${2000 + Math.floor(number / 4)}_${(number % 4) + 1}`;
 
 function describeProfile(choose: Choose, codes: Codes, profile?: SharedProfile): SharedProfile {
 	const [year, term, major, path, program, curriculum, international, talent] = profile ?? [];
@@ -166,34 +160,6 @@ function parseListed(listed: Record<string, string>): Listed[] {
 		return Array.from(codes.matchAll(/([A-Za-z]+)(\d{5})(?:-(..))?(\*?)/g), ([, prefix, number, topic, star]) =>
 			({ semester, code: `${prefix}.${number}`, topic: topic ? parseInt(topic, 32) : undefined, preferred: !!star }));
 	});
-}
-
-async function deflate(text: string) {
-	const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-	return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-/** Stops early, as a few bytes can expand to gigabytes. */
-async function inflate(bytes: Uint8Array<ArrayBuffer>) {
-	const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-	const decoder = new TextDecoder('utf-8', { fatal: true });
-	let text = '';
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done) return text + decoder.decode();
-		text += decoder.decode(value, { stream: true });
-		if (text.length > MAX_TEXT) {
-			await reader.cancel();
-			throw new Error('Too long');
-		}
-	}
-}
-
-/** A number below 1024 that tells apart the few special topics which share a code in one term. */
-function digest(title: string) {
-	let hash = 0;
-	for (const char of title) hash = (hash * 31 + char.codePointAt(0)!) % 1024;
-	return hash;
 }
 
 function offeredIn(offerings: Offering[], code: string, term: string) {
