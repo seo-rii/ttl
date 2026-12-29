@@ -162,6 +162,7 @@
 	/* A white card like the list's. */
 	ul {
 		--cell: 100px;
+		--letter: 19px;
 		--prof: 132px;
 		margin: 0;
 		padding: 0;
@@ -260,16 +261,15 @@
 
 	.group {
 		flex: none;
-		width: 20px;
+		width: var(--letter);
 		font-size: 12.5px;
+		line-height: 1;
 		color: var(--text-muted);
 	}
 
 	.prof {
 		flex: 1;
 		min-width: 0;
-		text-decoration: underline var(--separator);
-		text-underline-offset: 4px;
 	}
 
 	.unknown,
@@ -283,7 +283,7 @@
 		font-size: 13px;
 
 		.group ~ & {
-			padding-left: 20px;
+			padding-left: var(--letter);
 		}
 	}
 
@@ -307,8 +307,21 @@
 		display: none;
 	}
 
-	/* On a phone, sections that do not fit next to their term go below it. */
+	/* On a phone, sections that do not fit next to their term go below it. They stand close together
+	   and leave no room for a sign, which would only show while one is pressed. */
 	@media (max-width: 1099.98px) {
+		ul:not(:lang(en)) {
+			--cell: 82px;
+		}
+
+		a {
+			padding-right: 4px;
+
+			> :global(.notranslate) {
+				display: none;
+			}
+		}
+
 		.below {
 			display: block;
 
@@ -317,7 +330,7 @@
 				align-items: baseline;
 				justify-content: space-between;
 				width: auto;
-				padding: 9px 8px 3px;
+				padding: 8px 8px 1px;
 			}
 
 			.wide > a {
