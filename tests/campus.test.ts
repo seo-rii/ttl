@@ -17,7 +17,7 @@ const visits = <T extends { where?: string | null }>(lectures: T[]) => visitsIn(
 
 const whole = campusBox(campus);
 const desktop = { campus: whole, width: 605, height: 874, side: 14, top: 138, bottom: 80 };
-const phone = { campus: whole, width: 390, height: 666, side: 10, top: 66, bottom: 136 };
+const phone = { campus: whole, width: 390, height: 666, side: 10, top: 66, bottom: 136, spare: 40 };
 
 test('reads the building and room from the catalog and from custom entries', () => {
 	assert.deepEqual(placesOf('(E3-1) 정보전자공학동 (1501호)강의실-데이터'), [{ code: 'E3-1', room: '1501호' }]);
@@ -154,7 +154,7 @@ test('tags do not cover each other on a phone, wherever six buildings are lit', 
 			const lit = [...new Set(picked)].map((code) => toFrame(view, BOXES.get(code)!));
 			const boxes = placeTags(lit.map((building, k) => ({ building, width: 130 + ((i * 31 + k * 47) % 130), height: 34 })), lit, phone, [zoomButtons]);
 			for (const [k, box] of boxes.entries()) {
-				assert.ok(box[0] >= 12 && box[2] <= phone.width - 12 && box[1] >= phone.top - 8 && box[3] <= phone.height - phone.bottom, 'in the frame');
+				assert.ok(box[0] >= 12 && box[2] <= phone.width - 12 && box[1] >= phone.top - 8 && box[3] <= phone.height - phone.bottom + phone.spare, 'in the frame');
 				for (const other of [zoomButtons, ...boxes.slice(k + 1)]) assert.equal(overlapArea(box, other), 0, picked.join());
 				if (Math.abs(box[1] - (lit[k][1] - 42)) > 1) nudged++;
 			}

@@ -16,6 +16,8 @@ export interface Frame {
 	side: number;
 	top: number;
 	bottom: number;
+	/** How much of the bottom edge is still free, for tags that find no place elsewhere. */
+	spare?: number;
 }
 
 const MAX_ZOOM = 1.5;
@@ -152,7 +154,7 @@ export function placeTags(tags: Tag[], buildings: Box[], frame: Frame, taken: Bo
 			// Counted from the building, so that the tag moves along with it. A tag over a building does less harm here than
 			// one that is far from its own.
 			for (let x = middle - Math.floor((middle - lowX) / STEP) * STEP; x <= highX; x += STEP) {
-				for (let y = centre - Math.floor((centre - lowY) / STEP) * STEP; y <= highY; y += STEP) {
+				for (let y = centre - Math.floor((centre - lowY) / STEP) * STEP; y <= highY + (frame.spare ?? 0); y += STEP) {
 					const apart = Math.hypot(Math.max(0, left - x - width, x - right), Math.max(0, top - y - height, y - bottom));
 					attempt(x, y, apart * 40 + Math.hypot(x - middle, y - centre) + (covers([x, y, x + width, y + height]) ? 1e6 : 0), 3, 1);
 				}
