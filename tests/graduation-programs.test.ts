@@ -105,6 +105,8 @@ test('AI college transition applies to the semester studied and caps external CS
 		...courses, ...list('AIC.20100', 'CS.30704', 'CS.30707', 'CS.40701', 'CS.40703')
 	]);
 	assert.equal(row.earned, 19);
+	const graduate = {...course('CS.50700'), type: '선택(석/박사)', semester: '2026_3'};
+	assert.equal(evaluate({secondary: 'AIC', path: 'double'}, [graduate]).earned, 3);
 });
 
 test('an AX minor is its six required courses and a double major adds 24 elective credits', () => {
@@ -117,6 +119,10 @@ test('an AX minor is its six required courses and a double major adds 24 electiv
 	assert.deepEqual(partial.needs.map(n => n.options), [['AX.40002']]);
 	const double = evaluate({secondary: 'AX', path: 'double'}, [...core, ...electives.slice(0, 8)]);
 	assert.deepEqual([double.target, double.earned, double.needs], [42, 42, []]);
+	// The note about the 2028 courses stays until both are taken.
+	const lab = (row: typeof minor) => !!row.review?.some(note => note.includes('2028'));
+	const partialDouble = evaluate({secondary: 'AX', path: 'double'}, core.slice(0, 5));
+	assert.deepEqual([minor, double, partial, partialDouble].map(lab), [false, false, true, true]);
 	// Within the College of AI, one AX elective replaces the shared FX.20001.
 	for (const [path, count] of [['minor', 1], ['double', 9]] as const) {
 		const home = {major: 'AIC', secondary: 'AX', year: 2025, path} as const;

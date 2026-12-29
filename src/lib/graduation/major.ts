@@ -1,5 +1,5 @@
 import {
-	canonical, cohort, departments, organization,
+	canonical, cohort, departments, mutualCourses, organization,
 	type Course, type Department, type Profile, type Requirement, type Translate
 } from './model.ts';
 
@@ -53,7 +53,6 @@ interface MajorRules extends Rules {
 	transition?: {
 		required: string[];
 		elective?: string[];
-		graduateElective?: string[];
 		requiredMax: number;
 		electiveMaxIncludingExcess?: number;
 	};
@@ -61,7 +60,7 @@ interface MajorRules extends Rules {
 
 const capstones = ['CD.40001', 'CD.40002'];
 const coeLimits: Partial<Record<Department, number>> = {
-	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3, AX: 6
+	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3, AX: 6, AIC: 6, AIS: 6, AIF: 6
 };
 const coeCounts: Partial<Record<Department, number>> = { ID: 1, CBE: 1, MS: 2 };
 
@@ -73,6 +72,11 @@ function review(row: Requirement, text: string) {
 function isMajorCourse(course: Course) {
 	return course.type === '전공필수' || course.type === '전공선택' ||
 		(course.type === '전공' && !course.code.includes('.9'));
+}
+
+/** An undergraduate major course, or a level-5 course its department opens to undergraduates. */
+function isUndergraduateMajor(course: Course) {
+	return Number(course.code.split('.')[1]) < 50000 ? isMajorCourse(course) : mutualCourses.has(course.code);
 }
 
 function advancedOptions(major: Department, year: number, rules: MajorRules, groups: Group[]) {
@@ -88,7 +92,7 @@ function advancedOptions(major: Department, year: number, rules: MajorRules, gro
 }
 
 /** Use the curriculum at admission, but the credits and classification at the time of study. */
-export function evaluateMajor(profile: Profile, courses: Course[], t: Translate): Requirement[] {
+export function evaluateMajor(profile: Profile, courses: Course[], t: Translate, asSecondary = false): Requirement[] {
 	const { major, year, term, path, international } = profile;
 	const dept: MajorRules = departments[major];
 	const eligibilityYear = ['AIC', 'AIS', 'AX', 'AIF'].includes(major) ? 2025 : major === 'TS' ? 2021 : year;
@@ -176,6 +180,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 				'Verify equivalence of the old and new required courses.'));
 	} else {
 		for (const code of fixed) one(required, code, substitute[canonical(code)]);
+		if (major === 'AX' && required.needs.some(n => ['AX.40001', 'AX.40002'].includes(n.label))) review(required,
+			t('AX 리빙랩 I·II는 2028년부터 열립니다.', 'AX Living Lab I and II are offered from 2028.'));
 	}
 	if (rules.requiredCourses?.allOfTitles) {
 		const normalize = (title: string) => title.normalize('NFKC').replaceAll(/\s/g, '');
@@ -384,8 +390,14 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 			}
 		} else if ((code.startsWith('CoE.') && (major !== 'AE' || code === 'CoE.49901')) ||
 			(major === 'CS' && code === 'CS.49900' && semester >= '2023_3')) {
+			const websiteOnly = ['AIC', 'AIS', 'AIF'].includes(major);
+			// The College of AI accepts only major electives, and only for the home major.
+			if ((major === 'AX' || websiteOnly) && (asSecondary || c.type !== '전공선택')) continue;
 			if (major === 'CS' && semester < '2023_3') review(elective, crossDeptReview);
 			else if (coeLimits[major] || coeCounts[major]) limited(c, 'CoE', coeLimits[major] ?? Infinity, coeCounts[major]);
+			if (websiteOnly) review(elective,
+				t('CoE 전공선택을 6학점까지 인정하는 것은 학과 홈페이지 기준이며 2026 학사요람에는 없습니다. 학과에 확인하세요.',
+					'Up to 6 credits of CoE electives count under the department website, not the 2026 bulletin. Check with the department.'));
 		} else if ((major === 'CH' && ['CH.91101', 'CH.93000', 'CH.91100'].includes(code)) ||
 			(['CS', 'AIC', 'AIS', 'AX', 'AIF'].includes(major) && code.endsWith('.91100')) ||
 			((major === 'EE' || major === 'SSE') && home && code.endsWith('.91100'))) {
@@ -402,20 +414,21 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 		} else if (major === 'BS' && code === 'BiS.22005' && semester <= '2014_3' && !courses.some(x => x.code === 'BS.40053')) {
 			assign(elective, c);
 		} else if (major === 'AIC' && code.startsWith('CS.') &&
-			(isMajorCourse(c) || (semester <= '2026_1' && (dept.transition?.required.includes(code) ||
-				dept.transition?.elective?.includes(code) || dept.transition?.graduateElective?.includes(code))))) {
+			(isUndergraduateMajor(c) || (semester <= '2026_1' &&
+				(dept.transition?.required.includes(code) || dept.transition?.elective?.includes(code))))) {
 			limited(c, 'CS', dept.transition?.electiveMaxIncludingExcess ?? 12);
-		} else if ((major === 'SSE' || major === 'AIS') && code.startsWith('EE.') &&
-			(c.type === '전공선택' || (major === 'AIS' && isMajorCourse(c)) || allowedExcess.includes(code))) {
-			if (major === 'AIS' && semester <= '2026_1' && dept.transition?.required.includes(code)) {
+		} else if (major === 'AIS' && code.startsWith('EE.') && isUndergraduateMajor(c)) {
+			if (semester <= '2026_1' && dept.transition?.required.includes(code)) {
 				if ((totals.get('transition') ?? 0) + c.credit > 12) review(elective, crossDeptReview);
 				limited(c, 'transition', 12);
 			} else assign(elective, c);
-		} else if (major === 'AIF' && otherMajor && /^(AIC|AIS|AX)\./.test(code)) {
+		} else if (major === 'SSE' && code.startsWith('EE.') && (c.type === '전공선택' || allowedExcess.includes(code))) {
+			assign(elective, c);
+		} else if (major === 'AIF' && /^(AIC|AIS|AX)\./.test(code) && isUndergraduateMajor(c)) {
 			limited(c, 'AI', 12);
-		} else if (major === 'AIF' && otherMajor) {
-			review(elective, t('인문사회융합과학대학 전공은 승인 후 최대 6학점까지 확인하세요.',
-				'Check eligibility for up to six College of Liberal Arts and Convergence Science major credits.'));
+		} else if (major === 'AIF' && /^(CTP|DHS|FSM|IP|STP|GCT|HSS)\./.test(code) && isUndergraduateMajor(c)) {
+			// The College of Liberal Arts and Convergence Science.
+			limited(c, 'liberalArts', 6);
 		} else if (major === 'BCS' && otherMajor && /^(PH|MAS|CH|BS|ME|AE|CE|EE|CS|BiS|CBE|ID|IE|MS|NQE|SS)\./.test(code)) {
 			limited(c, 'external', 15);
 			review(elective, crossDeptReview);

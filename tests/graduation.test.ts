@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fromLecture, matchCourses, type Offering } from '../src/lib/graduation/catalog.ts';
 import { defaultProfile, outstanding, programKey, simulate } from '../src/lib/graduation/simulator.ts';
 import { parsePlan } from '../src/lib/graduation/storage.ts';
-import { departments, type Course, type Profile } from '../src/lib/graduation/model.ts';
+import { departments, type Course, type Department, type Profile } from '../src/lib/graduation/model.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
 
 const taken = (code: string, credit = 3, semester = '2025_1', type = '전공선택'): Course =>
@@ -58,6 +58,62 @@ test('an AX double major uses the 2025 rules for older students and says where t
 	assert.equal(outstanding(home.row('basicElective')), false);
 	assert.deepEqual(run([], { year: 2025, major: 'AX' }).row('basicElective').needs[0].options, ['MAS.10010', 'MAS.10009']);
 	assert.ok(!run([], { major: 'ME' }).review.some(note => note.includes('AX')));
+});
+
+test('AI departments count six CoE elective credits for the home major only and say where the rule is', () => {
+	const coe = ['단백질과 인공지능', '스타트업 설계 및 실습', '스마트 팩토리'].map(subtitle => ({ ...taken('CoE.49901'), subtitle }));
+	const noted = (report: ReturnType<typeof run>) => report.rows.some(row => row.review?.some(note => note.includes('CoE')));
+	for (const major of ['AIC', 'AIS', 'AIF'] as const) {
+		for (const path of ['undecided', 'advanced', 'double'] as const) {
+			const report = run(coe, { year: 2025, major, path, secondary: 'MAS' });
+			assert.deepEqual([report.row('elective').earned, noted(report)], [6, true]);
+			assert.equal(report.row('advanced')?.earned ?? 0, 0);
+		}
+		assert.equal(noted(run([], { year: 2025, major })), false);
+		for (const path of ['double', 'minor'] as const) {
+			const report = run(coe, { year: 2025, major: 'MAS', path, secondary: major });
+			assert.deepEqual([report.row('program').earned, noted(report)], [0, false]);
+		}
+	}
+	assert.equal(run(coe, { year: 2025, major: 'AX' }).row('elective').earned, 6);
+	assert.equal(run(coe, { year: 2025, major: 'MAS', path: 'double', secondary: 'AX' }).row('program').earned, 0);
+});
+
+test('AI departments count outside courses up to level 5 when undergraduates can take them for credit', () => {
+	const graduate = (code: string, semester = '2025_1') => taken(code, 3, semester, '선택(석/박사)');
+	const list = (...codes: string[]) => codes.map(code => graduate(code));
+	/** Credits as a home major, a double major and a minor. */
+	const earned = (major: Department, courses: Course[]) => [
+		run(courses, { year: 2025, major }).row('elective').earned,
+		...(['double', 'minor'] as const).map(path =>
+			run(courses, { year: 2025, major: 'MAS', path, secondary: major }).row('program').earned)
+	];
+	const cs = list('CS.50100', 'CS.50408', 'CS.50700', 'CS.50706');
+	const ee = list('EE.50011', 'EE.50034', 'EE.50063', 'EE.50081', 'EE.59900');
+	const ai = list('AIC.50000', 'AIC.50201', 'AIS.50005', 'AX.50001');
+	const liberalArts = [taken('GCT.50001', 3, '2025_1', '전공필수'), graduate('HSS.50010')];
+
+	assert.deepEqual(earned('AIC', cs.slice(0, 2)), [6, 6, 0]);
+	assert.deepEqual(earned('AIC', [...cs, taken('CS.30101')]), [12, 10, 0]);
+	// The rule has no end date, unlike the transition list that names some of the same courses.
+	for (const code of ['CS.50705', 'CS.50706']) assert.deepEqual(earned('AIC', [graduate(code, '2027_3')]), [3, 3, 0]);
+	assert.deepEqual(earned('AIC', [...list('CS.60700', 'CS.50050', 'IS.50001'), ...ee]), [0, 0, 0]);
+
+	assert.deepEqual(earned('AIS', ee), [15, 15, 15]);
+	assert.deepEqual(earned('AIS', [taken('EE.50005', 3, '2014_3', '전공필수'), ...list('EE.50012', 'EE.60022'), ...cs]), [0, 0, 0]);
+
+	assert.deepEqual(earned('AIF', [...ai, taken('AIC.20100')]), [12, 12, 0]);
+	assert.deepEqual(earned('AIF', liberalArts), [6, 6, 0]);
+	assert.deepEqual(earned('AIF', [...ai, ...liberalArts, taken('STP.30012'), taken('CTP.40041')]), [18, 18, 0]);
+	assert.deepEqual(earned('AIF', [...list('AX.50002', 'AIC.60100', 'STP.50050', 'HSS.50012', 'GCT.60011'), ...cs, ...ee,
+		taken('GFS.50001', 1.5, '2025_1', '전공필수'), taken('STP.10010', 3, '2025_1', '기초선택'), taken('ECN.20001')]), [0, 0, 0]);
+
+	// Advanced credit still needs courses of the department itself.
+	for (const [major, courses] of [['AIC', cs], ['AIS', ee], ['AIF', ai]] as const) {
+		assert.equal(run(courses, { year: 2025, major, path: 'advanced' }).row('advanced').earned, 0);
+	}
+	const old = fromLecture(archive.data.find(c => c.old === 'CS570')!, '2025_1')!;
+	assert.deepEqual([old.type, ...earned('AIC', [old])], ['선택(석/박사)', 3, 3, 0]);
 });
 
 test('older students opting into advanced or flexible majors use the newer degree rules', () => {

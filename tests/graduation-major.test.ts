@@ -100,7 +100,12 @@ test('AX needs its six required courses and caps outside electives without assum
 	assert.ok(elective.review?.some(note => note.includes('멘토교수')));
 	assert.equal(research.earned, 3);
 	assert.ok(!required.review?.length);
+	const withoutLab = courses.filter(c => c.code !== 'AX.40002');
+	assert.ok(evaluate('AX', withoutLab, { year: 2025 })[0].review?.some(note => note.includes('2028')));
 	assert.ok(evaluate('AX', [], { year: 2024 })[0].review?.length);
+	// Only AI departments insist on CoE major electives.
+	const basic = [course('CoE.20002', 3, '2024_3', '기초선택')];
+	assert.deepEqual((['AX', 'AIC', 'CS'] as const).map(major => evaluate(major, basic, { year: 2025 })[1].earned), [0, 0, 3]);
 	const own = Array.from({ length: 12 }, (_, index) => course('AX.400' + (30 + index)));
 	const [, full, , advanced] = evaluate('AX', own, { year: 2026, path: 'advanced' });
 	assert.deepEqual([full.earned, advanced.earned], [24, 12]);
