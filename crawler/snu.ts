@@ -8,8 +8,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { read, utils } from 'xlsx';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import { defaultTerm, koreaDate, koreaDay, parseTermKey } from '../src/lib/core/terms.ts';
+import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.snu.ac.kr/';
 const HEADERS = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36' };
@@ -145,5 +146,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	}
 	if (!saved.length) throw new Error('No courses');
 	writeFileSync(departments, JSON.stringify(numbers, null, '\t') + '\n');
-	writeFileSync('src/schools/snu/semesters.json', JSON.stringify({ selectable: saved, default: defaultTerm(saved, koreaDate()), collected: koreaDay() }, null, '\t') + '\n');
+	addTerms('snu', saved);
 }

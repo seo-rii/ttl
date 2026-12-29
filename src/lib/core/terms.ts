@@ -59,9 +59,9 @@ export function koreaDate(date = new Date()): CalendarDate {
 	return {year: +parts.year, month: +parts.month, day: +parts.day};
 }
 
-/** Today in Korea as `2026-12-30`: the day on which a crawler has collected its catalogs. */
-export function koreaDay() {
-	const {year, month, day} = koreaDate();
+/** The day in Korea as `2026-12-30`, such as the one on which a catalog was collected. */
+export function koreaDay(date = new Date()) {
+	const {year, month, day} = koreaDate(date);
 	return [year, month, day].map(part => String(part).padStart(2, '0')).join('-');
 }
 
