@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type {LectureIdentity} from '../src/lib/core/types.ts';
-import {lectureKey, resolveLectures, restoreLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/core/lectures.ts';
+import type {Lecture, LectureIdentity} from '../src/lib/core/types.ts';
+import {commonCourses, lectureKey, resolveLectures, restoreLectures, sameLecture, toggleLecture, uniqueLectures} from '../src/lib/core/lectures.ts';
 
 const lecture = {code: 'MAS.10001', old: 'MAS101', group: 'A', dept: 833, title: '미적분학 I', cap: 80};
 
@@ -88,4 +88,39 @@ test('corrupt saved entries cannot break valid custom meetings or catalog select
         {...custom, time: [{...meeting, eh: 21}]}, {...custom, prof: 'corrupt'}, lecture
     ];
     assert.deepEqual(restoreLectures(saved, [math]), {visible: [custom, math], hidden: []});
+});
+
+const section = (code: string, group: string, title = code): Lecture => ({code, group, dept: 1, title, credit: 3, time: []});
+
+test('courses in both timetables are found in the same section or in another one', () => {
+    const [logicA, logicB, data] = [section('CS.20004', 'A'), section('CS.20004', 'B'), section('CS.20006', '')];
+    const mine = [logicA, data, section('PH.20051', 'A')];
+    // The records of a link are not always the same objects.
+    const common = commonCourses(mine, [logicB, {...data}, section('CS.20002', '')]);
+    assert.equal(common.size, 3);
+    assert.equal(common.get(lectureKey(logicA)), logicB);
+    assert.equal(common.get(lectureKey(logicB)), logicA);
+    assert.ok(sameLecture(common.get(lectureKey(data)), data), 'a course without sections is the same one');
+    assert.deepEqual(commonCourses(mine, []), new Map());
+    assert.deepEqual(commonCourses([], mine), new Map());
+});
+
+test('of several sections of a course the same one is the counterpart', () => {
+    const [a, b, c] = ['A', 'B', 'C'].map((group) => section('HSS.10001', group));
+    const common = commonCourses([a, b], [c, b]);
+    assert.equal(common.get(lectureKey(b)), b);
+    assert.equal(common.get(lectureKey(a)), c);
+    assert.equal(common.get(lectureKey(c)), a);
+});
+
+test('special topics and custom entries are not in common because of a shared code or title', () => {
+    const custom: Lecture = {custom: true, title: 'Study', credit: 0, time: []};
+    const topics = [section('CS.49900', 'A', '전산학특강<암호학 개론>'), section('CS.49900', 'B', '전산학특강<대체컴퓨팅>')];
+    assert.equal(commonCourses([topics[0], custom], [topics[1], custom]).size, 0);
+    assert.equal(commonCourses(topics, topics).size, 2);
+});
+
+test('a course whose code has changed since the link was made is still in common', () => {
+    const math: Lecture = {...lecture, credit: 3, time: []};
+    assert.equal(commonCourses([math], resolveLectures([{code: 'MAS101', group: 'A'}], [math])).size, 1);
 });

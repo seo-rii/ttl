@@ -6,7 +6,7 @@
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { examDays } from '../../string/exams.ts';
-	import { duration } from '../../string/schedule.ts';
+	import { commonSection, duration } from '../../string/schedule.ts';
 	import type { Exam } from '../../core/exams.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
 	import {
@@ -23,6 +23,10 @@
 		preview?: Lecture | null;
 		/** The course whose glow is at full strength. */
 		focused?: Lecture | null;
+		/** The courses that are in another timetable too, from `commonCourses()`. */
+		common?: ReadonlyMap<unknown, Lecture> | null;
+		/** Only the `common` courses have their colours, with the glow at full strength. */
+		together?: boolean;
 		/** Pressing a free time filters the course list by it. */
 		slots?: boolean;
 		/** For the saved image: nothing reacts and nothing moves. */
@@ -34,7 +38,8 @@
 	}
 
 	let {
-		lectures, exam = null, hueOf, preview = null, focused = null, slots = false, still = false, onselect, label = '{title}', opens = false
+		lectures, exam = null, hueOf, preview = null, focused = null, common = null, together = false, slots = false, still = false,
+		onselect, label = '{title}', opens = false
 	}: Props = $props();
 
 	const planner = getPlanner();
@@ -91,10 +96,12 @@
 	<div class="glow" class:sand aria-hidden="true">
 		<div>
 			{#each visible as lecture, i (lecture)}
+				{@const section = commonSection(l, lecture, common)}
 				{#each layout[i] ?? [] as placement}
 					<div
 						class="course"
-						class:focused={focused === lecture}
+						class:focused={focused === lecture || (together && section)}
+						class:aside={together && !section}
 						style="{courseStyle(hueOf(lecture))};{areaOf(placement)}"
 						style:transform={sand ? glowLean(courseKey(lecture), placement.slot.date) : undefined}
 						out:fade={leave}
@@ -150,6 +157,7 @@
 			{/each}
 		{/if}
 		{#each visible as lecture, i (lecture)}
+			{@const section = commonSection(l, lecture, common)}
 			{#each layout[i] ?? [] as placement}
 				{@const { slot } = placement}
 				<LectureBlock
@@ -159,8 +167,10 @@
 					hue={hueOf(lecture)}
 					area={areaOf(placement)}
 					preview={lecture === preview}
+					note={together ? section : undefined}
+					aside={together && !section && lecture !== preview}
 					tabindex={still ? -1 : undefined}
-					aria-label={fill(label, { title: `${lecture.title}, ${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}` })}
+					aria-label={fill(label, { title: [lecture.title, `${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}`, section].filter(Boolean).join(', ') })}
 					aria-haspopup={opens ? 'dialog' : undefined}
 					onclick={({ currentTarget }) => onselect?.(lecture, currentTarget)}
 					onpointerenter={({ pointerType }) => pointerType === 'mouse' && point(lecture)}

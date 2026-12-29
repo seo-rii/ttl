@@ -25,6 +25,26 @@ export function uniqueLectures<T extends LectureIdentity>(lectures: T[]): T[] {
 	});
 }
 
+/** Special topics share a code but not their titles: they are different courses, not sections of one. */
+function sameCourse(a: Lecture, b: Lecture) {
+	return !a.custom && !b.custom && !!a.code && a.code === b.code && a.title === b.title;
+}
+
+/**
+ * The courses that are in both timetables. Each lecture, by `lectureKey()`, leads to its counterpart in the other
+ * timetable: the same section if it is there, or else another one of the same course.
+ */
+export function commonCourses(mine: Lecture[], theirs: Lecture[]): Map<unknown, Lecture> {
+	const common = new Map<unknown, Lecture>();
+	for (const [lectures, others] of [[mine, theirs], [theirs, mine]]) {
+		for (const lecture of lectures) {
+			const sections = others.filter((other) => sameCourse(lecture, other));
+			if (sections.length) common.set(lectureKey(lecture), sections.find((other) => sameLecture(lecture, other)) ?? sections[0]);
+		}
+	}
+	return common;
+}
+
 /** Adds the course, or removes every copy of it if it is already present. Never mutates. */
 export function toggleLecture<T extends LectureIdentity>(lectures: T[], lecture: T): T[] {
 	return lectures.some((item) => sameLecture(item, lecture))
