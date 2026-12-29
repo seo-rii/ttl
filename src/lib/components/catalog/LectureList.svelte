@@ -343,11 +343,12 @@
 			--time: 131px;
 			--place: ;
 			--type: 47px;
+			--seats: 55px;
 			--ratio: 41px;
 			display: grid;
 			grid-template-columns:
 				minmax(0, 1fr) max-content var(--prof) minmax(var(--time), max-content)
-				var(--place) var(--type) 55px var(--ratio) 34px;
+				var(--place) var(--type) var(--seats) var(--ratio) 34px;
 			column-gap: 10px;
 
 			&:lang(en) {
@@ -355,6 +356,12 @@
 				--time: 183px;
 				--type: 180px;
 				--ratio: 66px;
+			}
+
+			/* A university that does not tell how many have applied. */
+			&.plain {
+				--seats: ;
+				--ratio: ;
 			}
 		}
 
