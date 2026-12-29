@@ -17,8 +17,8 @@ function evaluate(major: Department, courses: Course[] = [], overrides: Partial<
 	return rows;
 }
 
-test('all 22 departments resolve their cohort and expose all required credit categories', () => {
-	assert.equal(Object.keys(departments).length, 22);
+test('all 23 departments resolve their cohort and expose all required credit categories', () => {
+	assert.equal(Object.keys(departments).length, 23);
 	for (const major of Object.keys(departments) as Department[]) {
 		for (const spec of departments[major].cohorts) {
 			const term = 'fromTerm' in spec && spec.fromTerm === 'fall' ? 3 : 1;
@@ -87,6 +87,25 @@ test('the AI transition checks semester taken and limits replacement to one cour
 	assert.equal(evaluate('AIS', [spring, fall], { year: 2025 })[0].earned, 3);
 	assert.equal(evaluate('AIS', [fall], { year: 2025 })[0].earned, 0);
 	assert.equal(evaluate('AIC', [course('CS.40700')], { year: 2026, term: 3 })[0].earned, 3);
+});
+
+test('AX needs its six required courses and caps outside electives without assuming approvals', () => {
+	const core = ['FX.20001', 'AX.20001', 'AX.20002', 'AX.30001', 'AX.40001', 'AX.40002'];
+	const courses = [...core.map(code => course(code, 3, '2026_3', '전공')),
+		course('AX.40021'), course('CoE.20001'), course('CoE.20002'), course('CoE.20003'),
+		course('AX.91100', 3), course('URP.91100', 3), course('CS.30703'), course('AX.91000', 3, '2026_3', '졸업연구')];
+	const [required, elective, research] = evaluate('AX', courses, { year: 2025 });
+	assert.deepEqual([required.earned, required.needs], [18, []]);
+	assert.equal(elective.earned, 3 + 6 + 4);
+	assert.ok(elective.review?.some(note => note.includes('멘토교수')));
+	assert.equal(research.earned, 3);
+	assert.ok(!required.review?.length);
+	assert.ok(evaluate('AX', [], { year: 2024 })[0].review?.length);
+	const own = Array.from({ length: 12 }, (_, index) => course('AX.400' + (30 + index)));
+	const [, full, , advanced] = evaluate('AX', own, { year: 2026, path: 'advanced' });
+	assert.deepEqual([full.earned, advanced.earned], [24, 12]);
+	assert.ok(!full.review?.length);
+	assert.equal(evaluate('AIF', [course('AX.40021')], { year: 2026 })[1].earned, 3);
 });
 
 test('PH seminar credits repeat and canonical options use the new codes', () => {

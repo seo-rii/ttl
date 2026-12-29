@@ -1,5 +1,5 @@
 {
-  "scope": "KAIST 2026 학사요람 국문 전공별 교과과정 중 학사과정. ttl의 수강자료가 시작하는 2012년부터 2026년까지 해당 학과에 명시된 구간을 정리했다. 신설 학과는 실제 진입 가능 연도와 이수요건 적용 연도가 다를 수 있다.",
+  "scope": "KAIST 2026 학사요람 국문 전공별 교과과정 중 학사과정. ttl의 수강자료가 시작하는 2012년부터 2026년까지 해당 학과에 명시된 구간을 정리했다. 요람에 첨부가 없는 AX학과는 학과와 AI대학 홈페이지를 따랐다. 신설 학과는 실제 진입 가능 연도와 이수요건 적용 연도가 다를 수 있다.",
   "guide": {
     "pages": "학과 이수요건 PDF의 물리적 쪽수. 별도 출처는 archive와 departmentGuide 참고. 교과목 일람표의 전공필수 구분과 경과조치를 함께 확인한다.",
     "cohorts": "fromYear와 toYear는 양끝을 포함한다. fromTerm·toTerm은 경계 연도에 적용하는 입학 학기다. 2015년까지는 구제도 기준. 부·복수전공은 적용하기로 한 교육과정 시점에 해당하는 표를 따로 조회한다.",
@@ -1757,6 +1757,48 @@
       "departmentGuide": "https://aicollege.kaist.ac.kr/ais/ug-reqs",
       "collegeGuide": "https://aicollege.kaist.ac.kr/graduation"
     },
+    "AX": {
+      "name": "AX학과",
+      "menuId": "24356",
+      "requirements": {
+        "file": "AX학과 홈페이지 이수요건",
+        "url": "https://aicollege.kaist.ac.kr/ax/ug-reqs"
+      },
+      "courseList": {
+        "file": "AX학과 홈페이지 개설과목",
+        "url": "https://aicollege.kaist.ac.kr/ax/ug-courses"
+      },
+      "basicElectivesWithDoubleMajor": 3,
+      "cohorts": [
+        {
+          "fromYear": 2025,
+          "toYear": 2026,
+          "required": 18,
+          "elective": 24,
+          "major": 42,
+          "research": 3,
+          "advanced": 12,
+          "minor": 18,
+          "doubleMajor": 42
+        }
+      ],
+      "basic": {"allOf": ["MAS.10010"]},
+      "basicWithDoubleMajor": {"allOf": ["MAS.10010"]},
+      "substitutes": {"MAS.10010": ["MAS.10009"]},
+      "requiredCourses": {"allOf": ["FX.20001", "AX.20001", "AX.20002", "AX.30001", "AX.40001", "AX.40002"]},
+      "notes": [
+        "2026-12-29 확인. 2026 학사요람에는 첨부가 없다. 학과 홈페이지, AI대학 통합 안내(이미지 경로 날짜 2026-12-23), 2026-11-17 학과설명회 자료 24·33·56쪽의 기준이 일치한다. 요람에 실리면 다시 대조한다.",
+        "2024학번까지도 전과 및 추가전공 등을 통해 이 요건 적용 가능. AI대학 두 학과에서 주전공과 부·복수전공을 하면 AX의 FX.20001은 AX 코드 전선 3으로 대체.",
+        "타과 전공은 지도교수(멘토교수)와 논의 후 전선·심화 인정 가능. 설명회 자료 31·34쪽은 교과위원회의 승인·의결을 거친다고 적었다. AX 코드는 별도 절차 없이 인정.",
+        "전선에 CoE 6, 개별연구(타과 및 URP.91100 포함) 4학점 한도. 졸업연구 3은 복수전공 이수자 면제.",
+        "부전공은 전필 6과목 18학점이며 타 전공과 중복 불가. 복수전공은 전필 18과 전선 24 이상, 타 전공과 중복은 최대 6.",
+        "설명회 자료 24·32쪽에 따르면 AX리빙랩 I·II는 2028년부터 개설한다."
+      ],
+      "researchCourses": {"thesis": "AX.91000"},
+      "departmentGuide": "https://aicollege.kaist.ac.kr/ax/ug-reqs",
+      "collegeGuide": "https://aicollege.kaist.ac.kr/graduation",
+      "briefing": "https://aicollege.kaist.ac.kr/ax/archive/view/id/84"
+    },
     "AIF": {
       "name": "AI미래학과",
       "menuId": "24357",
@@ -2017,31 +2059,6 @@
     }
   },
   "unresolved": {
-    "AX": {
-      "menuId": "24356",
-      "name": "AX학과",
-      "status": "2026 학사요람 이수요건 첨부 없음. 두 자료 간 필수과목과 학점이 상충하므로 자동 계산 보류.",
-      "department": {
-        "url": "https://aicollege.kaist.ac.kr/ax/ug-reqs",
-        "courseList": "https://aicollege.kaist.ac.kr/ax/ug-courses",
-        "potentiallyEligible": ["FX.20001", "AX.20001", "AX.20002", "AX.30001", "AX.40001", "AX.40002"],
-        "note": "학과 페이지에 변동 가능 표시, 전공선택 요건은 추후 공지 예정."
-      },
-      "college": {
-        "url": "https://aicollege.kaist.ac.kr/graduation",
-        "fromYear": 2025,
-        "required": 12,
-        "elective": 33,
-        "publishedMajor": 44,
-        "advanced": 15,
-        "minor": 21,
-        "doubleMajor": 40,
-        "research": 3,
-        "basicElectivesWithDoubleMajor": 3,
-        "potentiallyEligible": ["FX.20001", "AIC.20101", "AIC.20102", "AIC.20103"],
-        "note": "통합표는 전필과 전선 합이 45로 총계 44와 다르다. AIC.20101은 AI컴퓨팅학과의 딥러닝 개론과도 명칭이 다르다."
-      }
-    },
     "AI": {"menuId": "24353", "name": "AI학부", "status": "2026 학사요람에서 독립된 학사과정 이수요건 첨부를 확인하지 못함. 개별 학과를 확인한다."}
   }
 }

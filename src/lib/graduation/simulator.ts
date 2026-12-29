@@ -110,6 +110,10 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 			? t('기술경영학부는 이공계 복수전공이 필요합니다. 복수학위 예외를 확인하세요.', 'MSB requires a STEM double major. Check dual-degree exceptions.')
 			: t('AI미래학과는 복수전공이 필요합니다.', 'AI Futures requires a double major.'));
 	}
+	if (major === 'AX' || (second && !profile.minorProgram && secondary === 'AX')) {
+		review.push(t('AX학과 요건은 아직 2026 학사요람에 없어 학과 홈페이지 기준으로 계산했습니다. 신청 전에 학과에 확인하세요.',
+			'AX is not in the 2026 bulletin yet, so its requirements come from the department website. Confirm them with the department.'));
+	}
 	const courses = recognized(selected, profile.path === 'double', review, t);
 	const key = programKey(profile);
 	const preferred = courses.filter(c => key && c.preferredProgram === key && canPreferProgram(profile, c, t));

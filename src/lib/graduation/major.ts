@@ -61,7 +61,7 @@ interface MajorRules extends Rules {
 
 const capstones = ['CD.40001', 'CD.40002'];
 const coeLimits: Partial<Record<Department, number>> = {
-	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3
+	NQE: 3, CE: 6, BiS: 6, IE: 3, ME: 3, AE: 3, CS: 6, SSE: 3, AX: 6
 };
 const coeCounts: Partial<Record<Department, number>> = { ID: 1, CBE: 1, MS: 2 };
 
@@ -91,7 +91,7 @@ function advancedOptions(major: Department, year: number, rules: MajorRules, gro
 export function evaluateMajor(profile: Profile, courses: Course[], t: Translate): Requirement[] {
 	const { major, year, term, path, international } = profile;
 	const dept: MajorRules = departments[major];
-	const eligibilityYear = ['AIC', 'AIS', 'AIF'].includes(major) ? 2025 : major === 'TS' ? 2021 : year;
+	const eligibilityYear = ['AIC', 'AIS', 'AX', 'AIF'].includes(major) ? 2025 : major === 'TS' ? 2021 : year;
 	const curriculumYear = Math.max(year, eligibilityYear);
 	const spec = cohort(dept.cohorts, curriculumYear, term);
 	const rules = { ...dept, ...spec };
@@ -387,7 +387,7 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 			if (major === 'CS' && semester < '2023_3') review(elective, crossDeptReview);
 			else if (coeLimits[major] || coeCounts[major]) limited(c, 'CoE', coeLimits[major] ?? Infinity, coeCounts[major]);
 		} else if ((major === 'CH' && ['CH.91101', 'CH.93000', 'CH.91100'].includes(code)) ||
-			(['CS', 'AIC', 'AIS', 'AIF'].includes(major) && code.endsWith('.91100')) ||
+			(['CS', 'AIC', 'AIS', 'AX', 'AIF'].includes(major) && code.endsWith('.91100')) ||
 			((major === 'EE' || major === 'SSE') && home && code.endsWith('.91100'))) {
 			limited(c, 'independent', 4);
 		} else if (major === 'SSE' && code === 'URP.91100') {
@@ -411,7 +411,7 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 				if ((totals.get('transition') ?? 0) + c.credit > 12) review(elective, crossDeptReview);
 				limited(c, 'transition', 12);
 			} else assign(elective, c);
-		} else if (major === 'AIF' && otherMajor && /^(AIC|AIS)\./.test(code)) {
+		} else if (major === 'AIF' && otherMajor && /^(AIC|AIS|AX)\./.test(code)) {
 			limited(c, 'AI', 12);
 		} else if (major === 'AIF' && otherMajor) {
 			review(elective, t('인문사회융합과학대학 전공은 승인 후 최대 6학점까지 확인하세요.',
@@ -447,6 +447,9 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate)
 		const useAdvanced = elective.earned >= (elective.target ?? Infinity) && advanced.earned < (advanced.target ?? 0);
 		assign(useAdvanced ? advanced : elective, c);
 	}
+	if (major === 'AX' && elective.target !== null && elective.earned < elective.target) review(elective,
+		t('타 학과 전공은 멘토교수와 논의해 승인받으면 전공선택으로 인정됩니다. 자동으로 더하지 않았습니다.',
+			'Major courses from other departments can count as electives once discussed with your mentor professor and approved. They are not added automatically.'));
 	if (advancedList && pursuingAdvanced && advanced.target !== null && advanced.earned < advanced.target) {
 		const options = advancedList.filter(code => !courses.some(c => c.code === code));
 		const missing = advanced.target - advanced.earned;
