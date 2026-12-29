@@ -32,7 +32,7 @@
 			.filter((term) => year > profile.year || (year === profile.year && term.value >= profile.term))
 			.map((term) => ({ value: year + '_' + term.value, label: t(year + ' ' + term.label, term.label + ' ' + year) })))
 	]);
-	let noResultText = $derived(t('찾는 항목이 없어요', 'No matches'));
+	let noResultText = $derived(t('검색 결과 없음', 'No results'));
 
 	function resetCurriculum() {
 		profile.secondaryYear = undefined;
@@ -90,7 +90,7 @@
 	<div class="flags">
 		<Checkbox id="international" label={t('외국인 학생', 'International student')} bind:checked={profile.international} />
 		<Checkbox id="talent" label={t('특기입학', 'Special talent admission')} bind:checked={profile.talent} />
-		<Checkbox id="hide-met" label={t('채운 요건 숨기기', 'Hide completed requirements')} bind:checked={hideMet} />
+		<Checkbox id="hide-met" label={t('충족한 요건 숨기기', 'Hide met requirements')} bind:checked={hideMet} />
 	</div>
 </div>
 

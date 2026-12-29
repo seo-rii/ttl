@@ -29,7 +29,7 @@
 		<Dropdown name={l.SHARE} look="quiet" icon="ios_share" end {sheet}>
 			{#snippet children()}
 				<ShareLink url={planner.link()}
-					note={planner.t('내 정보와 담은 과목이 링크에 들어 있어요.', 'The link holds your courses and settings.')} />
+					note={planner.t('링크에 내 정보와 담은 과목 포함', 'The link includes your courses and settings')} />
 			{/snippet}
 		</Dropdown>
 	{/if}

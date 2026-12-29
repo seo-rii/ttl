@@ -110,16 +110,16 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 	const result = [required, elective, research];
 	if (path === 'advanced') result.push(advanced);
 	for (const item of result) {
-		if (item.target === null) review(item, t('해당 입학 학기의 적용 기준을 학과에 확인하세요.',
-			'Confirm the applicable curriculum for this admission term with the department.'));
+		if (item.target === null) review(item, t('해당 입학 학기의 적용 기준은 학과에 확인',
+			'Confirm the applicable curriculum for this admission term with the department'));
 	}
 	if (!spec || spec.required == null) return result;
 	if (curriculumYear !== year) review(required,
-		t(curriculumYear + '년 이후 교육과정 적용을 학과에 확인하세요.',
-			'Confirm eligibility for the ' + curriculumYear + ' curriculum.'));
+		t(curriculumYear + '년 이후 교육과정 적용 여부는 학과에 확인',
+			'Confirm eligibility for the ' + curriculumYear + ' curriculum'));
 	if (spec.review && ['ME', 'MS', 'EE', 'MSB'].includes(major)) {
 		review(major === 'EE' ? research : required, t(spec.review,
-			'Department guides disagree for this cohort. Confirm the applicable requirements.'));
+			'Department guides disagree for this cohort. Confirm the applicable requirements'));
 	}
 	const remaining = new Set(courses.filter(c => c.credit > 0));
 	const available = (code: string) => [...remaining].find(c => c.code === canonical(code));
@@ -176,12 +176,12 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		group(required, { of: [...fixed, ...modern], atLeastCourses: fixed.length },
 			t('신·구 전필 중', 'From the current or former required list'));
 		if (required.used.some(c => modern.includes(c.code))) review(required,
-			t('신·구 전필의 재수강 및 대체 관계를 확인하세요.',
-				'Verify equivalence of the old and new required courses.'));
+			t('신·구 전필의 재수강·대체 관계 확인',
+				'Verify equivalence of the old and new required courses'));
 	} else {
 		for (const code of fixed) one(required, code, substitute[canonical(code)]);
 		if (major === 'AX' && required.needs.some(n => ['AX.40001', 'AX.40002'].includes(n.label))) review(required,
-			t('AX 리빙랩 I·II는 2028년부터 열립니다.', 'AX Living Lab I and II are offered from 2028.'));
+			t('AX 리빙랩 I·II는 2028년부터 개설', 'AX Living Lab I and II are offered from 2028'));
 	}
 	if (rules.requiredCourses?.allOfTitles) {
 		const normalize = (title: string) => title.normalize('NFKC').replaceAll(/\s/g, '');
@@ -190,8 +190,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			if (match) assign(required, match);
 			else required.needs.push({ label: title });
 		}
-		review(required, t('구 요람의 과목명으로 대조했습니다. 과목 번호 및 대체 이력을 확인하세요.',
-			'These requirements use legacy titles. Verify their codes and replacements.'));
+		review(required, t('구 요람의 과목명으로 대조. 과목 번호와 대체 이력 확인',
+			'These requirements use legacy titles. Verify their codes and replacements'));
 	}
 	const requiredGroups = rules.requiredGroups ?? [];
 	for (const [i, condition] of requiredGroups.entries()) {
@@ -208,8 +208,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		for (const c of remaining) {
 			if (organization(c) === major && c.type === '전공필수') assign(required, c);
 		}
-		review(required, t('당시 전필 목록을 확인해야 합니다. 수강 학기 전필 분류만 합산했습니다.',
-			'Verify the historical required list. Only courses classified as required in the term taken are counted.'));
+		review(required, t('당시 전필 목록 확인 필요. 수강 학기에 전필로 분류된 과목만 합산',
+			'Verify the historical required list. Only courses classified as required in the term taken are counted'));
 	}
 
 	// Research is allocated before electives so a thesis substitute earns credit only once.
@@ -254,14 +254,14 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			researchCredits([thesis, ...replacements], 3, t('졸업연구', 'Thesis'));
 		}
 		if (research.used.some(c => c.code !== thesis)) review(research,
-			t('졸업연구 대체 승인과 실제 인정 구분을 확인하세요.', 'Verify approval and classification of the thesis substitution.'));
+			t('졸업연구 대체 승인과 실제 인정 구분 확인', 'Verify approval and classification of the thesis substitution'));
 		if (research.earned < 3 && courses.some(c => c.code === 'URP.91000' ||
 			c.type === '인턴십' || c.type === '현장실습및연구' || (major === 'EE' && capstones.includes(c.code)))) {
-			review(research, t('URP(B)·실습·인턴십·캡스톤 등의 졸업연구 대체는 학과 승인이 필요합니다.',
-				'Check approval before counting a URP B, practicum, internship or capstone as the thesis.'));
+			review(research, t('URP(B)·실습·인턴십·캡스톤 등의 졸업연구 대체는 학과 승인 필요',
+				'Check approval before counting a URP B, practicum, internship or capstone as the thesis'));
 		}
-		if (major === 'BS') review(research, t('개별연구 1학점과 세미나 이수 조건을 학과에 확인하세요.',
-			'Confirm the individual study and seminar requirements with the department.'));
+		if (major === 'BS') review(research, t('개별연구 1학점과 세미나 이수 조건은 학과에 확인',
+			'Confirm the individual study and seminar requirements with the department'));
 	}
 	if (!waived || major === 'SSE') {
 		for (const [code, amount] of Object.entries(researchRules.included ?? {})) {
@@ -277,8 +277,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		}
 	}
 	if (major === 'BCS' && !waived && courses.some(c => c.type === '세미나' && organization(c) !== major)) {
-		review(research, t('본과 세미나 2학점 이상 이수 시 승인된 타과 세미나 2학점까지 대체 가능합니다.',
-			'Up to two approved external seminar credits can supplement two or more BCS seminar credits.'));
+		review(research, t('본과 세미나 2학점 이상 이수 시 승인된 타과 세미나 2학점까지 대체 가능',
+			'Up to two approved external seminar credits can supplement two or more BCS seminar credits'));
 	}
 	if (major === 'SSE') {
 		if (!waived) {
@@ -291,11 +291,11 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 				needed -= recognized;
 			}
 		}
-		review(research, t('삼성전자 대여장학생의 SS.94000 2학점 및 복수전공 시 잔여 연구학점을 확인하세요.',
-			'Verify SS.94000 (2 credits) for Samsung scholars and the research minimum for double majors.'));
+		review(research, t('삼성전자 대여장학생의 SS.94000 2학점 및 복수전공 시 잔여 연구학점 확인',
+			'Verify SS.94000 (2 credits) for Samsung scholars and the research minimum for double majors'));
 	}
-	if (major === 'MSB' && double) review(research, t('복수전공 의무와 별도로 연구 4학점 적용 여부를 확인하세요.',
-		'Check the 4-credit research requirement even with a mandatory double major.'));
+	if (major === 'MSB' && double) review(research, t('복수전공 의무와 별도로 연구 4학점 적용 여부 확인',
+		'Check the 4-credit research requirement even with a mandatory double major'));
 	for (const code of researchRules.otherRequirements?.allOf ?? []) {
 		// Chemistry requires attendance separately. The credits belong to the elective pool.
 		if (!available(code)) research.needs.push({ label: code, options: [canonical(code)] });
@@ -308,7 +308,7 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 	}
 	if (spec.electiveCreditsByGroup) {
 		const totals = Object.entries(spec.electiveCreditsByGroup).map(([key, value]) => key + ' ' + value).join(' / ');
-		review(elective, t('전선 그룹별 최소 학점과 I군 5과목 이수를 확인하세요. ', 'Verify five group I courses and group minima. ') + totals);
+		review(elective, t('I군 5과목 이수와 전선 그룹별 최소 학점 확인: ', 'Verify five group I courses and group minima: ') + totals);
 	}
 	const advancedList = advancedOptions(major, year, dept, requiredGroups);
 	const pursuingAdvanced = path === 'advanced' && advanced.target !== null;
@@ -319,8 +319,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			one(advanced, code);
 		}
 		if (major === 'ID' && year >= 2021) review(advanced,
-			t('ID409·414는 전선에 한 번만 반영했습니다. 심화 배정을 확인하세요.',
-				'ID409 and ID414 count once as electives. Check their advanced allocation.'));
+			t('ID409·414는 전선에 한 번만 반영. 심화 배정 확인',
+				'ID409 and ID414 count once as electives. Check their advanced allocation'));
 		if (major === 'ME' && year < 2024) {
 			for (const code of groups[0]?.of ?? []) {
 				if (!elective.used.some(c => c.code === code) && !available(code)) {
@@ -359,11 +359,11 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		totals.set(key, credit + recognized);
 		totals.set(key + '#', count + 1);
 		assign(elective, c, recognized);
-		if (recognized < c.credit) review(elective, t('상한에 걸친 과목의 부분 학점 인정을 확인하세요.',
-			'Check recognition of partial credits for courses exceeding a limit.'));
+		if (recognized < c.credit) review(elective, t('상한에 걸친 과목의 부분 학점 인정 여부 확인',
+			'Check recognition of partial credits for courses exceeding a limit'));
 	}
-	const crossDeptReview = t('타 학과 과목의 전공선택 승인 및 수강 학기별 인정 범위를 확인하세요.',
-		'Confirm approval and term-specific limits for courses from other departments.');
+	const crossDeptReview = t('타 학과 과목의 전공선택 승인과 수강 학기별 인정 범위 확인',
+		'Confirm approval and term-specific limits for courses from other departments');
 	const duplicatePairs = [
 		...(major === 'CS' ? Object.entries(departments.CS.retakeFromFall2026) : []),
 		...(major === 'CBE' ? [['CBE.20021', 'CBE.30022'], ['CBE.30003', 'CBE.20008']] : []),
@@ -375,8 +375,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		if (!newer || !courses.some(c => c.code === old)) continue;
 		if (major === 'CS' && newer.semester < '2026_3') continue;
 		excluded.add(available(old) && !available(replacement) ? old : replacement);
-		review(elective, t('재수강·대체 관계와 실제 인정 과목을 확인하세요. ',
-			'Check the retake and which course was credited. ') + old + ' / ' + replacement);
+		review(elective, t('재수강·대체 관계와 실제 인정 과목 확인: ',
+			'Check the retake and which course was credited: ') + old + ' / ' + replacement);
 	}
 	for (const c of remaining) {
 		const { code, semester } = c;
@@ -396,14 +396,14 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			if (major === 'CS' && semester < '2023_3') review(elective, crossDeptReview);
 			else if (coeLimits[major] || coeCounts[major]) limited(c, 'CoE', coeLimits[major] ?? Infinity, coeCounts[major]);
 			if (websiteOnly) review(elective,
-				t('CoE 전공선택을 6학점까지 인정하는 것은 학과 홈페이지 기준이며 2026 학사요람에는 없습니다. 학과에 확인하세요.',
-					'Up to 6 credits of CoE electives count under the department website, not the 2026 bulletin. Check with the department.'));
+				t('CoE 전공선택 6학점까지 인정은 학과 홈페이지 기준, 2026 학사요람에는 없음. 학과에 확인',
+					'Up to 6 credits of CoE electives count under the department website, not the 2026 bulletin. Check with the department'));
 		} else if ((major === 'CH' && ['CH.91101', 'CH.93000', 'CH.91100'].includes(code)) ||
 			(['CS', 'AIC', 'AIS', 'AX', 'AIF'].includes(major) && code.endsWith('.91100')) ||
 			((major === 'EE' || major === 'SSE') && home && code.endsWith('.91100'))) {
 			limited(c, 'independent', 4);
 		} else if (major === 'SSE' && code === 'URP.91100') {
-			review(elective, t('URP 지도교수의 본과 소속을 확인하세요.', 'Verify the department of the URP advisor.'));
+			review(elective, t('URP 지도교수의 본과 소속 여부 확인', 'Verify the department of the URP advisor'));
 		} else if (external?.courseListDifferences?.includes(code) || (major === 'MAS' && code === 'BiS.40026')) {
 			review(elective, crossDeptReview);
 		} else if (externalOptions.has(code) || exclusive.some(set => set.has(code))) {
@@ -439,8 +439,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			(major === 'CS' && code.startsWith('IS.5')) ||
 			(otherMajor && (major === 'TS' || major === 'IE' || (major === 'ME' && year <= 2020) ||
 				(major === 'CE' && year < 2023) || (major === 'MAS' && year < 2023)))) {
-			review(elective, t('전필 초과분·타과 과목·대학원 과목 중 인정 가능한 전선이 있는지 확인하세요.',
-				'Check eligibility of excess requirements, external courses or graduate courses.'));
+			review(elective, t('전필 초과분·타과 과목·대학원 과목 중 인정 가능한 전선이 있는지 확인',
+				'Check eligibility of excess requirements, external courses or graduate courses'));
 		}
 	}
 
@@ -461,8 +461,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 		assign(useAdvanced ? advanced : elective, c);
 	}
 	if (major === 'AX' && elective.target !== null && elective.earned < elective.target) review(elective,
-		t('타 학과 전공은 멘토교수와 논의해 승인받으면 전공선택으로 인정됩니다. 자동으로 더하지 않았습니다.',
-			'Major courses from other departments can count as electives once discussed with your mentor professor and approved. They are not added automatically.'));
+		t('타 학과 전공은 멘토교수와 논의해 승인받으면 전공선택으로 인정. 자동 반영 안 됨',
+			'Major courses from other departments count as electives once discussed with your mentor professor and approved. Not added automatically'));
 	if (advancedList && pursuingAdvanced && advanced.target !== null && advanced.earned < advanced.target) {
 		const options = advancedList.filter(code => !courses.some(c => c.code === code));
 		const missing = advanced.target - advanced.earned;
@@ -470,8 +470,8 @@ export function evaluateMajor(profile: Profile, courses: Course[], t: Translate,
 			label: t('심화 지정과목 ' + missing + '학점', missing + ' credits from designated advanced courses'),
 			options
 		});
-		if (major === 'AE') review(advanced, t('500단위 상호인정 과목의 심화 학점 적용을 확인하세요.',
-			'Check advanced credit for approved 500-level courses.'));
+		if (major === 'AE') review(advanced, t('500단위 상호인정 과목의 심화 학점 적용 여부 확인',
+			'Check advanced credit for approved 500-level courses'));
 	}
 	return result;
 }

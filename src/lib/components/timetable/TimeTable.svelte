@@ -267,7 +267,7 @@
 							ondetails={(lecture, anchor) => planner.showDetails(lecture, anchor)}
 						/>
 					{:catch}
-						<p class="wait" role="alert">{l.LOAD_FAILED}</p>
+						<p class="wait" role="alert">{l.MAP_FAILED}</p>
 					{/await}
 				</div>
 			</div>

@@ -65,13 +65,13 @@ function economics(profile: Profile, courses: Course[], row: Requirement, t: Tra
 	const grouped = year === 2016 || year === 2017;
 	const review = row.review ??= [];
 	if (year < 2016) {
-		review.push(t('2015년 기준을 사용했습니다. 구 요람별 선택 영역과 중복 인정 한도를 확인하세요.',
-			'The 2015 rules are shown. Check the applicable elective groups and sharing limits.'));
-		if (profile.major === 'MSB') review.push(t('IT경영학 전공자는 이 기준으로 신청할 수 없습니다.',
-			'This curriculum excludes IT Management students.'));
+		review.push(t('2015년 기준 적용. 구 요람별 선택 영역과 중복 인정 한도 확인',
+			'The 2015 rules are shown. Check the applicable elective groups and sharing limits'));
+		if (profile.major === 'MSB') review.push(t('IT경영학 전공자는 이 기준으로 신청 불가',
+			'This curriculum excludes IT Management students'));
 	} else if (grouped) {
-		review.push(t('2016년판의 계량·고유·융합 기준을 적용했습니다. 2022년판 경과조치와 적용 시점을 확인하세요.',
-			'The 2016 elective groups are shown. Check the transition in the 2022 bulletin.'));
+		review.push(t('2016년판 계량·고유·융합 기준 적용. 2022년판 경과조치와 적용 시점 확인',
+			'The 2016 elective groups are shown. Check the transition in the 2022 bulletin'));
 	}
 	for (const [i, codes] of principles.entries()) {
 		const course = courses.find(c => codes.includes(c.code) || c.old === (i ? 'BTM316' : 'BTM215'));
@@ -103,7 +103,7 @@ function economics(profile: Profile, courses: Course[], row: Requirement, t: Tra
 			(!grouped && code.startsWith('ECN.') && type === '전공선택' && !principles.some(p => p.includes(code))));
 		if (!options.includes(code) && !oldElective && !(modern && old === 'BTM484')) {
 			if ((modern && /^ECN\.[34]/.test(code)) || (!modern && business.includes(code))) {
-				review.push(t(`${code}의 ECN·BTM 선택과목 대체표를 확인하세요.`, `Verify the ECN/BTM elective substitution for ${code}.`));
+				review.push(t(`${code}의 ECN·BTM 선택과목 대체표 확인`, `Verify the ECN/BTM elective substitution for ${code}`));
 			}
 			continue;
 		}
@@ -170,17 +170,17 @@ export function evaluateMinor(profile: Profile, courses: Course[], t: Translate)
 	}
 	if (program === 'DHS' && year < 2024) {
 		row.target = null;
-		review.push(t('2024년 봄부터의 부전공 신청자 기준입니다. 실제 신청 학기를 선택하세요.',
-			'These rules apply to applications from spring 2024. Select the application term.'));
+		review.push(t('2024년 봄 이후 부전공 신청자 기준. 실제 신청 학기 선택 필요',
+			'These rules apply to applications from spring 2024. Select the application term'));
 		return row;
 	}
-	if (program === 'FSM' && year < 2024) review.push(t('2024년판에 이전 학번의 경과조치가 없어 적용 여부를 확인하세요.',
-		'The 2024 bulletin gives no earlier transition rules. Confirm eligibility.'));
-	if (program === 'DHS') review.push(t('신청 학기가 2024년 봄 이후인지, 같은 이름의 인문사회선택 대체가 승인됐는지 확인하세요.',
-		'Verify application from spring 2024 and approval for any same-title HSS substitutions.'));
-	if (program === 'CTP' && year < 2017) review.push(t('2017년 이후 기준을 선택한 경우입니다.', 'Assumes opting into the 2017 curriculum.'));
-	if (program === 'STP' && year < 2016) review.push(t('구 기준의 중복 인정은 STP.10010을 제외하고 최대 9학점입니다. 중복은 자동 반영하지 않습니다.',
-		'Legacy sharing up to 9 credits excludes STP.10010 and requires manual verification.'));
+	if (program === 'FSM' && year < 2024) review.push(t('2024년판에 이전 학번의 경과조치 없음. 적용 여부 확인',
+		'The 2024 bulletin gives no earlier transition rules. Confirm eligibility'));
+	if (program === 'DHS') review.push(t('신청 학기가 2024년 봄 이후인지, 같은 이름의 인문사회선택 대체가 승인됐는지 확인',
+		'Verify application from spring 2024 and approval for any same-title HSS substitutions'));
+	if (program === 'CTP' && year < 2017) review.push(t('2017년 이후 기준을 선택한 것으로 계산', 'Assumes opting into the 2017 curriculum'));
+	if (program === 'STP' && year < 2016) review.push(t('구 기준의 중복 인정은 STP.10010을 제외하고 최대 9학점. 중복은 자동 반영 안 됨',
+		'Legacy sharing up to 9 credits excludes STP.10010 and requires manual verification'));
 	const counted = new Set<string>();
 	for (const course of latest) {
 		if (row.earned >= target) break;
@@ -193,7 +193,7 @@ export function evaluateMinor(profile: Profile, courses: Course[], t: Translate)
 			if (mapped !== code) id = mapped;
 			if (code === 'HSS.39921' || code === 'HSS.39944') {
 				const topic = normalize(course.subtitle ?? course.title.match(/<(.+)>/)?.[1] ?? '').replaceAll('：', ':');
-				if (!topic) review.push(t(`${code} 지정 특강 부제를 확인하세요.`, `Verify the designated topic for ${code}.`));
+				if (!topic) review.push(t(`${code} 지정 특강 부제 확인`, `Verify the designated topic for ${code}`));
 				if (topic !== 'sf영화:외계세계탐험' && !(code === 'HSS.39921' && topic === '영미과학영화:인공지능에대한상상')) continue;
 				id = topic;
 			}
@@ -215,7 +215,7 @@ export function evaluateMinor(profile: Profile, courses: Course[], t: Translate)
 			!(program === 'STP' && year < 2016 && ['HSS.20000', 'HSS.20112'].includes(code)));
 		row.needs.push({label: t('부전공 지정 선택과목에서 이수', 'Choose designated minor electives'), options});
 		if (program === 'FSM' || program === 'DHS') {
-			review.push(t('현재 번호가 확인되지 않은 구 과목은 원 번호로 대조했습니다. ', 'Courses without mapped numbers use legacy codes. ') +
+			review.push(t('현재 번호가 확인되지 않은 구 과목은 원 번호로 대조: ', 'Courses without mapped numbers use legacy codes: ') +
 				legacyNumbers[program].join(', '));
 		}
 	}

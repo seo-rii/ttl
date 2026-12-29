@@ -34,7 +34,7 @@ function general(profile: Profile, courses: Course[], rules: Rules, t: Translate
 			requireOne(i ? 'English Reading & Writing' : 'English Speaking & Listening', options);
 		});
 		if (year === 2007 || year === 2008) requireOne('English Communication II', ['HSS.10022']);
-		result.review.push(t('구 영어필수 과목의 대체 인정과 학점을 확인하세요.', 'Check credits and substitutions for earlier English requirements.'));
+		result.review.push(t('구 영어필수 과목의 대체 인정과 학점 확인', 'Check credits and substitutions for earlier English requirements'));
 	}
 
 	if (!international) {
@@ -47,12 +47,12 @@ function general(profile: Profile, courses: Course[], rules: Rules, t: Translate
 			codes.forEach((code, i) => requireOne(t('한국어', 'Korean ') + (i + (year >= 2019 ? 3 : 1)), [code]));
 			const [first, second] = codes.map((code) => result.used.find((c) => c.code === code));
 			if (year >= 2019 && first && second && first.semester >= second.semester) {
-				result.review.push(t('한국어 3을 한국어 4보다 먼저 이수했는지 확인하세요.', 'Check that Korean 3 was completed before Korean 4.'));
+				result.review.push(t('한국어 3을 한국어 4보다 먼저 이수했는지 확인', 'Check that Korean 3 was completed before Korean 4'));
 			}
 		} else {
-			result.review.push(t('입학 학기에 적용되는 한국어 6학점 과목을 확인하세요.', 'Check which six credits of Korean apply to your admission term.'));
+			result.review.push(t('입학 학기에 적용되는 한국어 6학점 과목 확인', 'Check which six credits of Korean apply to your admission term'));
 		}
-		result.review.push(t('한국어의 이수구분과 대체 승인 내역을 확인하세요.', 'Check the classification of Korean courses and approved substitutions.'));
+		result.review.push(t('한국어 이수구분과 대체 승인 내역 확인', 'Check the classification of Korean courses and approved substitutions'));
 	}
 	result.earned = credits(result.used);
 	return result;
@@ -91,7 +91,7 @@ function activities({ year }: Profile, courses: Course[], rules: Rules, t: Trans
 		requireAU(t('봉사활동', 'Community service'), groups.communityService, year <= 2006 ? service[0].au : service[1].au);
 	}
 	if (year <= 2017) requireAU(t('윤리 및 안전 II', 'Ethics and Safety II'), [ethics.through2017.code]);
-	if (year <= 2008) result.review.push(t('윤리 및 안전 II 도입 전의 AU 인정 기준을 확인하세요.', 'Check the AU rules before Ethics and Safety II was introduced.'));
+	if (year <= 2008) result.review.push(t('윤리 및 안전 II 도입 전 AU 인정 기준 확인', 'Check the AU rules before Ethics and Safety II was introduced'));
 
 	let totalTarget = rules.totalCredits;
 	let convertedCredits = 0;
@@ -106,7 +106,7 @@ function activities({ year }: Profile, courses: Course[], rules: Rules, t: Trans
 		} else {
 			result.used.push(...sports);
 			result.earned += Math.min(pe.nominalAU, au);
-			if (au < pe.nominalAU) result.review.push(t('체육 1·3AU의 전환은 개별 확인이 필요합니다.', 'Check the conversion of 1 or 3 PE AUs individually.'));
+			if (au < pe.nominalAU) result.review.push(t('체육 1·3AU 전환은 개별 확인 필요', 'Check the conversion of 1 or 3 PE AUs individually'));
 		}
 	}
 	return { activity: result, totalTarget, convertedCredits };
@@ -146,14 +146,14 @@ function humanities({ year, term, path }: Profile, courses: Course[], rules: Rul
 	});
 	if (!double && (fields.size < hss.minimumFields || classifiedCredits < hss.creditsAcrossFields)) {
 		if (classifiedCredits < result.earned || year <= 2008) {
-			result.review.push(t('계열 정보가 부족합니다. 서로 다른 2계열에서 총 6학점 이수를 확인하세요.', 'Verify six credits across two fields against the course catalog.'));
+			result.review.push(t('계열 정보 부족. 서로 다른 2계열에서 총 6학점 이수 여부 확인', 'Verify six credits across two fields against the course catalog'));
 		} else {
 			result.needs.push({ label: t('2계열에서 각 1과목 이상, 합계 6학점', 'At least one course in each of two fields, totaling 6 credits') });
 		}
 	}
 	if (year >= 2007 && year <= 2010) {
 		const minimum = double ? hss.englishTaughtFor2007To2010.doubleMajor : hss.englishTaughtFor2007To2010.credits;
-		result.review.push(t('영어강의 ' + minimum + '학점 이수 여부를 확인하세요.', 'Verify ' + minimum + ' credits taught in English.'));
+		result.review.push(t('영어강의 ' + minimum + '학점 이수 여부 확인', 'Verify ' + minimum + ' credits taught in English'));
 	}
 	return result;
 }
@@ -194,11 +194,11 @@ function basic({ year, major, talent }: Profile, courses: Course[], rules: Rules
 	}
 	for (const integrated of combined) {
 		if (result.used.some((c) => c.code === integrated.code) && courses.some((c) => integrated.covers.includes(c.code))) {
-			result.review.push(t('통합 물리학과 구성 과목의 중복 수강에 따른 취득학점을 확인하세요.', 'Verify transcript credit for overlapping integrated physics courses.'));
+			result.review.push(t('통합 물리학과 그 구성 과목의 중복 수강에 따른 취득학점 확인', 'Verify transcript credit for overlapping integrated physics courses'));
 		}
 	}
 	if (result.used.some((c) => c.code === 'PH.10072')) {
-		result.review.push(t('통합 물리학 II 실험 1학점의 기초필수·선택 구분을 확인하세요.', 'Check the classification of the lab credit in integrated Physics II.'));
+		result.review.push(t('통합 물리학 II 실험 1학점의 기초필수·선택 구분 확인', 'Check the classification of the lab credit in integrated Physics II'));
 	}
 	return result;
 }
@@ -226,20 +226,20 @@ function basicElective(profile: Profile, courses: Course[], rules: Rules, requir
 	if (talent) target = talentAdmission.totalMinimum - Math.max(talentAdmission.requiredMinimum, required.earned);
 	const result = row('basicElective', t('기초선택', 'Basic electives'), target);
 	if (major === 'BiS') {
-		result.review.push(t('응용미분방정식의 학과 표기와 기초과목표 코드가 달라 MAS.20001 인정을 확인하세요.', 'Verify MAS.20001 as the department and basic course lists differ.'));
+		result.review.push(t('응용미분방정식의 학과 표기와 기초과목표 코드가 달라 MAS.20001 인정 여부 확인', 'Verify MAS.20001 as the department and basic course lists differ'));
 	}
 	if (major === 'PH' && (year === 2021 || year === 2022)) {
-		result.review.push(t('이 학번의 실험 II 기초선택 지정 여부를 확인하세요.', 'Check the Physics Lab II requirement for this admission year.'));
+		result.review.push(t('이 학번의 실험 II 기초선택 지정 여부 확인', 'Check the Physics Lab II requirement for this admission year'));
 	}
 	if (!applicable || target === null || (double && policy.basic && !designation) || (talent && double)) {
-		result.review.push(t('학과별 기초선택 하한과 지정 과목의 적용 여부를 확인하세요.', 'Verify departmental basic elective credits and designated courses.'));
+		result.review.push(t('학과별 기초선택 하한과 지정 과목 적용 여부 확인', 'Verify departmental basic elective credits and designated courses'));
 	}
 
 	const eligible = courses.filter((c) => c.type.startsWith('기초선택') || (year < 2020 && c.code === 'PH.10052'));
 	const exclusion = eligible.filter((c) => electiveExclusion.codes.includes(c.code));
 	const excludeSecond = exclusion.length > electiveExclusion.maximumCourses &&
 		exclusion.some((c) => !c.semester || c.semester >= '2023_1');
-	if (excludeSecond) result.review.push(t('두 선형대수 과목 중 MAS.10009만 기초선택으로 반영했습니다.', 'Only MAS.10009 counts as a basic elective among the two linear algebra courses.'));
+	if (excludeSecond) result.review.push(t('두 선형대수 과목 중 MAS.10009만 기초선택으로 반영', 'Only MAS.10009 counts as a basic elective among the two linear algebra courses'));
 	const covered = common.basic.combinedPhysicsFromSpring2019
 		.filter((combined) => required.used.some((c) => c.code === combined.code))
 		.flatMap((combined) => combined.covers);
@@ -272,7 +272,7 @@ function basicElective(profile: Profile, courses: Course[], rules: Rules, requir
 
 export function evaluateCommon(profile: Profile, courses: Course[], t: Translate) {
 	const rules = cohort(common.cohorts, profile.year, profile.term);
-	if (!rules) throw new RangeError(t('지원하지 않는 입학연도입니다.', 'Unsupported admission year.'));
+	if (!rules) throw new RangeError(t('지원하지 않는 입학 연도', 'Unsupported admission year'));
 	const mandatory = general(profile, courses, rules, t);
 	const { activity, totalTarget, convertedCredits } = activities(profile, courses, rules, t);
 	const required = basic(profile, courses, rules, t);
@@ -284,7 +284,7 @@ export function evaluateCommon(profile: Profile, courses: Course[], t: Translate
 	const rows: Requirement[] = [mandatory, activity, social, required, electives];
 	const review: string[] = [];
 	if (profile.talent && profile.year < common.basic.talentAdmission.fromYear) {
-		review.push(t('특기입학 기초과목 예외는 2015학번부터 적용됩니다.', 'The special admission exception applies from 2015.'));
+		review.push(t('특기입학 기초과목 예외는 2015학번부터 적용', 'The special admission exception applies from 2015'));
 	}
 	return { rows, totalTarget, convertedCredits, review };
 }

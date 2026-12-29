@@ -62,7 +62,7 @@
 				<h2 tabindex="-1" bind:this={heading}>
 					<span class="sr-only">{l.HISTORY}: </span>{lecture.title} <span class="code">{lecture.code}</span>
 				</h2>
-				<p>{l.CLICK_TO_OPEN_SYLLABUS}</p>
+				<p>{l.SYLLABUS_BY_SECTION}</p>
 			</div>
 		</header>
 		{#await history}
@@ -105,7 +105,7 @@
 				{/each}
 			</ul>
 		{:catch}
-			<p class="none" role="alert">{l.LOAD_FAILED}</p>
+			<p class="none" role="alert">{l.HISTORY_FAILED}</p>
 		{/await}
 	</div>
 {/if}

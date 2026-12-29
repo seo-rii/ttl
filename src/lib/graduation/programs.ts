@@ -102,7 +102,7 @@ function special(profile: Profile, courses: Course[], t: Translate): Requirement
 		else {
 			row.needs.push({label: t(`필수 ${index + 1}영역 1과목 (3학점)`, `Required area ${index + 1} (3 credits)`), options});
 			if (!index && (isAI ? ['CS', 'IE'].includes(profile.major) : profile.major === 'EE'))
-				review.push(t('주전공 필수와 겹치면 특별지정전공 선택 3학점으로 대체 가능한지 확인', 'Check substitution of 3 elective credits for an overlapping home requirement.'));
+				review.push(t('주전공 필수와 겹치면 특별지정전공 선택 3학점으로 대체 가능한지 확인', 'Check substitution of 3 elective credits for an overlapping home requirement'));
 		}
 	});
 	let fields = 0;
@@ -165,18 +165,18 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 		target: null, earned: 0, used: [], needs: [], review
 	};
 	if (profile.major === major || major === 'SSE') {
-		review.push(major === 'SSE' ? t('반도체시스템공학과는 부·복수전공으로 선택할 수 없습니다.', 'SSE is unavailable for secondary programs.')
-			: t('주전공과 다른 학과를 선택하세요.', 'Choose a different department from your home major.'));
+		review.push(major === 'SSE' ? t('반도체시스템공학과는 부·복수전공으로 선택 불가', 'SSE is unavailable for secondary programs')
+			: t('주전공과 다른 학과 선택 필요', 'Choose a different department from your home major'));
 		return row;
 	}
 	const target = double ? spec?.doubleMajor : spec?.minor;
 	if (target == null) {
-		review.push(t('이 학기 부·복수전공 요건을 확인하세요.', 'Check the secondary curriculum for this term.'));
+		review.push(t('이 학기 부·복수전공 요건 확인', 'Check the secondary curriculum for this term'));
 		return row;
 	}
 	row.target = Math.max(target, double ? floors.복수전공 : floors.부전공);
-	if (target !== row.target) review.push(t(`학과표 ${target}학점과 공통 ${row.target}학점이 달라 확인이 필요합니다.`,
-		`Confirm the department's ${target} vs. the common ${row.target} credits.`));
+	if (target !== row.target) review.push(t(`학과표 ${target}학점과 공통 ${row.target}학점이 달라 확인 필요`,
+		`Confirm the department's ${target} vs. the common ${row.target} credits`));
 
 	if (major === 'TS') {
 		const groups = departments.TS.requiredGroups;
@@ -221,10 +221,10 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 	row.used = [...new Set([...required.used, ...own])];
 	if (major === 'MSB') {
 		if (year >= 2013) requiredCount(2);
-		else review.push(t('2012학번 부·복수전공 전필 분류를 확인하세요.', 'Check the 2012 required subjects.'));
+		else review.push(t('2012학번 부·복수전공 전필 분류 확인', 'Check the 2012 required subjects'));
 		if (year < 2026 || term === 1) {
 			const minima = double ? (year === 2012 ? 'I 18 / II 16' : year === 2013 ? 'I 18 / II 10 / III 6' : 'I 15 / II 10 / III 6') : 'I 6 / II 6';
-			review.push(t('전선 그룹별 인정 학점을 확인하세요. ', 'Verify credits by elective group. ') + minima);
+			review.push(t('전선 그룹별 인정 학점 확인: ', 'Verify credits by elective group: ') + minima);
 		}
 	} else if (double || aiCollege) {
 		// Use the department's named requirements and substitutions, but the
@@ -232,13 +232,13 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 		const replaceFX = aiCollege && aiDepartments.includes(profile.major);
 		row.needs.push(...required.needs.filter(n => !replaceFX || !n.options?.includes('FX.20001')));
 		if (replaceFX) {
-			review.push(t('FX.20001은 해당 학과 전선 3학점으로 대체합니다.', 'Replace FX.20001 with 3 departmental elective credits.'));
+			review.push(t('FX.20001은 해당 학과 전선 3학점으로 대체', 'Replace FX.20001 with 3 departmental elective credits'));
 		}
 		if (double) {
 			if (major !== 'ME') row.needs.push(...elective.needs);
 			if (major === 'CH') row.needs.push(...research.needs);
 			review.push(...elective.review ?? []);
-			if (major === 'CBE' && year < 2014) review.push(t('당시 전필과 현행 복수전공 전필 21학점 적용 여부를 확인하세요.', 'Confirm whether 21 required credits apply retrospectively.'));
+			if (major === 'CBE' && year < 2014) review.push(t('당시 전필과 현행 복수전공 전필 21학점 적용 여부 확인', 'Confirm whether 21 required credits apply retrospectively'));
 		}
 		if (required.target && !required.needs.length) requiredCredits(required.target);
 		const includeElectives = double || major === 'AIS';
@@ -252,7 +252,7 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 			const cs = credits(accepted.filter(c => organization(c) === 'CS'));
 			// evaluateMajor already limits CS to 12. The double-major limit is 10.
 			row.earned -= Math.max(0, Math.min(cs, departments.AIC.transition.electiveMaxIncludingExcess) - 10);
-			if (cs > 10) review.push(t('복수전공에서 CS 전선은 10학점까지 인정합니다.', 'Only 10 CS elective credits count toward this double major.'));
+			if (cs > 10) review.push(t('복수전공에서 CS 전선은 10학점까지 인정', 'Only 10 CS elective credits count toward this double major'));
 		}
 		return row;
 	} else {
@@ -292,7 +292,7 @@ function secondary(profile: Profile, courses: Course[], t: Translate): Requireme
 			case 'EE':
 				if (year < 2016) {
 					if (own.length < 6) row.needs.push({label: t('해당 학번의 지정 6과목', 'Six courses designated for your cohort')});
-					review.push(t('당시 요람의 지정 6과목을 확인하세요.', 'Verify the six courses against the original bulletin.'));
+					review.push(t('당시 요람의 지정 6과목 확인', 'Verify the six courses against the original bulletin'));
 				} else {
 					requiredCredits(12);
 					choose(['EE.30005']);

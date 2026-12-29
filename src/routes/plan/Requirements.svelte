@@ -57,14 +57,14 @@
 					{/if}
 					{#if row.used.length || row.needs.length}
 						<span class="used" class:more={!row.needs.length}>
-							{t('들은 과목', 'Taken')}: {row.used.map((course) => planner.title(course)).join(', ') || t('아직 없어요', 'none yet')}
+							{t('들은 과목', 'Taken')}: {row.used.map((course) => planner.title(course)).join(', ') || t('없음', 'none')}
 						</span>
 					{/if}
 				</span>
 			</button>
 		</li>
 	{:else}
-		<li class="empty">{progress.complete ? t('남은 요건이 없어요', 'Nothing left to do') : progress.sentence}</li>
+		<li class="empty">{progress.complete ? t('남은 요건 없음', 'No requirements left') : progress.sentence}</li>
 	{/each}
 </ul>
 
