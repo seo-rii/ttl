@@ -91,6 +91,8 @@ export function canPreferProgram(profile: Profile, course: Course, t: Translate)
 	return evaluateProgram(profile, [course], t).some(row => row.used.includes(course));
 }
 
+export type Report = ReturnType<typeof simulate>;
+
 export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const review: string[] = [];
 	const profile = { ...input };
@@ -102,10 +104,12 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const rule = cohort(common.cohorts, year, term);
 	const second = path === 'double' || path === 'minor';
 	if (second && !profile.minorProgram && (secondary === major || secondary === 'SSE')) profile.path = 'undecided';
-	if (profile.path === 'undecided' && rule?.additionalMajorRequired) {
+	const needsDouble = profile.path !== 'double' && (major === 'MSB' || major === 'AIF');
+	const needsProgram = profile.path === 'undecided' && !!rule?.additionalMajorRequired;
+	if (needsProgram) {
 		review.push(t('추가전공을 하나 이상 선택해야 합니다.', 'Select at least one additional program.'));
 	}
-	if (profile.path !== 'double' && (major === 'MSB' || major === 'AIF')) {
+	if (needsDouble) {
 		review.push(major === 'MSB'
 			? t('기술경영학부는 이공계 복수전공이 필요합니다. 복수학위 예외를 확인하세요.', 'MSB requires a STEM double major. Check dual-degree exceptions.')
 			: t('AI미래학과는 복수전공이 필요합니다.', 'AI Futures requires a double major.'));
@@ -149,6 +153,8 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const total = credits(courses) + convertedCredits;
 	return {
 		total, totalTarget, convertedCredits, baseTarget: rule?.totalCredits, remaining: Math.max(0, totalTarget - total),
+		/** What the degree asks for beside the main major while the profile has no such thing: a double major, or any program. */
+		missingProgram: needsDouble ? 'double' as const : needsProgram ? 'any' as const : undefined,
 		rows, unassigned: available(courses, rows).filter(c => c.credit > 0),
 		review, checks: otherChecks(profile, t), source: departments[major].requirements.url
 	};

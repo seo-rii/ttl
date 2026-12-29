@@ -65,6 +65,9 @@ special majors. See [the Korean reference and source links](docs/graduation/READ
 - Select a requirement to see what is missing and which courses count, and to list only courses that count towards it.
   Select one of its missing groups to list only that group. The total credit shortfall and the individual requirements
   can overlap.
+- A plan is complete when it has the credits, meets every requirement and has the additional program that the admission
+  year or the department asks for. A requirement whose rules for that year are not known keeps it open. One that is met
+  but needs a check does not, and is counted next to the headline.
 - Each course counts once. Home requirements and research take precedence over optional cross-department
   electives. For eligible courses, use the list of all added courses (in the term menu) to give the additional program
   priority. Approved shared credits, GPA, language tests, internship allocations and departmental exceptions need
