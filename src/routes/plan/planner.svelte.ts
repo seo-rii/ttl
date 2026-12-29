@@ -234,7 +234,7 @@ export class Planner {
 			this.#term = term;
 			this.courses = [...this.courses, ...added.values()];
 			if (added.size) {
-				this.#notify(t(added.size + '과목 가져옴', 'Imported: ' + added.size), () => {
+				this.#notify(t(added.size + '과목 가져옴 · 못 딴 과목은 삭제', `${added.size} imported. Remove failed ones`), () => {
 					this.courses = this.courses.filter((course) => !added.has(courseKey(course)));
 				});
 			} else this.#notify(t('새로 가져올 과목 없음', 'Nothing new to import'));

@@ -101,9 +101,9 @@
 	});
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
-	const semesterName = (key: string) => {
+	const semesterName = (key: string, short = false) => {
 		const { year, term } = parseTermKey(key);
-		return `${year} ${termName(term, l)}`;
+		return short ? `${year % 100} ${termName(term, l).replace('학기', '')}` : `${year} ${termName(term, l)}`;
 	};
 	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 
@@ -163,6 +163,9 @@
 	}
 
 	let headHeight = $state(0);
+	let headWidth = $state(0);
+	/** Two timetables side by side: the semester leaves the timetable's name its room. */
+	let tight = $derived(!!beside && headWidth < 460);
 	let figureHeight = $state(0);
 	let noteHeight = $state(0);
 	$effect(() => {
@@ -225,7 +228,7 @@
 	aria-label={other ? (other.shared ? other.name : `${l.COMPARED_TABLE}, ${other.name}`) : exam === 'midterm' ? l.MIDTERM_TABLE : exam ? l.FINAL_TABLE : l.TABLE}
 >
 	<div class="light"><Silk height="224px" fade /></div>
-	<div class="head" bind:clientHeight={headHeight}>
+	<div class="head" bind:clientHeight={headHeight} bind:clientWidth={headWidth}>
 		{#if other}
 			<div class="title">
 				<h2>{other.name}</h2>
@@ -233,7 +236,7 @@
 			</div>
 		{:else}
 			<div class="names">
-				<Dropdown name={l.CHOOSE_SEMESTER} look="quiet" {options} value={planner.semester} onselect={(value) => onsemester?.(String(value))} />
+				<Dropdown name={l.CHOOSE_SEMESTER} look="quiet" {options} label={tight ? semesterName(planner.semester, true) : undefined} value={planner.semester} onselect={(value) => onsemester?.(String(value))} />
 				<div class="name" class:restored={planner.restored} inert={loading}>
 					<TableSwitcher {mobile} {oncompare} />
 				</div>
@@ -308,7 +311,6 @@
 				{@const pending = missing.some(({ time }) => time)}
 				<div class="timeless enter">
 					<h3 id="exams-missing" tabindex="-1">{pending ? l.EXAMS_MISSING : l.NO_EXAMS}</h3>
-					{#if pending}<span>{l.EXAMS_MISSING_HINT}</span>{/if}
 					{@render chips(missing.map(({ lecture }) => lecture), pending ? l.EXAMS_MISSING : l.NO_EXAMS)}
 				</div>
 			{:else if !exam && timeless.length}
@@ -660,11 +662,6 @@
 			font-size: 14.5px;
 			font-weight: 650;
 			letter-spacing: -0.03em;
-		}
-
-		> span {
-			font-size: 13px;
-			color: var(--text-muted);
 		}
 
 		ul {
