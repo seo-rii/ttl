@@ -62,7 +62,7 @@
 		if (!open || !body) return;
 		const content = body;
 		if (children) {
-			(content.querySelector<HTMLElement>('[aria-checked="true"], [aria-pressed="true"]')
+			(content.querySelector<HTMLElement>('[aria-checked="true"], [aria-pressed="true"], [aria-current="true"]')
 				?? content.querySelector<HTMLElement>('button:not(:disabled), input, a'))?.focus({ preventScroll: true });
 		}
 		return () => {

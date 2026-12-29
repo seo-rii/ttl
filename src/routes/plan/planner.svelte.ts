@@ -7,7 +7,7 @@ import { defaultProfile, simulate } from '#lib/graduation/simulator.ts';
 import { planUrl } from '#lib/graduation/share.ts';
 import { importTimetable, parsePlan, storageKey, type Plan } from '#lib/graduation/storage.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
-import { readSaved } from '#lib/state/storage.ts';
+import { readCurrent } from '#lib/state/storage.ts';
 import { untrack } from 'svelte';
 
 /** One hue per requirement, for its card and for the courses that count towards it. */
@@ -77,7 +77,7 @@ export class Planner {
 	/** Courses in this term's saved timetable that are not in the plan. */
 	importable = $derived.by(() => {
 		if (!this.index) return 0;
-		return readSaved(this.term, 'selected').filter(({ code }) => {
+		return readCurrent(this.term).filter(({ code }) => {
 			const record = code && this.#records.get(canonical(code));
 			if (!record) return false;
 			// The saved list may not say which special topic it was.

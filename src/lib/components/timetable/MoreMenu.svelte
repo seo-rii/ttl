@@ -7,16 +7,14 @@
 	import { getSettings } from '../../settings.svelte.ts';
 
 	interface Props {
-		shared: boolean;
 		mobile: boolean;
 		/** The share link of the timetable. */
 		url: string;
 		close: () => void;
 		oncapture: (options: ImageOptions, copy: boolean) => void;
-		onedit: () => void;
 	}
 
-	let { shared, mobile, url, close, oncapture, onedit }: Props = $props();
+	let { mobile, url, close, oncapture }: Props = $props();
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
@@ -42,12 +40,8 @@
 		<AddCustom onadd={close} />
 	{:else}
 		<div class="menu">
-			{#if mobile || shared}{@render item('image', l.SAVE_IMG, () => show('save'))}{/if}
-			{#if shared}
-				{@render item('edit', l.EDIT_THIS_TABLE, () => { close(); onedit(); })}
-			{:else}
-				{@render item('calendar_add_on', l.ADD_CUSTOM, () => show('custom'))}
-			{/if}
+			{#if mobile}{@render item('image', l.SAVE_IMG, () => show('save'))}{/if}
+			{@render item('calendar_add_on', l.ADD_CUSTOM, () => show('custom'))}
 		</div>
 	{/if}
 </div>

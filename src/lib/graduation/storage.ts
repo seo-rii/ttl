@@ -1,6 +1,6 @@
 import { restoreLectures } from '../core/lectures.ts';
 import type { Catalog } from '../core/types.ts';
-import { readSaved } from '../state/storage.ts';
+import { readCurrent } from '../state/storage.ts';
 import { fromLecture } from './catalog.ts';
 import { departments, minorPrograms, type Course, type Profile } from './model.ts';
 
@@ -46,7 +46,7 @@ export function parsePlan(raw: string): Plan | null {
 
 /** Resolve the actual Korean section before importing from either timetable locale. */
 export async function importTimetable(semester: string) {
-	const saved = readSaved(semester, 'selected');
+	const saved = readCurrent(semester);
 	if (!saved.length) return [];
 	const response = await fetch('/ko/result_' + semester + '.json');
 	if (!response.ok) throw new Error('Could not read semester');

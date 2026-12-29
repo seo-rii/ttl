@@ -10,16 +10,20 @@
 		removable?: boolean;
 		/** The course is only being pointed at, not chosen. */
 		preview?: boolean;
-		/** Why the course is set aside. It follows the title, on a chip without colour. */
+		/** For a line of text. */
+		small?: boolean;
+		/** Follows the title, and is never cut. */
 		note?: string;
+		/** The course is set aside: no colour. */
+		aside?: boolean;
 	}
 
-	let { title, hue, removable = false, preview = false, note, class: className = '', ...rest }: Props = $props();
+	let { title, hue, removable = false, preview = false, small = false, note, aside = false, class: className = '', ...rest }: Props = $props();
 </script>
 
-<button type="button" class={['course', 'chip', className]} class:removable class:preview class:aside={note} style={courseStyle(hue)} {...rest}>
+<button type="button" class={['course', 'chip', className]} class:removable class:preview class:small class:aside style={courseStyle(hue)} {...rest}>
 	<span class="noise" aria-hidden="true"></span>
-	{title}
+	<span class="title">{title}</span>
 	{#if note}<span class="note">{note}</span>{/if}
 	{#if removable}<Icon icon="close" size={16} />{/if}
 </button>
@@ -29,6 +33,7 @@
 		position: relative;
 		isolation: isolate;
 		box-sizing: border-box;
+		max-width: 100%;
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
@@ -81,6 +86,11 @@
 		}
 	}
 
+	.title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
 	.note {
 		font-weight: 450;
 	}
@@ -114,5 +124,12 @@
 		.removable {
 			padding: 0 7px 0 11px;
 		}
+	}
+
+	.chip.small {
+		height: 26px;
+		padding: 0 9px;
+		font-size: 13px;
+		font-weight: 550;
 	}
 </style>
