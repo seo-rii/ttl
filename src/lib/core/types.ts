@@ -20,7 +20,7 @@ export interface Lecture extends LectureIdentity {
 	title: string;
 	type?: string;
 	prof?: string[];
-	where?: string;
+	where?: string | null;
 	time: TimeSlot[];
 	/** The weekday and time that both the midterm and the final exam use. A day early in catalogs before 2025_1. */
 	exam?: TimeSlot[];
