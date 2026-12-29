@@ -88,6 +88,8 @@ export default {
     ALL: 'All',
     WHOLE_DAY: '{day}',
     TIME_COUNTS: 'Numbers are courses. Days and times work too.',
+    ONLY_TIMED: 'Leave out courses without a time',
+    TIME_KNOWN: 'Time set',
     ONLY_FITTING: 'Only courses that fit my timetable',
     NO_OVERLAP: 'No overlap',
     OVERLAPS: 'overlaps',

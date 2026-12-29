@@ -36,6 +36,8 @@ export interface LectureFilters {
 	type?: string | null;
 	/** Leave out the courses that meet at the same time as one of these. */
 	around?: Lecture[];
+	/** Leave out the courses without a class time. */
+	timed?: boolean;
 	deptMap?: Record<string, string>;
 	sortMode?: number;
 }
@@ -63,13 +65,14 @@ export function matchesSearch(lecture: Lecture, query: string, deptMap: Record<s
 
 export function filterLectures<T extends Lecture>(
 	lectures: T[],
-	{ query = '', dept = null, type = null, around = [], deptMap = {}, sortMode = 0 }: LectureFilters
+	{ query = '', dept = null, type = null, around = [], timed = false, deptMap = {}, sortMode = 0 }: LectureFilters
 ): T[] {
 	const matched = uniqueLectures(lectures).filter(
 		(lecture) =>
 			matchesSearch(lecture, query, deptMap) &&
 			(!dept || lecture.dept === +dept) &&
 			(!type || (lecture.type || '').startsWith(type)) &&
+			(!timed || lecture.time.length > 0) &&
 			!conflictsWith(lecture, around).length
 	);
 	const mode = SORT_MODES[sortMode % SORT_MODES.length];

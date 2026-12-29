@@ -86,6 +86,8 @@ export default {
     ALL: '전체',
     WHOLE_DAY: '{day}요일',
     TIME_COUNTS: '숫자는 과목 수예요. 요일이나 시간도 누를 수 있어요.',
+    ONLY_TIMED: '시간 미정 과목 제외',
+    TIME_KNOWN: '미정 제외',
     ONLY_FITTING: '시간표와 안 겹치는 과목만',
     NO_OVERLAP: '안 겹침',
     OVERLAPS: '겹침',

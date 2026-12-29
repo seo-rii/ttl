@@ -1,6 +1,7 @@
 import { addSnackbar, closeSnackbar } from 'nunui';
 import qrcode from 'qrcode';
 import { imageName } from '../../core/links.ts';
+import { qrUrl } from '../../core/pack.ts';
 import type { Messages } from '../../settings.svelte.ts';
 
 /** The size of a version 21 code. In a larger one the modules are too small for a phone to tell apart. */
@@ -22,7 +23,7 @@ function rounded(x: number, y: number, width: number, height: number, [a, b, c, 
 export function qrCode(url: string) {
 	let modules;
 	try {
-		({ modules } = qrcode.create(url, { errorCorrectionLevel: 'L' }));
+		({ modules } = qrcode.create(qrUrl(url), { errorCorrectionLevel: 'L' }));
 	} catch {
 		return ''; // Longer than any code can be.
 	}

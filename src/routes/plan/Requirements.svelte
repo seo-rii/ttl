@@ -12,7 +12,7 @@
 		onselect: (id: string) => void;
 	} = $props();
 
-	let { t } = $derived(planner);
+	let { t, progress } = $derived(planner);
 	let rows = $derived(planner.rows.filter((row) => !hideMet || outstanding(row) || row.target === null || row.review?.length));
 
 	// How much each requirement just gained. Loading a plan or changing its settings is no gain.
@@ -64,7 +64,7 @@
 			</button>
 		</li>
 	{:else}
-		<li class="empty">{t('남은 요건이 없어요', 'Nothing left to do')}</li>
+		<li class="empty">{progress.complete ? t('남은 요건이 없어요', 'Nothing left to do') : progress.sentence}</li>
 	{/each}
 </ul>
 

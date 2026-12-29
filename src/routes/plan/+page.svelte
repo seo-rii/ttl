@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -7,11 +8,12 @@
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import Dropdown from '#lib/components/Dropdown.svelte';
 	import RollingNumber from '#lib/components/RollingNumber.svelte';
-	import Silk from '#lib/components/Silk.svelte';
 	import { Capture } from '#lib/components/timetable/capture.svelte.ts';
 	import { decodePlan } from '#lib/graduation/share.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
+	import Cap from './Cap.svelte';
 	import CourseAdder from './CourseAdder.svelte';
+	import Light from './Light.svelte';
 	import Notes from './Notes.svelte';
 	import Poster from './Poster.svelte';
 	import Requirements from './Requirements.svelte';
@@ -21,7 +23,7 @@
 	import TermPicker from './TermPicker.svelte';
 	import Wave from './Wave.svelte';
 	import { describeProfile } from './paths.ts';
-	import { Planner } from './planner.svelte.ts';
+	import { hueOf, Planner } from './planner.svelte.ts';
 
 	const settings = getSettings();
 	/** The visitor's own plan, and the one from a share link. Only the first is ever saved. */
@@ -36,19 +38,32 @@
 	let missing = $state<string[]>([]);
 	let shared = $derived(hash !== '');
 	let planner = $derived(shared ? guest : own);
-	let { t, report } = $derived(planner);
+	let { t, report, progress } = $derived(planner);
+	let { headline } = $derived(progress);
 	/** Phones show one of the two halves at a time. */
 	let adding = $state(false);
 	let hideMet = $state(false);
 	let adder = $state<CourseAdder>();
 	let list = $state<SharedCourses>();
+	let header = $state<HTMLElement>();
 	const capture = new Capture();
+	const leaving = new AbortController();
 
 	let about = $derived(describeProfile(planner.profile, t).join(wide.current ? '\u2003\u2002' : ', '));
-	let left = $derived(planner.amount(report.remaining));
-	let done = $derived(report.remaining === 0);
 
 	onMount(() => own.load());
+	onDestroy(() => leaving.abort());
+
+	// Confetti for the change that completes the visitor's own plan, not for a plan that comes in complete.
+	let before = { complete: false, openings: 0 };
+	$effect(() => {
+		const { openings, progress: { complete } } = own;
+		const completed = complete && !before.complete && openings === before.openings;
+		before = { complete, openings };
+		if (!completed || prefersReducedMotion.current) return;
+		const hues = own.rows.map((row) => hueOf(row.id));
+		import('./confetti.ts').then(({ celebrate }) => header && celebrate(header.getBoundingClientRect(), hues, leaving.signal), () => {});
+	});
 
 	// Also after going back or forward to a link, or away from it.
 	$effect(() => {
@@ -103,7 +118,7 @@
 </svelte:head>
 
 <main class="plan" class:adding>
-	<div class="backdrop"><Silk sand /></div>
+	<div class="backdrop"><Light complete={progress.complete} /></div>
 	<AppHeader page="planner" />
 
 	{#if shared}
@@ -128,24 +143,18 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="top">
+		<div class="top" bind:this={header}>
 			<section class="summary" aria-label={t('졸업 시뮬레이션', 'Graduation planner')}>
-				<div class="light"><Silk sand /></div>
+				<div class="light"><Light complete={progress.complete} /></div>
 				<h2>
-					<span class="sr-only" role="status">
-						{done ? t('졸업 학점을 다 채웠어요', 'All credits complete') : t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}
-					</span>
+					<span class="sr-only" role="status">{progress.sentence}</span>
 					<span class="sentence" aria-hidden="true">
-						{#if done}{t('졸업 학점을 다 채웠어요', 'All credits complete')}
-						{:else if Number.isInteger(report.remaining)}
-							{t('졸업까지 ', '')}<RollingNumber value={report.remaining} places={3} />{t('학점 남았어요', (report.remaining === 1 ? ' credit' : ' credits') + ' to graduation')}
-						{:else}{t('졸업까지 ' + left + ' 남았어요', left + ' to graduation')}{/if}
+						{headline.before}{#if Number.isInteger(headline.count)}<RollingNumber value={headline.count!} places={3} />{:else}{headline.count}{/if}{headline.after}{#if progress.complete}<Cap />{/if}
 					</span>
 				</h2>
 				<p>
 					{#if planner.courses.length}
-						{t(report.totalTarget + '학점 중 ' + report.total + '학점을 들었고, 요건 ' + planner.rows.length + '개 중 ' + planner.met + '개를 채웠어요',
-							report.total + ' of ' + report.totalTarget + ' credits taken, ' + planner.met + ' of ' + planner.rows.length + ' requirements met')}
+						{progress.detail}
 					{:else}
 						{t('들은 과목을 담으면 남은 요건을 계산해요', 'Add the courses you took to see what remains')}
 					{/if}
@@ -166,7 +175,7 @@
 				</div>
 				<div class="share"><ShareMenu {planner} {shared} sheet={compact} oncapture={(options, copy) => capture.start(options, copy, settings.messages)} /></div>
 				<div class="progress">
-					<Wave value={report.total / report.totalTarget} label={t('총학점 이수율', 'Total credit progress')} />
+					<Wave value={progress.value} label={t('졸업 진행률', 'Graduation progress')} />
 				</div>
 			</section>
 			<div class="term">
@@ -175,7 +184,7 @@
 				{:else}
 					<TermPicker {planner} sheet={compact} onlist={listTaken} />
 				{/if}
-				<p>{t('졸업까지', 'To graduation')} <b>{left}</b></p>
+				<p>{progress.brief[0]} <b>{progress.brief[1]}</b></p>
 			</div>
 		</div>
 		{#if shared && missing.length}
@@ -192,6 +201,7 @@
 				</div>
 			</div>
 			<section class="requirements" aria-label={t('졸업요건', 'Requirements')}>
+				{#if progress.caveat}<p class="caveat">{progress.caveat}</p>{/if}
 				<Requirements {planner} hideMet={hideMet && !shared} onselect={select} />
 				<div class="aside">
 					<h2>{t('확인할 점', 'Notes')}</h2>
@@ -239,7 +249,8 @@
 		position: absolute;
 		inset: 0 0 auto;
 		height: 270px;
-		background: var(--page);
+		--ground: var(--page);
+		background: var(--ground);
 		mask-image: linear-gradient(#000 60%, transparent);
 	}
 
@@ -456,6 +467,16 @@
 		scrollbar-width: none;
 	}
 
+	.caveat {
+		margin: 0;
+		padding: 2px 16px 12px;
+		font-size: 13.5px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		text-align: center;
+		color: var(--text-muted);
+	}
+
 	.aside {
 		margin-top: 12px;
 		padding: 14px 16px 10px;
@@ -624,6 +645,7 @@
 
 		.backdrop,
 		.term,
+		.caveat,
 		.aside,
 		nav {
 			display: none;

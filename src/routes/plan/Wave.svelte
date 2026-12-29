@@ -14,6 +14,7 @@
 	// Two fixed scales instead of the exact width: the wave then never reflows while resizing.
 	let scale = $derived(width && width < 700 ? 350 : 1000);
 	let goal = $derived(Math.min(1, Math.max(0, value || 0)));
+	let full = $derived(goal === 1);
 	let line = $state<SVGPathElement>();
 	let root = $state<HTMLDivElement>();
 	const motion = new LineMotion({ grows: true });
@@ -35,19 +36,20 @@
 		if (!line || !root) return;
 		const path = line;
 		const size = scale;
-		return motion.run(root, { position: goal, flat: goal === 1, still }, (position, height, time) => {
+		return motion.run(root, { position: goal, flat: full, still }, (position, height, time) => {
 			path.setAttribute('d', wave(position, height, time / 420, size));
 		});
 	});
 </script>
 
-<div class="wave" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(goal * 100)}
-	bind:clientWidth={width} bind:this={root}>
+<div class="wave" class:full class:still role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100}
+	aria-valuenow={full ? 100 : Math.min(99, Math.round(goal * 100))} bind:clientWidth={width} bind:this={root}>
 	<span class="glow" style:--progress={goal}></span>
 	<svg viewBox="0 0 {scale} 28" preserveAspectRatio="none" aria-hidden="true">
 		<path class="track" d="M{INSET} 14H{scale - INSET}" />
 		<path d={wave(0, 0, 0, 1000)} bind:this={line} />
 	</svg>
+	{#if full}<span class="colours" style:--end="{(INSET / scale) * 100}%"></span>{/if}
 </div>
 
 <style>
@@ -77,12 +79,56 @@
 		stroke: var(--track);
 	}
 
+	/* As long and thick as the full line, which they run along and then stand in for. */
+	.colours {
+		position: absolute;
+		inset: 10px calc(var(--end) - 4px);
+		border-radius: 4px;
+		background: var(--colours);
+	}
+
+	.full {
+		--colours: linear-gradient(
+			in oklab 90deg,
+			oklch(0.72 0.11 262),
+			oklch(0.725 0.12 290),
+			oklch(0.76 0.11 330),
+			oklch(0.83 0.08 20)
+		);
+
+		path {
+			stroke: transparent;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.full:not(.still) {
+			.colours {
+				animation: run 1300ms cubic-bezier(0.4, 0, 0.2, 1) 300ms backwards;
+			}
+
+			path {
+				transition: stroke 0s 1600ms;
+			}
+		}
+	}
+
+	@keyframes run {
+		from {
+			clip-path: inset(0 100% 0 0 round 4px);
+		}
+
+		to {
+			clip-path: inset(0 round 4px);
+		}
+	}
+
 	.glow {
 		position: absolute;
 		inset: 5px auto 0 -2px;
 		width: calc(var(--progress) * 100%);
 		border-radius: 17px;
-		background: var(--progress-glow);
+		background: var(--colours, var(--progress-glow));
 		opacity: var(--progress-glow-opacity);
 		filter: blur(9px);
 		transition: width var(--move-slow);

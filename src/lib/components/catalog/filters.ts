@@ -5,8 +5,10 @@ export interface Filters {
 	type: string | null;
 	/** Leave out what meets at the same time as a course on the timetable. */
 	fits: boolean;
+	/** Leave out what has no class time yet, or never gets one, such as thesis research. */
+	timed: boolean;
 	/** Index into SORT_MODES. */
 	sortMode: number;
 }
 
-export const emptyFilters = (): Filters => ({ search: '', dept: null, type: null, fits: false, sortMode: 0 });
+export const emptyFilters = (): Filters => ({ search: '', dept: null, type: null, fits: false, timed: false, sortMode: 0 });

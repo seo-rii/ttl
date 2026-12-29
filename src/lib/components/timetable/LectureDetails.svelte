@@ -50,7 +50,8 @@
 		if (first === second) return [first];
 		return known.map((exam) => `${exam === 'midterm' ? l.MIDTERM : l.FINAL} ${examSummary(l, planner.examOf(lecture, exam))}`);
 	});
-	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam))));
+	/** Exams follow the class times, so courses whose classes overlap are not named again. */
+	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam)).filter((other) => !conflicts.includes(other))));
 	let syllabus = $derived.by(() => {
 		if (lecture.custom || !lecture.code || isAddedByHand(lecture)) return;
 		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other)) ?? [];

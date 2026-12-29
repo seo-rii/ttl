@@ -11,12 +11,14 @@
 	interface Props {
 		/** Leave out what overlaps with the timetable. */
 		fits: boolean;
+		/** Leave out what has no class time. */
+		timed: boolean;
 		/** What there is to choose from by time. */
 		courses: Lecture[];
 		mobile?: boolean;
 	}
 
-	let { fits = $bindable(), courses, mobile = false }: Props = $props();
+	let { fits = $bindable(), timed = $bindable(), courses, mobile = false }: Props = $props();
 
 	const planner = getPlanner();
 	const settings = getSettings();
@@ -27,13 +29,14 @@
 		const day = slot.date === null ? '' : l[DAY_KEYS[slot.date]];
 		return slot.end === WHOLE_DAY[1] ? fill(l.WHOLE_DAY, { day }) : `${day} ${formatClock(slot.start)}`.trim();
 	});
-	let label = $derived([time, fits && l.NO_OVERLAP].filter(Boolean).join(' · ') || (mobile ? l.TIME : l.ALL_TIMES));
+	// A chosen time already leaves out the courses without one.
+	let label = $derived([time || (timed && l.TIME_KNOWN), fits && l.NO_OVERLAP].filter(Boolean).join(' · ') || (mobile ? l.TIME : l.ALL_TIMES));
 </script>
 
 <Dropdown
 	name={l.TIME_FILTER}
 	{label}
-	active={!!slot || fits}
+	active={!!slot || fits || timed}
 	end
 	sheet={mobile}
 >
@@ -47,7 +50,10 @@
 			</header>
 			<p>{l.TIME_COUNTS}</p>
 			<TimeGrid {courses} onpick={(range) => { planner.toggleSlot(range); close(); }} />
-			<div class="fits"><Checkbox id="fits" label={l.ONLY_FITTING} bind:checked={fits} /></div>
+			<div class="options">
+				<Checkbox id="timed" label={l.ONLY_TIMED} bind:checked={timed} />
+				<Checkbox id="fits" label={l.ONLY_FITTING} bind:checked={fits} />
+			</div>
 		</div>
 	{/snippet}
 </Dropdown>
@@ -104,7 +110,9 @@
 		color: var(--text-muted);
 	}
 
-	.fits {
+	.options {
+		display: grid;
+		justify-items: start;
 		margin: 8px 0 -4px -4px;
 		font-size: 15px;
 		font-weight: 500;
