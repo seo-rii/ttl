@@ -73,7 +73,7 @@ test('course styles lean towards the light of the page', () => {
 });
 
 test('both languages fill the same placeholders', () => {
-	assert.equal(fill(ko.CURRENT_CHOICE, { name: '구분', value: '전공필수' }), '구분, 지금은 전공필수');
+	assert.equal(fill(ko.CURRENT_CHOICE, { name: '구분', value: '전공필수' }), '구분: 전공필수');
 	assert.equal(fill('{n}명', {}), '{n}명');
 	const names = (message: string) => [...message.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
 	for (const key of Object.keys(ko) as (keyof typeof ko)[]) assert.deepEqual(names(en[key]), names(ko[key]), key);

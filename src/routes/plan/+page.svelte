@@ -79,7 +79,7 @@
 			if (!current) return;
 			if (!plan) {
 				hash = '';
-				addSnackbar({ text: t('공유 링크가 잘못됐거나 일부가 빠졌어요', 'This share link is damaged or incomplete') });
+				addSnackbar({ text: t('잘못되었거나 일부가 빠진 공유 링크', 'Damaged or incomplete share link') });
 				return;
 			}
 			({ missing } = plan);
@@ -123,7 +123,7 @@
 
 	{#if shared}
 		<div class="shared">
-			<h2>{t('공유받은 졸업 계획', 'Shared graduation plan')}<span>{t('내 계획은 그대로 있어요', 'Your own plan is untouched')}</span></h2>
+			<h2>{t('공유받은 졸업 계획', 'Shared graduation plan')}<span>{t('내 계획에는 영향 없음', 'Your own plan is untouched')}</span></h2>
 			{#if opened}
 				<button type="button" class="press" onclick={() => own.replace(guest.plan, close)}>{t('내 계획으로 가져오기', 'Copy to my plan')}</button>
 			{/if}
@@ -139,7 +139,7 @@
 				<button type="button" class="press" onclick={() => own.loadIndex()}>{settings.messages.RETRY}</button>
 			{:else}
 				<CircularProgress indeterminate aria-hidden="true" />
-				<p>{t('공유받은 계획을 여는 중이에요', 'Opening the shared plan')}</p>
+				<p>{t('공유받은 계획 여는 중', 'Opening the shared plan')}</p>
 			{/if}
 		</div>
 	{:else}
@@ -156,7 +156,7 @@
 					{#if planner.courses.length}
 						{progress.detail}
 					{:else}
-						{t('들은 과목을 담으면 남은 요건을 계산해요', 'Add the courses you took to see what remains')}
+						{t('들은 과목을 담으면 남은 요건 표시', 'Add the courses you took to see what remains')}
 					{/if}
 				</p>
 				<div class="about">
@@ -188,10 +188,10 @@
 			</div>
 		</div>
 		{#if shared && missing.length}
-			<p class="alert" role="alert">{t('지금 과목 목록에 없어서 빠진 과목이 있어요', 'Left out, as the course list does not have them')}: {missing.join(', ')}</p>
+			<p class="alert" role="alert">{t('현재 강의 목록에 없어 제외된 과목', 'Left out, not in the course list')}: {missing.join(', ')}</p>
 		{/if}
 		{#if own.storage === 'error'}
-			<p class="alert" role="alert">{t('저장 공간을 쓸 수 없거나 저장된 데이터가 손상돼서, 바꾼 내용이 저장되지 않아요.', 'Storage is unavailable or damaged. Changes will not be saved.')}</p>
+			<p class="alert" role="alert">{t('변경 내용 저장 불가: 저장 공간을 쓸 수 없거나 저장된 데이터가 손상됨', 'Changes are not saved: storage is unavailable or damaged')}</p>
 		{/if}
 
 		<div class="panes">

@@ -23,12 +23,8 @@
 		? [{ term: '', courses: saved }]
 		: [...new Set(saved.map((course) => course.semester))].sort().reverse()
 			.map((term) => ({ term, courses: saved.filter((course) => course.semester === term) })));
-	let hasPreference = $derived(!readonly && saved.some((course) => canPreferProgram(profile, course, t)));
 </script>
 
-{#if hasPreference}
-	<p>{t('추가전공에도 넣을 수 있는 과목은 어디에 반영할지 고를 수 있어요.', 'Courses that fit both can count towards your additional program first.')}</p>
-{/if}
 {#each terms as { term, courses } (term)}
 	{#if term}
 		<h4>
@@ -64,28 +60,22 @@
 		{/each}
 	</ul>
 {:else}
-	<p class="empty">{t('아직 담은 과목이 없어요', 'No courses yet')}</p>
+	<p class="empty">{settings.messages.EMPTY_TABLE}</p>
 {/each}
 {#if !readonly && !courses && saved.length}
 	<div class="clear">
-		<button type="button" class="press" onclick={() => planner.clear()}>{t('모두 빼기', 'Remove all')}</button>
+		<button type="button" class="press" onclick={() => planner.clear()}>{t('모두 삭제', 'Remove all')}</button>
 	</div>
 {/if}
 
 <style>
-	p {
-		margin: 0;
-		padding: 4px 8px 8px;
-		font-size: 14px;
-		line-height: 1.45;
-		color: var(--text-muted);
-		word-break: keep-all;
-	}
-
 	.empty {
+		margin: 0;
 		padding: 66px 16px 40px;
 		font-size: 15px;
+		line-height: 1.45;
 		text-align: center;
+		color: var(--text-muted);
 	}
 
 	h4 {

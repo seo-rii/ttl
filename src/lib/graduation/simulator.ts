@@ -19,12 +19,12 @@ function recognized(courses: Course[], double: boolean, review: string[], t: Tra
 		const key = courseKey(c);
 		if (!unique.has(key)) unique.set(key, { ...c, code: canonical(c.code) });
 	}
-	if (unique.size < courses.length) review.push(t('재수강은 최근 이수 기록만 반영했습니다.', 'Only the latest attempt is counted.'));
+	if (unique.size < courses.length) review.push(t('재수강은 최근 이수 기록만 반영', 'Only the latest attempt is counted'));
 	for (const combined of common.basic.combinedPhysicsFromSpring2019) {
 		const record = unique.get(combined.code);
 		if (record && record.semester >= '2019_1') {
 			for (const code of combined.covers) {
-				if (unique.delete(code)) review.push(t('통합 물리학과 중복되어 제외했습니다. ', 'Already covered by integrated physics. ') + code);
+				if (unique.delete(code)) review.push(t('통합 물리학과 중복되어 제외: ', 'Already covered by integrated physics: ') + code);
 			}
 		}
 	}
@@ -44,11 +44,11 @@ function recognized(courses: Course[], double: boolean, review: string[], t: Tra
 		if (c.code.startsWith('URP.') && ++urp > 2) continue;
 		recognized.push(c);
 	}
-	if (urp > 2) review.push(t('URP는 처음 두 번만 반영했습니다.', 'Only the first two URP courses count.'));
-	if (topics) review.push(t('특강은 학과별 12학점, 통산 ' + (double ? 15 : 12) + '학점까지 반영했습니다. 부제와 제외 대상 학사조직을 확인하세요.',
-		'Special topics capped at 12 credits per department and ' + (double ? 15 : 12) + ' overall. Verify subtitles and exemptions.'));
+	if (urp > 2) review.push(t('URP는 처음 두 번만 반영', 'Only the first two URP courses count'));
+	if (topics) review.push(t('특강은 학과별 12학점, 통산 ' + (double ? 15 : 12) + '학점까지 반영. 부제와 제외 대상 학사조직 확인',
+		'Special topics capped at 12 credits per department and ' + (double ? 15 : 12) + ' overall. Verify subtitles and exemptions'));
 	if (courses.some(c => /^(INT|SUK)\./.test(c.code) || c.type === '선택(석/박사)' || /\.[5-8]\d{4}$/.test(c.code))) {
-		review.push(t('실습·인턴십과 대학원 과목은 학사 졸업에 인정된 학점만 입력하세요.', 'Include only approved undergraduate credits for internships, practica and graduate courses.'));
+		review.push(t('실습·인턴십과 대학원 과목은 학사 졸업에 인정된 학점만 입력', 'Include only approved undergraduate credits for internships, practica and graduate courses'));
 	}
 	return recognized;
 }
@@ -98,7 +98,7 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const profile = { ...input };
 	if (profile.year < 2016 && (profile.path === 'advanced' || profile.path === 'flexible')) {
 		profile.year = 2016;
-		review.push(t('심화·자유융합 신청에 따라 2016학번 기준을 적용했습니다.', 'The selected program switches the curriculum to 2016.'));
+		review.push(t('심화·자유융합 신청에 따라 2016학번 기준 적용', 'The selected program switches the curriculum to 2016'));
 	}
 	const { year, term, major, secondary, path } = profile;
 	const rule = cohort(common.cohorts, year, term);
@@ -107,16 +107,16 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const needsDouble = profile.path !== 'double' && (major === 'MSB' || major === 'AIF');
 	const needsProgram = profile.path === 'undecided' && !!rule?.additionalMajorRequired;
 	if (needsProgram) {
-		review.push(t('추가전공을 하나 이상 선택해야 합니다.', 'Select at least one additional program.'));
+		review.push(t('추가전공 하나 이상 선택 필요', 'Select at least one additional program'));
 	}
 	if (needsDouble) {
 		review.push(major === 'MSB'
-			? t('기술경영학부는 이공계 복수전공이 필요합니다. 복수학위 예외를 확인하세요.', 'MSB requires a STEM double major. Check dual-degree exceptions.')
-			: t('AI미래학과는 복수전공이 필요합니다.', 'AI Futures requires a double major.'));
+			? t('기술경영학부는 이공계 복수전공 필요. 복수학위 예외 확인', 'MSB requires a STEM double major. Check dual-degree exceptions')
+			: t('AI미래학과는 복수전공 필요', 'AI Futures requires a double major'));
 	}
 	if (major === 'AX' || (second && !profile.minorProgram && secondary === 'AX')) {
-		review.push(t('AX학과 요건은 아직 2026 학사요람에 없어 학과 홈페이지 기준으로 계산했습니다. 신청 전에 학과에 확인하세요.',
-			'AX is not in the 2026 bulletin yet, so its requirements come from the department website. Confirm them with the department.'));
+		review.push(t('AX학과 요건은 아직 2026 학사요람에 없어 학과 홈페이지 기준으로 계산. 신청 전에 학과에 확인',
+			'AX is not in the 2026 bulletin yet, so its requirements come from the department website. Confirm with the department'));
 	}
 	const courses = recognized(selected, profile.path === 'double', review, t);
 	const key = programKey(profile);
@@ -140,15 +140,15 @@ export function simulate(input: Profile, selected: Course[], t: Translate) {
 	const program = evaluateProgram(profile, [...preferred, ...available(remaining, primary)], t);
 	for (const course of preferred) {
 		if (program.some(row => row.used.includes(course))) continue;
-		review.push(course.code + t('은 추가전공 한도 또는 선택군 제한 때문에 총학점에만 반영했습니다.',
-			' is counted only in the total due to program limits.'));
+		review.push(course.code + t(': 추가전공 한도 또는 선택군 제한으로 총학점에만 반영',
+			': counted only in the total due to program limits'));
 	}
 	rows.push(...program);
 	if (second && !profile.minorProgram && (year < 2016 || path === 'double')) {
 		const maximum = year < 2016 ? common.degree.doubleMajor.maxSharedMajorCreditsUnderOldRules
 			: common.degree.doubleMajor.maxSharedMajorCreditsFrom2016;
-		review.push(t('전공 간 중복 인정을 자동 적용하지 않았습니다. 지정 과목의 승인 범위는 최대 ' + maximum + '학점입니다.',
-			'Shared courses need approval. Up to ' + maximum + ' credits may qualify and are counted only once here.'));
+		review.push(t('전공 간 중복 인정은 자동 적용 안 됨. 지정 과목의 승인 범위는 최대 ' + maximum + '학점',
+			'Shared courses need approval. Up to ' + maximum + ' credits may qualify and are counted only once here'));
 	}
 	const total = credits(courses) + convertedCredits;
 	return {

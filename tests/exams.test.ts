@@ -79,21 +79,22 @@ test('exam days read naturally, with dates only where they are known', () => {
     assert.equal(examDay('ko', '2026_3', 'midterm', 0), '10월 19일 월요일');
     assert.equal(examDay('en', '2026_3', 'midterm', 0), 'Mon, Oct 19');
     assert.equal(examDay('ko', '2030_1', 'midterm', 5), '토요일');
-    assert.equal(examSpan(ko, 'ko', '2026_3', 'midterm', [3, 0, 3]), '10월 19일 월요일부터 22일까지');
-    assert.equal(examSpan(ko, 'ko', '2026_3', 'midterm', [2]), '10월 21일 수요일 하루');
-    assert.equal(examSpan(ko, 'ko', '2030_1', 'midterm', [0, 3]), '월요일부터 목요일까지');
-    assert.equal(examSpan(en, 'en', '2026_3', 'midterm', [0, 3]), 'Mon, Oct 19 to Thu, Oct 22');
-    assert.equal(examPeriod(ko, 'ko', '2026_3', 'midterm'), '중간고사는 10월 19일부터 23일까지예요');
-    assert.equal(examPeriod(en, 'en', '2026_3', 'final'), 'Final exams: Dec 14 to 18');
+    assert.equal(examSpan(ko, 'ko', '2026_3', 'midterm', [3, 0, 3]), '10월 19일~22일');
+    assert.equal(examSpan(ko, 'ko', '2026_3', 'midterm', [2]), '10월 21일 수요일');
+    assert.equal(examSpan(ko, 'ko', '2030_1', 'midterm', [0, 3]), '월요일~목요일');
+    assert.equal(examSpan(en, 'en', '2026_3', 'midterm', [0, 3]), 'Oct 19–22');
+    assert.equal(examSpan(en, 'en', '2030_1', 'midterm', [0, 3]), 'Mon–Thu');
+    assert.equal(examPeriod(ko, 'ko', '2026_3', 'midterm'), '중간고사 10월 19일~23일');
+    assert.equal(examPeriod(en, 'en', '2026_3', 'final'), 'Finals: Dec 14–18');
     assert.equal(examPeriod(ko, 'ko', '2030_1', 'final'), '');
 });
 
 test('days with two or more exams are named', () => {
     const on = (...days: number[]) => days.map((day, i) => slot(day, 9 + i, 0, 10 + i, 0));
     assert.equal(busyExamDays(ko, on(0, 1, 3)), '');
-    assert.equal(busyExamDays(ko, on(3, 3, 1)), '목요일에 2개');
-    assert.equal(busyExamDays(ko, on(0, 0, 3, 3)), '월·목에 2개씩');
-    assert.equal(busyExamDays(ko, on(0, 0, 3, 3, 3)), '월요일에 2개, 목요일에 3개');
+    assert.equal(busyExamDays(ko, on(3, 3, 1)), '목요일 2개');
+    assert.equal(busyExamDays(ko, on(0, 0, 3, 3)), '월·목 2개씩');
+    assert.equal(busyExamDays(ko, on(0, 0, 3, 3, 3)), '월요일 2개, 목요일 3개');
     assert.equal(busyExamDays(en, on(0, 0, 3, 3)), '2 each on Mon·Thu');
 });
 

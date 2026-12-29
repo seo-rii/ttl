@@ -65,8 +65,8 @@
 	e.preventDefault();
 	if (course.code && course.title && !duplicate) onadd(course);
 }}>
-	<p>{t('성적표에 적힌 학점과 이수구분을 넣어 주세요. 특강은 과목명 뒤에 <부제>를 적어요.',
-		'Use approved credits and type from your transcript. Append <subtitle> to special topics.')}</p>
+	<p>{t('학점과 이수구분은 성적표 기준. 특강은 과목명 뒤에 <부제> 입력',
+		'Credits and type as on your transcript. Append <subtitle> to special topics')}</p>
 	<div class="identity">
 		<Input block required placeholder={t('과목번호', 'Course code')} bind:value={code} />
 		<Select block remap {mobile} placeholder={t('수강 학기', 'Semester taken')} options={semesters} bind:value={semester} />
@@ -78,7 +78,7 @@
 		<Input block required type="number" min="0" max="9" placeholder="AU" bind:value={au} />
 	</div>
 	{#if duplicate}
-		<p role="alert">{t('이미 담은 과목이에요. 바꾸려면 먼저 빼 주세요.', 'Already in the plan. Remove it first to replace it.')}</p>
+		<p role="alert">{t('이미 담은 과목. 변경은 삭제 후 가능', 'Already in the plan. Remove it first to replace it')}</p>
 	{:else if resolved && code.trim() !== resolved}
 		<p>{code.trim()} → {resolved}</p>
 	{/if}

@@ -62,7 +62,7 @@
 		const courses = lectures.filter((lecture) => !lecture.custom);
 		if (!exam || !courses.length) return visible.length ? null : { title: l.EMPTY_TABLE, hint: l.EMPTY_TABLE_HINT };
 		if (courses.every((lecture) => planner.examOf(lecture, exam) === null)) return { title: l.NO_EXAM, hint: '' };
-		return { title: l.EXAMS_PENDING, hint: l.EXAMS_PENDING_HINT };
+		return { title: '', hint: l.EXAMS_PENDING };
 	});
 	/** What the time filter of the course list covers here, on each of its days. */
 	let picked = $derived.by(() => {
@@ -185,9 +185,9 @@
 			{/each}
 		{/each}
 		{#if empty}
-			<div class="empty enter">
-				<strong>{empty.title}</strong>
-				<span>{empty.hint}</span>
+			<div class="empty enter" class:single={!empty.title || !empty.hint}>
+				{#if empty.title}<strong>{empty.title}</strong>{/if}
+				{#if empty.hint}<span>{empty.hint}</span>{/if}
 			</div>
 		{/if}
 	</div>
@@ -304,6 +304,11 @@
 			font-weight: 700;
 			color: var(--text);
 		}
+	}
+
+	/* A single line, only among exams, whose ten hours have one of their lines in the middle. It goes above that. */
+	.single {
+		translate: 0 calc(var(--hour-height) / -2);
 	}
 
 	.exam {

@@ -24,29 +24,32 @@ export function examDay(locale: Locale, semester: string, exam: Exam, weekday: n
 	return format(locale, new Date(Date.UTC(2024, 0, 1 + weekday)), { weekday: width });
 }
 
-/** "10월 19일 월요일부터 22일까지". */
+/** The first and the last of some days: "10월 19일" and "22일". Undefined while either date is not known. */
+function examDates(locale: Locale, semester: string, exam: Exam, first: number, last: number) {
+	const [from, to] = [examDate(semester, exam, first), examDate(semester, exam, last)];
+	if (!from || !to) return;
+	const month = locale === 'ko' ? 'long' : 'short';
+	return {
+		from: format(locale, from, { month, day: 'numeric' }),
+		to: format(locale, to, { month: from.getUTCMonth() === to.getUTCMonth() ? undefined : month, day: 'numeric' })
+	};
+}
+
+/** "10월 19일~22일" or "10월 19일 월요일", and only the weekdays while the dates are not known. */
 export function examSpan(l: Messages, locale: Locale, semester: string, exam: Exam, days: number[]): string {
 	const first = Math.min(...days), last = Math.max(...days);
 	const from = examDay(locale, semester, exam, first);
-	if (first === last) return fill(l.EXAM_ONE_DAY, { day: from });
-	const [start, end] = [examDate(semester, exam, first), examDate(semester, exam, last)];
-	const short = locale === 'ko' && end && start?.getUTCMonth() === end.getUTCMonth();
-	return fill(l.EXAM_SPAN, { from, to: short ? format(locale, end, { day: 'numeric' }) : examDay(locale, semester, exam, last) });
+	if (first === last) return from;
+	return fill(l.EXAM_SPAN, examDates(locale, semester, exam, first, last) ?? { from, to: examDay(locale, semester, exam, last) });
 }
 
-/** "중간고사는 10월 19일부터 23일까지예요", or nothing while the dates are not known. */
+/** "중간고사 10월 19일~23일", or nothing while the dates are not known. */
 export function examPeriod(l: Messages, locale: Locale, semester: string, exam: Exam): string {
-	const [from, to] = [examDate(semester, exam, 0), examDate(semester, exam, 4)];
-	if (!from || !to) return '';
-	const width = locale === 'ko' ? 'long' : 'short';
-	return fill(l.EXAM_PERIOD, {
-		exam: exam === 'midterm' ? l.MIDTERM : l.FINAL,
-		from: format(locale, from, { month: width, day: 'numeric' }),
-		to: format(locale, to, { month: from.getUTCMonth() === to.getUTCMonth() ? undefined : width, day: 'numeric' })
-	});
+	const dates = examDates(locale, semester, exam, 0, 4);
+	return dates ? fill(l.EXAM_PERIOD, { exam: exam === 'midterm' ? l.MIDTERM : l.FINAL, ...dates }) : '';
 }
 
-/** The days with two or more exams: "월·목에 2개씩", "월요일에 2개, 목요일에 3개". Empty if there are none. */
+/** The days with two or more exams: "월·목 2개씩", "월요일 2개, 목요일 3개". Empty if there are none. */
 export function busyExamDays(l: Messages, slots: TimeSlot[]): string {
 	const counts = DAY_KEYS.map((key, date) => ({ day: l[key], n: slots.filter((slot) => slot.date === date).length })).filter(({ n }) => n > 1);
 	if (counts.length > 1 && counts.every(({ n }) => n === counts[0].n)) {

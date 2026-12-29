@@ -31,10 +31,9 @@
 		</ul>
 	{/if}
 	{#if report.baseTarget !== report.totalTarget}
-		<p>{t('체육 4AU 대신 졸업 기준이 ' + report.baseTarget + '학점에서 ' + report.totalTarget + '학점으로 늘어나요.',
-			'Replacing 4 PE AUs raises the target from ' + report.baseTarget + ' to ' + report.totalTarget + ' credits.')}
-			{#if report.convertedCredits}{t('이미 들은 체육 2AU는 2학점으로 반영했어요.', '2 PE AUs count as 2 credits.')}{/if}
-		</p>
+		<p>{t('체육 4AU 대신 졸업 기준 ' + report.baseTarget + '학점 → ' + report.totalTarget + '학점',
+			'Replacing 4 PE AUs raises the target from ' + report.baseTarget + ' to ' + report.totalTarget + ' credits')}</p>
+		{#if report.convertedCredits}<p>{t('이미 들은 체육 2AU는 2학점으로 반영', '2 PE AUs count as 2 credits')}</p>{/if}
 	{/if}
 	{#if report.unassigned.length}
 		<h3>{t('총학점에만 반영한 과목', 'Only in the total')}<span>{planner.credits(report.unassigned.map((course) => ({ ...course, au: 0 })))}</span></h3>
@@ -44,10 +43,10 @@
 			{/each}
 		</ul>
 	{/if}
-	<h3>{t('따로 확인할 것', 'Check separately')}</h3>
+	<h3>{t('별도 확인', 'Check separately')}</h3>
 	<ul class="checks">{#each report.checks as check}<li>{check}</li>{/each}</ul>
-	<p>{t('담은 과목을 모두 통과했다고 보고 계산한 결과예요. 실제 졸업사정은 학과와 학사시스템에서 확인하세요.',
-		'Assumes every course in the plan was passed. Verify official results with your department.')}</p>
+	<p>{t('담은 과목을 모두 통과한 것으로 계산. 실제 졸업사정은 학과와 학사시스템에서 확인',
+		'Assumes every course in the plan was passed. Verify official results with your department')}</p>
 	<div class="links">
 		{#each sources as [url, label]}
 			<a href={url} target="_blank" rel="noopener noreferrer" aria-label={label + t(' (새 탭에서 열림)', ' (opens in a new tab)')}>

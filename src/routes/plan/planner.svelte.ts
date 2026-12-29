@@ -168,13 +168,13 @@ export class Planner {
 		this.courses = [...this.courses.filter((other) => courseKey(other) !== key), { ...course, preferredProgram: before?.preferredProgram }];
 		if (before) {
 			const term = this.termLabel(course.semester);
-			this.#undoable(this.t(this.#short(course) + ' 과목을 ' + term + '로 옮겼어요', this.#short(course) + ' moved to ' + term), [before]);
+			this.#undoable(this.t(this.#short(course) + ', ' + term + '로 이동됨', this.#short(course) + ' moved to ' + term), [before]);
 		}
 	}
 
 	remove(course: Course) {
 		this.courses = this.courses.filter((other) => courseKey(other) !== courseKey(course));
-		this.#undoable(this.t(this.#short(course) + ' 과목을 뺐어요', this.#short(course) + ' removed'), [course]);
+		this.#undoable(this.t(this.#short(course) + ' 삭제됨', this.#short(course) + ' removed'), [course]);
 	}
 
 	prefer(course: Course, preferredProgram?: string) {
@@ -185,15 +185,15 @@ export class Planner {
 		const { t } = this;
 		addDialog({
 			icon: 'delete_sweep',
-			title: t('담은 과목 모두 빼기', 'Remove all courses'),
-			text: t('담은 과목을 모두 뺄까요?', 'Remove every course from this plan?'),
+			title: t('과목 모두 삭제', 'Remove all courses'),
+			text: t('담은 과목 ' + this.courses.length + '개를 삭제할까요?', 'Remove ' + this.courses.length + (this.courses.length === 1 ? ' course' : ' courses') + ' from this plan?'),
 			actions: [
 				{ text: t('취소', 'Cancel'), onclick: closeDialog },
-				{ text: t('모두 빼기', 'Remove all'), onclick: () => {
+				{ text: t('모두 삭제', 'Remove all'), onclick: () => {
 					const before = this.courses;
 					this.courses = [];
 					closeDialog();
-					this.#undoable(t('담은 과목을 모두 뺐어요', 'All courses removed'), before);
+					this.#undoable(t('과목 모두 삭제됨', 'All courses removed'), before);
 				} }
 			]
 		});
@@ -205,13 +205,13 @@ export class Planner {
 		const take = () => {
 			this.open(plan);
 			onreplace();
-			this.#notify(t('공유받은 계획을 내 계획으로 가져왔어요', 'The shared plan is now yours'), () => this.open(before));
+			this.#notify(t('공유받은 계획 가져옴', 'Shared plan copied'), () => this.open(before));
 		};
 		if (!before.courses.length) return take();
 		addDialog({
 			icon: 'file_copy',
 			title: t('내 계획 바꾸기', 'Replace my plan'),
-			text: t('지금 담은 ' + before.courses.length + '과목과 내 정보를 공유받은 계획으로 바꿀까요?',
+			text: t('내 정보와 담은 ' + before.courses.length + '과목을 덮어쓸까요?',
 				'Replace your ' + before.courses.length + (before.courses.length === 1 ? ' course' : ' courses') + ' and settings with the shared plan?'),
 			actions: [
 				{ text: t('취소', 'Cancel'), onclick: closeDialog },
@@ -234,12 +234,12 @@ export class Planner {
 			this.#term = term;
 			this.courses = [...this.courses, ...added.values()];
 			if (added.size) {
-				this.#notify(t(added.size + '과목을 가져왔어요. 못 딴 과목은 빼 주세요', 'Imported: ' + added.size + '. Remove any you did not pass'), () => {
+				this.#notify(t(added.size + '과목 가져옴 · 못 딴 과목은 삭제', `${added.size} imported. Remove failed ones`), () => {
 					this.courses = this.courses.filter((course) => !added.has(courseKey(course)));
 				});
-			} else this.#notify(t('새로 가져올 과목이 없어요', 'Nothing new to import'));
+			} else this.#notify(t('새로 가져올 과목 없음', 'Nothing new to import'));
 		} catch {
-			this.#notify(t('시간표를 불러오지 못했어요', "Couldn't load the timetable"));
+			this.#notify(t('시간표 불러오기 실패', "Couldn't load the timetable"));
 		} finally {
 			this.importing = false;
 		}
@@ -316,10 +316,10 @@ export class Planner {
 export function standing(row: Requirement, planner: Planner) {
 	const { t } = planner;
 	const left = row.target === null ? 0 : Math.max(0, row.target - row.earned);
-	if (left) return { text: t(planner.amount(left, row.unit) + ' 남았어요', planner.amount(left, row.unit) + ' left'), state: 'left' } as const;
-	if (row.target !== null && row.needs.length) return { text: t('과목이 남았어요', 'Courses left'), state: 'left' } as const;
-	if (row.target === null || row.review?.length) return { text: t('확인이 필요해요', 'Needs a check'), state: 'check' } as const;
-	if (!row.target) return { text: t('의무가 없어요', 'Not required'), state: 'done' } as const;
-	return { text: t('다 채웠어요', 'Complete'), state: 'done' } as const;
+	if (left) return { text: t(planner.amount(left, row.unit) + ' 남음', planner.amount(left, row.unit) + ' left'), state: 'left' } as const;
+	if (row.target !== null && row.needs.length) return { text: t('남은 과목 있음', 'Courses left'), state: 'left' } as const;
+	if (row.target === null || row.review?.length) return { text: t('확인 필요', 'Needs a check'), state: 'check' } as const;
+	if (!row.target) return { text: t('의무 없음', 'Not required'), state: 'done' } as const;
+	return { text: t('충족', 'Met'), state: 'done' } as const;
 }
 

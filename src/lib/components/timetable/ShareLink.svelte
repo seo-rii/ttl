@@ -5,7 +5,7 @@
 
 	let { url, note }: {
 		url: string | Promise<string>;
-		/** What to know before sharing, in place of the usual line above the QR code. */
+		/** What to know before sharing, above the QR code. */
 		note?: string;
 	} = $props();
 
@@ -31,14 +31,13 @@
 
 <div class="share">
 	<h2>{l.SHARE}</h2>
-	<p>{note ?? l.SHARE_BELOW_QR}</p>
+	{#if note}<p>{note}</p>{/if}
 	{#if qr === ''}
 		<p class="alone">{l.QR_TOO_LONG}</p>
 	{:else}
 		<div class="qr">
 			{#if qr}<img src={qr} alt={l.QR_ALT} />{/if}
 		</div>
-		<p>{l.OR_USE_LINK}</p>
 	{/if}
 	<Input readonly placeholder="URL" value={link} trailing={{ icon: 'content_copy', onclick: copy }} block />
 </div>
@@ -75,10 +74,6 @@
 		display: grid;
 		place-items: center;
 		height: 280px;
-
-		+ p {
-			padding-bottom: 10px;
-		}
 	}
 
 	.alone {

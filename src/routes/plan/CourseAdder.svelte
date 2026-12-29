@@ -99,8 +99,8 @@
 	function heading(kind: string) {
 		if (kind === 'missing') return t('남은 필수 과목', 'Still required');
 		if (kind === 'found') return need && !query ? planner.needTitle(need) : t('검색 결과', 'Results');
-		if (kind === 'elsewhere') return t('다른 학기에 열린 과목', 'In other terms');
-		return t('이 학기에 열린 과목', 'Open this term');
+		if (kind === 'elsewhere') return t('다른 학기 개설 과목', 'In other terms');
+		return t('이 학기 개설 과목', 'Open this term');
 	}
 
 	function enterByHand(code = '') {
@@ -139,7 +139,7 @@
 			// Enter only ever adds, so pressing it twice is harmless.
 			if (!stateOf(item).here) {
 				choose(item, elsewhere);
-				if (!elsewhere) announcement = t('담았어요', 'Added') + ': ' + planner.title(item.course);
+				if (!elsewhere) announcement = planner.title(item.course) + t(' 추가됨', ' added');
 			}
 			search?.select();
 		} else if (event.key === 'Escape' && (query || filter)) {
@@ -158,7 +158,7 @@
 
 {#snippet back(title: string)}
 	<div class="back">
-		<button type="button" class="icon-button" aria-label={t('과목 목록으로 돌아가기', 'Back to the course list')} onclick={() => (view = 'add')}>
+		<button type="button" class="icon-button" aria-label={l.BACK_TO_LIST} onclick={() => (view = 'add')}>
 			<Icon icon="arrow_back" size={22} />
 		</button>
 		<h3>{title}</h3>
@@ -188,7 +188,7 @@
 		</div>
 
 		<div class="search">
-			<SearchField label={l.SEARCH_COURSES} placeholder={t('과목명이나 코드', 'Title or code')} aria-keyshortcuts="ArrowDown ArrowUp Enter Escape"
+			<SearchField label={l.SEARCH_COURSES} placeholder={t('과목명, 코드', 'Title or code')} aria-keyshortcuts="ArrowDown ArrowUp Enter Escape"
 				bind:value={planner.query} bind:input={search} onkeydown={keydown}
 				onfocus={() => (focused = true)} onblur={() => (focused = false)} />
 		</div>
@@ -208,7 +208,7 @@
 						aria-label={fill(l.DROP_COURSE, { title: planner.title(course) })} onclick={() => planner.remove(course)} />
 				</li>
 			{:else}
-				{#if !planner.importable}<li class="none">{t('아직 담은 과목이 없어요', 'No courses yet')}</li>{/if}
+				{#if !planner.importable}<li class="none">{l.EMPTY_TABLE}</li>{/if}
 			{/each}
 		</ul>
 
@@ -220,7 +220,7 @@
 						<button type="button" class="press tinted" onclick={() => planner.loadIndex()}>{l.RETRY}</button>
 					{:else}
 						<CircularProgress indeterminate aria-hidden="true" />
-						<p>{t('과목을 불러오고 있어요', 'Loading courses')}</p>
+						<p>{l.LOADING}</p>
 					{/if}
 				</div>
 			{:else}
@@ -237,7 +237,7 @@
 				{#each shown as { kind, items, visible } (kind)}
 					{#if visible.length}
 						{#if kind === 'elsewhere' && !found}
-							<p class="lone">{t(planner.termLabel(term) + '에는 열리지 않았어요', 'Not offered in ' + planner.termLabel(term))}</p>
+							<p class="lone">{t(planner.termLabel(term) + ' 미개설', 'Not offered in ' + planner.termLabel(term))}</p>
 						{/if}
 						<h3>{heading(kind)}{#if kind === 'found'}<span>{found}</span>{/if}</h3>
 						<ul class="striped rows">
@@ -251,7 +251,7 @@
 										aria-pressed={elsewhere ? undefined : here} onclick={() => choose(item, elsewhere)}
 										hint={elsewhere
 											? item.course.semester ? t('학기로 가기', 'Go to this term') : undefined
-											: taken && !here ? t('에 들었어요. 누르면 이 학기로 옮겨요', ': taken then. Press to move it to this term') : undefined}>
+											: taken && !here ? t('이수, 누르면 이 학기로 이동', 'taken, press to move to this term') : undefined}>
 										{#snippet end()}
 											{#if when}
 												{planner.shortTerm(when)}{#if elsewhere}<Icon icon="chevron_right" size={18} />{/if}
@@ -280,10 +280,10 @@
 				{:else}
 					{#if !row}
 						<div class="message">
-							<p>{index.semesters.includes(term) ? t('찾는 과목이 없어요', 'No courses found') : t('이 학기의 과목 목록이 없어요', 'There is no course list for this term')}</p>
+							<p>{index.semesters.includes(term) ? l.NO_LECTURES : t('이 학기 강의 목록 없음', 'No course list for this term')}</p>
 						</div>
 					{:else}
-						<p class="lone">{t('이 학기에 새로 들을 과목이 없어요', 'Nothing to take this term')}</p>
+						<p class="lone">{t('이 학기에 새로 들을 과목 없음', 'Nothing to take this term')}</p>
 					{/if}
 				{/each}
 				{#if row?.used.length && !query && !need}
