@@ -69,7 +69,33 @@ test('the default is always a published term', async () => {
         resolveTerms({date: day(iso), isPublished: async key => published.includes(key)});
     assert.deepEqual(await resolve('2026-12-29', '2026_3', '2026_4', '2027_1'), {selectable: ['2026_3', '2026_4', '2027_1'], default: '2027_1'});
     assert.deepEqual(await resolve('2026-12-29', '2026_3', '2026_4'), {selectable: ['2026_3', '2026_4'], default: '2026_3'});
-    assert.deepEqual(await resolve('2027-01-01', '2026_3', '2026_4', '2027_1'), {selectable: ['2026_4', '2027_1'], default: '2027_1'});
+    assert.deepEqual(await resolve('2027-01-20', '2026_3', '2026_4'), {selectable: ['2026_3', '2026_4'], default: '2026_4'}, 'fall is over');
+});
+
+test('terms from the fall of 2026 on stay in the list once they are over', async () => {
+    const terms = ['2026_1', '2026_2', '2026_3', '2026_4', '2027_1', '2027_2', '2027_3', '2027_4', '2028_1', '2028_2', '2028_3'];
+    for (const [iso, last, fallback] of [
+        ['2026-12-31', '2027_2', '2027_1'],
+        ['2027-01-01', '2027_3', '2027_1'],
+        ['2027-03-01', '2027_4', '2027_1'],
+        ['2027-08-01', '2028_1', '2027_3'],
+        ['2028-01-01', '2028_3', '2028_1'],
+    ]) {
+        assert.deepEqual(await resolveTerms({date: day(iso), isPublished: async () => true}),
+            {selectable: terms.slice(2, terms.indexOf(last) + 1), default: fallback}, iso);
+    }
+});
+
+test('a past term that cannot be fetched is left out, and does not make up for the current ones', async t => {
+    const warn = t.mock.method(console, 'warn', () => {});
+    const resolve = (failing: string, ...published: string[]) => resolveTerms({date: day('2027-01-01'), isPublished: async key => {
+        if (key === failing) throw new Error('HTTP 503');
+        return published.includes(key);
+    }});
+    assert.deepEqual(await resolve('2026_3', '2026_4', '2027_1'), {selectable: ['2026_4', '2027_1'], default: '2027_1'});
+    assert.equal(warn.mock.calls[0].arguments[0], '2026_3: left out, as it cannot be fetched: HTTP 503');
+    await assert.rejects(resolve('2026_4', '2026_3', '2027_1'), /HTTP 503/);
+    await assert.rejects(resolve('', '2026_3'), /No published catalog/);
 });
 
 test('nothing published fails the build instead of shipping an empty app', async () => {
@@ -84,6 +110,10 @@ test('environment overrides pin the list and the default', async () => {
     );
     assert.equal((await resolveTerms({date: day('2026-12-29'), isPublished, overrides: {default: '2026_3'}})).default, '2026_3');
     assert.equal((await resolveTerms({date: day('2026-12-29'), isPublished, overrides: {terms: '2026_2,2026_3'}})).default, '2026_3');
+    const january = (overrides: {terms?: string; default?: string}) => resolveTerms({date: day('2027-01-01'), isPublished, overrides});
+    assert.deepEqual(await january({terms: '2026_4,2027_1'}), {selectable: ['2026_4', '2027_1'], default: '2027_1'});
+    assert.deepEqual(await january({terms: '2026_2,2026_3'}), {selectable: ['2026_2', '2026_3'], default: '2026_3'}, 'past terms only');
+    assert.equal((await january({default: '2026_3'})).default, '2026_3');
     await assert.rejects(resolveTerms({date: day('2026-12-02'), isPublished, overrides: {default: '2025_1'}}), /TTL_DEFAULT_TERM/);
     await assert.rejects(resolveTerms({date: day('2026-12-02'), isPublished, overrides: {terms: 'spring'}}), /Invalid term key/);
 });
