@@ -119,7 +119,11 @@ export class Slot {
 	}
 
 	get earned() {
-		if (this.unit && !this.row.courses) return this.#done.size;
+		if (this.unit && !this.row.courses) {
+			const done = new Set(this.#done.values());
+			const byHand = this.used.filter((course) => course.place === this.id && !done.has(course)).length;
+			return Math.min(this.target!, this.#done.size + byHand);
+		}
 		return this.unit ? this.counted.length : creditsOf(this.counted);
 	}
 

@@ -1,3 +1,4 @@
+import { CHECKED } from '../index.ts';
 import type { Course, Requirement, Translate } from '../model.ts';
 import type { Cited, Condition, DepartmentCohort, DepartmentRules, GeneralCohort, Graduation, MajorCredits, Row, Second, Texts } from './format.ts';
 import { fits } from './match.ts';
@@ -70,7 +71,6 @@ interface Plan {
 	ticks: string[];
 }
 
-export const CHECKED = '~';
 
 export function cohortOf<T extends { from: number; to: number | null }>(cohorts: readonly T[] = [], year: number) {
 	return cohorts.find(({ from, to }) => year >= from && year <= (to ?? Infinity));
@@ -448,13 +448,20 @@ export class SchoolRules {
 			if (doubtful.length) {
 				review.push(t('목록과 과목코드가 다른 과목: ', 'Other course codes than listed: ') + doubtful.map(({ title, code }) => `${title} (${code})`).join(', '));
 			}
-			const needs = [...(kind === 'required' ? [] : slots).flatMap((slot) => slot.needs(this.#say)),
+			let needs = [...(kind === 'required' ? [] : slots).flatMap((slot) => slot.needs(this.#say)),
 				...rules.flatMap(({ filled, label }) => filled.needs(this.#say, card.within ? undefined : label))];
+			const earned = card.within ? rules[0].filled.earned : slots.length === 1 && kind !== 'required' ? slots[0].earned : creditsOf(used);
+			const settled = ticks.includes(CHECKED + id);
+			// Only the student knows what a course that was put here is instead of.
+			if (needs.length && target !== null && earned >= target && own.some((course) => course.place === id)) {
+				review.push(t(`직접 지정한 과목으로 충족한 것 확인: ${needs.map(({ label }) => label).join(', ')}`,
+					`Met by the courses you put here: ${needs.map(({ label }) => label).join(', ')}`));
+				if (settled) needs = [];
+			}
 			return {
-				id, kind, label, target, unknown: target === null, unit: unit && 'courses', sources, asides, review, used,
-				earned: card.within ? rules[0].filled.earned : slots.length === 1 && kind !== 'required' ? slots[0].earned : creditsOf(used),
+				id, kind, label, target, unknown: target === null, unit: unit && 'courses', sources, asides, review, used, earned,
 				needs: needs.filter((need, i) => needs.findIndex((other) => other.label === need.label) === i),
-				settled: ticks.includes(CHECKED + id), within: !!card.within,
+				settled, within: !!card.within,
 				byHand: !card.pool && !card.within && !card.slots.some(({ row }) => countable(row))
 			};
 		});

@@ -1,5 +1,5 @@
 import { addDialog, addSnackbar, closeDialog, closeSnackbar } from 'nunui';
-import { normalize, type CourseIndex, type Offering } from '#lib/graduation/index.ts';
+import { CHECKED, normalize, type CourseIndex, type Offering } from '#lib/graduation/index.ts';
 import type { Course, Need, Requirement, Translate } from '#lib/graduation/model.ts';
 import type { Plan, Report, Rules } from '#lib/graduation/rules.ts';
 import { termName, type Settings } from '#lib/settings.svelte.ts';
@@ -163,6 +163,7 @@ export class Planner<P extends object = any, R extends Report = any> {
 		this.courses = [...this.courses.filter((other) => this.key(other) !== key), {
 			...course, preferredProgram: before?.preferredProgram, ...(before?.place && !course.place && { place: before.place })
 		}];
+		this.#unsettle(course.place);
 		if (before) {
 			const term = this.termLabel(course.semester);
 			this.#undoable(this.t(this.#short(course) + ', ' + term + '로 이동됨', this.#short(course) + ' moved to ' + term), [before]);
@@ -177,6 +178,12 @@ export class Planner<P extends object = any, R extends Report = any> {
 	/** Changes where a course counts. */
 	change(course: Course, placement: Pick<Course, 'preferredProgram' | 'place'>) {
 		this.courses = this.courses.map((other) => (other === course ? { ...other, ...placement } : other));
+		this.#unsettle(placement.place);
+	}
+
+	/** What was checked there was without this course. */
+	#unsettle(place?: string) {
+		if (place) this.tick(CHECKED + place, false);
 	}
 
 	/** Ticks something off, or takes that back. */

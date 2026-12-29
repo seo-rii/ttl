@@ -24,6 +24,9 @@ export interface CourseGroup {
 	items: Listed[];
 }
 
+/** In front of the id of a requirement, this is the tick of who has checked what the courses do not show. */
+export const CHECKED = '~';
+
 export function normalize(text: string) {
 	return text.normalize('NFKC').toLowerCase().replace(/[.\s·-]/g, '').replaceAll('데이타', '데이터');
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Checkbox } from 'nunui';
-	import { CHECKED, type SchoolProfile, type SchoolReport, type SchoolRequirement } from '#lib/graduation/school/evaluate.ts';
+	import { CHECKED } from '#lib/graduation/index.ts';
+	import type { SchoolProfile, SchoolReport, SchoolRequirement } from '#lib/graduation/school/evaluate.ts';
 	import type { Planner } from '../planner.svelte.ts';
 	import Source from './Source.svelte';
 

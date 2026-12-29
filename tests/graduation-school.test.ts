@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import type { Catalog } from '../src/lib/core/types.ts';
+import { CHECKED } from '../src/lib/graduation/index.ts';
 import { creditsOf } from '../src/lib/graduation/school/slot.ts';
 import type { Course } from '../src/lib/graduation/model.ts';
-import { CHECKED, SchoolRules, UNLISTED, type SchoolProfile, type SchoolReport } from '../src/lib/graduation/school/evaluate.ts';
+import { SchoolRules, UNLISTED, type SchoolProfile, type SchoolReport } from '../src/lib/graduation/school/evaluate.ts';
 import type { Graduation } from '../src/lib/graduation/school/format.ts';
 import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
@@ -108,12 +109,13 @@ function everything(id: string, profile: SchoolProfile) {
 	const report = rules.evaluate({ courses: [], ticks: [] });
 	const items = report.rows.flatMap(({ needs }) => needs);
 	const courses = items.map(({ title, label }, i) => byHand(title ?? `${label} ${i}`, '', 3));
-	for (const { id } of rules.places) courses.push(...Array.from({ length: 40 }, (_, i) => byHand(`${id} ${i}`, '', 3, id)));
+	for (const { id } of rules.places) courses.push(...Array.from({ length: 60 }, (_, i) => byHand(`${id} ${i}`, '', 3, id)));
 	return { rules, courses, ticks: [...rules.promises.keys()] };
 }
 
 test('nothing is complete while a point is open, and never without all the data', () => {
 	let complete = 0;
+	const stuck: string[] = [];
 	for (const [id, graduation] of files) {
 		for (const [department, { cohorts, secondOnly }] of Object.entries(graduation.departments)) {
 			if (secondOnly) continue;
@@ -128,6 +130,8 @@ test('nothing is complete while a point is open, and never without all the data'
 					const done = schoolProgress(report, ko).complete;
 					if (report.totalTarget === null || report.partial || report.rows.some(({ target }) => target === null)) assert.equal(done, false, at);
 					if (done) complete++;
+					// All that is known can be done, except for what looks for certain courses among the others.
+					else if (report.totalTarget !== null && !report.partial && !report.missingProgram && report.rows.every(({ target, within }) => target !== null && !within)) stuck.push(at);
 					const asked = report.conditions.filter(({ none }) => !none);
 					for (const tick of [asked[0]?.id, report.rows.find(({ review }) => review.length)?.id].filter((tick) => tick !== undefined)) {
 						const open = schoolProgress(rules.evaluate({ courses, ticks: ticks.filter((other) => other !== tick && other !== CHECKED + tick) }), ko);
@@ -139,7 +143,8 @@ test('nothing is complete while a point is open, and never without all the data'
 			}
 		}
 	}
-	assert.ok(complete > 100, `only ${complete} can be completed at all`);
+	assert.deepEqual(stuck, []);
+	assert.ok(complete > 1500, `only ${complete} can be completed at all`);
 });
 
 test('a course counts once, where it was put or where it is needed', () => {
@@ -152,6 +157,19 @@ test('a course counts once, where it was put or where it is needed', () => {
 	assert.deepEqual([row(moved, general.id).earned, row(moved, 'major.elective').earned, moved.total], [3, 0, 3]);
 	// A place of another path is no place, and the course counts where it does by itself.
 	assert.equal(row(count('snu', profile, [{ ...course, place: 'second' }]), 'major.elective').earned, 3);
+});
+
+test('courses put somewhere by hand can stand for those that are named there, once the student says so', () => {
+	const profile: SchoolProfile = { year: 2023, department: 'korean', path: 'advanced', second: '' };
+	// 공통교양 asks for several groups. Courses of 2023 are in no catalog, so nobody knows which these are.
+	const courses = Array.from({ length: 5 }, (_, i) => byHand(`교양 ${i}`, '', 3, 'ge-required'));
+	const open = row(count('korea', profile, courses), 'ge-required');
+	assert.deepEqual([open.earned, open.target], [15, 13]);
+	assert.ok(open.needs.length && open.review.some((text) => text.includes(open.needs[0].label)));
+	assert.deepEqual(row(count('korea', profile, courses, [CHECKED + 'ge-required']), 'ge-required').needs, []);
+	// The tick alone does not make up for credits.
+	assert.ok(row(count('korea', profile, courses.slice(1, 3), [CHECKED + 'ge-required']), 'ge-required').needs.length);
+	assert.ok(row(count('korea', profile, [], [CHECKED + 'ge-required']), 'ge-required').needs.length);
 });
 
 test('in whatever order the courses were taken, they count for the same', () => {

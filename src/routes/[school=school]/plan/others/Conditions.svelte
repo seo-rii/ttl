@@ -82,6 +82,10 @@
 		> :global(main) {
 			display: flex;
 			align-items: flex-start;
+
+			> :global(label) {
+				padding-top: 2.5px;
+			}
 		}
 	}
 
