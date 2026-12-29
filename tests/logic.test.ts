@@ -5,6 +5,7 @@ import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOv
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
 import {isAddedByHand, resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
 import {decodeShare, imageName, otlUrl, semesterUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
+import {fromText, qrUrl, toText} from '../src/lib/core/pack.ts';
 import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
 import semesters from '../src/lib/core/semesters.json' with {type: 'json'};
 import type {Lecture, TimeSlot} from '../src/lib/core/types.ts';
@@ -178,13 +179,15 @@ test('a share link names the semester and the code and section of each course', 
         {custom: true, title: 'Study', time: []}, {code: 'HSS.10007', group: '1B', dept: 4425}
     ];
     const url = shareUrl(selected, '2026_3', selected);
-    assert.equal(url, 'https://ttl.seorii.page/#263-CS20004A-CoE49901-HSS100071B');
-    assert.deepEqual(decodeShare(new URL(url).hash, '2026_2'), {
+    const shared = {
         semester: '2026_3',
         lectures: [{code: 'CS.20004', group: 'A'}, {code: 'CoE.49901', group: ''}, {code: 'HSS.10007', group: '1B'}]
-    });
-    assert.equal(shareUrl([], '2026_2', selected), 'https://ttl.seorii.page/#262');
-    assert.deepEqual(decodeShare('262'), {semester: '2026_2', lectures: []}, 'an empty timetable still has a semester');
+    };
+    assert.equal(url, 'https://ttl.seorii.page/#01HRPWvH4wQkYtiYJ', 'links that were made before have to open, so this never changes');
+    assert.deepEqual(decodeShare(new URL(url).hash, '2026_2'), shared);
+    assert.match(qrUrl(url), /^https:\/\/ttl\.seorii\.page\/#-[\dA-Z]+$/);
+    assert.deepEqual(decodeShare(new URL(qrUrl(url)).hash), shared, 'the capitals of a QR code');
+    assert.deepEqual(decodeShare(new URL(shareUrl([], '2026_2', selected)).hash), {semester: '2026_2', lectures: []}, 'an empty timetable still has a semester');
 });
 
 test('a share link brings back every course of a catalog', () => {
@@ -199,12 +202,34 @@ test('a share link brings back every course of a catalog', () => {
         }
     }
     const twins = catalogOf('2026_2').filter(({code}) => code === 'BIZ.91200');
-    assert.equal(new URL(shareUrl(twins, '2026_2', twins)).hash, '#262-BIZ91200.8561-BIZ91200.21245');
+    assert.deepEqual(decodeShare(new URL(shareUrl(twins, '2026_2', twins)).hash)?.lectures,
+        [{code: 'BIZ.91200', group: '', dept: 8561}, {code: 'BIZ.91200', group: '', dept: 21245}]);
     const old = {code: '19.495', group: 'A', dept: 151};
-    assert.deepEqual(decodeShare(new URL(shareUrl([old], '2021_4', [old])).hash)?.lectures, [old]);
+    const url = shareUrl([old], '2021_4', [old]);
+    assert.deepEqual(decodeShare(new URL(url).hash)?.lectures, [old]);
+    assert.equal(qrUrl(url), url);
+});
+
+test('a share link takes few characters', () => {
+    const courses = ['CS.20004 A', 'CS.20006 A', 'CS.20300 B', 'MAS.20001 C', 'HSS.10010 K', 'HSS.20123 '].map((course) => course.split(' '))
+        .map(([code, group]) => ({code, group}));
+    const {hash} = new URL(shareUrl(courses, '2026_3', courses));
+    assert.ok(hash.length <= 20, hash);
+});
+
+test('departments and sections that no catalog has yet fit a share link', () => {
+    const lectures = [{code: 'QED.12345', group: 'Zz9'}, {code: 'A.00000', group: ''}, {code: 'QED.99999', group: '01'}, {code: 'NewDept.10000', group: 'A'}];
+    assert.deepEqual(decodeShare(new URL(shareUrl(lectures, '2099_4', lectures)).hash), {semester: '2099_4', lectures});
 });
 
 test('older share links stay readable', () => {
+    assert.deepEqual(decodeShare('#263-CS20004A-CoE49901-HSS100071B', '2026_2'), {
+        semester: '2026_3',
+        lectures: [{code: 'CS.20004', group: 'A'}, {code: 'CoE.49901', group: ''}, {code: 'HSS.10007', group: '1B'}]
+    });
+    assert.deepEqual(decodeShare('#262-BIZ91200.8561-BIZ91200.21245')?.lectures,
+        [{code: 'BIZ.91200', group: '', dept: 8561}, {code: 'BIZ.91200', group: '', dept: 21245}]);
+    assert.deepEqual(decodeShare('262'), {semester: '2026_2', lectures: []});
     const hash = '#W3siY29kZSI6IkNTLjIwMDA0IiwiZ3JvdXAiOiJBIiwiZGVwdCI6NDQyMX0seyJjb2RlIjoiQ1MuMjAwMDYiLCJncm91cCI6IiIsImRlcHQiOjQ0MjF9XQ==';
     const lectures = [{code: 'CS.20004', group: 'A', dept: 4421}, {code: 'CS.20006', group: '', dept: 4421}];
     assert.deepEqual(decodeShare(hash, '2026_2'), {semester: '2026_2', lectures});
@@ -217,9 +242,35 @@ test('share links are decoded defensively', () => {
     for (const hash of [
         '', '#', '#not-base64!', '#-', '#263-', '#263-CS2000', '#263-CS.20004A', '#263-CS20004A-', '#263--CS20004A', '#263-CS20004A.', '#263-CS20004A.x',
         '#263-20004A', '#263-CS20004A-<b>', '#265-CS20004A', '#26-CS20004A', '#2026_3-CS20004A', `#263-${'A'.repeat(1e6)}`, `#263-CS20004${'A'.repeat(1e6)}!`,
+        '#0', '#1', '#01', '#-', '#-1', '#-01', '#-abc', '#a_b', '#A'.padEnd(1e6, 'A'), '#-A'.padEnd(1e6, 'A'),
         btoa('{"a":1}'), btoa('[]'), btoa('[{}]'), btoa('[{"code":"CS101","custom":true}]')
     ]) assert.equal(decodeShare(hash), null, hash.slice(0, 40));
     assert.equal(decodeShare(null), null);
+});
+
+test('a damaged share link opens nothing', () => {
+    const lectures = [{code: 'CS.20004', group: 'A'}, {code: 'HSS.10010', group: 'K'}, {code: 'BIZ.91200', group: ''}];
+    const url = shareUrl(lectures, '2026_3', lectures);
+    for (const hash of [url, qrUrl(url)].map((link) => new URL(link).hash.slice(1))) {
+        const digits = hash.startsWith('-') ? '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+        const first = hash.startsWith('-') ? 1 : 0;
+        assert.ok(decodeShare(hash));
+        for (let i = first; i < hash.length; i++) {
+            const [before, char, after] = [hash.slice(0, i), hash[i], hash.slice(i + 1)];
+            assert.equal(decodeShare(before), null, `cut after ${i} characters`);
+            if (after && after[0] !== char) assert.equal(decodeShare(before + after[0] + char + after.slice(1)), null, `${i} swapped with the next one`);
+            for (const other of digits) if (other !== char) assert.equal(decodeShare(before + other + after), null, `${other} at ${i}`);
+        }
+        for (const more of digits) assert.equal(decodeShare(hash + more), null);
+    }
+});
+
+test('new share links are never taken for older ones', () => {
+    for (let number = 0n; number < 100_000n; number++) {
+        const text = toText(number);
+        if (fromText(text) !== number || /^(?:[12W]|\d\d[1-4](?:-|$))/.test(text)) assert.fail(text);
+    }
+    for (const older of ['263', '263-CS20004A', 'W10=', 'W3siY29kZSI6IkNTMTAxIn1d', '16M53M2', '2HE75D2']) assert.equal(fromText(older), undefined);
 });
 
 test('the address of a semester has no shared timetable, and no parameter for the default', () => {

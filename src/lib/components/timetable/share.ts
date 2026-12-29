@@ -1,6 +1,7 @@
 import { addSnackbar, closeSnackbar } from 'nunui';
 import qrcode from 'qrcode';
 import { imageName } from '../../core/links.ts';
+import { qrUrl } from '../../core/pack.ts';
 import type { Messages } from '../../settings.svelte.ts';
 
 /** The size of a version 21 code. In a larger one the modules are too small for a phone to tell apart. */
@@ -12,6 +13,7 @@ const MAX_MODULES = 101;
  * `ground` says otherwise.
  */
 export async function qrCode(url: string, ground = '#fff') {
+	url = qrUrl(url);
 	const options = { errorCorrectionLevel: 'L' } as const;
 	try {
 		if (qrcode.create(url, options).modules.size > MAX_MODULES) return '';
