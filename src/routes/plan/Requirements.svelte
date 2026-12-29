@@ -312,6 +312,37 @@
 		}
 	}
 
+	@media (min-width: 1720px) {
+		.cards {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			height: auto;
+
+			/* With the notes, three rows fill a high window. Fewer would get too high themselves. */
+			&:has(> li:nth-child(7)) {
+				flex: 1 0 auto;
+			}
+		}
+
+		.lines .more {
+			-webkit-line-clamp: 3;
+			line-clamp: 3;
+		}
+
+		li:last-child {
+			&:nth-child(n) {
+				grid-column: auto;
+			}
+
+			&:nth-child(3n + 1) {
+				grid-column: 1 / -1;
+			}
+
+			&:nth-child(3n + 2) {
+				grid-column: 2 / -1;
+			}
+		}
+	}
+
 	@keyframes gain {
 		0% {
 			opacity: 0;

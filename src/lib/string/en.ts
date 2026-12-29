@@ -64,7 +64,7 @@ export default {
 
     CUSTOM_HEADING: 'Add a custom entry',
     CUSTOM_TITLE: 'Title',
-    CUSTOM_PLACE: 'Location',
+    PLACE: 'Location',
     START_TIME: 'Start',
     END_TIME: 'End',
     INVALID_TIME_RANGE: 'Choose an end time after the start time.',

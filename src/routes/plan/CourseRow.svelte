@@ -168,5 +168,15 @@
 				width: 112px;
 			}
 		}
+
+		@container courses (min-width: 800px) {
+			.code {
+				width: 116px;
+			}
+
+			.type {
+				width: 150px;
+			}
+		}
 	}
 </style>
