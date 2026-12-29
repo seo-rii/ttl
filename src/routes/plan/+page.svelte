@@ -281,6 +281,7 @@
 			height: 36px;
 			padding: 0 14px;
 			border-radius: 18px;
+			--ripple: currentColor;
 			background: var(--primary);
 			color: var(--on-primary);
 			font-size: 14px;

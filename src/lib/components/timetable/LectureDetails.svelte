@@ -340,6 +340,7 @@
 		height: 54px;
 		margin-top: 8px;
 		border-radius: 27px;
+		--ripple: currentColor;
 		background: var(--primary);
 		color: var(--on-primary);
 		font-size: 17px;

@@ -155,6 +155,7 @@
 	}
 
 	.year > [aria-pressed='true'] {
+		--ripple: currentColor;
 		background: var(--primary);
 		color: var(--on-primary);
 		font-weight: 650;

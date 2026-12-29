@@ -83,7 +83,9 @@
 	.name {
 		justify-self: start;
 		min-height: 40px;
-		padding: 0 8px 0 0;
+		margin: 0 -8px;
+		padding: 0 12px 0 8px;
+		border-radius: 13px;
 		font-weight: 550;
 		color: var(--text-soft);
 	}
