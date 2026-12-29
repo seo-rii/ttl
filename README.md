@@ -140,7 +140,8 @@ To add a university:
    are read, its colours, and which of the features KAIST has. What it does not have is not shown. `/<id>/plan` leads to the
    timetable unless `graduation` is set, which needs a `graduation.json` (see above).
 2. The catalogs, as `Catalog` of `src/lib/core/types.ts`, are `static/<id>/{ko,en}/result_<year>_<term>.json`. Departments
-   keep their numbers, as saved timetables and links have them.
+   keep their numbers, as saved timetables and links have them. A crawler asks with `request` of `crawler/retry.ts`, or opens a page
+   with `openBrowser` of `crawler/browser.ts` if the list cannot be asked for otherwise.
 3. `src/schools/<id>/campus.json` lists the buildings with their codes and coordinates, the ids of the campus outline in
    OpenStreetMap and the box to download (`Survey` in `scripts/campus.ts`). `node scripts/campus.ts <id> [overpass.json]`
    draws `campus.ts` from it, and says which buildings it did not find.
@@ -155,82 +156,102 @@ Yonsei, Sungkyunkwan, Hanyang and Chung-Ang University, which are not on the sit
 
 ### Their catalogs
 
-`node crawler_new.js` only saves KAIST's catalogs, so a build has the others as they are in the repository. The header says on
-which day they were collected, which their crawlers write to `src/schools/<id>/semesters.json`. That has the terms to choose from:
-a crawler adds those that it is asked for to the ones that are there, picks the default among all of them, and takes the day of the
-oldest catalog. A term goes away with its files in `static/<id>`.
+A deployment only crawls KAIST. **The catalogs of the other universities are not refreshed by it:** run the command below, look at
+the result and commit it. Each makes `static/<id>` and `src/schools/<id>/{departments,semesters}.json` from nothing but the
+university's public pages, without signing in.
+
+| University | Command | Terms | Time | Needs | Last run |
+| --- | --- | --- | --- | --- | --- |
+| KAIST | `node crawler_new.js` | the current one, and the next once it is there | part of every build | | every deployment |
+| SNU | `node crawler/snu.ts 2026_3,2027_1` | any in its search | 15 s a term | | 2026-12-30 |
+| Korea University | `node crawler/korea.ts 2026_3` | any in its search | 35 s a term | | 2026-12-30 |
+| Sogang University | `node crawler/sogang.ts 2026_3,2027_1` | any in its form | 30 to 75 s a term | a browser | 2026-12-30 |
+| GIST | `node crawler/gist.ts 2026_3` | any in its search | 25 s a term | | 2026-12-30 |
+| Inha University | `node crawler/inha.ts` | the current semester and the latest summer or winter | 13 min, almost all for the semester | | 2026-12-30 |
+| University of Seoul | `node crawler/uos.ts 2026_3,2026_4` | those on the first page of its board | 10 s a term | | 2026-12-30 |
+| Dongguk University | `node crawler/dongguk.ts 2026_3,2026_4` | those that its list shows | 15 s a term | | 2026-12-30 |
+| Pusan National University | `node crawler/pusan.ts 2026_3,2026_4` | 2023 to 2026, as in its form | 30 to 60 s a term | a browser | 2026-12-30 |
+
+"Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
+a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
+first.** A broken connection and an answer of 500 or more are tried five times again within a minute (`request` in
+`crawler/retry.ts`). A refusal, such as 403 or 429, ends the run at once, and the terms before it are kept in the folder.
+
+The lists that need a browser are opened with [Playwright](https://playwright.dev) by `crawler/browser.ts`. It is not among the
+dependencies, as nothing else needs it: `npm install -g playwright && playwright install chromium` gets it. The servers of
+Sogang University leave out their intermediate certificate, which is in `crawler/sectigo-ov-r36.pem` with where it is from. If
+the university gets its certificate from someone else, the crawler says "unable to verify the first certificate", and that file
+has to be replaced.
+
+Not made by code:
+
+- The graduation requirements, `src/schools/<id>/graduation.json`, were read from the official documents by hand. Each has its
+  source, page and date.
+- The codes, names and positions of the buildings in `campus.json` come from the universities' campus maps. With this file and
+  OpenStreetMap alone, `node scripts/campus.ts <id>` makes the same `campus.ts` again, apart from what has been edited in
+  OpenStreetMap since.
+- English and short names that the lists do not have, in `crawler/uos.ts`, `src/schools/pusan/departments.json` and
+  `src/schools/<id>/short.ts`.
+
+The header of the site says on which day the catalogs were collected, which the crawlers write to
+`src/schools/<id>/semesters.json`. That has the terms to choose from: a crawler adds those that it is asked for to the ones that
+are there, picks the default among all of them, and takes the day of the oldest catalog. A term goes away with its files in
+`static/<id>`.
 
 Summer and winter terms (`2026_2`, `2026_4`) come from the same places as the others. Their classes are often on four or five days a
 week and for up to nine hours, and many courses are internships or online, without a time. `periods.short` of a `School` has their hours.
 
-Those of GIST come from its public course search: `node crawler/gist.ts 2026_3` saves every term named, separated by commas,
-with the answers in `node_modules/.cache/gist` or a folder given after the terms. The staff numbers in it are not kept. A term
-in which few courses other than research have a time yet is left out.
+Those of GIST come from its public course search. The staff numbers in it are not kept. A term in which few courses other than
+research have a time yet is left out.
 
-Those of SNU come from its public course search: `node crawler/snu.ts 2026_3,2027_1` saves every term named, with the
-downloaded sheets in `node_modules/.cache/snu` or a folder given after the terms.
-It leaves out the research for a thesis and the courses that SNU has marked to be cancelled.
+Those of SNU come from its public course search, as a sheet. The crawler leaves out the research for a thesis and the courses
+that SNU has marked to be cancelled.
 
-Those of Korea University come from the public course search of its Seoul campus: `node crawler/korea.ts 2026_3` saves every term
-named, separated by commas, with the answers in `node_modules/.cache/korea` or a folder given after the terms. A term in which few courses have a time yet is left out. The search only has undergraduate courses, and neither
-applicants nor seats. The university's table of periods ends with the 10th, so classes in later ones only have the time of the periods
-before those, and none without any. Summer and winter classes (계절수업) have eight periods of 50 minutes instead, by the notices of
-[summer](https://stat.korea.ac.kr/stat/community/notice_under.do?mode=view&articleNo=806705) and
-[winter 2026](https://stat.korea.ac.kr/stat/community/notice_under.do?mode=view&articleNo=1587910). The buildings are known by the codes of its campus map, which the search writes in English.
+Those of Korea University come from the public course search of its Seoul campus. A term in which few courses have a time yet is
+left out. The search only has undergraduate courses, and neither applicants nor seats. The university's table of periods ends
+with the 10th, so classes in later ones only have the time of the periods before those, and none without any. Summer and winter
+classes (계절수업) have eight periods of 50 minutes instead, by the notices of
+[summer](https://stat.korea.ac.kr/stat/community/notice_under.do?mode=view&articleNo=806705) and [winter
+2026](https://stat.korea.ac.kr/stat/community/notice_under.do?mode=view&articleNo=1587910). The buildings are known by the codes
+of its campus map, which the search writes in English.
 
-Those of Sogang University come from its public course list (개설교과목 정보, https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016?sap-language=KO),
-which only works in a browser. Search there for 대학 in a semester, which takes about a minute, and save what this copies in the
-console as `courses_<term>.json` in `node_modules/.cache/sogang` or a folder given after the terms:
-
-```js
-const [head, ...rows] = [...document.querySelectorAll('tr[rr], tr[role=row]')].map((row) => [...row.children].map((cell) => cell.innerText.trim()));
-copy(JSON.stringify(rows.filter((row) => row.length === head.length && row.some(Boolean)).map((row) => Object.fromEntries(row.map((cell, i) => [head[i], cell])))));
-```
-
-The server does not send its intermediate certificate, which browsers find on their own. A script needs it, "Sectigo Public Server
-Authentication CA OV R36", as a PEM file in `NODE_EXTRA_CA_CERTS`. `node crawler/sogang.ts 2026_3,2027_1` makes the catalogs of every
-term named. The list is only in Korean, so course titles and departments are Korean in English too.
-It does not say whether a course is required: the type of a course is the years it is recommended for, and each year in the filter
-finds all ranges with it. Rooms come later than times, as those of spring 2027 were not there yet in December 2026. `DB` before the number of one is the basement of 다산관 (D).
+Those of Sogang University come from its public course list (개설교과목 정보,
+https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016?sap-language=KO), which only works in a browser. The crawler searches
+there for 대학 in a semester, reads the table, and leaves its notes out, as some have phone numbers. The list is only in Korean,
+so course titles and departments are Korean in English too. It does not say whether a course is required: the type of a course
+is the years it is recommended for, and each year in the filter finds all ranges with it. Rooms come later than times, as those
+of spring 2027 were not there yet in December 2026. `DB` before the number of one is the basement of 다산관 (D).
 
 Those of Inha University come from its two public course lists, of the current semester and of the latest summer or winter term
-(강의시간표 under 계절학기): `node crawler/inha.ts` saves both, and `node crawler/inha.ts regular` or `seasonal` one of them, with the
-answers in `node_modules/.cache/inha` or a folder given last. Neither list has other terms, so summer 2026 is missing. The English one
-of winter 2026 says "Mon~Fri" where the Korean one has 월~목, which is used. The lists write times as periods
-of half an hour from 9:00 on, and give the hours of 24 of them; the few classes after those are taken to go on in half hours. It has
-neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
-campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.
+(강의시간표 under 계절학기). `node crawler/inha.ts regular` or `seasonal` only saves one of them. The first is asked for each department
+and kind of general course, in both languages, and a run that broke off goes on where it stopped within a day. Neither list has
+other terms, so summer 2026 is missing. The English one of winter 2026 says "Mon~Fri" where the Korean one has 월~목, which is
+used. The lists write times as periods of half an hour from 9:00 on, and give the hours of 24 of them; the few classes after
+those are taken to go on in half hours. It has neither applicants nor seats. The buildings are known by what the university
+writes before their rooms, "하-424" and "5남238", as on its campus map. Classes on other campuses, in hospitals and on the sports
+fields are not on the map.
 
-Those of the University of Seoul are spreadsheets on its public board (https://www.uos.ac.kr/korFree/list.do?list_id=CA2, 개설교과목):
-`node crawler/uos.ts 2026_3,2026_4` saves every term named, with the sheets in `node_modules/.cache/uos` or a folder given after the terms.
-They are only in Korean and have no teachers. Each is as of the day in the title of its post: fall 2026 is of July 31, before the course
-registration, so it has no applicants. The table of periods that comes with winter 2026 has ten by day and six in the evening, and says that the
-10th is the first of the evening. The lists count up to 15, so the 11th is taken to be the second of the evening, and so on. Buildings are known
-by the numbers of the university's campus map. The rooms at the sports field (28) are not on the map, as OpenStreetMap has no building there.
+Those of the University of Seoul are spreadsheets on its public board (https://www.uos.ac.kr/korFree/list.do?list_id=CA2,
+개설교과목). They are only in Korean and have no teachers. Each is as of the day in the title of its post: fall 2026 is of July 31,
+before the course registration, so it has no applicants. The table of periods that comes with winter 2026 has ten by day and six
+in the evening, and says that the 10th is the first of the evening. The lists count up to 15, so the 11th is taken to be the
+second of the evening, and so on. Buildings are known by the numbers of the university's campus map. The rooms at the sports
+field (28) are not on the map, as OpenStreetMap has no building there.
 
-Those of Dongguk University's Seoul campus come from the course list that its front page opens for visitors (시간표 및 강의계획서):
-`node crawler/dongguk.ts 2026_3,2026_4` saves every term named, with the answers in `node_modules/.cache/dongguk` or a folder given
-after the terms. The staff numbers in them are not kept. A term that the list does not show yet is left out. The list gives the hours
-with each period, also those of the summer and winter terms, and the students enrolled next to the seats, so there are no applicants. It has one name for 학술관 (101) and
-문화관 (102), and one for 사회과학관 (201) and 경영관 (202), which are told apart by their numbers. Classes at the Bio-Medi Campus in Goyang, at the
-영상센터 in Chungmuro, in the swimming pool and on the sports field are not on the map.
+Those of Dongguk University's Seoul campus come from the course list that its front page opens for visitors (시간표 및 강의계획서). The
+staff numbers in them are not kept. A term that the list does not show yet is left out. The list gives the hours with each
+period, also those of the summer and winter terms, and the students enrolled next to the seats, so there are no applicants. It
+has one name for 학술관 (101) and 문화관 (102), and one for 사회과학관 (201) and 경영관 (202), which are told apart by their numbers. Classes
+at the Bio-Medi Campus in Goyang, at the 영상센터 in Chungmuro, in the swimming pool and on the sports field are not on the map.
 
 Those of Pusan National University come from its public course list (수강편람,
-https://onestop.pusan.ac.kr/page?menuCD=000000000000335), which only works in a browser. Paste this into the console there, so that
-its Excel button saves JSON:
-
-```js
-gfn_com_excelDownloadFile = (columns, data) => saveAs(new Blob([JSON.stringify(data)]),
-	`${data[0].SYEAR}_${data[0].TERM_GCD}_${$('#SCH_COLL_GRAD_GCD').val()}_${$('#SCH_SUBJ_GBN').val()}.json`);
-```
-
-Then choose the semester and 대학 as 대학/대학원, search for each 과목구분, and press Excel after each search. Do the same once with 대학 as
-개설과정 and 대학원 as 대학/대학원, for what the professional schools offer to undergraduates. A summer or winter has two parts, 계절수업 and
-도약수업. With the files in `node_modules/.cache/pusan` or a folder given after the terms, `node crawler/pusan.ts 2026_2,2026_3` makes the
-catalogs of every term named. The list has the hours of every class, so no table of periods is needed. Courses of 도약수업 say so in their
-type, as they are not held in the same weeks. The list has "21/30" as 제한인원 without saying what the first number is, so only the limit is
-kept, as the capacity. Buildings are known by the numbers of the university's campus map, which its rooms begin with. Classes in
-Yangsan (양산Y…) and Miryang (밀양M…) are not on the map.
+https://onestop.pusan.ac.kr/page?menuCD=000000000000335), which only works in a browser, as it encodes its requests. The crawler
+fills in the form and takes what its Excel button gets: for undergraduates once for each 과목구분, and once with 대학 as 개설과정 and 대학원
+as 대학/대학원, for what the professional schools offer to them. The telephone and staff numbers are not kept. A summer or winter has
+two parts, 계절수업 and 도약수업. The list has the hours of every class, so no table of periods is needed. Courses of 도약수업 say so in
+their type, as they are not held in the same weeks. The list has "21/30" as 제한인원 without saying what the first number is, so
+only the limit is kept, as the capacity. Buildings are known by the numbers of the university's campus map, which its rooms
+begin with. Classes in Yangsan (양산Y…) and Miryang (밀양M…) are not on the map.
 
 ## Deploying
 

@@ -10,6 +10,7 @@ import type { Locale } from '../src/lib/core/preferences.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { building } from '../src/schools/korea/places.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.korea.ac.kr';
@@ -32,7 +33,7 @@ async function download(term: string, locale: Locale): Promise<Row[]> {
 		// The language is kept with the session.
 		const cookies: string[] = [];
 		for (const path of ['/', '/d/c/langChange?lang=en']) {
-			const response = await fetch(SITE + path, { headers });
+			const response = await request(path, SITE + path, { headers });
 			cookies.push(...response.headers.getSetCookie().map((entry) => entry.split(';')[0]));
 			headers.cookie = cookies.join('; ');
 			await response.arrayBuffer();
@@ -40,9 +41,9 @@ async function download(term: string, locale: Locale): Promise<Row[]> {
 	}
 	const post = async (path: string, data: Record<string, string>) => {
 		await new Promise((resolve) => setTimeout(resolve, 600));
-		const response = await fetch(SITE + path, { method: 'POST', headers, body: new URLSearchParams(data) });
+		const response = await request(path, SITE + path, { method: 'POST', headers, body: new URLSearchParams(data) });
 		const answer = await response.json() as { code: string; message?: string; rows: unknown };
-		if (!response.ok || answer.code !== '200') throw new Error(`${path}: HTTP ${response.status}, ${answer.code} ${answer.message}`);
+		if (answer.code !== '200') throw new Error(`${path}: ${answer.code} ${answer.message}`);
 		return answer.rows;
 	};
 	const asked = { pYear: String(year), pTerm: TERMS[part] };

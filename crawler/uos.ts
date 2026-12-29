@@ -10,6 +10,7 @@ import { read, utils } from 'xlsx';
 import type { Locale } from '../src/lib/core/preferences.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { withBuilding } from '../src/schools/uos/places.ts';
+import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://www.uos.ac.kr';
@@ -52,9 +53,7 @@ export function parseSheetLink(html: string): { url: string; type: string } | nu
 async function download(term: string, folder: string): Promise<string | null> {
 	const ask = async (path: string) => {
 		await new Promise((resolve) => setTimeout(resolve, 1000));
-		const response = await fetch(`${SITE}${path}&${VISITOR}`, { headers: { 'user-agent': 'course-catalog-script' } });
-		if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-		return response;
+		return request(path, `${SITE}${path}&${VISITOR}`, { headers: { 'user-agent': 'course-catalog-script' } });
 	};
 	const board = 'list_id=CA2&menuid=2000003003002000000';
 	const post = parsePosts(await (await ask(`/korFree/list.do?${board}`)).text()).find((post) => post.term === term);
