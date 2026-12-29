@@ -98,7 +98,7 @@ Both build targets prerender `/plan/catalog.json` from the term archives in `sta
 ## Other universities
 
 `TTL_SCHOOL` (default in `src/schools/build.ts`) picks the university that a build is for. What is its own is in
-`src/schools/<id>`, which package.json maps to `#school`; SNU, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
+`src/schools/<id>`, which package.json maps to `#school`; SNU, Korea University, POSTECH, UNIST, GIST and DGIST are listed there. To add one:
 
 1. `src/schools/<id>/index.ts` exports a `School` (see `src/schools/school.ts`): names, terms, course types, how rooms
    are read, and which of the features KAIST has. What it does not have is not shown.
@@ -115,6 +115,12 @@ staff numbers in it are not kept. A term in which few courses have a time yet is
 Those of SNU come from its public course search: `node crawler/snu.ts 2026_3,2027_1` saves every term named, with the
 downloaded sheets in `node_modules/.cache/snu` or a folder given after the terms, and sets the terms to choose from.
 It leaves out the research for a thesis and the courses that SNU has marked to be cancelled.
+
+Those of Korea University come from the public course search of its Seoul campus: `node crawler/korea.ts 2026_3` saves every term
+named, separated by commas, with the answers in `node_modules/.cache/korea` or a folder given after the terms, and sets the terms to
+choose from. A term in which few courses have a time yet is left out. The search only has undergraduate courses, and neither
+applicants nor seats. The university's table of periods ends with the 10th, so classes in later ones only have the time of the periods
+before those, and none without any. The buildings are known by the codes of its campus map, which the search writes in English.
 
 ## Deploying
 
