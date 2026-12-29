@@ -201,6 +201,14 @@ of half an hour from 9:00 on, and give the hours of 24 of them; the few classes 
 neither applicants nor seats. The buildings are known by what the university writes before their rooms, "하-424" and "5남238", as on its
 campus map. Classes on other campuses, in hospitals and on the sports fields are not on the map.
 
+Those of Konkuk University come from the public course search of its Seoul campus (종합강의시간표): `node crawler/konkuk.ts 2026_3` saves
+every term named, separated by commas, with the answers in `node_modules/.cache/konkuk` or a folder given after the terms. The search
+wants a college for major courses, so a term takes about a hundred requests, one a second. It only has Korean titles. The English ones are
+from the descriptions of the courses, one request for each new course, and a course without a description keeps its Korean title. The hours are from
+[the university's table](https://www.konkuk.ac.kr/konkuk/2367/subview.do), which has other periods for summer and winter. The search says
+that spring 2027 opens on 29 January 2027, 18:00. The number of a section (과목번호) opens its syllabus. The rooms are written with short
+names of the buildings, which are explained there and in [the table of the graduate school](https://grad.konkuk.ac.kr/grad/10324/subview.do).
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):
