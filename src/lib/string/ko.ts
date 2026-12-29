@@ -57,6 +57,7 @@ export default {
     DEPT: '학과',
     TYPE: '구분',
     CODE: '과목 코드',
+    CODE_COLUMN: '코드',
     PROF: '교수',
 
     CUSTOM_HEADING: '수동 시간표 추가',

@@ -3,7 +3,7 @@
 	import CourseCode from './CourseCode.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { examLine, examSummary } from '../../string/exams.ts';
+	import { examSummary } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
 	import { meetingLines, meetingSummary } from '../../string/schedule.ts';
 	import { shortType } from '../../string/short.ts';
@@ -26,27 +26,21 @@
 	].join('\n'));
 </script>
 
-{#snippet when(text: string)}
-	{text}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
-{/snippet}
-
-{#snippet type()}
-	{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{shortType(lecture.type)}</span>{/if}
-	{lecture.credit}
-{/snippet}
-
 <button type="button" class="row" onclick={onselect}>
-	<span class="name">
-		<span class="title" aria-hidden="true">{lecture.title}</span>
+	<span class="title">
 		<span class="sr-only">{fill(l.ADD_COURSE, { title: lecture.title })},</span>
-		<span class="second">
-			<CourseCode {lecture} /><span class="when">{' · '}{@render when(planner.exam ? examLine(l, exam) : times)}</span><span class="rest">{#if prof}{' · '}{prof}{/if}{' · '}<span title={lecture.type}>{@render type()}</span></span>
-		</span>
+		<span aria-hidden="true" title={lecture.title}>{lecture.title}</span>
 	</span>
-	<span class="prof">{prof}</span>
-	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>{@render when(times)}</span>
-	<span class="type" title={lecture.type}>{@render type()}</span>
-	<span class="seats"><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
+	<span class="code"><CourseCode {lecture} /></span>
+	<span class="prof" title={prof}>{prof}</span>
+	<span class="time" class:unknown={planner.exam && !exam?.length} title={timeTitle || undefined}>
+		{times}{#if conflicts.length}{' '}<span class="conflict">{l.OVERLAPS}</span>{/if}
+	</span>
+	<span class="type" title={lecture.type}>
+		{#if lecture.type}<span class="sr-only">{lecture.type}</span><span aria-hidden="true">{shortType(lecture.type)}</span>{/if}
+		{lecture.credit}
+	</span>
+	<span class="seats" class:hot={isCrowded(lecture)}><span class="sr-only">{l.APPLIED_SEATS} </span>{lecture.reg ?? 0}/{lecture.cap ?? 0}</span>
 	<span class="ratio" class:hot={isCrowded(lecture)}><span class="sr-only">{l.COMPETITIVE} </span>{formatCompetition(lecture)}</span>
 </button>
 <button
@@ -56,7 +50,7 @@
 	aria-pressed={favorite}
 	onclick={() => planner.toggleFavorite(lecture)}
 >
-	<Icon icon="favorite" size={19} style={favorite ? '--fill:1' : ''} />
+	<Icon icon="favorite" size={18} style={favorite ? '--fill:1' : ''} />
 </button>
 <button
 	type="button"
@@ -69,41 +63,29 @@
 </button>
 
 <style>
+	/* In the columns of the table, see LectureList. */
 	.row {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		align-items: center;
+		grid-area: 1 / 1 / auto / -2;
+		display: grid;
+		grid-template-columns: subgrid;
+		align-content: center;
+		align-items: baseline;
 		height: 100%;
 		padding: 0;
 		border: 0;
 		border-radius: 12px;
 		background: transparent;
 		color: var(--text-muted);
-		font-size: 14px;
-		line-height: 1.22;
+		font-size: 13.5px;
+		line-height: 1.3;
 		text-align: start;
 		cursor: pointer;
 
 		> * {
-			flex: none;
 			overflow: hidden;
 			white-space: nowrap;
 			text-overflow: ellipsis;
 		}
-	}
-
-	.row .name {
-		flex: 1 1 0;
-		min-width: 0;
-		padding-right: 12px;
-	}
-
-	.title,
-	.second {
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	.title {
@@ -113,29 +95,23 @@
 		color: var(--text);
 	}
 
-	.when,
-	.rest {
-		display: none;
+	.code {
+		padding-right: 4px;
+		font-size: 13px;
+		letter-spacing: -0.02em;
 	}
 
-	.second {
-		font-size: 12.5px;
+	.code,
+	.time,
+	.type,
+	.seats,
+	.ratio {
 		font-variant-numeric: tabular-nums;
-	}
-
-	.prof {
-		width: var(--prof);
-		padding-right: 8px;
-		box-sizing: border-box;
 	}
 
 	.time {
-		width: var(--time);
-		padding-right: 6px;
-		box-sizing: border-box;
 		letter-spacing: -0.02em;
 		color: var(--text-soft);
-		font-variant-numeric: tabular-nums;
 	}
 
 	.conflict {
@@ -148,22 +124,12 @@
 		color: inherit;
 	}
 
-	.type {
-		width: var(--type);
-	}
-
 	.seats,
 	.ratio {
 		text-align: end;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.seats {
-		width: var(--seats);
 	}
 
 	.ratio {
-		width: var(--ratio);
 		color: var(--text-soft);
 
 		&.hot {
@@ -173,71 +139,48 @@
 	}
 
 	.icon-button {
-		flex: none;
+		grid-row: 1;
 		display: grid;
 		place-items: center;
-		width: 32px;
-		height: 40px;
 		padding: 0;
 		border-radius: 12px;
 		color: var(--icon-muted);
 	}
 
+	.more {
+		grid-column: -2;
+		height: 40px;
+	}
+
+	/* At the end of the title, which makes room for it while it shows. */
 	.heart {
-		margin-left: 4px;
+		grid-column: 1;
+		justify-self: end;
+		width: 28px;
+		height: 32px;
 
 		&[aria-pressed='true'] {
 			color: var(--hot);
 		}
 	}
 
+	.title {
+		padding-right: 30px;
+	}
+
 	@media (hover: hover) {
-		.heart:not([aria-pressed='true']) {
-			opacity: 0;
+		.heart {
 			transition: opacity var(--fade), background-color var(--fade), transform var(--move-fast);
 		}
 
-		:global(li:is(:hover, :focus-within)) > .heart {
-			opacity: 1;
-		}
-	}
+		:global(li:not(:hover, :focus-within)) {
+			> .heart[aria-pressed='false'] {
+				opacity: 0;
+			}
 
-	/* Where columns run out of room, the professor and type move next to the code, then the time too.
-	   English names need the room earlier. */
-	.row:lang(en) {
-		.prof,
-		.type {
-			display: none;
-		}
-
-		.rest {
-			display: inline;
-		}
-	}
-
-	@container (max-width: 660px) {
-		.prof,
-		.type,
-		.row:lang(en) .time {
-			display: none;
-		}
-
-		.rest {
-			display: inline;
-		}
-
-		.row:lang(en) .when {
-			display: inline;
-		}
-	}
-
-	@container (max-width: 480px) {
-		.time {
-			display: none;
-		}
-
-		.when {
-			display: inline;
+			> .row:has(+ .heart[aria-pressed='false']) .title {
+				padding-right: 0;
+			}
 		}
 	}
 </style>

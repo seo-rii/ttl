@@ -131,23 +131,31 @@
 			{/each}
 		</ul>
 	{:else}
-		<div class="columns" aria-hidden="true">
-			<span>{l.COURSES}</span><span>{l.PROF}</span><span>{planner.exam ? l.EXAM : l.TIME}</span><span>{l.TYPE}</span><span>{l.APPLIED_SEATS}</span><span>{l.COMPETITIVE}</span>
+		<div class="courses">
+			<div class="columns" aria-hidden="true">
+				<span>{l.COURSES}</span>
+				<span>{l.CODE_COLUMN}</span>
+				<span class="prof">{l.PROF}</span>
+				<span>{planner.exam ? l.EXAM : l.TIME}</span>
+				<span class="type">{l.TYPE}</span>
+				<span class="number">{l.APPLIED_SEATS}</span>
+				<span class="number ratio">{l.COMPETITIVE}</span>
+			</div>
+			<ul class="rows striped" aria-label={l.LECTURE_LIST} bind:this={list}>
+				{#each rows as lecture (lectureKey(lecture))}
+					<!-- Only a moving pointer changes the preview, not a row that slides under a resting one. -->
+					<li
+						animate:flip={reorder}
+						onmousemove={() => (planner.preview = lecture)}
+						onmouseleave={() => (planner.preview = null)}
+						onfocusin={() => (planner.preview = lecture)}
+						onfocusout={() => (planner.preview = null)}
+					>
+						<LectureRow {lecture} onselect={(event) => add(lecture, event)} />
+					</li>
+				{/each}
+			</ul>
 		</div>
-		<ul class="rows striped" aria-label={l.LECTURE_LIST} bind:this={list}>
-			{#each rows as lecture (lectureKey(lecture))}
-				<!-- Only a moving pointer changes the preview, not a row that slides under a resting one. -->
-				<li
-					animate:flip={reorder}
-					onmousemove={() => (planner.preview = lecture)}
-					onmouseleave={() => (planner.preview = null)}
-					onfocusin={() => (planner.preview = lecture)}
-					onfocusout={() => (planner.preview = null)}
-				>
-					<LectureRow {lecture} onselect={(event) => add(lecture, event)} />
-				</li>
-			{/each}
-		</ul>
 	{/if}
 	{#if mobile && pageCount > 1}
 		<div class="more"><Pager bind:page={() => page, turnPage} count={pageCount} sheet /></div>
@@ -324,29 +332,42 @@
 			--fill: inherit;
 		}
 
-		.columns,
-		.rows {
-			--prof: 74px;
-			--time: 148px;
-			--type: 54px;
-			--seats: 66px;
-			--ratio: 52px;
+		/* The code takes as much as the longest one on the page, and a time never loses its mark. */
+		.courses {
+			--prof: 50px;
+			--time: 131px;
+			--type: 47px;
+			--ratio: 41px;
+			display: grid;
+			grid-template-columns:
+				minmax(0, 1fr) max-content var(--prof) minmax(var(--time), max-content)
+				var(--type) 55px var(--ratio) 34px;
+			column-gap: 10px;
 
 			&:lang(en) {
-				--time: 208px;
-				--seats: 82px;
-				--ratio: 74px;
+				--prof: 90px;
+				--time: 183px;
+				--type: 180px;
+				--ratio: 66px;
 			}
+		}
+
+		.columns,
+		.rows,
+		.rows li {
+			grid-column: 1 / -1;
+			display: grid;
+			grid-template-columns: subgrid;
+			align-items: center;
 		}
 
 		.columns {
 			position: relative;
-			display: flex;
-			align-items: center;
 			height: 28px;
-			padding: 0 74px 0 8px;
+			padding-left: 8px;
 			font-size: 12.5px;
 			font-weight: 450;
+			white-space: nowrap;
 			color: var(--text-muted);
 
 			&::after {
@@ -356,28 +377,18 @@
 				height: 1px;
 				background: var(--separator);
 			}
+		}
 
-			span {
-				flex: none;
-				white-space: nowrap;
-
-				&:nth-child(1) { flex: 1; }
-				&:nth-child(2) { width: var(--prof); }
-				&:nth-child(3) { width: var(--time); }
-				&:nth-child(4) { width: var(--type); }
-				&:nth-child(5) { width: var(--seats); text-align: end; }
-				&:nth-child(6) { width: var(--ratio); text-align: end; }
-			}
+		.number {
+			justify-self: end;
 		}
 
 		.rows {
 			overflow-anchor: none;
 
 			li {
-				display: flex;
-				align-items: center;
 				height: 44px;
-				padding: 0 6px 0 8px;
+				padding: 0 4px 0 8px;
 			}
 		}
 
@@ -386,21 +397,64 @@
 		}
 	}
 
-	/* The rows do the same, see LectureRow. English names need the room earlier. */
-	.columns:lang(en) span:is(:nth-child(2), :nth-child(4)) {
-		display: none;
-	}
+	/* Without room for all columns the least important ones go, head and cells together. */
+	@container (max-width: 739.98px) {
+		.courses {
+			--ratio: ;
 
-	@container (max-width: 660px) {
-		.columns span:is(:nth-child(2), :nth-child(4)),
-		.columns:lang(en) span:nth-child(3) {
-			display: none;
+			:global(.ratio) {
+				display: none;
+			}
+
+			:global(.seats.hot) {
+				color: var(--hot);
+			}
 		}
 	}
 
-	@container (max-width: 480px) {
-		.columns span:nth-child(3) {
-			display: none;
+	@container (max-width: 699.98px) {
+		.courses {
+			--type: ;
+
+			:global(.type) {
+				display: none;
+			}
+		}
+	}
+
+	@container (max-width: 579.98px) {
+		.courses {
+			--prof: ;
+
+			:global(.prof) {
+				display: none;
+			}
+		}
+	}
+
+	/* English titles, types and times are longer. */
+	@container (max-width: 999.98px) {
+		.courses:lang(en) {
+			--type: ;
+			--ratio: ;
+
+			:global(:is(.type, .ratio)) {
+				display: none;
+			}
+
+			:global(.seats.hot) {
+				color: var(--hot);
+			}
+		}
+	}
+
+	@container (max-width: 739.98px) {
+		.courses:lang(en) {
+			--prof: ;
+
+			:global(.prof) {
+				display: none;
+			}
 		}
 	}
 </style>
