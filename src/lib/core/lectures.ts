@@ -52,6 +52,19 @@ export function toggleLecture<T extends LectureIdentity>(lectures: T[], lecture:
 		: [...lectures, lecture];
 }
 
+/** Without what the catalogs say in place of a name while there is none. */
+export function namedProfessors(prof: string[] = []) {
+	return prof.filter((name) => name && !/^(담당교수미정|staff( 이름작성)?)$/i.test(name));
+}
+
+/**
+ * Whether this is a section from the mathematics department's own list (static/ko/add_*.json), which
+ * is used until KAIST's ERP has them. They meet at some time, but nothing is known of their seats.
+ */
+export function isAddedByHand({ dept, time, cap, reg }: Lecture) {
+	return dept === 833 && time.length > 0 && !cap && !reg;
+}
+
 function matchLecture<T extends LectureIdentity>(entry: LectureIdentity, catalog: T[]) {
 	return catalog.find(
 		(lecture) =>

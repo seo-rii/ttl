@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {classMinutes, classPeriods, conflictsWith, formatRange, freeTimes, hasOverlap, inRange, layoutBlocks, meetings, overlapLevels, overlaps, sameRange, tableDays, tableStartHour, tableEndHour, WHOLE_DAY} from '../src/lib/core/time.ts';
 import {competitionRatio, formatCompetition, isCrowded} from '../src/lib/core/compete.ts';
-import {resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
+import {isAddedByHand, resolveLectures, uniqueLectures} from '../src/lib/core/lectures.ts';
 import {decodeShare, imageName, otlUrl, semesterUrl, shareUrl, syllabusUrl} from '../src/lib/core/links.ts';
 import {fullPlace, shortPlace} from '../src/lib/core/places.ts';
 import semesters from '../src/lib/core/semesters.json' with {type: 'json'};
@@ -112,9 +112,58 @@ test('courses with half as many applicants again as seats are crowded', () => {
     assert.equal(isCrowded({cap: 0, reg: 60}), false, 'without a number of seats');
 });
 
-test('syllabus and OTL links', () => {
-    assert.equal(syllabusUrl({year: 2026, term: 3, kcode: '36.402', dept: 182, group: 'A'}),
-        'https://cais.kaist.ac.kr/syllabusInfo?year=2026&term=3&subject_no=36.402&dept_id=182&lecture_class=A');
+/** What a syllabus link asks the ERP for. */
+const searchOf = (url: string) => {
+    const {searchParams} = new URL(url);
+    assert.equal(searchParams.get('link'), 'estblSubjt');
+    return {locale: searchParams.get('locale'), ...JSON.parse(atob(searchParams.get('params')!))};
+};
+const fall = {year: 2026, term: 3, locale: 'ko'} as const;
+
+test('a syllabus link opens the syllabus of a course with one section', () => {
+    const lecture = {code: 'CS.20004', prof: ['김순태']};
+    assert.deepEqual(searchOf(syllabusUrl(lecture, [lecture], {year: 2012, term: 1, locale: 'en'})),
+        {locale: 'en', syy: '2012', smtDivCd: '1', subjtCd: 'CS.20004', syllabusOpenYn: '1'});
+});
+
+test('a syllabus link finds one of several sections by a professor nobody else has', () => {
+    const [a, b, c, d, none] = [['강지영'], ['김혜진'], ['김혜진', '이안 오클리'], ['김혜'], ['담당교수미정']].map((prof) => ({code: 'HSS.10001', prof}));
+    const sections = [a, b, c, d, none];
+    const ask = (lecture: typeof a) => {
+        const {chrgNm, syllabusOpenYn} = searchOf(syllabusUrl(lecture, sections, fall));
+        return [chrgNm, syllabusOpenYn];
+    };
+    assert.deepEqual(ask(a), ['강지영', '1']);
+    assert.deepEqual(ask(c), ['이안 오클리', '1'], 'any professor of the section will do');
+    assert.deepEqual(ask(b), ['김혜진', '0'], 'two sections: a list to choose from');
+    assert.deepEqual(ask(d), ['김혜', '0'], 'the ERP also finds longer names');
+    assert.deepEqual(ask(none), [undefined, '0'], 'the words for no professor are not a name');
+});
+
+test('a syllabus link looks for the part of an English name that is rarer', () => {
+    const sections = [['Lee', 'So-young'], ['LEE', 'Juhyun'], ['Kim Beomjin']].map((prof) => ({code: 'HSS.10001', prof}));
+    const {chrgNm, syllabusOpenYn} = searchOf(syllabusUrl(sections[0], sections, {...fall, locale: 'en'}));
+    assert.deepEqual([chrgNm, syllabusOpenYn], ['So-young', '1']);
+});
+
+test('a syllabus link sends Korean names in a form that base64 and addresses take', () => {
+    const lecture = {code: 'X.10000', prof: ['권미란']};
+    const url = syllabusUrl(lecture, [lecture, {prof: ['김범진']}], fall);
+    const encoded = /&params=([^&]*)$/.exec(url)![1];
+    assert.match(encoded, /^[\w%]+$/);
+    assert.match(atob(decodeURIComponent(encoded)), /"\\uad8c\\ubbf8\\ub780"/);
+});
+
+test('sections from the mathematics list are told from those of the ERP', () => {
+    const time = [{date: 0, sh: 9, sm: 0, eh: 10, em: 15}];
+    const lecture = {title: '미적분학 I', credit: 3, dept: 833, time, cap: 0, reg: 0};
+    assert.equal(isAddedByHand(lecture), true);
+    assert.equal(isAddedByHand({...lecture, cap: 90}), false);
+    assert.equal(isAddedByHand({...lecture, time: []}), false, 'thesis research');
+    assert.equal(isAddedByHand({...lecture, dept: 4421}), false);
+});
+
+test('OTL links', () => {
     assert.equal(otlUrl({code: 'CD.40002', old: 'CD402'}), 'https://otl.sparcs.org/dictionary?startCourseId=1418',
         'current course codes resolve through the legacy code');
     assert.equal(otlUrl({code: 'CS101'}), 'https://otl.sparcs.org/dictionary?startCourseId=744');
