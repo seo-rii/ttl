@@ -361,7 +361,7 @@ index 3088d85507e4ffeb275e36b75a329275cf3907ef..46c3f6d374ac34836b4e31a8d6b11787
  			pointer-events: auto;
  		}
 diff --git a/dist/paper/PaperMobile.svelte b/dist/paper/PaperMobile.svelte
-index f1b198355c342dd3b527151cc5e9bc9029d9159e..14d5b16b730e3be59d2d41a423dac5daa0723061 100644
+index f1b198355c342dd3b527151cc5e9bc9029d9159e..7ad02582c62e6479149f9e0e631a6856918139c3 100644
 --- a/dist/paper/PaperMobile.svelte
 +++ b/dist/paper/PaperMobile.svelte
 @@ -82,7 +82,7 @@
@@ -401,7 +401,7 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..14d5b16b730e3be59d2d41a423dac5da
  		z-index: 2;
  		opacity: 0;
  		transition: opacity 0.2s;
-@@ -201,36 +204,48 @@
+@@ -201,39 +204,54 @@
  
  	.line {
  		width: 100%;
@@ -457,7 +457,10 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..14d5b16b730e3be59d2d41a423dac5da
 -		right: 12px;
 -		max-height: calc(100% - 24px);
 -		border-radius: 12px;
-+		bottom: var(--sheet-inset, 12px);
++		/* The overhang lies below the screen, and shows when the sheet springs up or is dragged. */
++		box-sizing: content-box;
++		padding-bottom: var(--sheet-overhang, 0px);
++		bottom: calc(var(--sheet-inset, 12px) - var(--sheet-overhang, 0px));
 +		left: var(--sheet-inset, 12px);
 +		right: var(--sheet-inset, 12px);
 +		max-height: var(--sheet-max-height, calc(100% - 24px));
@@ -468,4 +471,24 @@ index f1b198355c342dd3b527151cc5e9bc9029d9159e..14d5b16b730e3be59d2d41a423dac5da
 +		overflow: hidden;
  
  		&.tr {
- 			transform: translate(var(--dx), var(--delta));
+-			transform: translate(var(--dx), var(--delta));
++			transform: translate(calc(var(--dx) * var(--sheet-sway, 1)), var(--delta));
+ 		}
+ 
+ 		&.hide {
+@@ -259,13 +277,13 @@
+ 			transform: translate(0, 100%);
+ 		}
+ 		to {
+-			transform: translate(var(--dx), 0);
++			transform: translate(calc(var(--dx) * var(--sheet-sway, 1)), 0);
+ 		}
+ 	}
+ 
+ 	@keyframes hide {
+ 		from {
+-			transform: translate(var(--dx), var(--delta));
++			transform: translate(calc(var(--dx) * var(--sheet-sway, 1)), var(--delta));
+ 		}
+ 		to {
+ 			transform: translate(0, 100%);
