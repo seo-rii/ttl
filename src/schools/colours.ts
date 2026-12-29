@@ -42,6 +42,8 @@ export const COLOURS = {
 	inha: { main: '#006eb8', second: '#04a9e0', light: { lean: -0.6 } },
 	/** UOS Emerald (Pantone 3275 C), as the signature blue (293 C) is near those of others: https://www.uos.ac.kr/kor/html/auos/symbol/ui/ui3.do */
 	uos: { main: '#00b398', second: '#004094' },
+	/** The orange and the yellow of the logo that the university has for download: https://www.dongguk.edu/page/103 */
+	dongguk: { main: '#f29300', second: '#fbc400', light: { hue: 74, hue2: 92, lean: 0.2 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

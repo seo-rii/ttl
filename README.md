@@ -208,6 +208,13 @@ registration, so it has no applicants. The table of periods that comes with wint
 10th is the first of the evening. The lists count up to 15, so the 11th is taken to be the second of the evening, and so on. Buildings are known
 by the numbers of the university's campus map. The rooms at the sports field (28) are not on the map, as OpenStreetMap has no building there.
 
+Those of Dongguk University's Seoul campus come from the course list that its front page opens for visitors (시간표 및 강의계획서):
+`node crawler/dongguk.ts 2026_3,2026_4` saves every term named, with the answers in `node_modules/.cache/dongguk` or a folder given
+after the terms. The staff numbers in them are not kept. A term that the list does not show yet is left out. The list gives the hours
+with each period, also those of the summer and winter terms, and the students enrolled next to the seats, so there are no applicants. It has one name for 학술관 (101) and
+문화관 (102), and one for 사회과학관 (201) and 경영관 (202), which are told apart by their numbers. Classes at the Bio-Medi Campus in Goyang, at the
+영상센터 in Chungmuro, in the swimming pool and on the sports field are not on the map.
+
 ## Deploying
 
 The same code builds for two Cloudflare targets (see `vite.config.ts`):

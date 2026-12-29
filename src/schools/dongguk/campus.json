@@ -1,0 +1,38 @@
+{
+	"bbox": [37.555, 126.995, 37.562, 127.0055],
+	"area": ["way/268230784"],
+	"margin": 110,
+	"landmarks": [
+		{"name": ["정문", "Main Gate"], "kind": "gate", "lat": 37.5566, "lon": 127.0031},
+		{"name": ["혜화문", "Hyehwa Gate"], "kind": "gate", "lat": 37.55853, "lon": 127.00308},
+		{"name": ["후문", "Rear Gate"], "kind": "gate", "lat": 37.56066, "lon": 126.99925}
+	],
+	"buildings": [
+		{"code": "101", "ko": "학술관", "en": "Haksul Hall", "lat": 37.558129, "lon": 127.003591},
+		{"code": "102", "ko": "문화관", "en": "Munhwa Hall", "lat": 37.55806, "lon": 127.0032},
+		{"code": "201", "ko": "사회과학관·경영관", "en": "Social Science Building · Business Building", "lat": 37.5572, "lon": 127.0027},
+		{"code": "207", "ko": "혜화관", "en": "Hyehwa Hall", "lat": 37.55776, "lon": 127.00188},
+		{"code": "301", "ko": "본관", "en": "Main Building", "lat": 37.55855, "lon": 126.9995},
+		{"code": "302", "ko": "다향관", "en": "Dahyang Hall", "lat": 37.55871, "lon": 127.00035},
+		{"code": "303", "ko": "법학관·만해관", "en": "Law Building · Manhae Hall", "lat": 37.55784, "lon": 127.00092},
+		{"code": "307", "ko": "명진관", "en": "Myeongjin Hall", "lat": 37.55773, "lon": 126.99997},
+		{"code": "308", "ko": "과학관", "en": "Science Building", "lat": 37.55734, "lon": 126.9999},
+		{"code": "310", "ko": "중앙도서관", "en": "Central Library", "lat": 37.55798, "lon": 126.99909},
+		{"code": "401", "ko": "신공학관", "en": "Engineering Building II", "lat": 37.55812, "lon": 126.99853},
+		{"code": "403", "ko": "원흥별관", "en": "Wonheung Annex", "lat": 37.55867, "lon": 126.99867},
+		{"code": "405", "ko": "원흥관", "en": "Wonheung Hall", "lat": 37.559, "lon": 126.99874},
+		{"code": "407", "ko": "정보문화관P", "en": "Information & Cultural Hall P", "lat": 37.55962, "lon": 126.99865},
+		{"code": "408", "ko": "정보문화관Q", "en": "Information & Cultural Hall Q", "lat": 37.55993, "lon": 126.99834},
+		{"code": "501", "ko": "학림관", "en": "Haklim Hall", "lat": 37.56031, "lon": 126.99985},
+		{"code": "502", "ko": "체육관", "en": "Gymnasium", "lat": 37.55985, "lon": 127.00028},
+		{"code": "508", "ko": "계산관A", "en": "Gyesan Hall A", "lat": 37.56048, "lon": 126.99925},
+		{"code": "계산관B", "ko": "계산관B", "en": "Gyesan Hall B", "lat": 37.56009, "lon": 126.99895},
+		{"code": "학생회관", "ko": "학생회관", "en": "Student Union", "lat": 37.5601, "lon": 126.99845},
+		{"code": "상록원", "ko": "상록원", "en": "Sanglokwon", "lat": 37.55701, "lon": 126.99957},
+		{"code": "혜화별관", "ko": "혜화별관", "en": "Hyehwa Annex", "lat": 37.55735, "lon": 127.00148},
+		{"code": "정각원", "ko": "정각원", "en": "Jeonggakwon", "lat": 37.55748, "lon": 127.00119},
+		{"code": "반야관", "ko": "반야관·명심관", "en": "Banyagwan · Myeongsimgwan", "lat": 37.56009, "lon": 127.00066},
+		{"code": "박물관", "ko": "박물관", "en": "University Museum", "lat": 37.55826, "lon": 127.00234},
+		{"code": "남산학사", "ko": "남산학사", "en": "Namsan Residence Hall", "lat": 37.55844, "lon": 126.99805}
+	]
+}
