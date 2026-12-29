@@ -16,9 +16,9 @@ const school: School = {
 	colours: COLOURS.inha,
 	collected: semesters.collected,
 	semesters,
-	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
-	// The hours of the short terms are not known and taken to be the same.
-	periods: { regular: periods, short: periods },
+	messages: { ko: { SPRING: '1학기', SUMMER: '하계 계절학기', FALL: '2학기', WINTER: '동계 계절학기' }, en: {} },
+	// In the short terms most classes take three hours, from 9:00, 13:00 or 16:30.
+	periods: { regular: periods, short: [540, 720, 780, 990, 1170] },
 
 	exams: false,
 	graduation: true,

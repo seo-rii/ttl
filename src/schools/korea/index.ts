@@ -16,9 +16,9 @@ const school: School = {
 	colours: COLOURS.korea,
 	collected: semesters.collected,
 	semesters,
-	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
-	// The hours of the short terms are not known and taken to be the same.
-	periods: { regular: periods, short: periods },
+	messages: { ko: { SPRING: '1학기', SUMMER: '여름계절수업', FALL: '2학기', WINTER: '겨울계절수업' }, en: {} },
+	// The seasonal classes have eight periods of 50 minutes.
+	periods: { regular: periods, short: [540, 600, 660, 720, 780, 840, 900, 960] },
 
 	exams: false,
 	graduation: true,

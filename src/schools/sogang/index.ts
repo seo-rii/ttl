@@ -23,8 +23,8 @@ const school: School = {
 		ko: { SPRING: '1학기', SUMMER: '하계학기', FALL: '2학기', WINTER: '동계학기', TYPE: '학년', ALL_TYPES: '모든 학년' },
 		en: { TYPE: 'Year', ALL_TYPES: 'All years' }
 	},
-	// The hours of the short terms are not known and taken to be the same.
-	periods: { regular: periods, short: periods },
+	// In the short terms nearly all classes are from 9:00 to 11:45 or from 13:00 to 15:45.
+	periods: { regular: periods, short: [540, 720, 780, 960] },
 
 	exams: false,
 	graduation: true,

@@ -80,3 +80,8 @@ export const [getSettings, setSettings] = createContext<Settings>();
 export function termName(term: number, l: Messages) {
 	return [l.SPRING, l.SUMMER, l.FALL, l.WINTER][term - 1] ?? '';
 }
+
+/** "봄" for "봄학기" and "동계" for "동계 계절학기", but not a mere number for "1학기". */
+export function shortTermName(term: number, l: Messages) {
+	return termName(term, l).replace(/(?<!\d)\s*(?:계절)?(?:학기|수업)$/, '');
+}

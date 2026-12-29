@@ -14,7 +14,7 @@ const school: School = {
 	collected: semesters.collected,
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름학기', FALL: '2학기', WINTER: '겨울학기' }, en: {} },
-	periods: { regular: [540, 660, 750, 840, 930, 1020, 1110], short: [540, 660, 780, 900, 1020, 1140] },
+	periods: { regular: [540, 660, 750, 840, 930, 1020, 1110], short: [540, 720, 900, 1080] },
 
 	exams: false,
 	graduation: true,

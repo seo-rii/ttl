@@ -2,7 +2,7 @@ import { addDialog, addSnackbar, closeDialog, closeSnackbar } from 'nunui';
 import { CHECKED, normalize, type CourseIndex, type Offering } from '#lib/graduation/index.ts';
 import type { Course, Need, Requirement, Translate } from '#lib/graduation/model.ts';
 import type { Plan, Report, Rules } from '#lib/graduation/rules.ts';
-import { termName, type Settings } from '#lib/settings.svelte.ts';
+import { shortTermName, termName, type Settings } from '#lib/settings.svelte.ts';
 import type { School } from '#schools/school.ts';
 import { untrack } from 'svelte';
 
@@ -325,8 +325,7 @@ export class Planner<P extends object = any, R extends Report = any> {
 	/** The name of a term, `1` to `4`, as short as it gets. */
 	season(part: number) {
 		const { messages } = this.#settings;
-		const short = this.school.messages ? termName(part, messages).replace(/학기$/, '') : '봄 여름 가을 겨울'.split(' ')[part - 1];
-		return this.t(/^\d$/.test(short) ? short + '학기' : short, termName(part, messages));
+		return this.t(this.school.messages ? shortTermName(part, messages) : '봄 여름 가을 겨울'.split(' ')[part - 1], termName(part, messages));
 	}
 
 	amount(value: number, unit?: Requirement['unit']) {

@@ -32,7 +32,7 @@
 	import { Capture } from './capture.svelte.ts';
 	import { loadCampus } from '#schools';
 	import { getSchool } from '../../school.ts';
-	import { getSettings, termName } from '../../settings.svelte.ts';
+	import { getSettings, shortTermName, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
 	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
 	import { diffSentence } from '../../string/diff.ts';
@@ -103,11 +103,9 @@
 	});
 	let timeless = $derived(lectures.filter((lecture) => !lecture.time.length));
 
-	/** "봄" for "봄학기", but not a mere number for "1학기". */
-	const shortTerm = (term: number) => termName(term, l).replace(/(?<!\d)학기/, '');
 	const semesterName = (key: string, short = false) => {
 		const { year, term } = parseTermKey(key);
-		return short ? `${year % 100} ${shortTerm(term)}` : `${year} ${termName(term, l)}`;
+		return short ? `${year % 100} ${shortTermName(term, l)}` : `${year} ${termName(term, l)}`;
 	};
 	let options = $derived(semesters.map((key) => ({ value: key, label: semesterName(key) })));
 
