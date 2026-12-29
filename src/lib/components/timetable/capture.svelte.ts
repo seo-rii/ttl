@@ -1,4 +1,5 @@
 import { deliverImage } from './share.ts';
+import { within } from '../../core/image.ts';
 import type { Messages } from '../../settings.svelte.ts';
 
 /** What was chosen for an image. */
@@ -19,10 +20,12 @@ export interface Drawing extends ImageOptions {
 export class Capture {
 	drawing = $state.raw<Drawing | null>(null);
 
+	/** Does nothing while an image is being drawn. */
 	start(options: ImageOptions, copy: boolean, l: Messages) {
-		const image = new Promise<Blob>((ondraw, onfail) => (this.drawing = { ...options, ondraw, onfail }));
+		if (this.drawing) return;
+		const image = within(30_000, new Promise<Blob>((ondraw, onfail) => (this.drawing = { ...options, ondraw, onfail })));
 		const finish = () => (this.drawing = null);
 		image.then(finish, finish);
-		deliverImage(image, copy, l);
+		deliverImage(image, copy, l, () => this.start(options, copy, l));
 	}
 }

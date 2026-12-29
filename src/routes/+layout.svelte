@@ -17,7 +17,7 @@
 
 <svelte:head>
 	<title>TTL</title>
-	<!-- html-to-image embeds every font face at export time. Use one readable stylesheet and font file. -->
+	<!-- render.ts puts this font into images, so it has to be one file, in a style sheet that scripts may read. -->
 	<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 </svelte:head>
 
