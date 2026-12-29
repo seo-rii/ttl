@@ -39,6 +39,8 @@ export interface School {
 	title: Texts;
 	/** Its colours, which those of the page are made from. */
 	colours: Colours;
+	/** The file of its icon. Without one, the mark of the site is drawn in its colours. */
+	icon?: string;
 	/** The terms to choose from. */
 	semesters: TermManifest;
 	/** What the interface says differently for this university, such as the names of its terms. */

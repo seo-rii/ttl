@@ -138,6 +138,13 @@
 	.menu {
 		/* The end of its button is as wide as the gap after it. */
 		margin-right: -11px;
+
+		/* No room for this on the narrowest phones. */
+		@media (max-width: 349.98px) {
+			+ p {
+				display: none;
+			}
+		}
 	}
 
 	.brand {
@@ -163,11 +170,6 @@
 				text-decoration: underline;
 				text-underline-offset: 3px;
 			}
-		}
-
-		/* No room for it on the narrowest phones. */
-		@media (max-width: 349.98px) {
-			display: none;
 		}
 
 		/* No room beside the buttons on phones. */
