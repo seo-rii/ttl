@@ -348,7 +348,9 @@ export function drawCampus(survey: Survey, elements: Element[]): { campus: Campu
 	const woods = shapes((tags) => tags.natural === 'wood' || tags.natural === 'scrub' || tags.landuse === 'forest', 4, 300);
 	const water = shapes((tags) => tags.natural === 'water' || tags.landuse === 'reservoir', 1.5, 50);
 	const pitches = tagged((tags) => tags.leisure === 'pitch' && !tags.building);
-	const field = (tags: Record<string, string>) => /soccer|baseball|football|rugby|multi/.test(tags.sport ?? '');
+	// Without a sport, a large one is taken for a sports field.
+	const large = new Set(pitches.filter((pitch) => rings(pitch, 'outer', flat).some((ring) => areaOf(ring) > 4000)).map(({ tags }) => tags));
+	const field = (tags: Record<string, string>) => (tags.sport ? /soccer|baseball|football|rugby|multi/.test(tags.sport) : large.has(tags));
 	const lawns = shapes((tags) => /^(grass|meadow|recreation_ground|village_green)$/.test(tags.landuse ?? '') || tags.natural === 'grassland' || tags.leisure === 'garden' || tags.leisure === 'park', 3, 250);
 	const fields = pitches.length ? shapes((tags) => tags.leisure === 'pitch' && field(tags), 2, 150) : [];
 	const courts = shapes((tags) => tags.leisure === 'pitch' && !field(tags), 2, 100);
