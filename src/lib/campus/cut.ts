@@ -15,6 +15,7 @@ const STEP = 40;
 
 /** Cuts out the part of a campus where most of its ground is built on. */
 export function cutCampus({ width, height, buildings }: Pick<Campus, 'width' | 'height' | 'buildings'>, ratio = 1.6): CampusCut {
+	buildings = buildings.filter(({ parts }) => parts.some(({ height }) => height > 0));
 	const wide = Math.min(width, Math.max(520, Math.sqrt((width * height * BUILDINGS) / buildings.length)));
 	const high = Math.min(height, wide / ratio);
 	const boxes = buildings.map(({ parts }) => boundsOf(parts));

@@ -18,7 +18,11 @@ export interface Survey {
 	/** How much around the buildings is drawn, in metres. The outline ends there. */
 	margin?: number;
 	/** The buildings with a code of their own, and where each is. */
-	buildings: { code: string; ko: string; en: string; lat: number; lon: number; levels?: number }[];
+	buildings: {
+		code: string; ko: string; en: string; lat: number; lon: number; levels?: number;
+		/** For classes on a sports field, the id of the pitch to highlight on the ground. */
+		pitch?: string;
+	}[];
 	/** Buildings to be drawn as a plain block, in metres, as the map has no outline of them. */
 	blocks?: Record<string, [width: number, depth: number]>;
 	/** Outlines to leave out, by id. */
@@ -235,7 +239,7 @@ export function drawCampus(survey: Survey, elements: Element[]): { campus: Campu
 		}))
 		.filter(({ ring }) => ring.length > 2 && areaOf(ring) > 30);
 	const numbered = (names: string[]) => names.map((name) => /(?:^|[^\d-])(\d{1,3}(?:-\d+)?)\s*동/.exec(name)?.[1]).find(Boolean);
-	const pairs = survey.buildings.flatMap((building) => outlines.map((outline) => {
+	const pairs = survey.buildings.filter(({ pitch }) => !pitch).flatMap((building) => outlines.map((outline) => {
 		const off = distanceTo(flat(building), outline.ring);
 		const number = outline.tags.ref ?? numbered(outline.names);
 		const alike = Math.max(0, ...outline.names.map((name) => Math.max(likeness(name, building.ko), likeness(name, building.en))));
@@ -253,6 +257,13 @@ export function drawCampus(survey: Survey, elements: Element[]): { campus: Campu
 	}
 	for (const building of survey.buildings) {
 		if (placed.has(building.code)) continue;
+		if (building.pitch) {
+			const field = elements.find((element) => idOf(element) === building.pitch && element.tags?.leisure === 'pitch');
+			const ring = field && rings(field, 'outer', flat).find((outline) => inside(flat(building), outline));
+			if (!ring) throw new Error(`No pitch ${building.pitch} at ${building.ko}`);
+			outlines.push({ id: building.pitch, ring, hole: undefined!, tags: field!.tags!, names: [], code: building.code, levels: 0 });
+			continue;
+		}
 		const size = survey.blocks?.[building.code];
 		if (!size) {
 			const [x, y] = flat(building);
@@ -303,7 +314,7 @@ export function drawCampus(survey: Survey, elements: Element[]): { campus: Campu
 		.filter(({ code, ring }) => code || (onLand(draw(middleOf(ring))) && areaOf(ring) > 70))
 		.map(({ code, ring, hole, levels, tags }) => {
 			const storeys = levels ?? (tags.building === 'roof' || areaOf(ring) < 250 ? 1.5 : 4);
-			const wall = Math.round(Math.min(48, 8 + storeys * 5) * Math.min(1.25, Math.max(0.75, scale)));
+			const wall = storeys === 0 ? 0 : Math.round(Math.min(48, 8 + storeys * 5) * Math.min(1.25, Math.max(0.75, scale)));
 			// The outline is that of the ground, and the roof is above it.
 			const lift = (points: Point[], tolerance: number) => text(simplify(points.map(draw), tolerance).map(([x, y]) => [x, y - wall]));
 			const base = ring.map(draw);

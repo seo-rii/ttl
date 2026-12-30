@@ -5,7 +5,7 @@ import { fits, sameCode, sameTitle } from './match.ts';
 export type Unit = 'courses' | undefined;
 
 /** What of a row counts courses. */
-export type Counted = Pick<Row, 'credits' | 'courses' | 'match' | 'all' | 'groups' | 'choose' | 'also'>;
+export type Counted = Pick<Row, 'credits' | 'courses' | 'match' | 'all' | 'groups' | 'choose' | 'also' | 'equivalents'>;
 
 type Item = NonNullable<Row['all']>[number];
 
@@ -139,7 +139,8 @@ export class Slot {
 
 	/** How much it needs a course: 3 for one that is asked for by name, down to 0 if it would only be too much. Undefined if it does not count here. */
 	want(course: Course): number | undefined {
-		const { match, all, groups = [], choose } = this.row;
+		const { match, all, groups = [], choose, equivalents } = this.row;
+		if (equivalents?.some((codes) => codes.includes(course.code) && this.used.some((other) => codes.includes(other.code)))) return;
 		const item = all?.filter((item) => this.#is(course, item));
 		if (item?.some((item) => !this.#done.has(item))) return 3;
 		const at = groups.flatMap((group, i) => (fits(course, group.of, this.#own) ? [i] : []));

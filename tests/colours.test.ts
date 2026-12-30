@@ -5,7 +5,7 @@ import { toHex, toOklch } from '../src/lib/core/colour.ts';
 import { COLOURS, lightOf, lightStyle, pageColour, type Colours } from '../src/schools/colours.ts';
 import { loadSchool, SCHOOLS } from '../src/schools/index.ts';
 
-const css = readFileSync('src/lib/styles/theme.css', 'utf8').replace(/\/\*[^]*?\*\//g, '');
+const css = readFileSync('src/lib/styles/theme.css', 'utf8').replaceAll('\r\n', '\n').replace(/\/\*[^]*?\*\//g, '');
 const block = (selector: string) => {
 	const from = css.indexOf(selector + ' {');
 	assert.ok(from >= 0, selector);

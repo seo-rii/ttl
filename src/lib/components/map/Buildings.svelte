@@ -32,7 +32,12 @@
 			{/if}
 		{/each}
 		{#if floors}<path class="floors" d={floors} />{/if}
-		<path class="roof" d={roof} fill={code && `url(#${id}-roof-${code})`} stroke={code && `url(#${id}-roof-${code})`} />
+		<!-- A sports field already has its colour on the ground. Keep its hit area when unmarked. -->
+		{#if !code && !walls.some(Boolean)}
+			<path d={roof} fill="transparent" />
+		{:else}
+			<path class="roof" d={roof} fill={code && `url(#${id}-roof-${code})`} stroke={code && `url(#${id}-roof-${code})`} />
+		{/if}
 		{#if hole}<path class="hole" d={hole} />{/if}
 	{/each}
 {/snippet}

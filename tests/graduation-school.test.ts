@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import type { Catalog } from '../src/lib/core/types.ts';
 import { CHECKED } from '../src/lib/graduation/index.ts';
@@ -9,9 +9,10 @@ import { SchoolRules, UNLISTED, type SchoolProfile, type SchoolReport } from '..
 import type { Graduation } from '../src/lib/graduation/school/format.ts';
 import { schoolProgress } from '../src/lib/graduation/school/progress.ts';
 import { parsePlan, pathsOf, secondsOf, tidyProfile, toCourse } from '../src/lib/graduation/school/storage.ts';
+import { SCHOOLS } from '../src/schools/index.ts';
 
 const ko = (text: string) => text;
-const ids = ['snu', 'korea', 'sogang', 'gist', 'inha', 'uos', 'dongguk', 'pusan', 'konkuk'];
+const ids: string[] = SCHOOLS.filter((id) => existsSync(`src/schools/${id}/graduation.json`));
 const files = new Map<string, Graduation>(ids.map((id) => [id, JSON.parse(readFileSync(`src/schools/${id}/graduation.json`, 'utf8'))]));
 
 /** Every course of a university, the latest one of each code first. */
@@ -37,6 +38,16 @@ const row = (report: SchoolReport, id: string) => {
 	return found;
 };
 const amounts = (report: SchoolReport, ...ids: string[]) => ids.map((id) => [row(report, id).earned, row(report, id).target]);
+
+test('POSTECH counts only one of the statistics alternatives towards STC', () => {
+	const profile = { year: 2026, department: 'csed', path: 'single', second: '' };
+	const courses = pick('postech', 'MATH230', 'IMEN272', 'MATH200', 'MATH203', 'MATH210');
+	for (const order of [courses, courses.toReversed()]) {
+		const report = count('postech', profile, order);
+		assert.deepEqual(amounts(report, 'stc'), [[12, 15]]);
+		assert.equal(row(report, 'stc').used.length, 4);
+	}
+});
 
 test('SNU, computer science 2024: 63 credits of the major with 8 courses by name, and 53 of general education', () => {
 	const profile: SchoolProfile = { year: 2024, department: 'cse', path: 'single', second: '' };

@@ -71,6 +71,8 @@ export interface Row extends Cited {
 	courses?: number;
 	/** What counts for it. */
 	match?: Match;
+	/** Only one code from each group counts towards this 'within' requirement, e.g. POSTECH STC. */
+	equivalents?: string[][];
 	/** Courses that are required elsewhere and accepted here as well, by code. */
 	also?: string[];
 	/** Each of these is needed. */

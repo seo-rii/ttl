@@ -54,6 +54,10 @@ export const COLOURS = {
 	 * https://www.konkuk.ac.kr/konkuk/2109/subview.do
 	 */
 	konkuk: { main: '#00703e' },
+	/** Ewha Green and Ewha Pear Blossom: https://ewha.ac.kr/ewha/intro/ui-si04.do */
+	ewha: { main: '#00462a', second: '#fffdf1', light: { lean: -0.5 } },
+	/** POSTECH Red and Orange: https://postech.ac.kr/kor/university-introduction/logo.do */
+	postech: { main: '#a61955', second: '#f6a700', light: { lean: 0.4 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

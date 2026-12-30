@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { boundsOf } from '../src/lib/campus/shapes.ts';
 import { decodeShare, shareUrl } from '../src/lib/core/links.ts';
 import { qrUrl } from '../src/lib/core/pack.ts';
-import type { School } from '../src/schools/school.ts';
+import { loadCampus, loadSchool, SCHOOLS } from '../src/schools/index.ts';
 import snu from '../src/schools/snu/index.ts';
 
 const hashOf = (url: string) => url.slice(url.indexOf('#'));
@@ -41,13 +42,27 @@ test('links with codes of any form stay short, and damaged ones open nothing', (
 });
 
 test('every university says all that the app reads', async () => {
-	for (const id of readdirSync('src/schools', { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name)) {
-		const { default: school }: { default: School } = await import(`../src/schools/${id}/index.ts`);
+	const folders = readdirSync('src/schools', { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+	assert.deepEqual([...SCHOOLS].sort(), folders.sort());
+	for (const id of SCHOOLS) {
+		const school = await loadSchool(id);
 		assert.equal(school.id, id);
+		if (school.graduation && id !== 'kaist') assert.ok(existsSync(`src/schools/${id}/graduation.json`), id);
 		assert.ok(school.semesters.selectable.includes(school.semesters.default), id);
 		const root = id === 'kaist' ? 'static' : `static/${id}`;
 		for (const locale of ['ko', 'en']) {
 			for (const term of school.semesters.selectable) assert.ok(existsSync(`${root}/${locale}/result_${term}.json`), `${id} ${locale} ${term}`);
 		}
+	}
+});
+
+test('every named location has one selectable outline on its own campus', async () => {
+	for (const id of SCHOOLS) {
+		const { width, height, buildings, names, within } = await loadCampus(id);
+		const codes = buildings.flatMap(({ code }) => code ? [code] : []);
+		assert.deepEqual(codes.sort(), Object.keys(names).sort(), id);
+		for (const parent of Object.values(within ?? {})) assert.ok(codes.includes(parent), id + ' ' + parent);
+		const [left, top, right, bottom] = boundsOf(buildings.flatMap(({ parts }) => parts));
+		assert.ok(left >= 0 && top >= 0 && right <= width && bottom <= height, id);
 	}
 });

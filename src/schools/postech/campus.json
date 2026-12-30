@@ -1,0 +1,42 @@
+{
+	"bbox": [36.007, 129.311, 36.026, 129.33],
+	"area": ["relation/9886918"],
+	"margin": 110,
+	"landmarks": [
+		{"name": ["지곡연못", "Jigok Pond"], "kind": "water", "lat": 36.015062, "lon": 129.322563},
+		{"name": ["노벨동산", "Nobel Hill"], "kind": "hill", "lat": 36.010213, "lon": 129.322134}
+	],
+	"buildings": [
+		{"code": "M-01", "ko": "대학본관", "en": "Administration Building", "lat": 36.011085, "lon": 129.322592},
+		{"code": "M-02", "ko": "제1공학관", "en": "Engineering Building 1", "lat": 36.011637, "lon": 129.322747},
+		{"code": "M-03", "ko": "무은재기념관", "en": "Mueunjae Memorial Hall", "lat": 36.012111, "lon": 129.32235},
+		{"code": "M-04", "ko": "제2공학관", "en": "Engineering Building 2", "lat": 36.012478, "lon": 129.321951},
+		{"code": "M-05", "ko": "제4공학관", "en": "Engineering Building 4", "lat": 36.012751, "lon": 129.321587},
+		{"code": "M-06", "ko": "학생회관", "en": "Student Union", "lat": 36.01296, "lon": 129.320693},
+		{"code": "M-07", "ko": "제5공학관", "en": "Engineering Building 5", "lat": 36.012249, "lon": 129.320741},
+		{"code": "M-08", "ko": "제3공학관", "en": "Engineering Building 3", "lat": 36.011867, "lon": 129.321064},
+		{"code": "M-09", "ko": "대강당", "en": "Auditorium", "lat": 36.011731, "lon": 129.321419},
+		{"code": "M-10", "ko": "수리과학관", "en": "Mathematical Sciences Building", "lat": 36.011104, "lon": 129.321937},
+		{"code": "M-12", "ko": "인공지능연구원", "en": "Institute of Artificial Intelligence", "lat": 36.01059, "lon": 129.321281},
+		{"code": "M-13", "ko": "LG연구동", "en": "LG Research Building", "lat": 36.011259, "lon": 129.320464},
+		{"code": "M-14", "ko": "환경공학동", "en": "Environmental Engineering Building", "lat": 36.012006, "lon": 129.319697},
+		{"code": "M-15", "ko": "운동장", "en": "Athletic Field", "lat": 36.013048, "lon": 129.31942, "pitch": "way/135973221"},
+		{"code": "M-16", "ko": "POSCO 국제관", "en": "POSCO International Center", "lat": 36.013924, "lon": 129.321159},
+		{"code": "D-06", "ko": "체육관", "en": "Gymnasium", "lat": 36.018851, "lon": 129.323095},
+		{"code": "D-07", "ko": "포스플렉스", "en": "POSPLEX", "lat": 36.019258, "lon": 129.324427},
+		{"code": "E-02", "ko": "나노융합기술원", "en": "National Institute for Nanomaterials Technology", "lat": 36.02347, "lon": 129.317663},
+		{"code": "E-03", "ko": "생명과학관", "en": "Life Sciences Building", "lat": 36.020867, "lon": 129.320171},
+		{"code": "E-05", "ko": "기계실험동", "en": "Mechanical Engineering Laboratory", "lat": 36.021309, "lon": 129.320988},
+		{"code": "E-07", "ko": "제2실험동", "en": "Laboratory Building 2", "lat": 36.020906, "lon": 129.321506},
+		{"code": "E-08", "ko": "제1실험동", "en": "Laboratory Building 1", "lat": 36.020619, "lon": 129.32123},
+		{"code": "E-09", "ko": "화학관", "en": "Chemistry Building", "lat": 36.02, "lon": 129.321},
+		{"code": "R-04", "ko": "RIST3동", "en": "RIST Building 3", "lat": 36.009329, "lon": 129.324367},
+		{"code": "S-01", "ko": "박태준학술정보관", "en": "Tae-Joon Park Digital Library", "lat": 36.012813, "lon": 129.325127},
+		{"code": "S-02", "ko": "C5", "en": "C5", "lat": 36.014407, "lon": 129.325694},
+		{"code": "S-03", "ko": "지곡연구동", "en": "Jigok Research Building", "lat": 36.012832, "lon": 129.326704},
+		{"code": "S-04", "ko": "생명공학연구센터", "en": "POSTECH Biotech Center", "lat": 36.012012, "lon": 129.325888},
+		{"code": "S-07", "ko": "철강공학동", "en": "Graduate Institute of Ferrous Technology", "lat": 36.01091, "lon": 129.327894},
+		{"code": "S-08", "ko": "바이오오픈이노베이션센터", "en": "Bio Open Innovation Center", "lat": 36.011265, "lon": 129.32617},
+		{"code": "S-09", "ko": "체인지업그라운드", "en": "CHANGeUP GROUND", "lat": 36.011953, "lon": 129.323482}
+	]
+}

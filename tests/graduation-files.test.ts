@@ -42,7 +42,7 @@ for (const id of ids) {
 			assert.equal(new Set(rows.map((row) => row.id)).size, rows.length, `${where}: a row is there twice`);
 			for (const row of rows) {
 				const at = `${where} ${row.id}`;
-				shape(at, row, ['id', 'part', 'label', 'credits', 'courses', 'match', 'all', 'groups', 'choose', 'also', 'repeat', 'only', 'source', 'page', 'note', 'aside', 'unsure']);
+				shape(at, row, ['id', 'part', 'label', 'credits', 'courses', 'match', 'equivalents', 'all', 'groups', 'choose', 'also', 'repeat', 'only', 'source', 'page', 'note', 'aside', 'unsure']);
 				assert.match(row.id, /^[a-z][a-z0-9-]*$/);
 				assert.ok(['general', 'generalTotal', 'required', 'major', 'majorTotal', 'basics', 'other', 'within', 'second'].includes(row.part), at);
 				texts(at, row.label);
@@ -51,6 +51,13 @@ for (const id of ids) {
 				amount(at, row.courses);
 				assert.ok(row.credits || row.courses || row.match || row.all || row.groups || row.note, `${at}: says nothing`);
 				if (row.match) matches(at, row.match);
+				if (row.equivalents) {
+					assert.equal(row.part, 'within', at);
+					const codes = row.equivalents.flat();
+					assert.equal(new Set(codes).size, codes.length, at);
+					assert.ok(row.equivalents.every((group) => group.length > 1), at);
+					for (const code of codes) assert.ok(row.match?.codes?.includes(code), at + ' ' + code);
+				}
 				for (const course of row.all ?? []) assert.ok(course.title.trim(), `${at}: a course without a title`);
 				if (row.choose) assert.ok(row.groups && row.choose < row.groups.length, at);
 				for (const group of row.groups ?? []) {

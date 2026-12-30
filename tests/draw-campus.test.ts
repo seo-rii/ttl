@@ -57,3 +57,11 @@ test('draws what is on the campus, back to front', () => {
 	assert.ok(ground.trees!.split(' ').length > 50);
 	assert.equal(campus.attribution?.text, '© OpenStreetMap');
 });
+
+test('a class on a sports field highlights the pitch without giving it walls', () => {
+	const pitch = { ...building('T', 45, 620), pitch: 'way/8' };
+	const { campus } = drawCampus({ ...survey, buildings: [...survey.buildings, pitch] }, elements);
+	const court = campus.buildings.find(({ code }) => code === 'T');
+	assert.deepEqual(court?.parts, [{ height: 0, roof: campus.ground.courts![0] }]);
+	assert.throws(() => drawCampus({ ...survey, buildings: [pitch] }, elements.slice(0, 7)), /No pitch/);
+});

@@ -61,7 +61,7 @@ export interface School {
 	/** Pages of the courses on OTL. */
 	otl: boolean;
 	/** The syllabus of a course, among all `sections` of it in that term. */
-	syllabus?(lecture: Pick<Lecture, 'code' | 'group' | 'prof'>, sections: Pick<Lecture, 'prof'>[], term: SyllabusTerm): string | undefined;
+	syllabus?(lecture: Pick<Lecture, 'code' | 'group' | 'prof' | 'kcode'>, sections: Pick<Lecture, 'prof'>[], term: SyllabusTerm): string | undefined;
 	/** Number of the department whose courses are added to the catalog by hand. */
 	addedByHand?: number;
 

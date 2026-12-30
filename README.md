@@ -1,7 +1,7 @@
 # TTL
 
 Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University, Konkuk University,
-Dongguk University, the University of Seoul and Pusan National University, built with SvelteKit 3, Svelte 5 and
+Dongguk University, the University of Seoul, Pusan National University, Ewha Womans University and POSTECH, built with SvelteKit 3, Svelte 5 and
 [nunui](https://www.npmjs.com/package/nunui).
 
 `/` is the page to choose a university, and each has its planner below its own path, such as `/kaist` or `/snu`. What follows is about
@@ -122,6 +122,11 @@ loads that of its own university. They are counted in `src/lib/graduation/school
 documents, and leaves what it could not find in `docs/graduation/missing.json`. After that `src/schools/<id>/graduation.json` is
 edited by hand, so the script does not overwrite it. Every row has its source, which the page links to.
 
+Ewha and POSTECH cover students entering in 2022–2026. Ewha lists designated courses by name for 2026.
+For earlier years, check the designated courses against the year's curriculum after counting credits by category.
+At POSTECH the planner counts equivalent STC codes once. Courses absent from the public timetable can be
+entered by hand. See [the remaining checks](docs/graduation/missing.json) for both universities.
+
 ## Universities
 
 The `[school]` in the path picks the university. The pages load its `School` (`src/schools/<id>/index.ts`) and hand it down
@@ -161,6 +166,11 @@ A deployment only crawls KAIST. **The catalogs of the other universities are not
 the result and commit it. Each makes `static/<id>` and `src/schools/<id>/{departments,semesters}.json` from nothing but the
 university's public pages, without signing in.
 
+To collect the same terms at several universities in parallel, run
+`node crawler/import.js ewha,postech 2026_1,2026_2,2026_3,2026_4`. The optional last argument is a cache root.
+Each university gets a separate folder under it and runs its own requests in order. KAIST and Inha pick their terms
+differently, so use their own commands below.
+
 | University | Command | Terms | Time | Needs | Last run |
 | --- | --- | --- | --- | --- | --- |
 | KAIST | `node crawler_new.js` | the current one, and the next once it is there | part of every build | | every deployment |
@@ -173,6 +183,8 @@ university's public pages, without signing in.
 | Dongguk University | `node crawler/dongguk.ts 2026_3,2026_4` | those that its list shows | 15 s a term | | 2026-12-30 |
 | Pusan National University | `node crawler/pusan.ts 2026_3,2026_4` | 2023 to 2026, as in its form | 30 to 60 s a term | a browser | 2026-12-30 |
 | Konkuk University | `node crawler/konkuk.ts 2026_3,2026_4` | any in its search | 2 min a term, and about 2 s for every course without its English title yet | | 2026-12-30 |
+| Ewha Womans University | `node crawler/ewha.ts 2026_3,2026_4` | undergraduate terms in the public list | varies by term | a browser | 2026-12-30 |
+| POSTECH | `node crawler/postech.ts 2026_3,2026_4,2027_1` | terms in PLMS | one request per page of each list and department | | 2026-12-30 |
 
 "Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
 a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
@@ -262,6 +274,19 @@ from the descriptions of the courses, one request for each new course, and a cou
 [the university's table](https://www.konkuk.ac.kr/konkuk/2367/subview.do), which has other periods for summer and winter. The search says
 that spring 2027 opens on 29 January 2027, 18:00. The number of a section (과목번호) opens its syllabus. The rooms are written with short
 names of the buildings, which are explained there and in [the table of the graduate school](https://grad.konkuk.ac.kr/grad/10324/subview.do).
+
+Ewha's [undergraduate timetable](https://www.ewha.ac.kr/ewha/bachelor/timetable.do) lists some sections under several
+categories. The importer keeps one copy per course and section, with an English title when the English-taught list has one.
+For summer and winter 2026, 전체 means Monday–Thursday and Monday–Friday respectively. The short terms use contact hours
+to determine the end time. Where these are missing or longer than a three-hour period, the full period is reserved.
+Check irregular labs separately. The [Sinchon map](https://www.ewha.ac.kr/ewha/intro/campus-map.do) groups Education A/B
+and Human Ecology/Alumnae by their shared outlines, with the wing in the room label. The medical campuses are off the map.
+
+POSTECH's [public PLMS lists](https://plms.postech.ac.kr/local/ubion/course/lists.php) are joined by syllabus number across
+languages and department filters. Different topics can have the same course and section number. In that case the section also
+includes its PLMS number. The placeholder 01:00–01:05 lab meeting and unassigned rooms stay unscheduled and unplaced respectively.
+The [campus map](https://postech.ac.kr/kor/university-introduction/campus_map.do) includes the laboratory area and RIST.
+For outdoor classes on either campus, a `pitch` in `campus.json` identifies a playing field by its OpenStreetMap id.
 
 ## Deploying
 

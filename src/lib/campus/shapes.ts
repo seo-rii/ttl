@@ -71,6 +71,7 @@ export function partShape({ roof, height, round: curved, hole }: BuildingPart): 
 	const walls: [string, string, string] = ['', '', ''];
 	let floors = '';
 	outline.forEach((from, i) => {
+		if (!height) return; // A playing field is flush with the ground.
 		const to = outline[(i + 1) % outline.length];
 		const normal: Point = [to[1] - from[1], from[0] - to[0]];
 		const length = Math.hypot(...normal);
