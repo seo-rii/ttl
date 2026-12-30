@@ -70,6 +70,14 @@ export const COLOURS = {
 	bnue: { main: '#003894', second: '#007d3c', light: { lean: -0.3 } },
 	/** RGB 0, 149, 218 on https://www.snue.ac.kr/snue/mm/menu/schoolSymbol.do?mi=1318 */
 	snue: { main: '#0095da', light: { lean: -0.45, hue2: 310, tint2: 0.46 } },
+	/** https://www.joongbu.ac.kr/menu.es?mid=a10105030300 */
+	jbu: { main: '#992532', second: '#997e53', light: { lean: -0.5 } },
+	/** https://www.koreatech.ac.kr/menu.es?mid=a10101030300 */
+	koreatech: { main: '#183072', second: '#ff7f00', light: { lean: 0.5, hue2: 100, tint2: 0.99 } },
+	/** https://www.cnue.ac.kr/cnue/intro/ui.do */
+	cnue: { main: '#094b7b', light: { lean: 0.5, hue2: 265, tint2: 0.8 } },
+	/** https://www.cje.ac.kr/web/content.do?menu_cd=000102 */
+	cje: { main: '#002d46', light: { lean: -1, hue2: 120, tint2: 0.45 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

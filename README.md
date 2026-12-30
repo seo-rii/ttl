@@ -2,8 +2,9 @@
 
 Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University, Konkuk University,
 Dongguk University, the University of Seoul, Pusan National University, Ewha Womans University, POSTECH, Sejong University,
-UNIST, Daegu National University of Education, Kongju National University, Busan National University of Education
-and Seoul National University of Education, built with SvelteKit 3, Svelte 5 and
+UNIST, Daegu National University of Education, Kongju National University, Busan National University of Education,
+Seoul National University of Education, Joongbu University, Korea University of Technology and Education,
+Chuncheon National University of Education and Cheongju National University of Education, built with SvelteKit 3, Svelte 5 and
 [nunui](https://www.npmjs.com/package/nunui).
 
 `/` is the page to choose a university, and each has its planner below its own path, such as `/kaist` or `/snu`. What follows is about
@@ -198,6 +199,10 @@ differently, so use their own commands below.
 | Kongju National University | `node crawler/kongju.ts 2026_1,2026_3` | spring and fall 2026 | handbook and supplement in one ZIP | | 2026-12-30 |
 | Busan National University of Education | `node crawler/bnue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
 | Seoul National University of Education | `node crawler/snue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
+| Joongbu University | `node crawler/jbu.ts 2026_1,2026_3` | spring and fall 2026 | one workbook for both campuses | | 2026-12-30 |
+| KOREATECH | `node crawler/koreatech.ts 2026_1,2026_3` | spring and fall 2026 | correction guides, times and room lists | | 2026-12-30 |
+| Chuncheon National University of Education | `node crawler/cnue.ts 2026_1,2026_3` | spring and fall 2026 | workbooks and cancellation lists | | 2026-12-30 |
+| Cheongju National University of Education | `node crawler/cje.ts 2026_1,2026_3` | spring and fall 2026 | one HWP per term | | 2026-12-30 |
 
 "Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
 a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
@@ -306,6 +311,7 @@ To refresh both regular terms for either group of three universities in parallel
 ```bash
 node crawler/import.js sejong,unist,dnue 2026_1,2026_3 node_modules/.cache/regular-2026
 node crawler/import.js kongju,bnue,snue 2026_1,2026_3 node_modules/.cache/regular-2026
+node crawler/import.js jbu,koreatech,cnue,cje 2026_1,2026_3 node_modules/.cache/regular-2026
 ```
 
 Sejong's [spring](https://www.sejong.ac.kr/kor/intro/notice3.do?articleNo=862579&mode=view) and
@@ -353,6 +359,40 @@ for 2023–2026 entrants. Check the extra credits and substitutions for a microd
 TTL keeps a single code per title across cohorts in `src/schools/snue/courses.json`, suffixes reused numbers and
 uses local `SN` identifiers for subjects without numbers. For a new term, extend the notice list in the corresponding
 importer and check the subject list. Korean-only workbooks retain the original course and instructor names in English.
+
+Joongbu's [spring](https://www.joongbu.ac.kr/board.es?act=view&bid=0007&list_no=329423&mid=a10301000000)
+and [August 28 fall revision](https://www.joongbu.ac.kr/board.es?act=view&bid=0007&list_no=344173&mid=a10301000000)
+use different column layouts. Keep the two-digit section and the department IDs in `src/schools/jbu/departments.json`.
+The [Chungcheong](https://www.joongbu.ac.kr/menu.es?mid=a10106020000) and
+[Goyang](https://www.joongbu.ac.kr/menu.es?mid=a10107040000) plans are separate insets. Buildings without OSM
+outlines are approximate blocks. To redraw, save one Overpass response per campus as `s<way>.json` using the bounds
+in `src/schools/jbu/draw.ts` and run `node src/schools/jbu/draw.ts <directory>`.
+The [graduation tables](https://www.joongbu.ac.kr/menu.es?mid=a10305070000) cover single majors for 2022–26 entrants.
+Required major credits start in 2024. General education credits changed in 2025. Theme assignments come from the two workbooks.
+
+KOREATECH's [spring](https://portal.koreatech.ac.kr/ctt/bb/bulletin?b=16&p=1551&a=fd&fs=3)
+and [fall](https://portal.koreatech.ac.kr/ctt/bb/bulletin?b=16&p=1608&a=fd&fs=2) correction guides determine the
+sections. The fall guide needs the [original times](https://portal.koreatech.ac.kr/ctt/bb/bulletin?b=16&p=1601&a=fd&fs=5).
+Keep sections with unpublished times searchable. The [first campus map](https://www.koreatech.ac.kr/menu.es?mid=a10107010000) uses only matching room assignments from
+[Mechatronics in spring](https://www.koreatech.ac.kr/boardDownload.es?mid=a80702000000&bid=0086&list_no=55172&seq=1)
+and [fall](https://www.koreatech.ac.kr/boardDownload.es?mid=a80702000000&bid=0086&list_no=56180&seq=1).
+The [university handbooks](https://www.koreatech.ac.kr/board.es?act=view&bid=0002&list_no=55398&mid=a10103010000)
+distinguish 2022–26 admission cohorts, including the change in computing tracks.
+
+Chuncheon's [spring](https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=40851)
+and [fall](https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=41702) workbooks need their
+[spring](https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=40874) and
+[fall](https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=41638) cancellation lists.
+Rooms 202 and 204 without a building stay as text and have no pin on the [campus map](https://www.cnue.ac.kr/cnue/intro/campus-map.do).
+The [curricula](https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=view&articleNo=40815) cover 12 concentrations
+for 2023–26 entrants and the [revised practicum](https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=42101).
+
+Cheongju publishes [spring](https://www.cje.ac.kr/web/board/brdDetail.do?menu_cd=000210&num=94831)
+and [fall](https://www.cje.ac.kr/web/board/brdDetail.do?menu_cd=000210&num=95207) HWP grids.
+[Periods](https://www.cje.ac.kr/web/board/brdDetail.do?menu_cd=000210&num=88101) start ten minutes after the hour.
+Off-campus sports sites keep their names outside the [campus map](https://www.cje.ac.kr/web/content.do?menu_cd=000057). The [curriculum](https://www.cje.ac.kr/web/board/brdDetail.do?menu_cd=000061&num=94783)
+covers 12 concentrations for 2022–26 entrants. Both teacher-training universities omit course numbers from the schedules.
+Preserve the local `CN` and `CJ` codes when adding terms. Korean titles and instructors remain in the English catalogs.
 
 DNUE posts a weekday grid for [spring](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=17768&mCode=MN226&mgr_seq=30&mode=view)
 and [fall](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&mCode=MN226&mgr_seq=30&mode=view).

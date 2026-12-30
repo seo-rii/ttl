@@ -16,8 +16,8 @@ test('a typo or an incompatible crawler fails the whole command before any downl
 	}
 });
 
-test('the two regular terms can be imported together for all six universities', () => {
-	const schools = ['sejong', 'unist', 'dnue', 'kongju', 'bnue', 'snue'];
+test('regular terms can be imported together for multiple universities', () => {
+	const schools = ['sejong', 'unist', 'dnue', 'kongju', 'bnue', 'snue', 'jbu', 'koreatech', 'cnue', 'cje'];
 	const jobs = importsFor([schools.join(','), '2026_1,2026_3']);
 	for (const [i, id] of schools.entries()) {
 		assert.deepEqual(jobs[i], { id, args: ['crawler/' + id + '.ts', '2026_1,2026_3', join('node_modules/.cache', id)] });

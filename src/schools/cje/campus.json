@@ -1,0 +1,25 @@
+{
+	"bbox": [36.611, 127.478, 36.621, 127.492],
+	"area": ["way/443362139"],
+	"margin": 38,
+	"landmarks": [
+
+	],
+	"buildings": [
+		{"code": "본", "ko": "대학본부", "en": "University Administration", "lat": 36.616075, "lon": 127.484831},
+		{"code": "문", "ko": "교육문화관", "en": "Education and Culture Hall", "lat": 36.616161, "lon": 127.483522},
+		{"code": "대", "ko": "교육대학원", "en": "Graduate School of Education", "lat": 36.615404, "lon": 127.483909},
+		{"code": "도", "ko": "도서관", "en": "Library", "lat": 36.615768, "lon": 127.482522},
+		{"code": "정", "ko": "교육정보관", "en": "Education Information Hall", "lat": 36.614978, "lon": 127.48397},
+		{"code": "연", "ko": "교육연구원", "en": "Institute of Education", "lat": 36.614863, "lon": 127.483277},
+		{"code": "예", "ko": "예술관", "en": "Arts Hall", "lat": 36.6169, "lon": 127.483833},
+		{"code": "실", "ko": "실과관", "en": "Practical Arts Hall", "lat": 36.615359, "lon": 127.483058},
+		{"code": "미", "ko": "미술관", "en": "Fine Arts Hall", "lat": 36.616867, "lon": 127.483402},
+		{"code": "음", "ko": "음악관", "en": "Music Hall", "lat": 36.61734, "lon": 127.483697},
+		{"code": "학", "ko": "학생회관", "en": "Student Hall", "lat": 36.614697, "lon": 127.482772},
+		{"code": "체", "ko": "체육관", "en": "Gymnasium", "lat": 36.614899, "lon": 127.484902},
+		{"code": "수", "ko": "수영안전교육관", "en": "Aquatics and Safety Center", "lat": 36.614886, "lon": 127.485481},
+		{"code": "테니스장", "ko": "테니스장", "en": "Tennis Courts", "lat": 36.616218, "lon": 127.485656, "pitch": "way/443365278"},
+		{"code": "운동장", "ko": "운동장", "en": "Athletic Field", "lat": 36.61556, "lon": 127.484898, "pitch": "way/443365271"}
+	]
+}

@@ -1,0 +1,143 @@
+{
+	"bbox": [
+		36.755,
+		127.272,
+		36.772,
+		127.294
+	],
+	"area": [
+		"way/223661475"
+	],
+	"margin": 65,
+	"buildings": [
+		{
+			"code": "1공",
+			"ko": "공학1관",
+			"en": "Engineering 1",
+			"lat": 36.765683,
+			"lon": 127.280559
+		},
+		{
+			"code": "2공",
+			"ko": "공학2관",
+			"en": "Engineering 2",
+			"lat": 36.766643,
+			"lon": 127.281569
+		},
+		{
+			"code": "3공",
+			"ko": "공학3관",
+			"en": "Engineering 3",
+			"lat": 36.764982,
+			"lon": 127.279536
+		},
+		{
+			"code": "4공",
+			"ko": "공학4관",
+			"en": "Engineering 4",
+			"lat": 36.761436,
+			"lon": 127.27997
+		},
+		{
+			"code": "인경",
+			"ko": "인문경영관",
+			"en": "Liberal Arts and Business",
+			"lat": 36.765019,
+			"lon": 127.281496
+		},
+		{
+			"code": "담헌",
+			"ko": "담헌실학관",
+			"en": "Damheon Hall",
+			"lat": 36.765989,
+			"lon": 127.28254
+		},
+		{
+			"code": "미래",
+			"ko": "다담미래학습관",
+			"en": "Dadam Future Learning Center",
+			"lat": 36.76237,
+			"lon": 127.28163
+		},
+		{
+			"code": "새롬",
+			"ko": "새롬관",
+			"en": "Saerom Hall",
+			"lat": 36.76122,
+			"lon": 127.280643
+		},
+		{
+			"code": "다산",
+			"ko": "다산정보관",
+			"en": "Dasan Library",
+			"lat": 36.763577,
+			"lon": 127.280435
+		},
+		{
+			"code": "국제",
+			"ko": "국제교육센터",
+			"en": "Global Education Center",
+			"lat": 36.764317,
+			"lon": 127.280781
+		},
+		{
+			"code": "본부",
+			"ko": "대학본부",
+			"en": "Administration",
+			"lat": 36.764487,
+			"lon": 127.282642
+		},
+		{
+			"code": "학생",
+			"ko": "학생회관",
+			"en": "Student Union",
+			"lat": 36.763139,
+			"lon": 127.282474
+		},
+		{
+			"code": "복지",
+			"ko": "복지관",
+			"en": "Welfare Center",
+			"lat": 36.76298,
+			"lon": 127.281183
+		},
+		{
+			"code": "강당",
+			"ko": "강당",
+			"en": "Auditorium",
+			"lat": 36.764582,
+			"lon": 127.280347
+		},
+		{
+			"code": "체육",
+			"ko": "체육관",
+			"en": "Gymnasium",
+			"lat": 36.761358,
+			"lon": 127.284782
+		},
+		{
+			"code": "나래",
+			"ko": "KOREATECH R&D 돔",
+			"en": "R&D Dome",
+			"lat": 36.76666,
+			"lon": 127.283299
+		}
+	],
+	"blocks": {
+		"미래": [
+			49,
+			30
+		]
+	},
+	"landmarks": [
+		{
+			"kind": "gate",
+			"name": [
+				"제1캠퍼스",
+				"Campus 1"
+			],
+			"lat": 36.76387,
+			"lon": 127.28395
+		}
+	]
+}

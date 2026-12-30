@@ -1,0 +1,35 @@
+{
+	"bbox": [37.854, 127.743, 37.864, 127.754],
+	"area": ["way/429470568"],
+	"margin": 43,
+	"blocks": {
+		"골프장": [24, 12]
+	},
+	"landmarks": [
+		{"name": [ "정문", "Main Gate" ], "kind": "gate", "lat": 37.857418, "lon": 127.747217}
+	],
+	"buildings": [
+		{"code": "본", "ko": "(구)행정본관", "en": "Administration Building", "lat": 37.85912, "lon": 127.748331, "levels": 2},
+		{"code": "강", "ko": "강의동(소정홀)", "en": "Lecture Hall", "lat": 37.859417, "lon": 127.748605, "levels": 3},
+		{"code": "과", "ko": "과학관", "en": "Science Hall", "lat": 37.859569, "lon": 127.747935, "levels": 3},
+		{"code": "홍", "ko": "홍익관(일지홀)", "en": "Hongik Hall", "lat": 37.860049, "lon": 127.748917, "levels": 4},
+		{"code": "석", "ko": "석우관(석우홀), 행정본관", "en": "Seogwoo Hall", "lat": 37.860449, "lon": 127.748015, "levels": 5},
+		{"code": "테니스장", "ko": "테니스장", "en": "Tennis Court", "lat": 37.8609, "lon": 127.748721, "pitch": "way/614490177"},
+		{"code": "골프장", "ko": "골프연습장", "en": "Golf Driving Range", "lat": 37.860822, "lon": 127.747754, "levels": 0},
+		{"code": "미", "ko": "미술관", "en": "Fine Arts Hall", "lat": 37.860813, "lon": 127.750618, "levels": 3},
+		{"code": "무", "ko": "무용관", "en": "Dance Studio", "lat": 37.859997, "lon": 127.746524, "levels": 2},
+		{"code": "체", "ko": "체육관", "en": "Gymnasium", "lat": 37.859756, "lon": 127.746181, "levels": 2},
+		{"code": "운동장", "ko": "운동장", "en": "Athletic Field", "lat": 37.858751, "lon": 127.746853, "pitch": "way/471375273"},
+		{"code": "학", "ko": "학생회관", "en": "Student Union Building", "lat": 37.857537, "lon": 127.748011, "levels": 2},
+		{"code": "지", "ko": "학생지원센터", "en": "Student Support Center", "lat": 37.857952, "lon": 127.748276, "levels": 3},
+		{"code": "목", "ko": "목련관(여학생기숙사)", "en": "Magnolia Hall(Student Residence)", "lat": 37.857359, "lon": 127.748759, "levels": 3},
+		{"code": "송남", "ko": "송백관(남학생기숙사)", "en": "Pine Hall-M(Residence for Male Students)", "lat": 37.858098, "lon": 127.750437, "levels": 2},
+		{"code": "송여", "ko": "송백관(여학생기숙사)", "en": "Pine Hall-F(Residence for Female Students)", "lat": 37.858506, "lon": 127.750092, "levels": 2},
+		{"code": "도", "ko": "도서관", "en": "Library", "lat": 37.859242, "lon": 127.750545, "levels": 3},
+		{"code": "전", "ko": "전산교육관", "en": "Computing Center", "lat": 37.860476, "lon": 127.750541, "levels": 4},
+		{"code": "음", "ko": "음악관", "en": "Arts Hall", "lat": 37.860724, "lon": 127.749804, "levels": 3},
+		{"code": "실", "ko": "실과관", "en": "Practical Arts Hall", "lat": 37.860056, "lon": 127.749923, "levels": 2},
+		{"code": "집", "ko": "집현관(오남오란홀)", "en": "Jipyeon Hall", "lat": 37.859125, "lon": 127.749675, "levels": 3},
+		{"code": "박", "ko": "교육박물관", "en": "Education Museum", "lat": 37.8602, "lon": 127.747129}
+	]
+}

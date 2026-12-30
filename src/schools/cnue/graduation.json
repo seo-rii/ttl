@@ -1,0 +1,2607 @@
+{
+	"checked": "2026-12-30",
+	"years": [
+		2023,
+		2026
+	],
+	"types": {
+		"major": [
+			"심화과정"
+		],
+		"required": []
+	},
+	"sources": {
+		"placement": {
+			"title": "춘천교육대학교 교무처 교육실습 구조 개편 안내",
+			"url": "https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=42101",
+			"date": "2026-12-16"
+		},
+		"graduation": {
+			"title": "춘천교육대학교 졸업 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/graduation.do"
+		},
+		"license": {
+			"title": "교원자격 무시험검정 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/teacher-qualification.do"
+		},
+		"schedule": {
+			"title": "2026학년도 2학기 강의시간표 수정 2차",
+			"url": "https://www.cnue.ac.kr/cnue/news/notice02.do?mode=view&articleNo=41702"
+		},
+		"plan2023": {
+			"title": "2023학년도 대학 교육과정 · 학점 배당 및 학기별 운영 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=view&articleNo=36387"
+		},
+		"plan2024": {
+			"title": "2024학년도 대학 교육과정 · 학점 배당 및 학기별 운영 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=view&articleNo=38228"
+		},
+		"plan2025": {
+			"title": "2025학년도 대학 교육과정 · 학점 배당 및 학기별 운영 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=view&articleNo=38928"
+		},
+		"plan2026": {
+			"title": "2026학년도 대학 교육과정 · 학점 배당 및 학기별 운영 기준",
+			"url": "https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=view&articleNo=40815"
+		}
+	},
+	"paths": {
+		"single": {
+			"name": {"ko": "심화과정"},
+			"second": false
+		}
+	},
+	"common": [
+		{
+			"from": 2023,
+			"to": 2023,
+			"total": 141,
+			"rows": [
+				{
+					"id": "human",
+					"part": "general",
+					"label": {"ko": "인문과학"},
+					"credits": 10,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN001", "title": "철학의이해"},
+						{"code": "CN002", "title": "사고와표현"}
+					],
+					"groups": [
+						{"label": {"ko": "현대사회의윤리 · 디지털시민성과윤리 · 통일문제연구 · 다문화주의연구 중 택1"}, "credits": 2, "of": {"codes": ["CN003","CN004","CN005","CN006"]}},
+						{"label": {"ko": "어린이와문학 · 교육과연극 · 인간관계와의사소통 · 문학과삶 · 현대사회와매체언어 중 택1"}, "credits": 2, "of": {"codes": ["CN007","CN008","CN009","CN010","CN011"]}}
+					]
+				},
+				{
+					"id": "social",
+					"part": "general",
+					"label": {"ko": "사회과학"},
+					"credits": 6,
+					"source": "plan2023",
+					"groups": [
+						{"label": {"ko": "한국의역사와문화 · 역사의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN012","CN013"]}},
+						{"label": {"ko": "인물로본역사 · 동서양교류의역사 · 다문화사회와교육 · 인간과환경 중 택1"}, "credits": 2, "of": {"codes": ["CN014","CN015","CN016","CN017"]}},
+						{"label": {"ko": "생활과정치 · 경제환경변화와일상생활 · 인간과사회 · 법과인권 중 택1"}, "credits": 2, "of": {"codes": ["CN018","CN019","CN020","CN021"]}}
+					]
+				},
+				{
+					"id": "science",
+					"part": "general",
+					"label": {"ko": "자연과학"},
+					"credits": 6,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN022", "title": "수학과문화"},
+						{"code": "CN023", "title": "인공지능과과학문화"},
+						{"code": "CN024", "title": "물질과생명현상의이해"}
+					]
+				},
+				{
+					"id": "art",
+					"part": "general",
+					"label": {"ko": "체육·예술"},
+					"credits": 6,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN025", "title": "음악의언어"},
+						{"code": "CN026", "title": "조형의세계"},
+						{"code": "CN027", "title": "건강과스포츠"}
+					]
+				},
+				{
+					"id": "life",
+					"part": "general",
+					"label": {"ko": "생활정보과학"},
+					"credits": 4,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN028", "title": "4차산업혁명과SWAI교육"}
+					],
+					"groups": [
+						{"label": {"ko": "현대인의식생활 · 농업과학의이해 · SW기반첨단융합기술교육 · 기술과발명교육 · 다문화교육과건강가정 · 양성평등과가족 중 택1"}, "credits": 2, "of": {"codes": ["CN029","CN030","CN031","CN032","CN033","CN034"]}}
+					]
+				},
+				{
+					"id": "language",
+					"part": "general",
+					"label": {"ko": "외국어"},
+					"credits": 2,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN035", "title": "영어회화및국제의사소통"}
+					]
+				},
+				{
+					"id": "teaching",
+					"part": "basics",
+					"label": {"ko": "교직이론"},
+					"credits": 13,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN036", "title": "교육사교육철학"},
+						{"code": "CN037", "title": "교육사회학"},
+						{"code": "CN038", "title": "교육심리학"},
+						{"code": "CN039", "title": "교육과정과수업"},
+						{"code": "CN040", "title": "교육행정학"}
+					],
+					"groups": [
+						{"label": {"ko": "교육연구방법과연구윤리 · 미래교육탐구 · 교육평가 · 교육방법과교육공학 · 교육법 · 작은학교창의적체험활동이론 · 작은학교초등교육의이해 · 생활지도및상담 중 택1"}, "credits": 3, "of": {"codes": ["CN041","CN042","CN043","CN044","CN045","CN046","CN047","CN048"]}}
+					]
+				},
+				{
+					"id": "skills",
+					"part": "basics",
+					"label": {"ko": "교직소양"},
+					"credits": 6,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN049", "title": "교직과교사"},
+						{"code": "CN050", "title": "학교폭력예방및학생의이해"},
+						{"code": "CN051", "title": "특수교육의이해"}
+					]
+				},
+				{
+					"id": "practice",
+					"part": "basics",
+					"label": {"ko": "교육실습"},
+					"credits": 4,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN052", "title": "참관실습"},
+						{"code": "CN053", "title": "수업실습"},
+						{"code": "CN054", "title": "종합실습"}
+					]
+				},
+				{
+					"id": "theory",
+					"part": "basics",
+					"label": {"ko": "교과교육학 이론"},
+					"credits": 24,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN055", "title": "통합교과교육론"},
+						{"code": "CN056", "title": "초등도덕교육1"},
+						{"code": "CN057", "title": "초등국어교육1"},
+						{"code": "CN058", "title": "초등사회과교육1"},
+						{"code": "CN059", "title": "초등수학교육1"},
+						{"code": "CN060", "title": "초등과학교육1"},
+						{"code": "CN061", "title": "초등실과교육1"},
+						{"code": "CN062", "title": "초등음악교육1"},
+						{"code": "CN063", "title": "초등미술교육1"},
+						{"code": "CN064", "title": "초등체육교육1"},
+						{"code": "CN065", "title": "초등영어교육1"},
+						{"code": "CN066", "title": "초등컴퓨터교육"}
+					]
+				},
+				{
+					"id": "applied",
+					"part": "basics",
+					"label": {"ko": "교과교육학 실제"},
+					"credits": 25,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN067", "title": "초등도덕교육2"},
+						{"code": "CN068", "title": "초등국어교육2"},
+						{"code": "CN069", "title": "초등사회과교육2"},
+						{"code": "CN070", "title": "초등수학교육2"},
+						{"code": "CN071", "title": "초등과학교육2"},
+						{"code": "CN072", "title": "초등실과교육2"},
+						{"code": "CN073", "title": "초등음악교육2"},
+						{"code": "CN074", "title": "초등미술교육2"},
+						{"code": "CN075", "title": "초등체육교육2"},
+						{"code": "CN076", "title": "초등영어교육2"}
+					]
+				},
+				{
+					"id": "activities",
+					"part": "basics",
+					"label": {"ko": "실기"},
+					"credits": 12,
+					"source": "plan2023",
+					"all": [
+						{"code": "CN077", "title": "음악실기1"},
+						{"code": "CN078", "title": "음악실기2"},
+						{"code": "CN079", "title": "미술실기1"},
+						{"code": "CN080", "title": "미술실기2"},
+						{"code": "CN081", "title": "체육실기1"},
+						{"code": "CN082", "title": "체육실기2"},
+						{"code": "CN083", "title": "영어실기1"},
+						{"code": "CN084", "title": "영어실기2"},
+						{"code": "CN085", "title": "초등프로그래밍교육실제"}
+					]
+				},
+				{
+					"id": "creative",
+					"part": "other",
+					"label": {"ko": "창의적 체험활동"},
+					"credits": 2,
+					"source": "plan2023",
+					"match": {
+						"types": [
+							"창의적체험활동"
+						]
+					}
+				}
+			],
+			"conditions": [
+				{
+					"id": "scores",
+					"source": "graduation",
+					"label": {"ko": "전체·전공 평균 75점 이상, 교직 평균 80점 이상"}
+				},
+				{
+					"id": "service",
+					"source": "graduation",
+					"label": {"ko": "교육봉사활동 50시간 이상"}
+				},
+				{
+					"id": "placement",
+					"source": "placement",
+					"detail": {"ko": "학적 변동으로 기존 실습을 이수할 수 없으면 2027학년도부터 개편된 실습 체계를 적용합니다."},
+					"label": {"ko": "참관실습 2주, 수업실습 2주, 종합실습 4주"}
+				},
+				{
+					"id": "aptitude",
+					"source": "graduation",
+					"label": {"ko": "교직 적성 및 인성검사 적격 판정 2회 이상"}
+				},
+				{
+					"id": "cpr",
+					"source": "graduation",
+					"label": {"ko": "응급처치 및 심폐소생술 실습 2회 이상"}
+				},
+				{
+					"id": "gender",
+					"source": "graduation",
+					"label": {"ko": "성인지교육 4회 이상"}
+				},
+				{
+					"id": "thesis",
+					"source": "graduation",
+					"label": {"ko": "졸업논문 시행규정에 따른 졸업논문 통과"}
+				},
+				{
+					"id": "subject",
+					"source": "license",
+					"label": {"ko": "교원자격 기본이수과목 7과목 이상, 21학점 이상"}
+				},
+				{
+					"id": "changes",
+					"source": "schedule",
+					"label": {"ko": "교육과정 변경에 따른 대체 과목과 인정 학점 확인"},
+					"detail": {"ko": "입학 연도 교육과정과 2026년 시간표의 과목명이나 학점이 다르면 학과에서 인정 여부를 확인하세요."}
+				}
+			]
+		},
+		{
+			"from": 2024,
+			"to": 2024,
+			"total": 141,
+			"rows": [
+				{
+					"id": "human",
+					"part": "general",
+					"label": {"ko": "인문과학"},
+					"credits": 10,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN001", "title": "철학의이해"},
+						{"code": "CN002", "title": "사고와표현"}
+					],
+					"groups": [
+						{"label": {"ko": "현대사회의윤리 · 디지털시민성과윤리 · 통일문제연구 · 상호문화주의연구 중 택1"}, "credits": 2, "of": {"codes": ["CN003","CN004","CN005","CN225"]}},
+						{"label": {"ko": "어린이와문학 · 교육과연극 · 커뮤니케이션과삶 · 문학과삶 · 현대사회와매체언어 중 택1"}, "credits": 2, "of": {"codes": ["CN007","CN008","CN226","CN010","CN011"]}}
+					]
+				},
+				{
+					"id": "social",
+					"part": "general",
+					"label": {"ko": "사회과학"},
+					"credits": 6,
+					"source": "plan2024",
+					"groups": [
+						{"label": {"ko": "한국의역사와문화 · 역사의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN012","CN013"]}},
+						{"label": {"ko": "인물로본역사 · 동서양교류의역사 · 다문화사회와교육 · 인간과환경 중 택1"}, "credits": 2, "of": {"codes": ["CN014","CN015","CN016","CN017"]}},
+						{"label": {"ko": "생활과정치 · 경제환경변화와일상생활 · 인간과사회 · 법과인권 중 택1"}, "credits": 2, "of": {"codes": ["CN018","CN019","CN020","CN021"]}}
+					]
+				},
+				{
+					"id": "science",
+					"part": "general",
+					"label": {"ko": "자연과학"},
+					"credits": 6,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN227", "title": "인공지능과수학"},
+						{"code": "CN023", "title": "인공지능과과학문화"},
+						{"code": "CN024", "title": "물질과생명현상의이해"}
+					]
+				},
+				{
+					"id": "art",
+					"part": "general",
+					"label": {"ko": "체육·예술"},
+					"credits": 6,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN228", "title": "음악의이해와표현"},
+						{"code": "CN026", "title": "조형의세계"},
+						{"code": "CN027", "title": "건강과스포츠"}
+					]
+				},
+				{
+					"id": "life",
+					"part": "general",
+					"label": {"ko": "생활정보과학"},
+					"credits": 4,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN028", "title": "4차산업혁명과SWAI교육"}
+					],
+					"groups": [
+						{"label": {"ko": "현대인의식생활 · 농업생명과학과환경의이해 · SW기반첨단융합기술교육 · 디지털혁명과발명교육 · 다문화교육과건강가정 · 양성평등과가족 중 택1"}, "credits": 2, "of": {"codes": ["CN029","CN229","CN031","CN230","CN033","CN034"]}}
+					]
+				},
+				{
+					"id": "language",
+					"part": "general",
+					"label": {"ko": "외국어"},
+					"credits": 2,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN035", "title": "영어회화및국제의사소통"}
+					]
+				},
+				{
+					"id": "teaching",
+					"part": "basics",
+					"label": {"ko": "교직이론"},
+					"credits": 13,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN036", "title": "교육사교육철학"},
+						{"code": "CN037", "title": "교육사회학"},
+						{"code": "CN038", "title": "교육심리학"},
+						{"code": "CN039", "title": "교육과정과수업"},
+						{"code": "CN040", "title": "교육행정학"}
+					],
+					"groups": [
+						{"label": {"ko": "교육연구방법과연구윤리 · 미래교육탐구 · 교육평가 · 교육방법과교육공학 · 교육법 · 작은학교창의적체험활동이론 · 작은학교초등교육의이해 · 생활지도및상담 중 택1"}, "credits": 3, "of": {"codes": ["CN041","CN042","CN043","CN044","CN045","CN046","CN047","CN048"]}}
+					]
+				},
+				{
+					"id": "skills",
+					"part": "basics",
+					"label": {"ko": "교직소양"},
+					"credits": 6,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN049", "title": "교직과교사"},
+						{"code": "CN231", "title": "디지털교육"},
+						{"code": "CN050", "title": "학교폭력예방및학생의이해"},
+						{"code": "CN051", "title": "특수교육의이해"}
+					]
+				},
+				{
+					"id": "practice",
+					"part": "basics",
+					"label": {"ko": "교육실습"},
+					"credits": 4,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN052", "title": "참관실습"},
+						{"code": "CN053", "title": "수업실습"},
+						{"code": "CN054", "title": "종합실습"}
+					]
+				},
+				{
+					"id": "theory",
+					"part": "basics",
+					"label": {"ko": "교과교육학 이론"},
+					"credits": 24,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN055", "title": "통합교과교육론"},
+						{"code": "CN056", "title": "초등도덕교육1"},
+						{"code": "CN057", "title": "초등국어교육1"},
+						{"code": "CN058", "title": "초등사회과교육1"},
+						{"code": "CN059", "title": "초등수학교육1"},
+						{"code": "CN060", "title": "초등과학교육1"},
+						{"code": "CN061", "title": "초등실과교육1"},
+						{"code": "CN062", "title": "초등음악교육1"},
+						{"code": "CN063", "title": "초등미술교육1"},
+						{"code": "CN064", "title": "초등체육교육1"},
+						{"code": "CN065", "title": "초등영어교육1"},
+						{"code": "CN066", "title": "초등컴퓨터교육"}
+					]
+				},
+				{
+					"id": "applied",
+					"part": "basics",
+					"label": {"ko": "교과교육학 실제"},
+					"credits": 25,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN067", "title": "초등도덕교육2"},
+						{"code": "CN068", "title": "초등국어교육2"},
+						{"code": "CN069", "title": "초등사회과교육2"},
+						{"code": "CN070", "title": "초등수학교육2"},
+						{"code": "CN071", "title": "초등과학교육2"},
+						{"code": "CN072", "title": "초등실과교육2"},
+						{"code": "CN073", "title": "초등음악교육2"},
+						{"code": "CN074", "title": "초등미술교육2"},
+						{"code": "CN075", "title": "초등체육교육2"},
+						{"code": "CN076", "title": "초등영어교육2"}
+					]
+				},
+				{
+					"id": "activities",
+					"part": "basics",
+					"label": {"ko": "실기"},
+					"credits": 12,
+					"source": "plan2024",
+					"all": [
+						{"code": "CN077", "title": "음악실기1"},
+						{"code": "CN078", "title": "음악실기2"},
+						{"code": "CN079", "title": "미술실기1"},
+						{"code": "CN080", "title": "미술실기2"},
+						{"code": "CN081", "title": "체육실기1"},
+						{"code": "CN082", "title": "체육실기2"},
+						{"code": "CN083", "title": "영어실기1"},
+						{"code": "CN084", "title": "영어실기2"},
+						{"code": "CN085", "title": "초등프로그래밍교육실제"}
+					]
+				},
+				{
+					"id": "creative",
+					"part": "other",
+					"label": {"ko": "창의적 체험활동"},
+					"credits": 2,
+					"source": "plan2024",
+					"match": {
+						"types": [
+							"창의적체험활동"
+						]
+					}
+				}
+			],
+			"conditions": [
+				{
+					"id": "scores",
+					"source": "graduation",
+					"label": {"ko": "전체·전공 평균 75점 이상, 교직 평균 80점 이상"}
+				},
+				{
+					"id": "service",
+					"source": "graduation",
+					"label": {"ko": "교육봉사활동 50시간 이상"}
+				},
+				{
+					"id": "placement",
+					"source": "placement",
+					"detail": {"ko": "학적 변동으로 기존 실습을 이수할 수 없으면 2027학년도부터 개편된 실습 체계를 적용합니다."},
+					"label": {"ko": "참관실습 2주, 수업실습 2주, 종합실습 4주"}
+				},
+				{
+					"id": "aptitude",
+					"source": "graduation",
+					"label": {"ko": "교직 적성 및 인성검사 적격 판정 2회 이상"}
+				},
+				{
+					"id": "cpr",
+					"source": "graduation",
+					"label": {"ko": "응급처치 및 심폐소생술 실습 2회 이상"}
+				},
+				{
+					"id": "gender",
+					"source": "graduation",
+					"label": {"ko": "성인지교육 4회 이상"}
+				},
+				{
+					"id": "thesis",
+					"source": "graduation",
+					"label": {"ko": "졸업논문 시행규정에 따른 졸업논문 통과"}
+				},
+				{
+					"id": "subject",
+					"source": "license",
+					"label": {"ko": "교원자격 기본이수과목 7과목 이상, 21학점 이상"}
+				},
+				{
+					"id": "changes",
+					"source": "schedule",
+					"label": {"ko": "교육과정 변경에 따른 대체 과목과 인정 학점 확인"},
+					"detail": {"ko": "입학 연도 교육과정과 2026년 시간표의 과목명이나 학점이 다르면 학과에서 인정 여부를 확인하세요."}
+				}
+			]
+		},
+		{
+			"from": 2025,
+			"to": 2025,
+			"total": 141,
+			"rows": [
+				{
+					"id": "human",
+					"part": "general",
+					"label": {"ko": "인문과 사회"},
+					"credits": 17,
+					"source": "plan2025",
+					"groups": [
+						{"label": {"ko": "인생과철학 · 동양의지혜 중 택1"}, "credits": 3, "of": {"codes": ["CN258","CN259"]}},
+						{"label": {"ko": "한국의역사와문화 · 역사의이해 · 인간과환경 · 한국사탐구의시각과방법 중 택1"}, "credits": 3, "of": {"codes": ["CN012","CN013","CN017","CN260"]}},
+						{"label": {"ko": "현대사회의윤리 · 디지털시민성과윤리 · 통일문제연구 · 상호문화주의연구 중 택1"}, "credits": 2, "of": {"codes": ["CN003","CN004","CN005","CN225"]}},
+						{"label": {"ko": "논리적사고와표현 · 창의적사고와표현 · 융합적사고와표현 중 택1"}, "credits": 3, "of": {"codes": ["CN261","CN262","CN263"]}},
+						{"label": {"ko": "영어회화및국제의사소통 · 인공지능활용초등영어 중 택1"}, "credits": 2, "of": {"codes": ["CN035","CN264"]}},
+						{"label": {"ko": "어린이와문학 · 교육과연극 · 커뮤니케이션과삶 · 문학과삶 · 현대사회와매체언어 중 택1"}, "credits": 2, "of": {"codes": ["CN007","CN008","CN226","CN010","CN011"]}},
+						{"label": {"ko": "생활과정치 · 경제환경변화와일상생활 · 인간과사회 · 문화의다양성과정의 · 법과인권 중 택1"}, "credits": 2, "of": {"codes": ["CN018","CN019","CN020","CN265","CN021"]}}
+					]
+				},
+				{
+					"id": "science",
+					"part": "general",
+					"label": {"ko": "과학과 미래"},
+					"credits": 10,
+					"source": "plan2025",
+					"groups": [
+						{"label": {"ko": "인공지능과수학 · 수학과문화 중 택1"}, "credits": 2, "of": {"codes": ["CN227","CN022"]}},
+						{"label": {"ko": "디지털시대와교육 · 놀이기반컴퓨터과학교육 중 택1"}, "credits": 2, "of": {"codes": ["CN266","CN267"]}},
+						{"label": {"ko": "과학으로떠나는산책 · 과학으로보는세상 중 택1"}, "credits": 2, "of": {"codes": ["CN268","CN269"]}},
+						{"label": {"ko": "현대인의식생활 · 농업생명과학과환경의이해 · SW기반첨단융합기술교육 · 디지털혁명과발명교육 · 다문화교육과건강가정 · 양성평등과가족 중 택1"}, "credits": 2, "of": {"codes": ["CN029","CN229","CN031","CN230","CN033","CN034"]}},
+						{"label": {"ko": "미래를여는과학 · 위기에대처하는과학 중 택1"}, "credits": 2, "of": {"codes": ["CN270","CN271"]}}
+					]
+				},
+				{
+					"id": "art",
+					"part": "general",
+					"label": {"ko": "예술과 체육"},
+					"credits": 6,
+					"source": "plan2025",
+					"groups": [
+						{"label": {"ko": "음악의이해와표현 · 음악의언어 중 택1"}, "credits": 2, "of": {"codes": ["CN228","CN025"]}},
+						{"label": {"ko": "조형의세계 · 미술의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN026","CN272"]}},
+						{"label": {"ko": "파크골프 · 피클볼 · 놀이교육 중 택1"}, "credits": 2, "of": {"codes": ["CN273","CN274","CN275"]}}
+					]
+				},
+				{
+					"id": "teaching",
+					"part": "basics",
+					"label": {"ko": "교직이론"},
+					"credits": 12,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN036", "title": "교육사교육철학"},
+						{"code": "CN037", "title": "교육사회학"},
+						{"code": "CN038", "title": "교육심리학"},
+						{"code": "CN039", "title": "교육과정과수업"},
+						{"code": "CN040", "title": "교육행정학"}
+					],
+					"groups": [
+						{"label": {"ko": "교육연구방법과연구윤리 · 미래교육탐구 · 교육평가 · 교육방법과교육공학 · 교육법 · 작은학교창의적체험활동의실제 · 작은학교미래초등교육의실제 · 생활지도및상담 중 택1"}, "credits": 2, "of": {"codes": ["CN041","CN042","CN043","CN044","CN045","CN276","CN277","CN048"]}}
+					]
+				},
+				{
+					"id": "skills",
+					"part": "basics",
+					"label": {"ko": "교직소양"},
+					"credits": 6,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN049", "title": "교직과교사"},
+						{"code": "CN231", "title": "디지털교육"},
+						{"code": "CN050", "title": "학교폭력예방및학생의이해"},
+						{"code": "CN051", "title": "특수교육의이해"}
+					]
+				},
+				{
+					"id": "practice",
+					"part": "basics",
+					"label": {"ko": "교육실습"},
+					"credits": 4,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN052", "title": "참관실습"},
+						{"code": "CN053", "title": "수업실습"},
+						{"code": "CN054", "title": "종합실습"}
+					]
+				},
+				{
+					"id": "theory",
+					"part": "basics",
+					"label": {"ko": "교과교육학 이론"},
+					"credits": 24,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN055", "title": "통합교과교육론"},
+						{"code": "CN056", "title": "초등도덕교육1"},
+						{"code": "CN057", "title": "초등국어교육1"},
+						{"code": "CN058", "title": "초등사회과교육1"},
+						{"code": "CN059", "title": "초등수학교육1"},
+						{"code": "CN060", "title": "초등과학교육1"},
+						{"code": "CN061", "title": "초등실과교육1"},
+						{"code": "CN062", "title": "초등음악교육1"},
+						{"code": "CN063", "title": "초등미술교육1"},
+						{"code": "CN064", "title": "초등체육교육1"},
+						{"code": "CN065", "title": "초등영어교육1"},
+						{"code": "CN066", "title": "초등컴퓨터교육"}
+					]
+				},
+				{
+					"id": "applied",
+					"part": "basics",
+					"label": {"ko": "교과교육학 실제"},
+					"credits": 26,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN067", "title": "초등도덕교육2"},
+						{"code": "CN068", "title": "초등국어교육2"},
+						{"code": "CN069", "title": "초등사회과교육2"},
+						{"code": "CN070", "title": "초등수학교육2"},
+						{"code": "CN071", "title": "초등과학교육2"},
+						{"code": "CN072", "title": "초등실과교육2"},
+						{"code": "CN073", "title": "초등음악교육2"},
+						{"code": "CN074", "title": "초등미술교육2"},
+						{"code": "CN075", "title": "초등체육교육2"},
+						{"code": "CN076", "title": "초등영어교육2"}
+					]
+				},
+				{
+					"id": "activities",
+					"part": "basics",
+					"label": {"ko": "실기"},
+					"credits": 16,
+					"source": "plan2025",
+					"all": [
+						{"code": "CN077", "title": "음악실기1"},
+						{"code": "CN078", "title": "음악실기2"},
+						{"code": "CN079", "title": "미술실기1"},
+						{"code": "CN080", "title": "미술실기2"},
+						{"code": "CN081", "title": "체육실기1"},
+						{"code": "CN082", "title": "체육실기2"},
+						{"code": "CN083", "title": "영어실기1"},
+						{"code": "CN278", "title": "영어수업언어와활동"},
+						{"code": "CN085", "title": "초등프로그래밍교육실제"}
+					]
+				},
+				{
+					"id": "autonomous",
+					"part": "other",
+					"label": {"ko": "자율선택심화"},
+					"credits": 3,
+					"source": "plan2025",
+					"groups": [
+						{"label": {"ko": "자율선택심화 중 택1"}, "credits": 3, "of": {"codes": ["CN086","CN279","CN109","CN237","CN280","CN131","CN281","CN282","CN283","CN242","CN284","CN285","CN286","CN181","CN287","CN288","CN204","CN289","CN290"]}}
+					]
+				},
+				{
+					"id": "creative",
+					"part": "other",
+					"label": {"ko": "창의적 체험활동"},
+					"credits": 2,
+					"source": "plan2025",
+					"match": {
+						"types": [
+							"창의적체험활동"
+						]
+					}
+				}
+			],
+			"conditions": [
+				{
+					"id": "scores",
+					"source": "graduation",
+					"label": {"ko": "전체·전공 평균 75점 이상, 교직 평균 80점 이상"}
+				},
+				{
+					"id": "service",
+					"source": "graduation",
+					"label": {"ko": "교육봉사활동 50시간 이상"}
+				},
+				{
+					"id": "placement",
+					"source": "placement",
+					"detail": {"ko": "2027학년도부터 3학년 1·2학기에 수업실습을 각각 2주씩 이수합니다."},
+					"label": {"ko": "참관실습, 수업실습 1·2, 종합실습 각각 2주"}
+				},
+				{
+					"id": "aptitude",
+					"source": "graduation",
+					"label": {"ko": "교직 적성 및 인성검사 적격 판정 2회 이상"}
+				},
+				{
+					"id": "cpr",
+					"source": "graduation",
+					"label": {"ko": "응급처치 및 심폐소생술 실습 2회 이상"}
+				},
+				{
+					"id": "gender",
+					"source": "graduation",
+					"label": {"ko": "성인지교육 4회 이상"}
+				},
+				{
+					"id": "thesis",
+					"source": "graduation",
+					"label": {"ko": "졸업논문 시행규정에 따른 졸업논문 통과"}
+				},
+				{
+					"id": "subject",
+					"source": "license",
+					"label": {"ko": "교원자격 기본이수과목 7과목 이상, 21학점 이상"}
+				},
+				{
+					"id": "changes",
+					"source": "schedule",
+					"label": {"ko": "교육과정 변경에 따른 대체 과목과 인정 학점 확인"},
+					"detail": {"ko": "입학 연도 교육과정과 2026년 시간표의 과목명이나 학점이 다르면 학과에서 인정 여부를 확인하세요."}
+				}
+			]
+		},
+		{
+			"from": 2026,
+			"to": 2026,
+			"total": 141,
+			"rows": [
+				{
+					"id": "human",
+					"part": "general",
+					"label": {"ko": "인문과 사회"},
+					"credits": 17,
+					"source": "plan2026",
+					"groups": [
+						{"label": {"ko": "인생과철학 · 동양의지혜 중 택1"}, "credits": 3, "of": {"codes": ["CN258","CN259"]}},
+						{"label": {"ko": "한국의역사와문화 · 역사의이해 · 인간과환경 · 한국사탐구의시각과방법 중 택1"}, "credits": 3, "of": {"codes": ["CN012","CN013","CN017","CN260"]}},
+						{"label": {"ko": "현대사회의윤리 · 디지털시민성과윤리 · 통일문제연구 · 상호문화주의연구 중 택1"}, "credits": 2, "of": {"codes": ["CN003","CN004","CN005","CN225"]}},
+						{"label": {"ko": "논리적사고와표현 · 창의적사고와표현 · 융합적사고와표현 중 택1"}, "credits": 3, "of": {"codes": ["CN261","CN262","CN263"]}},
+						{"label": {"ko": "영어회화및국제의사소통 · 인공지능활용초등영어 중 택1"}, "credits": 2, "of": {"codes": ["CN035","CN264"]}},
+						{"label": {"ko": "어린이와문학 · 교육과연극 · 커뮤니케이션과삶 · 문학과삶 · 현대사회와매체언어 중 택1"}, "credits": 2, "of": {"codes": ["CN007","CN008","CN226","CN010","CN011"]}},
+						{"label": {"ko": "생활과정치 · 경제환경변화와일상생활 · 인간과사회 · 문화의다양성과정의 · 법과인권 중 택1"}, "credits": 2, "of": {"codes": ["CN018","CN019","CN020","CN265","CN021"]}}
+					]
+				},
+				{
+					"id": "science",
+					"part": "general",
+					"label": {"ko": "과학과 미래"},
+					"credits": 10,
+					"source": "plan2026",
+					"groups": [
+						{"label": {"ko": "인공지능과수학 · 수학과문화 중 택1"}, "credits": 2, "of": {"codes": ["CN227","CN022"]}},
+						{"label": {"ko": "디지털시대와교육 · 놀이기반컴퓨터과학교육 중 택1"}, "credits": 2, "of": {"codes": ["CN266","CN267"]}},
+						{"label": {"ko": "과학으로떠나는산책 · 과학으로보는세상 중 택1"}, "credits": 2, "of": {"codes": ["CN268","CN269"]}},
+						{"label": {"ko": "현대인의식생활 · 농업생명과학과환경의이해 · SW기반첨단융합기술교육 · 디지털혁명과발명교육 · 다문화교육과건강가정 · 양성평등과가족 중 택1"}, "credits": 2, "of": {"codes": ["CN029","CN229","CN031","CN230","CN033","CN034"]}},
+						{"label": {"ko": "미래를여는과학 · 위기에대처하는과학 중 택1"}, "credits": 2, "of": {"codes": ["CN270","CN271"]}}
+					]
+				},
+				{
+					"id": "art",
+					"part": "general",
+					"label": {"ko": "예술과 체육"},
+					"credits": 6,
+					"source": "plan2026",
+					"groups": [
+						{"label": {"ko": "음악의이해와표현 · 음악의언어 중 택1"}, "credits": 2, "of": {"codes": ["CN228","CN025"]}},
+						{"label": {"ko": "조형의세계 · 미술의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN026","CN272"]}},
+						{"label": {"ko": "파크골프 · 피클볼 · 놀이교육 중 택1"}, "credits": 2, "of": {"codes": ["CN273","CN274","CN275"]}}
+					]
+				},
+				{
+					"id": "teaching",
+					"part": "basics",
+					"label": {"ko": "교직이론"},
+					"credits": 12,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN036", "title": "교육사교육철학"},
+						{"code": "CN037", "title": "교육사회학"},
+						{"code": "CN038", "title": "교육심리학"},
+						{"code": "CN039", "title": "교육과정과수업"},
+						{"code": "CN040", "title": "교육행정학"}
+					],
+					"groups": [
+						{"label": {"ko": "교육연구방법과연구윤리 · 미래교육탐구 · 교육평가 · 교육방법과교육공학 · 교육법 · 작은학교창의적체험활동의실제 · 작은학교미래초등교육의실제 · 생활지도및상담 중 택1"}, "credits": 2, "of": {"codes": ["CN041","CN042","CN043","CN044","CN045","CN276","CN277","CN048"]}}
+					]
+				},
+				{
+					"id": "skills",
+					"part": "basics",
+					"label": {"ko": "교직소양"},
+					"credits": 6,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN049", "title": "교직과교사"},
+						{"code": "CN231", "title": "디지털교육"},
+						{"code": "CN050", "title": "학교폭력예방및학생의이해"},
+						{"code": "CN051", "title": "특수교육의이해"}
+					]
+				},
+				{
+					"id": "practice",
+					"part": "basics",
+					"label": {"ko": "교육실습"},
+					"credits": 4,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN052", "title": "참관실습"},
+						{"code": "CN053", "title": "수업실습"},
+						{"code": "CN054", "title": "종합실습"}
+					]
+				},
+				{
+					"id": "theory",
+					"part": "basics",
+					"label": {"ko": "교과교육학 이론"},
+					"credits": 24,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN055", "title": "통합교과교육론"},
+						{"code": "CN056", "title": "초등도덕교육1"},
+						{"code": "CN057", "title": "초등국어교육1"},
+						{"code": "CN058", "title": "초등사회과교육1"},
+						{"code": "CN059", "title": "초등수학교육1"},
+						{"code": "CN060", "title": "초등과학교육1"},
+						{"code": "CN061", "title": "초등실과교육1"},
+						{"code": "CN062", "title": "초등음악교육1"},
+						{"code": "CN063", "title": "초등미술교육1"},
+						{"code": "CN064", "title": "초등체육교육1"},
+						{"code": "CN065", "title": "초등영어교육1"},
+						{"code": "CN066", "title": "초등컴퓨터교육"}
+					]
+				},
+				{
+					"id": "applied",
+					"part": "basics",
+					"label": {"ko": "교과교육학 실제"},
+					"credits": 26,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN067", "title": "초등도덕교육2"},
+						{"code": "CN068", "title": "초등국어교육2"},
+						{"code": "CN069", "title": "초등사회과교육2"},
+						{"code": "CN070", "title": "초등수학교육2"},
+						{"code": "CN071", "title": "초등과학교육2"},
+						{"code": "CN072", "title": "초등실과교육2"},
+						{"code": "CN073", "title": "초등음악교육2"},
+						{"code": "CN074", "title": "초등미술교육2"},
+						{"code": "CN075", "title": "초등체육교육2"},
+						{"code": "CN076", "title": "초등영어교육2"}
+					]
+				},
+				{
+					"id": "activities",
+					"part": "basics",
+					"label": {"ko": "실기"},
+					"credits": 16,
+					"source": "plan2026",
+					"all": [
+						{"code": "CN077", "title": "음악실기1"},
+						{"code": "CN078", "title": "음악실기2"},
+						{"code": "CN079", "title": "미술실기1"},
+						{"code": "CN080", "title": "미술실기2"},
+						{"code": "CN081", "title": "체육실기1"},
+						{"code": "CN082", "title": "체육실기2"},
+						{"code": "CN083", "title": "영어실기1"},
+						{"code": "CN278", "title": "영어수업언어와활동"},
+						{"code": "CN085", "title": "초등프로그래밍교육실제"}
+					]
+				},
+				{
+					"id": "autonomous",
+					"part": "other",
+					"label": {"ko": "자율선택심화"},
+					"credits": 3,
+					"source": "plan2026",
+					"groups": [
+						{"label": {"ko": "자율선택심화 중 택1"}, "credits": 3, "of": {"codes": ["CN086","CN279","CN109","CN237","CN280","CN131","CN281","CN282","CN283","CN242","CN284","CN285","CN286","CN181","CN287","CN288","CN204","CN289","CN290"]}}
+					]
+				},
+				{
+					"id": "creative",
+					"part": "other",
+					"label": {"ko": "창의적 체험활동"},
+					"credits": 2,
+					"source": "plan2026",
+					"match": {
+						"types": [
+							"창의적체험활동"
+						]
+					}
+				}
+			],
+			"conditions": [
+				{
+					"id": "scores",
+					"source": "graduation",
+					"label": {"ko": "전체·전공 평균 75점 이상, 교직 평균 80점 이상"}
+				},
+				{
+					"id": "service",
+					"source": "graduation",
+					"label": {"ko": "교육봉사활동 50시간 이상"}
+				},
+				{
+					"id": "placement",
+					"source": "placement",
+					"detail": {"ko": "2027학년도부터 3학년 1·2학기에 수업실습을 각각 2주씩 이수합니다."},
+					"label": {"ko": "참관실습, 수업실습 1·2, 종합실습 각각 2주"}
+				},
+				{
+					"id": "aptitude",
+					"source": "graduation",
+					"label": {"ko": "교직 적성 및 인성검사 적격 판정 2회 이상"}
+				},
+				{
+					"id": "cpr",
+					"source": "graduation",
+					"label": {"ko": "응급처치 및 심폐소생술 실습 2회 이상"}
+				},
+				{
+					"id": "gender",
+					"source": "graduation",
+					"label": {"ko": "성인지교육 4회 이상"}
+				},
+				{
+					"id": "thesis",
+					"source": "graduation",
+					"label": {"ko": "졸업논문 시행규정에 따른 졸업논문 통과"}
+				},
+				{
+					"id": "subject",
+					"source": "license",
+					"label": {"ko": "교원자격 기본이수과목 7과목 이상, 21학점 이상"}
+				},
+				{
+					"id": "changes",
+					"source": "schedule",
+					"label": {"ko": "교육과정 변경에 따른 대체 과목과 인정 학점 확인"},
+					"detail": {"ko": "입학 연도 교육과정과 2026년 시간표의 과목명이나 학점이 다르면 학과에서 인정 여부를 확인하세요."}
+				}
+			]
+		}
+	],
+	"departments": {
+		"ethics": {
+			"name": {"ko": "윤리교육과"},
+			"catalog": [
+				"윤리교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "윤리교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN086", "title": "도덕철학"},
+								{"code": "CN087", "title": "도덕발달론"},
+								{"code": "CN090", "title": "동양고전의이해"},
+								{"code": "CN092", "title": "한국철학의이해"},
+								{"code": "CN093", "title": "도덕과교육과정및교재연구"}
+							],
+							"groups": [
+								{"label": {"ko": "도덕과연구방법과연구윤리 · 다문화도덕교육의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN088","CN089"]}},
+								{"label": {"ko": "환경과생태시민성"}, "credits": 2, "of": {"codes": ["CN091","CN234"]}},
+								{"label": {"ko": "시민교육과인성교육 · 동양인성론 중 택1"}, "credits": 2, "of": {"codes": ["CN094","CN095"]}},
+								{"label": {"ko": "비교도덕교육연구 · 도덕과수업및평가연구 중 택1"}, "credits": 2, "of": {"codes": ["CN096","CN097"]}},
+								{"label": {"ko": "통일교육 · 전통문화의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN098","CN099"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "윤리교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN086", "title": "도덕철학"},
+								{"code": "CN087", "title": "도덕발달론"},
+								{"code": "CN090", "title": "동양고전의이해"},
+								{"code": "CN234", "title": "환경과생태시민성의이해"},
+								{"code": "CN092", "title": "한국철학의이해"},
+								{"code": "CN093", "title": "도덕과교육과정및교재연구"}
+							],
+							"groups": [
+								{"label": {"ko": "인권과평화교육 · 세계시민성과도덕교육 중 택1"}, "credits": 2, "of": {"codes": ["CN232","CN233"]}},
+								{"label": {"ko": "시민교육과인성교육 · 동양인성론 중 택1"}, "credits": 2, "of": {"codes": ["CN094","CN095"]}},
+								{"label": {"ko": "인성·시민교육비교연구 · 도덕과수업및평가연구 중 택1"}, "credits": 2, "of": {"codes": ["CN235","CN097"]}},
+								{"label": {"ko": "통일교육 · 전통문화와미래시민성 중 택1"}, "credits": 2, "of": {"codes": ["CN098","CN236"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "윤리교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN090", "title": "동양고전의이해"},
+								{"code": "CN087", "title": "도덕발달론"}
+							],
+							"groups": [
+								{"label": {"ko": "인권과평화교육 · 세계시민성과도덕교육 중 택1"}, "credits": 2, "of": {"codes": ["CN232","CN233"]}},
+								{"label": {"ko": "한국철학의이해 · 환경과생태시민성의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN092","CN234"]}},
+								{"label": {"ko": "좋은인간과좋은시민 · 동양인성론 중 택1"}, "credits": 2, "of": {"codes": ["CN291","CN095"]}},
+								{"label": {"ko": "인성·시민교육비교연구 · 도덕과수업및평가연구 중 택1"}, "credits": 2, "of": {"codes": ["CN235","CN097"]}},
+								{"label": {"ko": "도덕과교육과정및교재연구 · 전통문화와미래시민성 중 택1"}, "credits": 2, "of": {"codes": ["CN093","CN236"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "윤리교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN090", "title": "동양고전의이해"},
+								{"code": "CN087", "title": "도덕발달론"}
+							],
+							"groups": [
+								{"label": {"ko": "인권과평화교육 · 세계시민성과도덕교육 중 택1"}, "credits": 2, "of": {"codes": ["CN232","CN233"]}},
+								{"label": {"ko": "한국철학의이해 · 환경과생태시민성의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN092","CN234"]}},
+								{"label": {"ko": "좋은인간과좋은시민 · 동양인성론 중 택1"}, "credits": 2, "of": {"codes": ["CN291","CN095"]}},
+								{"label": {"ko": "인성·시민교육비교연구 · 도덕과수업및평가연구 중 택1"}, "credits": 2, "of": {"codes": ["CN235","CN097"]}},
+								{"label": {"ko": "도덕과교육과정및교재연구 · 전통문화와미래시민성 중 택1"}, "credits": 2, "of": {"codes": ["CN093","CN236"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"korean": {
+			"name": {"ko": "국어교육과"},
+			"catalog": [
+				"국어교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "국어교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN100", "title": "국어문법교육론"},
+								{"code": "CN101", "title": "읽기교육론"},
+								{"code": "CN102", "title": "말하기듣기교육론"},
+								{"code": "CN105", "title": "쓰기교육론"},
+								{"code": "CN106", "title": "문학교육론"}
+							],
+							"groups": [
+								{"label": {"ko": "동화문학론 · 동시문학론 중 택1"}, "credits": 3, "of": {"codes": ["CN103","CN104"]}},
+								{"label": {"ko": "미디어와의사소통탐구 · 미디어와언어현상탐구 중 택1"}, "credits": 3, "of": {"codes": ["CN107","CN108"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "국어교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN100", "title": "국어문법교육론"},
+								{"code": "CN101", "title": "읽기교육론"},
+								{"code": "CN102", "title": "말하기듣기교육론"},
+								{"code": "CN105", "title": "쓰기교육론"},
+								{"code": "CN106", "title": "문학교육론"}
+							],
+							"groups": [
+								{"label": {"ko": "동화문학론 · 동시문학론 중 택1"}, "credits": 3, "of": {"codes": ["CN103","CN104"]}},
+								{"label": {"ko": "미디어와의사소통탐구 · 미디어와언어현상탐구 중 택1"}, "credits": 3, "of": {"codes": ["CN107","CN108"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "국어교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN100", "title": "국어문법교육론"},
+								{"code": "CN101", "title": "읽기교육론"},
+								{"code": "CN294", "title": "디지털리터러시와쓰기교육론"},
+								{"code": "CN102", "title": "말하기듣기교육론"}
+							],
+							"groups": [
+								{"label": {"ko": "동화문학교육론 · 동시문학교육론 중 택1"}, "credits": 3, "of": {"codes": ["CN292","CN293"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "국어교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN100", "title": "국어문법교육론"},
+								{"code": "CN101", "title": "읽기교육론"},
+								{"code": "CN294", "title": "디지털리터러시와쓰기교육론"},
+								{"code": "CN102", "title": "말하기듣기교육론"}
+							],
+							"groups": [
+								{"label": {"ko": "동화문학교육론 · 동시문학교육론 중 택1"}, "credits": 3, "of": {"codes": ["CN292","CN293"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"social": {
+			"name": {"ko": "사회과교육과"},
+			"catalog": [
+				"사회과교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "사회과교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"groups": [
+								{"label": {"ko": "한국사특강 · 서양사특강 중 택1"}, "credits": 3, "of": {"codes": ["CN109","CN110"]}},
+								{"label": {"ko": "민주시민교육론 · 문화다양성교육의관점과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN111","CN112"]}},
+								{"label": {"ko": "경제학특강 · 사회문제와사회과교육 중 택1"}, "credits": 3, "of": {"codes": ["CN113","CN114"]}},
+								{"label": {"ko": "사회과교수법의이론과실제 · 지역지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN115","CN116"]}},
+								{"label": {"ko": "사회과교육학연구 · 경제현상연구 중 택1"}, "credits": 3, "of": {"codes": ["CN117","CN118"]}},
+								{"label": {"ko": "한국근·현대사의쟁점 · 현대사의제문제 중 택1"}, "credits": 3, "of": {"codes": ["CN119","CN120"]}},
+								{"label": {"ko": "사회현상과수업비평 · 계통지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN121","CN122","CN356"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "사회과교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"groups": [
+								{"label": {"ko": "한국사특강 · 역사로보는인권과민주주의 중 택1"}, "credits": 3, "of": {"codes": ["CN109","CN237"]}},
+								{"label": {"ko": "민주시민교육론 · 문화다양성교육의관점과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN111","CN112"]}},
+								{"label": {"ko": "경제학특강 · 사회문제와사회과교육 중 택1"}, "credits": 3, "of": {"codes": ["CN113","CN114"]}},
+								{"label": {"ko": "교실중심사회과수업구성연구 · 지역지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN238","CN116"]}},
+								{"label": {"ko": "사회과교육학연구 · 경제현상연구 중 택1"}, "credits": 3, "of": {"codes": ["CN117","CN118"]}},
+								{"label": {"ko": "한국근·현대사의쟁점 · 현대사와시민교육 중 택1"}, "credits": 3, "of": {"codes": ["CN119","CN239"]}},
+								{"label": {"ko": "사회현상과수업비평 · 계통지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN121","CN122","CN356"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "사회과교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"groups": [
+								{"label": {"ko": "민주시민교육론 · 사회문제와사회과교육 중 택1"}, "credits": 3, "of": {"codes": ["CN111","CN114"]}},
+								{"label": {"ko": "교실중심사회과수업구성연구 · 지역지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN238","CN116"]}},
+								{"label": {"ko": "사회과교육학연구 · 경제현상연구 중 택1"}, "credits": 3, "of": {"codes": ["CN117","CN118"]}},
+								{"label": {"ko": "한국근·현대사의쟁점 · 시민교육을위한현대사 중 택1"}, "credits": 3, "of": {"codes": ["CN119","CN295"]}},
+								{"label": {"ko": "사회현상과수업비평 · 계통지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN121","CN122","CN356"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "사회과교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"groups": [
+								{"label": {"ko": "민주시민교육론 · 사회문제와사회과교육 중 택1"}, "credits": 3, "of": {"codes": ["CN111","CN114"]}},
+								{"label": {"ko": "교실중심사회과수업구성연구 · 지역지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN238","CN116"]}},
+								{"label": {"ko": "사회과교육학연구 · 경제현상연구 중 택1"}, "credits": 3, "of": {"codes": ["CN117","CN118"]}},
+								{"label": {"ko": "한국근·현대사의쟁점 · 시민교육을위한현대사 중 택1"}, "credits": 3, "of": {"codes": ["CN119","CN295"]}},
+								{"label": {"ko": "사회현상과수업비평 · 계통지리학연구 중 택1"}, "credits": 3, "of": {"codes": ["CN121","CN122","CN356"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"education": {
+			"name": {"ko": "교육학과"},
+			"catalog": [
+				"교육학과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "교육학과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN125", "title": "학급경영"},
+								{"code": "CN126", "title": "교육사상가세미나"},
+								{"code": "CN127", "title": "교육고전의이해"},
+								{"code": "CN128", "title": "학교와사회"},
+								{"code": "CN129", "title": "교육과정기반수업설계"}
+							],
+							"groups": [
+								{"label": {"ko": "학교상담 · 학습컨설팅의이론과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN123","CN124"]}},
+								{"label": {"ko": "초등교육문제연구 · 학급사회의이해 중 택1"}, "credits": 3, "of": {"codes": ["CN130","CN131"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "교육학과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN125", "title": "학급경영"},
+								{"code": "CN126", "title": "교육사상가세미나"},
+								{"code": "CN127", "title": "교육고전의이해"},
+								{"code": "CN128", "title": "학교와사회"},
+								{"code": "CN129", "title": "교육과정기반수업설계"}
+							],
+							"groups": [
+								{"label": {"ko": "학교상담 · 학습컨설팅의이론과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN123","CN124"]}},
+								{"label": {"ko": "초등교육문제연구 · 학급사회의이해 중 택1"}, "credits": 3, "of": {"codes": ["CN130","CN131"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "교육학과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN125", "title": "학급경영"}
+							],
+							"groups": [
+								{"label": {"ko": "학교상담 · 학습컨설팅의이론과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN123","CN124"]}},
+								{"label": {"ko": "인문학과현대교육담론 · 교육고전의이해 중 택1"}, "credits": 3, "of": {"codes": ["CN296","CN127"]}},
+								{"label": {"ko": "동양사상과현대교육담론 · 학교와사회 중 택1"}, "credits": 3, "of": {"codes": ["CN297","CN128"]}},
+								{"label": {"ko": "교육과정기반수업설계 · 초등교육문제연구 중 택1"}, "credits": 3, "of": {"codes": ["CN129","CN130"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "교육학과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN125", "title": "학급경영"}
+							],
+							"groups": [
+								{"label": {"ko": "학교상담 · 학습컨설팅의이론과실제 중 택1"}, "credits": 3, "of": {"codes": ["CN123","CN124"]}},
+								{"label": {"ko": "인문학과현대교육담론 · 교육고전의이해 중 택1"}, "credits": 3, "of": {"codes": ["CN296","CN127"]}},
+								{"label": {"ko": "동양사상과현대교육담론 · 학교와사회 중 택1"}, "credits": 3, "of": {"codes": ["CN297","CN128"]}},
+								{"label": {"ko": "교육과정기반수업설계 · 초등교육문제연구 중 택1"}, "credits": 3, "of": {"codes": ["CN129","CN130"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"math": {
+			"name": {"ko": "수학교육과"},
+			"catalog": [
+				"수학교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "수학교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN132", "title": "수학사와수학교육철학"},
+								{"code": "CN133", "title": "수학교육과정과평가"},
+								{"code": "CN134", "title": "수학교수학습심리학"},
+								{"code": "CN137", "title": "수학수업연구"}
+							],
+							"groups": [
+								{"label": {"ko": "확률과통계 · 수학교육공학 중 택1"}, "credits": 3, "of": {"codes": ["CN135","CN136"]}},
+								{"label": {"ko": "수학특수아교육 · 수학문제해결교육 중 택1"}, "credits": 3, "of": {"codes": ["CN138","CN139"]}},
+								{"label": {"ko": "수학교실문화 · 융합수학교육 중 택1"}, "credits": 3, "of": {"codes": ["CN140","CN141"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "수학교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN132", "title": "수학사와수학교육철학"},
+								{"code": "CN133", "title": "수학교육과정과평가"},
+								{"code": "CN134", "title": "수학교수학습심리학"},
+								{"code": "CN137", "title": "수학수업연구"}
+							],
+							"groups": [
+								{"label": {"ko": "확률과통계 · 수학교육공학 중 택1"}, "credits": 3, "of": {"codes": ["CN135","CN136"]}},
+								{"label": {"ko": "수학특수아교육 · 수학문제해결교육 중 택1"}, "credits": 3, "of": {"codes": ["CN138","CN139"]}},
+								{"label": {"ko": "수학교실문화 · 융합수학교육 중 택1"}, "credits": 3, "of": {"codes": ["CN140","CN141"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "수학교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"groups": [
+								{"label": {"ko": "수학교육과정과평가 · 융합수학교육 중 택1"}, "credits": 3, "of": {"codes": ["CN133","CN141"]}},
+								{"label": {"ko": "수학기초학력지도 · 수학교육공학 중 택1"}, "credits": 3, "of": {"codes": ["CN298","CN136"]}},
+								{"label": {"ko": "수학수업연구 · 수학문제해결교육 중 택1"}, "credits": 3, "of": {"codes": ["CN137","CN139"]}},
+								{"label": {"ko": "수학교수학습심리학 · 확률과통계 중 택1"}, "credits": 3, "of": {"codes": ["CN134","CN135"]}},
+								{"label": {"ko": "수학수업실무실습 · 수학교실문화 중 택1"}, "credits": 3, "of": {"codes": ["CN299","CN140"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "수학교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"groups": [
+								{"label": {"ko": "수학교육과정과평가 · 융합수학교육 중 택1"}, "credits": 3, "of": {"codes": ["CN133","CN141"]}},
+								{"label": {"ko": "수학기초학력지도 · 수학교육공학 중 택1"}, "credits": 3, "of": {"codes": ["CN298","CN136"]}},
+								{"label": {"ko": "수학수업연구 · 수학문제해결교육 중 택1"}, "credits": 3, "of": {"codes": ["CN137","CN139"]}},
+								{"label": {"ko": "수학교수학습심리학 · 확률과통계 중 택1"}, "credits": 3, "of": {"codes": ["CN134","CN135"]}},
+								{"label": {"ko": "수학수업실무실습 · 수학교실문화 중 택1"}, "credits": 3, "of": {"codes": ["CN299","CN140"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"science": {
+			"name": {"ko": "과학교육과"},
+			"catalog": [
+				"과학교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "과학교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN146", "title": "생명영역탐구"},
+								{"code": "CN149", "title": "물질영역탐구"},
+								{"code": "CN150", "title": "초등과학교육론"},
+								{"code": "CN151", "title": "에너지영역탐구"},
+								{"code": "CN152", "title": "지구영역탐구"}
+							],
+							"groups": [
+								{"label": {"ko": "자유탐구지도 · 과학탐방 중 택1"}, "credits": 2, "of": {"codes": ["CN142","CN143"]}},
+								{"label": {"ko": "스마트기기활용과학교육 · 학교밖과학교육 중 택1"}, "credits": 2, "of": {"codes": ["CN144","CN145"]}},
+								{"label": {"ko": "과학의본성 · 과학학습평가의실제 중 택1"}, "credits": 2, "of": {"codes": ["CN147","CN148"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "과학교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN146", "title": "생명영역탐구"},
+								{"code": "CN149", "title": "물질영역탐구"},
+								{"code": "CN150", "title": "초등과학교육론"},
+								{"code": "CN151", "title": "에너지영역탐구"},
+								{"code": "CN152", "title": "지구영역탐구"}
+							],
+							"groups": [
+								{"label": {"ko": "학교밖과학교육 · 과학탐방 중 택1"}, "credits": 2, "of": {"codes": ["CN145","CN143"]}},
+								{"label": {"ko": "스마트기기활용과학교육 · 융합과학탐구지도 중 택1"}, "credits": 2, "of": {"codes": ["CN144","CN240"]}},
+								{"label": {"ko": "과학의본성 · 과학학습평가의실제 중 택1"}, "credits": 2, "of": {"codes": ["CN147","CN148"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "과학교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN301", "title": "물질심화탐구"},
+								{"code": "CN146", "title": "생명영역탐구"},
+								{"code": "CN151", "title": "에너지영역탐구"},
+								{"code": "CN152", "title": "지구영역탐구"}
+							],
+							"groups": [
+								{"label": {"ko": "학교밖과학교육 · 과학탐방 중 택1"}, "credits": 2, "of": {"codes": ["CN145","CN143"]}},
+								{"label": {"ko": "스마트기기활용과학교육 · 융합과학탐구지도 중 택1"}, "credits": 2, "of": {"codes": ["CN144","CN240"]}},
+								{"label": {"ko": "초등과학교육론 · 초등과학교재연구 중 택1"}, "credits": 3, "of": {"codes": ["CN150","CN300"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "과학교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN301", "title": "물질심화탐구"},
+								{"code": "CN146", "title": "생명영역탐구"},
+								{"code": "CN151", "title": "에너지영역탐구"},
+								{"code": "CN152", "title": "지구영역탐구"}
+							],
+							"groups": [
+								{"label": {"ko": "학교밖과학교육 · 과학탐방 중 택1"}, "credits": 2, "of": {"codes": ["CN145","CN143"]}},
+								{"label": {"ko": "스마트기기활용과학교육 · 융합과학탐구지도 중 택1"}, "credits": 2, "of": {"codes": ["CN144","CN240"]}},
+								{"label": {"ko": "초등과학교육론 · 초등과학교재연구 중 택1"}, "credits": 3, "of": {"codes": ["CN150","CN300"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"practical": {
+			"name": {"ko": "실과교육과"},
+			"catalog": [
+				"실과교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "실과교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN153", "title": "가족생활교육"},
+								{"code": "CN154", "title": "실과교육철학"},
+								{"code": "CN155", "title": "재배학"},
+								{"code": "CN158", "title": "메이커스와발명교육"},
+								{"code": "CN159", "title": "초등식생활교육"},
+								{"code": "CN162", "title": "실과교수-학습방법및수업연구"},
+								{"code": "CN163", "title": "조경학의이론과실제"}
+							],
+							"groups": [
+								{"label": {"ko": "의생활교육 · 요리활동을통한식생활교육실제 중 택1"}, "credits": 2, "of": {"codes": ["CN156","CN157"]}},
+								{"label": {"ko": "코딩과첨단로봇교육 · 실과교육자료개발 중 택1"}, "credits": 2, "of": {"codes": ["CN160","CN161"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "실과교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN153", "title": "가족생활교육"},
+								{"code": "CN241", "title": "실과교육철학과지속가능교육"},
+								{"code": "CN242", "title": "스마트농업과재배"},
+								{"code": "CN244", "title": "메이커스와미래교육"},
+								{"code": "CN159", "title": "초등식생활교육"},
+								{"code": "CN162", "title": "실과교수-학습방법및수업연구"},
+								{"code": "CN245", "title": "환경조경디자인의이론과실제"}
+							],
+							"groups": [
+								{"label": {"ko": "의생활교육 · 지속가능한가정생활교육 중 택1"}, "credits": 2, "of": {"codes": ["CN156","CN243"]}},
+								{"label": {"ko": "코딩과첨단로봇교육 · 실과교육자료개발 중 택1"}, "credits": 2, "of": {"codes": ["CN160","CN161"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "실과교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN153", "title": "가족생활교육"},
+								{"code": "CN241", "title": "실과교육철학과지속가능교육"},
+								{"code": "CN243", "title": "지속가능한가정생활교육"},
+								{"code": "CN244", "title": "메이커스와미래교육"},
+								{"code": "CN162", "title": "실과교수-학습방법및수업연구"},
+								{"code": "CN245", "title": "환경조경디자인의이론과실제"}
+							],
+							"groups": [
+								{"label": {"ko": "코딩과첨단로봇교육 · 실과교육자료개발 중 택1"}, "credits": 2, "of": {"codes": ["CN160","CN161"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "실과교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN331", "title": "인간발달과생활자원관리"},
+								{"code": "CN241", "title": "실과교육철학과지속가능교육"},
+								{"code": "CN243", "title": "지속가능한가정생활교육"},
+								{"code": "CN244", "title": "메이커스와미래교육"},
+								{"code": "CN162", "title": "실과교수-학습방법및수업연구"},
+								{"code": "CN245", "title": "환경조경디자인의이론과실제"}
+							],
+							"groups": [
+								{"label": {"ko": "코딩과첨단로봇교육 · 실과교육자료개발 중 택1"}, "credits": 2, "of": {"codes": ["CN160","CN161"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"music": {
+			"name": {"ko": "음악교육과"},
+			"catalog": [
+				"음악교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "음악교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN166", "title": "다양한나라의동요반주"},
+								{"code": "CN169", "title": "국악교육론"},
+								{"code": "CN170", "title": "활동중심음악교수전략"},
+								{"code": "CN171", "title": "하이브리드기악지도법"},
+								{"code": "CN172", "title": "음악과수업설계와실제"},
+								{"code": "CN173", "title": "알고리즘기반작곡지도법"}
+							],
+							"groups": [
+								{"label": {"ko": "이해를위한음악감상 · 음악과시각예술 중 택1"}, "credits": 2, "of": {"codes": ["CN164","CN165"]}},
+								{"label": {"ko": "작은학교국악합주지도 · 미디어를활용한우리소리 중 택1"}, "credits": 2, "of": {"codes": ["CN167","CN168"]}},
+								{"label": {"ko": "작은학교기악합주지도 · 가창및합창지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN174","CN175"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "음악교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN166", "title": "다양한나라의동요반주"},
+								{"code": "CN169", "title": "국악교육론"},
+								{"code": "CN170", "title": "활동중심음악교수전략"},
+								{"code": "CN246", "title": "하이브리드기악앙상블"},
+								{"code": "CN172", "title": "음악과수업설계와실제"},
+								{"code": "CN247", "title": "SW활용작곡지도법"}
+							],
+							"groups": [
+								{"label": {"ko": "이해를위한음악감상 · 음악과시각예술 중 택1"}, "credits": 2, "of": {"codes": ["CN164","CN165"]}},
+								{"label": {"ko": "작은학교국악합주지도 · 미디어를활용한우리소리 중 택1"}, "credits": 2, "of": {"codes": ["CN167","CN168"]}},
+								{"label": {"ko": "작은학교기악합주지도 · 가창및합창지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN174","CN175"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "음악교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"groups": [
+								{"label": {"ko": "이해를위한음악감상 · 음악과시각예술 중 택1"}, "credits": 2, "of": {"codes": ["CN164","CN165"]}},
+								{"label": {"ko": "다양한나라의동요피아노반주 · 교실악기실기 중 택1"}, "credits": 3, "of": {"codes": ["CN302","CN303"]}},
+								{"label": {"ko": "피아노앙상블지도법 · 디지털피아노활용과기타반주법 중 택1"}, "credits": 2, "of": {"codes": ["CN304","CN305"]}},
+								{"label": {"ko": "음악과수업설계와실제 · 활동중심음악교수전략 중 택1"}, "credits": 2, "of": {"codes": ["CN172","CN170"]}},
+								{"label": {"ko": "하이브리드기악앙상블 · 국악지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN246","CN306"]}},
+								{"label": {"ko": "SW활용작곡지도법 · 기악합주지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN247","CN307"]}},
+								{"label": {"ko": "가창및합창지도법 · 국악연주 중 택1"}, "credits": 2, "of": {"codes": ["CN175","CN308"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "음악교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"groups": [
+								{"label": {"ko": "공감음악감상 · 음악과시각예술 중 택1"}, "credits": 2, "of": {"codes": ["CN332","CN165"]}},
+								{"label": {"ko": "다양한나라의동요피아노반주 · 교실악기실기 중 택1"}, "credits": 3, "of": {"codes": ["CN302","CN303"]}},
+								{"label": {"ko": "피아노앙상블지도법 · 디지털피아노활용과기타반주법 중 택1"}, "credits": 2, "of": {"codes": ["CN304","CN305"]}},
+								{"label": {"ko": "음악과수업설계와실제 · 활동중심음악교수전략 중 택1"}, "credits": 2, "of": {"codes": ["CN172","CN170"]}},
+								{"label": {"ko": "하이브리드기악앙상블 · 국악지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN246","CN306"]}},
+								{"label": {"ko": "SW활용작곡지도법 · 기악합주지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN247","CN307"]}},
+								{"label": {"ko": "가창및합창지도법 · 국악연주 중 택1"}, "credits": 2, "of": {"codes": ["CN175","CN308"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"art": {
+			"name": {"ko": "미술교육과"},
+			"catalog": [
+				"미술교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "미술교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN176", "title": "서예"},
+								{"code": "CN177", "title": "회화"},
+								{"code": "CN178", "title": "판화"},
+								{"code": "CN179", "title": "디자인"},
+								{"code": "CN180", "title": "도자공예"},
+								{"code": "CN181", "title": "컴퓨터그래픽"},
+								{"code": "CN184", "title": "한국화"},
+								{"code": "CN185", "title": "입체조형"}
+							],
+							"groups": [
+								{"label": {"ko": "아동미술연구 · 뉴미디어와미술교육 중 택1"}, "credits": 2, "of": {"codes": ["CN182","CN183"]}},
+								{"label": {"ko": "매체연구 · 현대미술의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN186","CN187"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "미술교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN248", "title": "서화연구"},
+								{"code": "CN177", "title": "회화"},
+								{"code": "CN178", "title": "판화"},
+								{"code": "CN179", "title": "디자인"},
+								{"code": "CN180", "title": "도자공예"},
+								{"code": "CN181", "title": "컴퓨터그래픽"},
+								{"code": "CN184", "title": "한국화"},
+								{"code": "CN185", "title": "입체조형"}
+							],
+							"groups": [
+								{"label": {"ko": "아동미술연구 · 디지털미디어와미술교육 중 택1"}, "credits": 2, "of": {"codes": ["CN182","CN249"]}},
+								{"label": {"ko": "매체연구 · 현대미술의이해 중 택1"}, "credits": 2, "of": {"codes": ["CN186","CN187"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "미술교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN177", "title": "회화"}
+							],
+							"groups": [
+								{"label": {"ko": "수묵담채화 · 판화 중 택1"}, "credits": 2, "of": {"codes": ["CN309","CN178"]}},
+								{"label": {"ko": "채색화 · 판화연구 중 택1"}, "credits": 2, "of": {"codes": ["CN310","CN311"]}},
+								{"label": {"ko": "도자공예 · 디자인 중 택1"}, "credits": 2, "of": {"codes": ["CN180","CN179"]}},
+								{"label": {"ko": "도자조형 · 현대미술의작가와현장 중 택1"}, "credits": 2, "of": {"codes": ["CN312","CN313"]}},
+								{"label": {"ko": "아동미술연구 · 디지털미디어와미술교육 중 택1"}, "credits": 2, "of": {"codes": ["CN182","CN249"]}},
+								{"label": {"ko": "입체조형 · 서화연구 중 택1"}, "credits": 2, "of": {"codes": ["CN185","CN248"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "미술교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN177", "title": "회화"}
+							],
+							"groups": [
+								{"label": {"ko": "수묵담채화 · 판화 중 택1"}, "credits": 2, "of": {"codes": ["CN309","CN178"]}},
+								{"label": {"ko": "채색화 · 판화연구 중 택1"}, "credits": 2, "of": {"codes": ["CN310","CN311"]}},
+								{"label": {"ko": "도자공예 · 디자인 중 택1"}, "credits": 2, "of": {"codes": ["CN180","CN179"]}},
+								{"label": {"ko": "도자조형 · 현대미술의작가와현장 중 택1"}, "credits": 2, "of": {"codes": ["CN312","CN313"]}},
+								{"label": {"ko": "아동미술연구 · 디지털미디어와미술교육 중 택1"}, "credits": 2, "of": {"codes": ["CN182","CN249"]}},
+								{"label": {"ko": "입체조형 · 서화연구 중 택1"}, "credits": 2, "of": {"codes": ["CN185","CN248"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"pe": {
+			"name": {"ko": "체육교육과"},
+			"catalog": [
+				"체육교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "체육교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN188", "title": "육상경기"},
+								{"code": "CN189", "title": "구기운동"},
+								{"code": "CN190", "title": "기계운동"},
+								{"code": "CN191", "title": "계절운동"},
+								{"code": "CN192", "title": "스포츠과학및지도법"},
+								{"code": "CN193", "title": "무용"},
+								{"code": "CN194", "title": "체육교육학연구법"}
+							],
+							"groups": [
+								{"label": {"ko": "라켓운동 · 골프 중 택1"}, "credits": 2, "of": {"codes": ["CN195","CN196"]}},
+								{"label": {"ko": "댄스스포츠 · 야외활동 중 택1"}, "credits": 2, "of": {"codes": ["CN197","CN198"]}},
+								{"label": {"ko": "수상및안전활동 · 캠핑지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN199","CN200"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "체육교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN188", "title": "육상경기"},
+								{"code": "CN189", "title": "구기운동"},
+								{"code": "CN190", "title": "기계운동"},
+								{"code": "CN191", "title": "계절운동"},
+								{"code": "CN192", "title": "스포츠과학및지도법"},
+								{"code": "CN193", "title": "무용"},
+								{"code": "CN194", "title": "체육교육학연구법"}
+							],
+							"groups": [
+								{"label": {"ko": "라켓운동 · 골프 중 택1"}, "credits": 2, "of": {"codes": ["CN195","CN196"]}},
+								{"label": {"ko": "댄스스포츠 · 야외활동 중 택1"}, "credits": 2, "of": {"codes": ["CN197","CN198"]}},
+								{"label": {"ko": "수상및안전활동 · 캠핑지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN199","CN200"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "체육교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN188", "title": "육상경기"},
+								{"code": "CN316", "title": "체조"}
+							],
+							"groups": [
+								{"label": {"ko": "축구1 · 무용1 중 택1"}, "credits": 2, "of": {"codes": ["CN314","CN315"]}},
+								{"label": {"ko": "수상및안전활동 · 레저스포츠 중 택1"}, "credits": 2, "of": {"codes": ["CN199","CN317"]}},
+								{"label": {"ko": "무용2 · 배구지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN318","CN319"]}},
+								{"label": {"ko": "캠핑지도법 · 야외활동 중 택1"}, "credits": 2, "of": {"codes": ["CN200","CN198"]}},
+								{"label": {"ko": "축구2 · 체육과교재연구및지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN320","CN321"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "체육교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN188", "title": "육상경기"},
+								{"code": "CN316", "title": "체조"}
+							],
+							"groups": [
+								{"label": {"ko": "축구1 · 무용1 중 택1"}, "credits": 2, "of": {"codes": ["CN314","CN315"]}},
+								{"label": {"ko": "수상및안전활동 · 레저스포츠 중 택1"}, "credits": 2, "of": {"codes": ["CN199","CN317"]}},
+								{"label": {"ko": "무용2 · 배구지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN318","CN319"]}},
+								{"label": {"ko": "캠핑지도법 · 야외활동 중 택1"}, "credits": 2, "of": {"codes": ["CN200","CN198"]}},
+								{"label": {"ko": "축구2 · 체육과교재연구및지도법 중 택1"}, "credits": 2, "of": {"codes": ["CN320","CN321"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"english": {
+			"name": {"ko": "영어교육과"},
+			"catalog": [
+				"영어교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "영어교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN201", "title": "초등영어음성언어지도"},
+								{"code": "CN204", "title": "초등영어교재연구"},
+								{"code": "CN207", "title": "초등영어문자언어지도"},
+								{"code": "CN208", "title": "초등영어교육과문화"},
+								{"code": "CN209", "title": "영어어휘/문법지도이해및실제"}
+							],
+							"groups": [
+								{"label": {"ko": "초급영어회화실기 · 언어습득이론과작은학교영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN202","CN203","CN354"]}},
+								{"label": {"ko": "영어의이해와활용 · 영미아동문학과영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN205","CN206"]}},
+								{"label": {"ko": "멀티미디어활용영어교육 · 융복합초등영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN210","CN211"]}},
+								{"label": {"ko": "실용영어쓰기연습 · 영어평가론 중 택1"}, "credits": 2, "of": {"codes": ["CN212","CN213"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "영어교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN201", "title": "초등영어음성언어지도"},
+								{"code": "CN204", "title": "초등영어교재연구"},
+								{"code": "CN250", "title": "영어교육에서형태와기능의만남"},
+								{"code": "CN207", "title": "초등영어문자언어지도"},
+								{"code": "CN208", "title": "초등영어교육과문화"}
+							],
+							"groups": [
+								{"label": {"ko": "초급영어회화실기 · 언어습득이론과작은학교영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN202","CN203","CN354"]}},
+								{"label": {"ko": "활동중심초등영어어휘및문법지도 · 영미아동문학과영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN251","CN206"]}},
+								{"label": {"ko": "멀티미디어활용영어교육 · 융복합초등영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN210","CN211"]}},
+								{"label": {"ko": "초등영어작문지도법 · 영어평가론 중 택1"}, "credits": 2, "of": {"codes": ["CN252","CN213"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "영어교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"all": [
+								{"code": "CN201", "title": "초등영어음성언어지도"},
+								{"code": "CN250", "title": "영어교육에서형태와기능의만남"},
+								{"code": "CN207", "title": "초등영어문자언어지도"},
+								{"code": "CN213", "title": "영어평가론"}
+							],
+							"groups": [
+								{"label": {"ko": "초급영어회화실기 · 언어습득이론과작은학교영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN202","CN203","CN354"]}},
+								{"label": {"ko": "활동중심초등영어어휘및문법지도 · 영미아동문학과영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN251","CN206"]}},
+								{"label": {"ko": "멀티미디어활용영어교육 · 초등영어교육과문화 중 택1"}, "credits": 2, "of": {"codes": ["CN210","CN208"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "영어교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"all": [
+								{"code": "CN201", "title": "초등영어음성언어지도"},
+								{"code": "CN250", "title": "영어교육에서형태와기능의만남"},
+								{"code": "CN207", "title": "초등영어문자언어지도"},
+								{"code": "CN213", "title": "영어평가론"}
+							],
+							"groups": [
+								{"label": {"ko": "초급영어회화실기 · 언어습득이론과작은학교영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN202","CN203","CN354"]}},
+								{"label": {"ko": "활동중심초등영어어휘및문법지도 · 영미아동문학과영어교육 중 택1"}, "credits": 2, "of": {"codes": ["CN251","CN206"]}},
+								{"label": {"ko": "멀티미디어활용영어교육 · 초등영어교육과문화 중 택1"}, "credits": 2, "of": {"codes": ["CN210","CN208"]}}
+							]
+						}
+					]
+				}
+			]
+		},
+		"computer": {
+			"name": {"ko": "컴퓨터교육과"},
+			"catalog": [
+				"컴퓨터교육과"
+			],
+			"cohorts": [
+				{
+					"from": 2023,
+					"to": 2023,
+					"source": "plan2023",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "컴퓨터교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2023",
+							"all": [
+								{"code": "CN214", "title": "프로그래밍기초"},
+								{"code": "CN215", "title": "알고리즘과인공지능"},
+								{"code": "CN218", "title": "컴퓨팅사고와인공지능교육"},
+								{"code": "CN219", "title": "피지컬컴퓨팅"},
+								{"code": "CN220", "title": "소프트웨어교육담론"}
+							],
+							"groups": [
+								{"label": {"ko": "블록기반인공지능앱프로그래밍 · 블록기반인공지능및데이터과학프로그래밍 중 택1"}, "credits": 2, "of": {"codes": ["CN216","CN217"]}},
+								{"label": {"ko": "메이커교육과인공지능 · 로봇활용코딩교육 중 택1"}, "credits": 2, "of": {"codes": ["CN221","CN222"]}},
+								{"label": {"ko": "소프트웨어교육의실제 · 소프트웨어교육평가 중 택1"}, "credits": 3, "of": {"codes": ["CN223","CN224"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2024,
+					"to": 2024,
+					"source": "plan2024",
+					"paths": {
+						"single": {
+							"major": 21,
+							"required": 21,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "컴퓨터교육과 심화과정"},
+							"credits": 21,
+							"source": "plan2024",
+							"all": [
+								{"code": "CN214", "title": "프로그래밍기초"},
+								{"code": "CN215", "title": "알고리즘과인공지능"},
+								{"code": "CN218", "title": "컴퓨팅사고와인공지능교육"},
+								{"code": "CN219", "title": "피지컬컴퓨팅"},
+								{"code": "CN255", "title": "생성형AI시대교육담론"}
+							],
+							"groups": [
+								{"label": {"ko": "블록기반모바일앱프로그래밍 · 초등인공지능교육 중 택1"}, "credits": 2, "of": {"codes": ["CN253","CN254"]}},
+								{"label": {"ko": "인공지능활용메이커교육 · 로봇활용인공지능교육 중 택1"}, "credits": 2, "of": {"codes": ["CN256","CN257"]}},
+								{"label": {"ko": "소프트웨어교육의실제 · 소프트웨어교육평가 중 택1"}, "credits": 3, "of": {"codes": ["CN223","CN224"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2025,
+					"to": 2025,
+					"source": "plan2025",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "컴퓨터교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2025",
+							"groups": [
+								{"label": {"ko": "알고리즘과프로그래밍 · 프로그래밍기초 중 택1"}, "credits": 3, "of": {"codes": ["CN322","CN214"]}},
+								{"label": {"ko": "블록기반인공지능프로그래밍 · 인공지능앱프로그래밍 중 택1"}, "credits": 3, "of": {"codes": ["CN323","CN324"]}},
+								{"label": {"ko": "피지컬컴퓨팅기반코딩교육 · 3D프린팅과피지컬컴퓨팅 중 택1"}, "credits": 3, "of": {"codes": ["CN325","CN326"]}},
+								{"label": {"ko": "컴퓨팅사고와SW·AI교육 · 디지털교육체제와교육변화 중 택1"}, "credits": 3, "of": {"codes": ["CN327","CN328"]}},
+								{"label": {"ko": "SW·AI교육의실제 · 인공지능활용교육평가 중 택1"}, "credits": 3, "of": {"codes": ["CN329","CN330"]}}
+							]
+						}
+					]
+				},
+				{
+					"from": 2026,
+					"to": 2026,
+					"source": "plan2026",
+					"paths": {
+						"single": {
+							"major": 15,
+							"required": 15,
+							"elective": 0
+						}
+					},
+					"rows": [
+						{
+							"id": "advanced",
+							"part": "required",
+							"label": {"ko": "컴퓨터교육과 심화과정"},
+							"credits": 15,
+							"source": "plan2026",
+							"groups": [
+								{"label": {"ko": "알고리즘과프로그래밍 · 프로그래밍기초 중 택1"}, "credits": 3, "of": {"codes": ["CN322","CN214"]}},
+								{"label": {"ko": "블록기반인공지능프로그래밍 · 인공지능앱프로그래밍 중 택1"}, "credits": 3, "of": {"codes": ["CN323","CN324"]}},
+								{"label": {"ko": "피지컬컴퓨팅기반코딩교육 · 3D프린팅과피지컬컴퓨팅 중 택1"}, "credits": 3, "of": {"codes": ["CN325","CN326"]}},
+								{"label": {"ko": "컴퓨팅사고와SW·AI교육 · 디지털교육체제와교육변화 중 택1"}, "credits": 3, "of": {"codes": ["CN327","CN328"]}},
+								{"label": {"ko": "SW·AI교육의실제 · 인공지능활용교육평가 중 택1"}, "credits": 3, "of": {"codes": ["CN329","CN330"]}}
+							]
+						}
+					]
+				}
+			]
+		}
+	}
+}
