@@ -1,3 +1,4 @@
+import type { ExamCalendar } from '../lib/core/exams.ts';
 import type { Locale } from '../lib/core/preferences.ts';
 import type { TermManifest } from '../lib/core/terms.ts';
 import type { Lecture } from '../lib/core/types.ts';
@@ -30,7 +31,7 @@ export interface SyllabusTerm {
 export interface School {
 	/** The name of its folder, and what its addresses begin with. */
 	id: string;
-	/** What is before "TTL" in the header and on images, "kaist/". */
+	/** Static path of the university emblem or official icon. */
 	logo: string;
 	/** What notes call the university, "KAIST". */
 	shortName: string;
@@ -51,7 +52,7 @@ export interface School {
 	periods: { regular: number[]; short: number[] };
 
 	/** Exam times: the tables of midterms and finals, and the exams of a course. */
-	exams: boolean;
+	exams: ExamCalendar;
 	/** The graduation planner. */
 	graduation: boolean;
 	/** Applicants and seats of a course. */

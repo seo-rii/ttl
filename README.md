@@ -62,13 +62,25 @@ timetable has no map.
 
 ## Exam timetable
 
-In spring and fall, the same switch also shows the midterm and final exams. The catalog has one exam time per course for
-both. Where it is missing or differs, enter a time or mark the course as having no exam. What you enter stays in the
-browser and is not part of a shared link.
+All universities have separate midterm and final views in spring and fall. A summer or winter term only
+offers exams listed in that university's calendar. Dates and source links live in
+`src/schools/<id>/exams.json`. Each semester has a `source` and optional `midterm` and `final` pairs
+of inclusive local dates in `YYYY-MM-DD`. Use the same date twice for one day. Use `midtermNote` or
+`finalNote` for a restricted calendar such as Ewha's general education midterms.
+Leave dates out where no campus-wide period is published.
 
-The dates come from `EXAM_WEEKS` in `src/lib/core/exams.ts`. Add the weeks of new semesters from
-[KAIST's academic calendar](https://www.kaist.ac.kr/kr/html/edu/03110101.html). Semesters that are not listed show
-weekdays only.
+In an exam view, click the calendar under the count to check the source or set personal dates.
+Click a course below the grid to enter its exam schedule or mark it as having no exam. Click a block
+to change its time or restore the published one. The browser stores these changes by university
+and semester and excludes them from shared links. Exams on different dates can share a weekday.
+
+KAIST's catalog supplies a shared time for both exams. Other published sittings use
+`examTimes.midterm` and `examTimes.final` with an exact date in `on`, the weekday in `date`
+and a room if announced. SNU's fall 2026 common exams only cover specified sections.
+BNUE joins final-exam workbooks to the class list by year, section, course and instructor.
+DNUE's importer records the exam times and rooms from the spring and fall 2026 notices.
+Check for revised notices when updating these section lists.
+A period by itself never assigns class hours as exam times.
 
 ## Graduation planner
 
@@ -136,6 +148,8 @@ major with one of 13 concentrations. UNIST uses the 2025 and 2026 curricula. Its
 core can also count toward the major without adding credits to the degree twice. See [the remaining checks](docs/graduation/missing.json).
 
 ## Universities
+
+See the [university mark sources](docs/university-marks.md) for the logos in the picker and school menu.
 
 The `[school]` in the path picks the university. The pages load its `School` (`src/schools/<id>/index.ts`) and hand it down
 as a context (`src/lib/school.ts`), so nothing in the code knows a current university by itself. A visitor downloads the code,

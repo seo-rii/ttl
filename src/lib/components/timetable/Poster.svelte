@@ -65,7 +65,7 @@
 		{#if code}<QrCard {code} size={110} {light} />{/if}
 	</header>
 	<div class="grid"><WeekGrid {lectures} {exam} {hueOf} still /></div>
-	<footer>{school.logo}TTL</footer>
+	<footer>{school.name[settings.locale]}</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />

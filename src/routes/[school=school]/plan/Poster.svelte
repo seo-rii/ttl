@@ -95,7 +95,10 @@
 			{/each}
 		</div>
 	{/if}
-	<footer><span>{progress.caveat}</span>{planner.school.logo}TTL</footer>
+	<footer>
+		{#if progress.caveat}<span>{progress.caveat}</span>{/if}
+		<span class="school">{planner.school.name[settings.locale]}</span>
+	</footer>
 </div>
 <div class="cover" role="status">
 	<CircularProgress indeterminate aria-hidden="true" />
@@ -315,17 +318,21 @@
 		position: relative;
 		display: flex;
 		align-items: baseline;
-		justify-content: space-between;
+		gap: 16px;
 		padding-top: 10px;
-		font-size: 15px;
-		font-weight: 350;
-		letter-spacing: -0.03em;
+		font-size: 12px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
 		color: var(--text-muted);
+		word-break: keep-all;
 
-		span {
-			font-size: 12px;
-			font-weight: 500;
-			letter-spacing: -0.02em;
+		.school {
+			margin-left: auto;
+			font-size: 15px;
+			font-weight: 350;
+			letter-spacing: -0.03em;
+			text-align: right;
+			text-wrap: balance;
 		}
 	}
 

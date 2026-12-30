@@ -117,7 +117,7 @@
 </script>
 
 <svelte:head>
-	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · {school.logo}TTL</title>
+	<title>{t('졸업 시뮬레이션', 'Graduation planner')} · {school.name[settings.locale]}</title>
 </svelte:head>
 
 <main class="plan" class:adding>

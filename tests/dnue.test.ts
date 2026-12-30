@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import XLSX from 'xlsx';
-import { readWorkbook } from '../crawler/dnue.ts';
+import { addFinals, readWorkbook } from '../crawler/dnue.ts';
 import { placesOf } from '../src/lib/campus/places.ts';
 import { lectureKey } from '../src/lib/core/lectures.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
@@ -109,4 +109,62 @@ test('DNUE counts the combined labs once, with the teaching practicum and concen
 	assert.deepEqual(amount('teaching'), [2, 6]);
 	assert.ok(report.conditions.some(({ id }) => id === 'visit'));
 	assert.ok(!plan(2022).evaluate({ courses: [], ticks: [] }).conditions.some(({ id }) => id === 'visit'));
+});
+
+test('DNUE finals use the published grade, instructor, elective group and exam room', () => {
+	const lectures: Catalog['data'] = [
+		{ title: '의사소통의이해', group: '2-8-10,14', dept: 14, prof: ['박종호'], time: [], credit: 3 },
+		{ title: '의사소통의이해', group: '2-11-13', dept: 14, prof: ['다른교원'], time: [], credit: 3 },
+		{ title: '의사소통의이해', group: '1-8-10,14', dept: 14, prof: ['박종호'], time: [], credit: 3 }
+	];
+	addFinals(lectures, '2026_1');
+	assert.deepEqual(lectures[0].examTimes?.final, [
+		{ on: '2026-06-15', date: 0, sh: 15, sm: 0, eh: 15, em: 50, room: '교602' }
+	]);
+	assert.equal(lectures[1].examTimes, undefined);
+	assert.equal(lectures[2].examTimes, undefined);
+	const ambiguous = [lectures[0], lectures[0]].map((l) => ({ ...l, examTimes: undefined }));
+	addFinals(ambiguous, '2026_1');
+	assert.ok(ambiguous.every((l) => !l.examTimes));
+});
+
+test('DNUE maps both lab papers and skips finals with unspecified minutes or conflicting teachers', () => {
+	for (const term of ['2026_1', '2026_3']) {
+		const spring = term === '2026_1';
+		const ko = catalog(term), en = catalog(term, 'en');
+		const sitting = (code: string, group: string) => {
+			const lecture = ko.data.find((l) => l.code === code && l.group === group);
+			assert.ok(lecture, code + ' ' + group);
+			return lecture.examTimes?.final;
+		};
+		assert.equal(ko.data.filter((l) => l.examTimes).length, spring ? 142 : 152);
+		for (const [i, lecture] of ko.data.entries()) {
+			assert.deepEqual(lecture.examTimes, en.data[i].examTimes);
+			assert.equal(lecture.examTimes?.midterm, undefined);
+			for (const t of lecture.examTimes?.final ?? []) {
+				assert.match(t.on!, spring ? /^2026-06-1[5-8]$/ : /^2026-12-1[5-8]$/);
+				assert.equal(t.date, (new Date(t.on! + 'T00:00:00Z').getUTCDay() + 6) % 7);
+				assert.ok([10, 11, 14, 15, 16, 17].includes(t.sh) && t.sh === t.eh && t.sm === 0 && t.em === 50);
+				assert.equal(placesOf(t.room, school, campus).length, 1, t.room);
+			}
+			if (lecture.code === 'DN036') {
+				assert.deepEqual(lecture.examTimes?.final?.map((t) => t.sh), [10, 11]);
+				assert.equal(lecture.examTimes?.final?.[0].on, spring ? '2026-06-18' : '2026-12-16');
+			}
+		}
+		if (spring) {
+			assert.equal(sitting('DN036', '1-05')?.[0].room, '인303');
+			assert.equal(sitting('DN028', '1-1-7')?.[0].room, '교1102');
+			for (const group of ['2-08', '2-09', '2-14']) {
+				assert.equal(ko.data.find((l) => l.title === '초등수학교육론' && l.group === group)!.examTimes, undefined);
+			}
+		} else {
+			assert.equal(sitting('DN036', '1-08')?.[0].room, '인307');
+			assert.equal(sitting('DN073', '3-08')?.[0].room, '인306');
+			assert.equal(sitting('DN028', '1-8-11')?.[0].room, '인211');
+			assert.equal(sitting('DN028', '1-12-14')?.[0].room, '인212');
+			assert.equal(sitting('DN067', '4-01'), undefined);
+			assert.equal(sitting('DN067', '4-05'), undefined);
+		}
+	}
 });

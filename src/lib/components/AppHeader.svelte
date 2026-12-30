@@ -34,10 +34,10 @@
 </script>
 
 <header>
-	<div class="brand">
+	<div class="brand" class:university={school}>
 		<h1 class:menu={school}>
 			{#if school}
-				<SchoolMenu planner={page === 'planner'}><span class="kaist">{school.logo}</span><span class="ttl">TTL</span></SchoolMenu>
+				<SchoolMenu planner={page === 'planner'} />
 			{:else}
 				<span class="ttl">TTL</span>
 			{/if}
@@ -105,7 +105,7 @@
 		letter-spacing: -0.04em;
 		white-space: nowrap;
 
-		span {
+		.ttl {
 			/* Room for the last letter, which the negative letter spacing would cut off. */
 			padding-right: 0.08em;
 			margin-right: -0.08em;
@@ -113,38 +113,26 @@
 			background-clip: text;
 			color: transparent;
 		}
-
-		.kaist {
-			font-size: 0.7em;
-			background-image: var(--logo-kaist);
-		}
-
-		/* The menu's button lies around the name, which stays where it would be without. */
-		:global(button) {
-			gap: 1px;
-			max-width: none;
-			margin: -9px 0 -8px -10px;
-			padding-right: 4px;
-			letter-spacing: inherit;
-		}
-
-		:global(.text) {
-			overflow: visible;
-		}
-
-		:global(.arrow) {
-			margin-top: 5px;
-			color: var(--ink-soft);
-			opacity: 0.8;
-		}
 	}
 
 	.menu {
-		/* The end of its button is as wide as the gap after it. */
-		margin-right: -11px;
+		display: flex;
+		min-width: 0;
+		/* Align the emblem with the start of the page, inside the button's padding. */
+		margin-left: -10px;
+		font-size: clamp(18px, 2vw, 22px);
+		font-weight: 650;
+		letter-spacing: -0.03em;
 
-		/* No room for this on the narrowest phones. */
-		@media (max-width: 349.98px) {
+		:global(.trigger) {
+			min-width: 0;
+		}
+
+		:global(.arrow) {
+			color: var(--ink-soft);
+		}
+
+		@media (max-width: 499.98px) {
 			+ p {
 				display: none;
 			}
@@ -157,6 +145,11 @@
 		gap: 9px;
 		min-width: 0;
 		white-space: nowrap;
+
+		&.university {
+			align-items: center;
+			gap: 4px;
+		}
 	}
 
 	p {
@@ -190,6 +183,7 @@
 
 	.actions {
 		display: flex;
+		flex: none;
 		align-items: center;
 
 		> a {

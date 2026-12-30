@@ -7,6 +7,8 @@ export interface TimeSlot {
 	em: number;
 	/** A meeting that alternates between labs can have its own room and week. */
 	room?: string;
+	/** Exact local calendar day of an exam, in YYYY-MM-DD. date still holds its weekday. */
+	on?: string;
 	week?: 'odd' | 'even';
 }
 
@@ -27,6 +29,8 @@ export interface Lecture extends LectureIdentity {
 	time: TimeSlot[];
 	/** The weekday and time that both the midterm and the final exam use. A day early in catalogs before 2025_1. */
 	exam?: TimeSlot[];
+	/** Separate published sittings. An absent key leaves the time unknown. */
+	examTimes?: Partial<Record<'midterm' | 'final', TimeSlot[] | null>>;
 	credit: number;
 	au?: number;
 	kcode?: string | null;

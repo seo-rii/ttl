@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const periods = [540, 660, 780, 900, 1020, 1080];
 
 const school: School = {
 	id: 'uos',
-	logo: 'uos/',
+	logo: '/logos/uos.png',
 	shortName: '서울시립대',
 	name: { ko: '서울시립대학교', en: 'University of Seoul' },
-	title: { ko: '서울시립대학교 시간표 · uos/TTL', en: 'University of Seoul timetable · uos/TTL' },
+	title: { ko: '서울시립대학교 시간표', en: 'University of Seoul timetable' },
 	colours: COLOURS.uos,
 	collected: semesters.collected,
 	semesters,
@@ -23,7 +24,7 @@ const school: School = {
 	},
 	periods: { regular: periods, short: periods },
 
-	exams: false,
+	exams,
 	graduation: true,
 	// The list of fall was made before the course registration, so nobody has applied in it.
 	competition: false,

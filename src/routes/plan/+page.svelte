@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-	<title>{settings.messages.GRADUATION} · kaist/TTL</title>
+	<title>{settings.messages.GRADUATION} · KAIST</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

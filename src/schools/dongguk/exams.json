@@ -1,0 +1,18 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-21", "2026-04-27"],
+		"final": ["2026-06-09", "2026-06-15"],
+		"source": "https://www.dongguk.edu/schedule/detail?schedule_info_seq=22&schedule_start_date=2026"
+	},
+	"2026_2": {
+		"source": "https://www.dongguk.edu/schedule/detail?schedule_info_seq=22&schedule_start_date=2026"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-20", "2026-10-26"],
+		"final": ["2026-12-08", "2026-12-14"],
+		"source": "https://www.dongguk.edu/schedule/detail?schedule_info_seq=22&schedule_start_date=2026"
+	},
+	"2026_4": {
+		"source": "https://www.dongguk.edu/schedule/detail?schedule_info_seq=22&schedule_start_date=2026"
+	}
+}

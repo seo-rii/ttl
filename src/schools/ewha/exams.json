@@ -1,0 +1,24 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-22", "2026-04-24"],
+		"source": "https://www.ewha.ac.kr/ewha/bachelor/calendar2026.do",
+		"midtermNote": {
+			"ko": "교양과목",
+			"en": "General education"
+		}
+	},
+	"2026_2": {
+		"source": "https://www.ewha.ac.kr/ewha/bachelor/calendar2026.do"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-21", "2026-10-23"],
+		"source": "https://www.ewha.ac.kr/ewha/bachelor/calendar2026.do",
+		"midtermNote": {
+			"ko": "교양과목",
+			"en": "General education"
+		}
+	},
+	"2026_4": {
+		"source": "https://www.ewha.ac.kr/ewha/bachelor/calendar2026.do"
+	}
+}

@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const periods = [540, 630, 720, 810, 900, 990, 1080, 1170, 1260];
 
 const school: School = {
 	id: 'inha',
-	logo: 'inha/',
+	logo: '/logos/inha.png',
 	shortName: 'Inha',
 	name: { ko: '인하대학교', en: 'Inha University' },
-	title: { ko: '인하대학교 시간표 · inha/TTL', en: 'Inha University timetable · inha/TTL' },
+	title: { ko: '인하대학교 시간표', en: 'Inha University timetable' },
 	colours: COLOURS.inha,
 	collected: semesters.collected,
 	semesters,
@@ -20,7 +21,7 @@ const school: School = {
 	// In the short terms most classes take three hours, from 9:00, 13:00 or 16:30.
 	periods: { regular: periods, short: [540, 720, 780, 990, 1170] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

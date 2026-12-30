@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -12,10 +13,10 @@ const yearsIn = (type: string) => (type.match(/\d/g) ?? []).map(Number);
 
 const school: School = {
 	id: 'sogang',
-	logo: 'sogang/',
+	logo: '/logos/sogang.png',
 	shortName: '서강대',
 	name: { ko: '서강대학교', en: 'Sogang University' },
-	title: { ko: '서강대학교 시간표 · sogang/TTL', en: 'Sogang University timetable · sogang/TTL' },
+	title: { ko: '서강대학교 시간표', en: 'Sogang University timetable' },
 	colours: COLOURS.sogang,
 	collected: semesters.collected,
 	semesters,
@@ -26,7 +27,7 @@ const school: School = {
 	// In the short terms nearly all classes are from 9:00 to 11:45 or from 13:00 to 15:45.
 	periods: { regular: periods, short: [540, 720, 780, 960] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

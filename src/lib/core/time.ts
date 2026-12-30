@@ -37,6 +37,7 @@ export function meetings({ time }: Timed): { days: number[]; range: string }[] {
 }
 
 export function overlaps(a: TimeSlot, b: TimeSlot) {
+	if (a.on && b.on && a.on !== b.on) return false;
 	const as = toMinutes(a.sh, a.sm),
 		ae = toMinutes(a.eh, a.em);
 	const bs = toMinutes(b.sh, b.sm),

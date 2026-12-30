@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import semesters from '../../lib/core/semesters.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
@@ -7,16 +8,16 @@ import { shortDept, shortType } from './short.ts';
 
 const school: School = {
 	id: 'kaist',
-	logo: 'kaist/',
+	logo: '/logos/kaist.png',
 	shortName: 'KAIST',
 	name: { ko: '한국과학기술원', en: 'KAIST' },
-	title: { ko: 'KAIST 시간표 · kaist/TTL', en: 'KAIST timetable · kaist/TTL' },
+	title: { ko: 'KAIST 시간표', en: 'KAIST timetable' },
 	colours: COLOURS.kaist,
 	icon: '/favicon.ico',
 	semesters,
 	periods: { regular: [540, 630, 720, 780, 870, 960, 1050, 1140], short: [540, 660, 780, 900, 1020, 1140] },
 
-	exams: true,
+	exams,
 	graduation: true,
 	competition: true,
 	history: true,

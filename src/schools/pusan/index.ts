@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const periods = [540, 630, 720, 810, 900, 990, 1080, 1170, 1260];
 
 const school: School = {
 	id: 'pusan',
-	logo: 'pusan/',
+	logo: '/logos/pusan.png',
 	shortName: 'PNU',
 	name: { ko: '부산대학교', en: 'Pusan National University' },
-	title: { ko: '부산대학교 시간표 · pusan/TTL', en: 'Pusan National University timetable · pusan/TTL' },
+	title: { ko: '부산대학교 시간표', en: 'Pusan National University timetable' },
 	colours: COLOURS.pusan,
 	collected: semesters.collected,
 	semesters,
@@ -20,7 +21,7 @@ const school: School = {
 	// In the short terms most classes take three hours, on four days a week.
 	periods: { regular: periods, short: [540, 600, 720, 780, 840, 900, 960, 1020] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

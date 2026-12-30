@@ -1,0 +1,18 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-21", "2026-04-27"],
+		"final": ["2026-06-16", "2026-06-22"],
+		"source": "https://registrar.korea.ac.kr/eduinfo/affairs/schedule.do?cYear=2026&hakGi=1&srCategoryId1=1668"
+	},
+	"2026_2": {
+		"source": "https://registrar.korea.ac.kr/eduinfo/affairs/schedule.do?cYear=2026&hakGi=1&srCategoryId1=1668"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-20", "2026-10-26"],
+		"final": ["2026-12-14", "2026-12-18"],
+		"source": "https://registrar.korea.ac.kr/eduinfo/affairs/schedule.do?cYear=2026&hakGi=2&srCategoryId1=1668"
+	},
+	"2026_4": {
+		"source": "https://registrar.korea.ac.kr/eduinfo/affairs/schedule.do?cYear=2026&hakGi=2&srCategoryId1=1668"
+	}
+}

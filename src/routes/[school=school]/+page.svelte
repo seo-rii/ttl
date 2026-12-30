@@ -226,10 +226,10 @@
 		{#if planner.details}
 			{@const details = planner.details}
 			{#key details}
-				{@const { lecture, anchor, exam } = details}
+			{@const { lecture, anchor, exam, index = 0 } = details}
 				{@const onclose = () => planner.details === details && (planner.details = null)}
 				{#if exam}
-					<ExamTime {lecture} {exam} {anchor} {mobile} {onclose} />
+				<ExamTime {lecture} {exam} {index} {anchor} {mobile} {onclose} />
 				{:else}
 					<LectureDetails {lecture} {anchor} {mobile} {common} both={shared ? l.COMMON : l.BOTH_TABLES} {onclose} />
 				{/if}

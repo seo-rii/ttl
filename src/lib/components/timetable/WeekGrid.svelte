@@ -6,9 +6,9 @@
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
-	import { examDays } from '../../string/exams.ts';
+	import { shortDate } from '../../string/exams.ts';
 	import { commonSection, duration, weekLabel } from '../../string/schedule.ts';
-	import type { Exam } from '../../core/exams.ts';
+	import { examColumns, type Exam, type ExamColumn } from '../../core/exams.ts';
 	import { standsOut, type Highlight } from '../../core/lectures.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
 	import {
@@ -34,7 +34,7 @@
 		/** For the saved image: nothing reacts and nothing moves. */
 		still?: boolean;
 		/** What pressing a block does. `label` names it, `opens` when it shows a dialog. */
-		onselect?: (lecture: Lecture, block: HTMLElement) => void;
+		onselect?: (lecture: Lecture, block: HTMLElement, index: number) => void;
 		label?: string;
 		opens?: boolean;
 	}
@@ -50,21 +50,26 @@
 	let l = $derived(settings.messages);
 
 	let visible = $derived(preview ? [...lectures, preview] : lectures);
-	const timed = (list: Lecture[]) => list.map((lecture) => ({ time: planner.timesOf(lecture, exam) }));
-	let shown = $derived(timed(lectures));
-	let all = $derived(timed(visible));
+	let timed = $derived(visible.map((lecture) => ({ time: planner.timesOf(lecture, exam) })));
+	let columns: ExamColumn[] = $derived(exam
+		? examColumns(planner.examDays[exam], timed.flatMap(({ time }) => time))
+		: tableDays(timed).map((date) => ({ date })));
+	// The layout works in column numbers. Course storage always uses actual weekdays.
+	let all = $derived(!exam ? timed : timed.map(({ time }) => ({
+		time: time.map((slot) => ({ ...slot, date: columns.findIndex((day) => slot.on ? day.on === slot.on : !day.on && day.date === slot.date) }))
+	})));
+	let shown = $derived(all.slice(0, lectures.length));
 	let layout = $derived(layoutBlocks(all));
-	let days = $derived(tableDays(all));
+	let days = $derived(columns.map((_, i) => i));
 	let start = $derived(tableStartHour(all));
 	/** The usual exam hours go on into the evening. */
 	let end = $derived(tableEndHour(all, exam ? 19 : 18));
-	let dates = $derived(exam ? examDays(settings.locale, planner.semester, exam) : []);
 	let empty = $derived.by(() => {
 		if (layout.some((placements) => placements.length)) return null;
 		const courses = lectures.filter((lecture) => !lecture.custom);
 		if (!exam || !courses.length) return visible.length ? null : { title: l.EMPTY_TABLE, hint: l.EMPTY_TABLE_HINT };
 		if (courses.every((lecture) => planner.examOf(lecture, exam) === null)) return { title: l.NO_EXAM, hint: '' };
-		return { title: '', hint: fill(l.EXAMS_PENDING, { school: school.shortName }) };
+		return { title: '', hint: school.id === 'kaist' ? fill(l.EXAMS_PENDING, { school: school.shortName }) : l.EXAM_INPUT_HINT };
 	});
 	/** What the time filter of the course list covers here, on each of its days. */
 	let picked = $derived.by(() => {
@@ -117,13 +122,13 @@
 	</div>
 {/snippet}
 
-<div class="week" class:still class:exam style:--days={days.length} style:--hours={end - start}>
+<div class="week" class:still class:exam class:many={days.length > 7} style:--days={days.length} style:--hours={end - start}>
 	<div class="days">
 		<span></span>
 		{#each days as date}
 			{@const minutes = classMinutes(shown, date)}
 			<span class:quiet={exam && !minutes}>
-				{l[DAY_KEYS[date]]}<span class="total">{exam ? dates[date] : minutes ? fill(l.HOURS, { n: +(minutes / 60).toFixed(1) }) : l.NO_CLASS}</span>
+				{l[DAY_KEYS[columns[date].date]]}<span class="total">{exam ? (columns[date].on ? shortDate(columns[date].on!) : '') : minutes ? fill(l.HOURS, { n: +(minutes / 60).toFixed(1) }) : l.NO_CLASS}</span>
 			</span>
 		{/each}
 	</div>
@@ -164,7 +169,7 @@
 		{#each visible as lecture, i (lecture)}
 			{@const section = commonSection(l, lecture, common)}
 			{@const stands = standing(lecture)}
-			{#each layout[i] ?? [] as placement}
+			{#each layout[i] ?? [] as placement, index}
 				{@const { slot } = placement}
 				{@const week = weekLabel(l, slot)}
 				<LectureBlock
@@ -177,9 +182,9 @@
 					note={week ?? (stands === 'out' ? section : undefined)}
 					aside={stands === 'aside' && lecture !== preview}
 					tabindex={still ? -1 : undefined}
-					aria-label={fill(label, { title: [lecture.title, `${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}`, week, slot.room, section].filter(Boolean).join(', ') })}
+					aria-label={fill(label, { title: [lecture.title, slot.on, `${l[DAY_KEYS[columns[slot.date].date]]} ${formatRange(slot)}`, week, slot.room, section].filter(Boolean).join(', ') })}
 					aria-haspopup={opens ? 'dialog' : undefined}
-					onclick={({ currentTarget }) => onselect?.(lecture, currentTarget)}
+					onclick={({ currentTarget }) => onselect?.(lecture, currentTarget, index)}
 					onpointerenter={({ pointerType }) => pointerType === 'mouse' && point(lecture)}
 					onpointerleave={() => point(null)}
 					onfocus={() => point(lecture)}
@@ -197,6 +202,15 @@
 </div>
 
 <style>
+	.many:not(.still) {
+		min-width: calc(var(--hour-width) + 55px * var(--days));
+	}
+
+	.exam .total {
+		display: block;
+		margin: 3px 0 0;
+	}
+
 	.week {
 		--hour-width: 28px;
 		--block-radius: 10px;
@@ -342,7 +356,7 @@
 				font-size: 15px;
 			}
 
-			.total {
+			&:not(.exam) .total {
 				margin-left: 5px;
 				font-size: 12.5px;
 			}

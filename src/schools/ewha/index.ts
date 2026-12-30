@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -6,17 +7,17 @@ import { ENGLISH, shortDept, shortType } from './short.ts';
 
 const school: School = {
 	id: 'ewha',
-	logo: 'ewha/',
+	logo: '/logos/ewha.png',
 	shortName: '이화여대',
 	name: { ko: '이화여자대학교', en: 'Ewha Womans University' },
-	title: { ko: '이화여자대학교 시간표 · ewha/TTL', en: 'Ewha Womans University timetable · ewha/TTL' },
+	title: { ko: '이화여자대학교 시간표', en: 'Ewha Womans University timetable' },
 	colours: COLOURS.ewha,
 	collected: semesters.collected,
 	semesters,
 	messages: { ko: { SPRING: '1학기', SUMMER: '여름 계절학기', FALL: '2학기', WINTER: '겨울 계절학기' }, en: {} },
 	periods: { regular: [480, 570, 660, 750, 840, 930, 1020, 1110, 1200, 1290], short: [540, 750] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

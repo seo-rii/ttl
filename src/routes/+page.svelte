@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import { forward } from '#lib/core/start.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
@@ -12,9 +13,6 @@
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
-	/** On wide screens. The last row is not to have a single card. */
-	let columns = $derived(data.cards.length === 4 || data.cards.length % 3 === 1 || data.cards.length > 9 || data.cards.length === 8 ? 4 : 3);
-	let sources = $derived(new Map(data.cards.flatMap(({ source }) => (source ? [[source.href, source] as const] : []))));
 
 	/** A link that is pasted over this address does not load the page anew if only its hash differs. */
 	function readAddress() {
@@ -27,6 +25,7 @@
 
 <svelte:head>
 	<title>{l.CHOOSE_SCHOOL} · TTL</title>
+	<meta name="description" content={l.SCHOOLS_INTRO} />
 </svelte:head>
 
 <svelte:window onhashchange={readAddress} />
@@ -38,19 +37,15 @@
 	<AppHeader page="schools" />
 	<main>
 		<h2>{l.CHOOSE_SCHOOL}</h2>
-		<ul style:--columns={columns}>
-			{#each data.cards as { id, courses, semesters, campus } (id)}
+		<p>{l.SCHOOLS_INTRO}</p>
+		<ul>
+			{#each data.cards as { id, courses, semesters } (id)}
 				{@const school = data.schools.find((entry) => entry.id === id)!}
 				<li>
 					<a class="tinted" href="/{id}" style={lightStyle(school.colours)} data-sveltekit-preload-data="tap" data-sveltekit-preload-code="hover">
 						<span class="light" aria-hidden="true"><span class="silk"></span><span class="silk-stipple"></span></span>
-						<svg viewBox="0 0 {campus.width} {campus.height}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-							{#each campus.buildings as [walls, shaded, roofs]}
-								<path class="wall" d={walls} /><path class="wall shaded" d={shaded} /><path class="roof" d={roofs} />
-							{/each}
-						</svg>
-						<span class="grain" aria-hidden="true"></span>
-						<span class="wordmark" aria-hidden="true"><span>{school.logo}</span><span>TTL</span></span>
+						<span class="emblem"><img src={school.logo} alt="" width="56" height="56" /></span>
+						<span class="arrow" aria-hidden="true"><Icon icon="arrow_forward" size={21} /></span>
 						<strong>{school.name[settings.locale]}</strong>
 						<span class="facts"><span>{fill(l.COURSE_COUNT, { n: count(courses) })}</span> <span>{fill(l.SEMESTER_COUNT, { n: semesters })}</span></span>
 					</a>
@@ -58,9 +53,6 @@
 			{/each}
 		</ul>
 	</main>
-	{#if sources.size}
-		<footer>{#each sources.values() as { href, text } (href)}<a {href} target="_blank" rel="noopener noreferrer">{text}</a>{/each}</footer>
-	{/if}
 </div>
 
 <style>
@@ -81,10 +73,19 @@
 	}
 
 	h2 {
-		margin: 0 8px 18px;
+		margin: 0 8px 8px;
 		font-size: 27px;
 		font-weight: 600;
 		letter-spacing: -0.035em;
+	}
+
+	p {
+		margin: 0 8px 22px;
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--text-soft);
+		word-break: keep-all;
+		text-wrap: pretty;
 	}
 
 	ul {
@@ -102,8 +103,8 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		height: 214px;
-		padding: 13px 15px;
+		height: 100%;
+		padding: 16px 15px;
 		overflow: hidden;
 		border-radius: 24px;
 		background: light-dark(oklch(0.962 calc(0.017 * var(--tint)) var(--hue)), var(--card-solid));
@@ -125,64 +126,46 @@
 		}
 	}
 
-	.light,
-	svg,
-	.grain {
+	.light {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
-	}
-
-	.light {
-		transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 		transform-origin: 100% 0;
 	}
 
-	svg {
-		/* A little lower than the card, as it moves up when it is pointed at. */
-		inset: 38% 0 auto;
-		width: 100%;
-		height: calc(62% + 6px);
-		mask-image: linear-gradient(transparent 4%, #000 62%);
-		opacity: 0.8;
-		transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity var(--fade);
+	.light .silk-stipple {
+		opacity: 0.45;
 	}
 
-	.wall {
-		fill: light-dark(oklch(0.89 calc(0.045 * var(--tint)) var(--hue)), oklch(0.33 calc(0.045 * var(--tint)) var(--hue)));
+	.emblem {
+		display: grid;
+		place-items: center;
+		width: fit-content;
+		padding: 5px;
+		margin-bottom: 10px;
+		background: #fff;
+		border-radius: 15px;
+		box-shadow: 0 2px 8px #11172a0b;
 	}
 
-	.shaded {
-		fill: light-dark(oklch(0.85 calc(0.055 * var(--tint)) var(--hue)), oklch(0.29 calc(0.04 * var(--tint)) var(--hue)));
+	img {
+		width: 42px;
+		height: 42px;
+		object-fit: contain;
 	}
 
-	.roof {
-		fill: light-dark(oklch(0.985 calc(0.008 * var(--tint)) var(--hue)), oklch(0.42 calc(0.05 * var(--tint)) var(--hue)));
-	}
-
-	.wordmark {
-		font-size: 25px;
-		font-weight: 350;
-		line-height: 1.2;
-		letter-spacing: -0.04em;
-		white-space: nowrap;
-
-		span {
-			padding-right: 0.08em;
-			margin-right: -0.08em;
-			background: var(--logo-ttl);
-			background-clip: text;
-			color: transparent;
-		}
-
-		span:first-child {
-			font-size: 0.7em;
-			background-image: var(--logo-kaist);
-		}
+	.arrow {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		color: var(--ink-soft);
+		transition: transform var(--move), color var(--fade);
 	}
 
 	strong {
+		overflow-wrap: anywhere;
 		margin-top: 7px;
 		font-size: 15px;
 		font-weight: 600;
@@ -206,26 +189,9 @@
 				transform: scale(1.18);
 			}
 
-			svg {
-				opacity: 1;
-				transform: translateY(-5px);
-			}
-		}
-	}
-
-	footer {
-		display: flex;
-		gap: 12px;
-		padding: 0 20px 18px;
-		font-size: 12px;
-
-		a {
-			color: var(--text-muted);
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-				text-underline-offset: 3px;
+			.arrow {
+				color: var(--ink);
+				transform: translateX(3px);
 			}
 		}
 	}
@@ -238,7 +204,7 @@
 
 		h2 {
 			margin-inline: 0;
-			margin-bottom: 22px;
+			margin-bottom: 8px;
 			font-size: 34px;
 		}
 
@@ -248,14 +214,14 @@
 		}
 
 		a.tinted {
-			height: clamp(244px, 33dvh, 340px);
 			padding: 20px 24px;
 			border-radius: 28px;
 		}
 
-		.wordmark {
-			font-size: 33px;
-		}
+		p { margin: 0 0 28px; font-size: 16px; }
+		img { width: 56px; height: 56px; }
+		.arrow { top: 20px; right: 22px; }
+		.emblem { margin-bottom: 14px; border-radius: 17px; }
 
 		strong {
 			margin-top: 8px;
@@ -269,7 +235,7 @@
 
 	@media (min-width: 1100px) {
 		ul {
-			grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 </style>

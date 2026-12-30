@@ -1,0 +1,12 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-21", "2026-04-27"],
+		"final": ["2026-06-12", "2026-06-18"],
+		"source": "https://www.kongju.ac.kr/schdulmanage/KNU/80/yearSchdul.do?year=2026"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-20", "2026-10-26"],
+		"final": ["2026-12-14", "2026-12-18"],
+		"source": "https://www.kongju.ac.kr/schdulmanage/KNU/80/yearSchdul.do?year=2026"
+	}
+}

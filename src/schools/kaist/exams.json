@@ -1,0 +1,22 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-20", "2026-04-24"],
+		"final": ["2026-06-15", "2026-06-19"],
+		"source": "https://www.kaist.ac.kr/kr/html/edu/03110101.html"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-19", "2026-10-23"],
+		"final": ["2026-12-14", "2026-12-18"],
+		"source": "https://www.kaist.ac.kr/kr/html/edu/03110101.html"
+	},
+	"2027_1": {
+		"midterm": ["2027-04-19", "2027-04-23"],
+		"final": ["2027-06-14", "2027-06-18"],
+		"source": "https://www.kaist.ac.kr/kr/html/edu/03110101.html"
+	},
+	"2027_3": {
+		"midterm": ["2027-10-18", "2027-10-22"],
+		"final": ["2027-12-13", "2027-12-17"],
+		"source": "https://www.kaist.ac.kr/kr/html/edu/03110101.html"
+	}
+}

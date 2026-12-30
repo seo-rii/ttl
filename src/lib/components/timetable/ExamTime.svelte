@@ -4,49 +4,63 @@
 	import CoursePopover from './CoursePopover.svelte';
 	import DayPicker from './DayPicker.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
+	import { getSchool } from '../../school.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
-	import { examDay, examDays, examSummary } from '../../string/exams.ts';
+	import { examSummary } from '../../string/exams.ts';
 	import { fill } from '../../string/fill.ts';
-	import { EXAM_BANDS, type Exam } from '../../core/exams.ts';
-	import { formatClock, tableDays, toMinutes } from '../../core/time.ts';
+	import { EXAM_BANDS, dateFor, publishedExam, sameExamTime, validDay, weekdayOf, type Exam } from '../../core/exams.ts';
+	import { DAY_KEYS, WEEKDAYS, formatClock, formatRange, toMinutes } from '../../core/time.ts';
 	import type { Lecture, Segment, TimeSlot } from '../../core/types.ts';
 
 	interface Props {
 		lecture: Lecture;
 		exam: Exam;
+		index?: number;
 		/** The button that opened this. */
 		anchor: HTMLElement;
 		mobile?: boolean;
 		onclose: () => void;
 	}
 
-	let { lecture, exam, anchor, mobile = false, onclose }: Props = $props();
+	let { lecture, exam, index = 0, anchor, mobile = false, onclose }: Props = $props();
 
 	const planner = getPlanner();
+	const presets = getSchool().id === 'kaist';
 	const settings = getSettings();
 	let l = $derived(settings.messages);
 
 	let other = $derived<Exam>(exam === 'midterm' ? 'final' : 'midterm');
 	let times = $derived(planner.examOf(lecture, exam));
-	let time = $derived(times?.[0]);
-	let own = $derived(planner.ownExam(lecture, exam));
+	let time = $derived(times?.[index]);
+	let own = $derived(planner.ownExam(lecture, exam, index));
 	let band = $derived(time && EXAM_BANDS.findIndex(([from, to]) => from === toMinutes(time.sh, time.sm) && to === toMinutes(time.eh, time.em)));
 	let bandNames = $derived([l.MORNING, l.AFTERNOON, l.LATE_AFTERNOON, l.EVENING]);
-	let days = $derived(tableDays([{ time: times ?? [] }]));
-	let status = $derived(time ? examDay(settings.locale, planner.semester, exam, time.date) : times ? l.EXAM_PENDING : l.NO_EXAM);
+	let published = $derived(publishedExam(lecture, exam));
+	let dates = $derived(planner.examDays[exam]);
+	let days = $derived(dates.length && dates.length <= 7 ? dates.map(weekdayOf) : (presets ? WEEKDAYS : DAY_KEYS.map((_, i) => i)));
+	let notes = $derived(dates.length && dates.length <= 7 ? DAY_KEYS.map((_, i) => {
+		const on = dateFor(dates, i);
+		return on ? String(+on.slice(8)) : '';
+	}) : []);
+	let status = $derived(time ? [examSummary(l, [time]), time.room].filter(Boolean).join(' · ') : times ? l.EXAM_PENDING : l.NO_EXAM);
 
-	// Two different times are kept apart until the user asks for one.
+	// Use the course meeting as an editable suggestion. A suggestion is never saved automatically.
 	// svelte-ignore state_referenced_locally
-	let both = $state(JSON.stringify(own) === JSON.stringify(planner.ownExam(lecture, other)));
+	const initial = time ?? (presets ? undefined : lecture.time[0]);
+	// svelte-ignore state_referenced_locally
+	let both = $state(presets && sameExamTime(own, planner.ownExam(lecture, other, index)));
 	// svelte-ignore state_referenced_locally
 	let day = $state(time?.date ?? lecture.time[0]?.date ?? 0);
 	// svelte-ignore state_referenced_locally
-	let custom = $state(band === -1);
+	let on = $state(time?.on ?? dateFor(dates, day) ?? dates[0] ?? '');
 	// svelte-ignore state_referenced_locally
-	let from = $state(inputValue(time ? toMinutes(time.sh, time.sm) : 780));
+	let room = $state(time?.room ?? '');
 	// svelte-ignore state_referenced_locally
-	let to = $state(inputValue(time ? toMinutes(time.eh, time.em) : 870));
+	let custom = $state(!presets || band === -1);
+	let from = $state(inputValue(initial ? toMinutes(initial.sh, initial.sm) : 780));
+	let to = $state(inputValue(initial ? toMinutes(initial.eh, initial.em) : 870));
 	let valid = $derived(!!from && from < to);
+	let validDate = $derived(on ? validDay(on) : !dates.length);
 	let form = $state<HTMLFormElement>();
 
 	function inputValue(minutes: number) {
@@ -54,21 +68,26 @@
 	}
 
 	function enter(value: TimeSlot | null | undefined) {
-		planner.enterExam(lecture, both ? [exam, other] : [exam], value);
+		planner.enterExam(lecture, [exam], value, index);
+		if (both) planner.enterExam(lecture, [other], value ? { ...value, on: undefined } : value, index);
 	}
 
 	function enterHours([start, end]: Segment) {
-		enter({ date: day, sh: Math.floor(start / 60), sm: start % 60, eh: Math.floor(end / 60), em: end % 60 });
+		enter({
+			date: on ? weekdayOf(on) : day, ...(on && { on }), ...(room.trim() && { room: room.trim() }),
+			sh: Math.floor(start / 60), sm: start % 60, eh: Math.floor(end / 60), em: end % 60
+		});
 	}
 
 	function pickDay(date: number) {
 		day = date;
-		if (time) enter({ ...time, date });
+		on = dateFor(dates, date) ?? '';
+		if (time && presets) enter({ ...time, date, on: on || undefined });
 	}
 
 	function toggleBoth() {
 		both = !both;
-		if (both) planner.enterExam(lecture, [other], own);
+		if (both) planner.enterExam(lecture, [other], own ? { ...own, on: undefined } : own, index);
 	}
 
 	async function showInputs() {
@@ -93,20 +112,37 @@
 				<h2>{lecture.title}</h2>
 				<p>{exam === 'midterm' ? l.MIDTERM : l.FINAL} · {status}</p>
 			</div>
-			<div class="days"><DayPicker {days} notes={examDays(settings.locale, planner.semester, exam)} bind:value={() => day, pickDay} /></div>
+			{#if days.length > 1 && dates.length <= 7}
+				<div class="days"><DayPicker {days} {notes} bind:value={() => on ? weekdayOf(on) : day, pickDay} /></div>
+			{/if}
+			{#if !presets || dates.length > 7 || days.length === 1}
+				<label class="date">{l.SITTING_DATE}<input type="date" bind:value={on} /></label>
+			{/if}
+			{#if !presets}
+				<label class="date">{l.PLACE}<input type="text" placeholder={l.NO_PLACE} maxlength="80" bind:value={room} /></label>
+			{/if}
 			<div class="bands" role="group" aria-label={l.TIME}>
-				{#each EXAM_BANDS as [start, end], i}
-					<button type="button" aria-pressed={band === i} onclick={() => { enterHours([start, end]); close(); }}>
+				{#each presets ? EXAM_BANDS : [] as [start, end], i}
+					<button type="button" disabled={!validDate} aria-pressed={band === i} onclick={() => { enterHours([start, end]); close(); }}>
 						{formatClock(start)}–{formatClock(end)} <span>{bandNames[i]}</span>
 						{#if band === i}<Icon icon="check" size={19} />{/if}
 					</button>
 				{/each}
+				{#if !presets}
+					{#each lecture.time as meeting}
+						<button type="button" onclick={() => {
+							from = inputValue(toMinutes(meeting.sh, meeting.sm));
+							to = inputValue(toMinutes(meeting.eh, meeting.em));
+							if (!on || dateFor(dates, meeting.date)) pickDay(meeting.date);
+						}}>{l.USE_CLASS_TIME}<span>{l[DAY_KEYS[meeting.date]]} {formatRange(meeting)}</span></button>
+					{/each}
+				{/if}
 				{#if custom}
-					<form novalidate bind:this={form} onsubmit={(event) => { event.preventDefault(); if (valid) { enterHours([parse(from), parse(to)]); close(); } }}>
+					<form novalidate bind:this={form} onsubmit={(event) => { event.preventDefault(); if (valid && validDate) { enterHours([parse(from), parse(to)]); close(); } }}>
 						<input type="time" step="300" aria-label={l.START_TIME} bind:value={from} />
 						<span aria-hidden="true">–</span>
 						<input type="time" step="300" aria-label={l.END_TIME} bind:value={to} />
-						<button type="submit" class="press" disabled={!valid}>{l.ENTER}</button>
+						<button type="submit" class="press" disabled={!valid || !validDate}>{l.ENTER}</button>
 					</form>
 					{#if !valid}<p role="alert">{l.INVALID_TIME_RANGE}</p>{/if}
 				{:else}
@@ -114,16 +150,18 @@
 				{/if}
 			</div>
 			<div class="more">
-				<button type="button" role="switch" aria-checked={both} onclick={toggleBoth}>
-					{exam === 'midterm' ? l.SAME_FINAL : l.SAME_MIDTERM}
-					<span class="switch" aria-hidden="true"></span>
-				</button>
+				{#if presets && planner.examModes.includes(other)}
+					<button type="button" role="switch" aria-checked={both} onclick={toggleBoth}>
+						{exam === 'midterm' ? l.SAME_FINAL : l.SAME_MIDTERM}
+						<span class="switch" aria-hidden="true"></span>
+					</button>
+				{/if}
 				{#if own !== null}
 					<button type="button" onclick={() => { enter(null); close(); }}>{l.MARK_NO_EXAM}</button>
 				{/if}
 				{#if own !== undefined}
 					<button type="button" onclick={() => { enter(undefined); close(); }}>
-						{#if lecture.exam?.length}{l.RESTORE_EXAM} <span>{examSummary(l, lecture.exam)}</span>
+						{#if published?.length}{l.RESTORE_EXAM} <span>{examSummary(l, published)}</span>
 						{:else}{own ? l.CLEAR_EXAM : l.MARK_EXAM}{/if}
 					</button>
 				{/if}
@@ -226,6 +264,15 @@
 		font-weight: 500;
 	}
 
+	.date {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 10px 14px 0;
+		font-size: 14px;
+		font-weight: 550;
+	}
+
 	form {
 		display: flex;
 		align-items: center;
@@ -251,7 +298,7 @@
 	}
 
 	/* Without its clock, a time fits next to the other one. */
-	.editor:not(.sheet) input::-webkit-calendar-picker-indicator {
+	.editor:not(.sheet) input[type='time']::-webkit-calendar-picker-indicator {
 		display: none;
 	}
 

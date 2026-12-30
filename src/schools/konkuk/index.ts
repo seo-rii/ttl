@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const TERMS: Record<number, string> = { 1: 'B01011', 2: 'B01014', 3: 'B01012', 4
 
 const school: School = {
 	id: 'konkuk',
-	logo: 'konkuk/',
+	logo: '/logos/konkuk.png',
 	shortName: '건국대',
 	name: { ko: '건국대학교', en: 'Konkuk University' },
-	title: { ko: '건국대학교 시간표 · konkuk/TTL', en: 'Konkuk University timetable · konkuk/TTL' },
+	title: { ko: '건국대학교 시간표', en: 'Konkuk University timetable' },
 	colours: COLOURS.konkuk,
 	collected: semesters.collected,
 	semesters,
@@ -21,7 +22,7 @@ const school: School = {
 	// In the short terms nearly all are from 10:00 to 13:00 or from 14:00 to 17:00.
 	periods: { regular: [540, 630, 720, 810, 900, 990, 1095, 1185], short: [600, 780, 840] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

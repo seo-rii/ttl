@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import XLSX from 'xlsx';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import courses from '../src/schools/bnue/courses.json' with { type: 'json' };
+import periods from '../src/schools/bnue/exams.json' with { type: 'json' };
 import { building, namedPlace, shortPlace } from '../src/schools/bnue/places.ts';
 import { DEPARTMENTS, TYPES } from '../src/schools/bnue/short.ts';
 import { request } from './retry.ts';
@@ -115,7 +116,77 @@ function readCell(text: string, grade: number, term: string, focus: string, time
 	return results;
 }
 
-export function readWorkbook(bytes: Buffer, term: string, version: number) {
+const finalNotices: Record<string, number> = { '2026_1': 44421, '2026_3': 44444 };
+
+const examTitle = (value: string) => keyOf(value).replace(/^창의융합1\((.+)\)$/, '$1').replace(/[·․]/g, '');
+
+// The spring workbook gives clock times, the fall workbook gives periods.
+// Notice 44421 explicitly confirms the 09:00–09:50 through 17:00–17:50 grid.
+export function addFinals(lectures: Lecture[], bytes: Buffer, term: string) {
+	const spring = term === '2026_1';
+	const book = XLSX.read(bytes, { type: 'buffer' });
+	const sheet = book.Sheets[spring ? '2026-1' : '2026-2'];
+	if (!sheet || !Object.hasOwn(finalNotices, term)) throw new Error('Wrong BNUE exam term: ' + term);
+	const [from, to] = periods[term as keyof typeof periods].final;
+	const grid = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1, raw: false, defval: '' });
+	const columns = grid.shift()!.map(compact);
+	const column = (name: string) => {
+		const i = columns.indexOf(name);
+		if (i === -1) throw new Error('Missing BNUE exam column: ' + name);
+		return i;
+	};
+	const grade = column(spring ? '개설학년' : '학년');
+	const title = column(spring ? '교과목명' : '교과목');
+	const teacher = column(spring ? '담당교수성명' : '담당교수');
+	const section = column('분반'), on = column('시험일자'), room = column('고사실');
+	const clock = spring ? column('시험시간') : -1;
+	const start = spring ? -1 : column('시작교시'), end = spring ? -1 : column('종료교시');
+	const regular = spring ? column('강의시간') : -1;
+	const found = new Map<Lecture, TimeSlot | null>();
+	for (const row of grid) {
+		const day = compact(row[on]).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+		const date = (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7;
+		if (!(date < 5) || day < from || day > to) continue;
+		const clockTime = /^(\d{1,2}):{1,2}00~(\d{1,2}):50$/.exec(compact(row[clock]));
+		if (spring && !clockTime) continue;
+		const first = spring ? Number(clockTime![1]) - 8 : Number(row[start]);
+		const last = spring ? Number(clockTime![2]) - 8 : Number(row[end]);
+		if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || last > 9) continue;
+		const name = examTitle(row[title]);
+		const year = compact(row[grade]).replace(/학년$/, '');
+		const label = compact(row[section]);
+		// In spring '윤리(B)' can mean 윤리교육과 or the shared elective B.
+		// The course's catalog department tells which section identifier to use.
+		const detail = /^(.*?)\(([A-Z])\)$/.exec(label);
+		const focus = (detail?.[1] ?? label).replace('초등특수·유아', '특수유아');
+		const dept = DEPARTMENTS[focus]?.[0];
+		const letter = detail?.[2] ?? label;
+		const candidates = lectures.filter((l) => {
+			if (examTitle(l.title) !== name) return false;
+			const id = l.dept === DEPARTMENTS.공통[0] ? letter : dept && String(dept).padStart(2, '0');
+			return id && l.group === year + '-' + id;
+		});
+		if (candidates.length !== 1) continue;
+		const lecture = candidates[0];
+		const staff = compact(row[teacher]);
+		const agrees = lecture.prof?.some((p) => compact(p) === staff || (p === 'Nate' && staff === 'NateKendall'));
+		// 44444 names both B and E in its correction, even though E's teacher differs.
+		const corrected = !spring && name === '철학과윤리의이해' && label === 'E';
+		if (!agrees && !corrected) {
+			// A missing instructor in the year grid requires exact agreement on the weekly slot instead.
+			if (lecture.prof?.length || !spring) continue;
+			if (!lecture.time.some((t) => compact(row[regular]) === days[t.date] + '(' + (t.sh - 8) + '~' + (t.eh - 8) + ')')) continue;
+		}
+		// 44421 changes the social studies section's room after the attached sheet.
+		const place = spring && name === '초등수학과교육론' && focus === '사회' ? '8111' : compact(row[room]);
+		if (!building(place)) continue;
+		const exam = { ...slot(date, first, last), on: day, room: place };
+		found.set(lecture, found.has(lecture) ? null : exam);
+	}
+	for (const [lecture, exam] of found) if (exam) lecture.examTimes = { final: [exam] };
+}
+
+export function readWorkbook(bytes: Buffer, term: string, version: number, finals?: Buffer) {
 	const book = XLSX.read(bytes, { type: 'buffer' });
 	const lectures: Lecture[] = [];
 	const seen = new Set<string>();
@@ -161,6 +232,7 @@ export function readWorkbook(bytes: Buffer, term: string, version: number) {
 		if (concentrations.size !== Object.keys(DEPARTMENTS).length - 1) throw new Error('Incomplete BNUE sheet: ' + name);
 	}
 	if (!lectures.length) throw new Error('Empty BNUE timetable');
+	if (finals) addFinals(lectures, finals, term);
 	const catalog = (locale: 'ko' | 'en'): Catalog => ({
 		version,
 		deptMap: Object.fromEntries(Object.values(DEPARTMENTS).map(([id, ko, en]) => [id, locale === 'en' ? en : ko])),
@@ -172,11 +244,13 @@ export function readWorkbook(bytes: Buffer, term: string, version: number) {
 	return { ko: catalog('ko'), en: catalog('en') };
 }
 
-async function download(term: string, file: string) {
-	const url = site + '/board/detail/community01_02/' + announcements[term];
+async function download(term: string, file: string, finals = false) {
+	const number = finals ? finalNotices[term] : announcements[term];
+	const url = site + '/board/detail/community01_02/' + number;
 	const html = await (await request('BNUE ' + term, url)).text();
 	const buttons = html.matchAll(/<button\b[^>]*data-file-key="([\w-]+)"[^>]*data-role="fileDown"[^>]*>([\s\S]*?)<\/button>/gi);
-	const match = [...buttons].find(([, , text]) => /학년별\s*시간표[^<]*\.xlsx/i.test(text));
+	const pattern = finals ? /기말(?:고사|시험)\s*시간표[^<]*\.xlsx/i : /학년별\s*시간표[^<]*\.xlsx/i;
+	const match = [...buttons].find(([, , text]) => pattern.test(text));
 	if (!match) throw new Error('Missing BNUE timetable: ' + url);
 	const bytes = new Uint8Array(await (await request('BNUE workbook ' + term, site + '/file/download?fileKey=' + match[1])).arrayBuffer());
 	if (bytes[0] !== 80 || bytes[1] !== 75) throw new Error('Expected an Excel workbook: ' + url);
@@ -191,7 +265,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	for (const key of keys) {
 		const file = join(folder, key + '.xlsx');
 		if (!existsSync(file)) await download(key, file);
-		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs));
+		const exams = join(folder, key + '-final.xlsx');
+		if (finalNotices[key] && !existsSync(exams)) await download(key, exams, true);
+		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs), finalNotices[key] ? readFileSync(exams) : undefined);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/bnue', locale);
 			mkdirSync(dir, { recursive: true });

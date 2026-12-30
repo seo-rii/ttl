@@ -15,7 +15,7 @@
 		hue: number;
 		/** The position in the grid, as CSS. */
 		area: string;
-		/** This is the course's exam, whose room and people are not known. */
+		/** An exam may take place in a different room than the class. */
 		exam?: boolean;
 		/** A course that is only being pointed at in the list. */
 		preview?: boolean;
@@ -50,6 +50,7 @@
 		{#if note}<span class="place note">{note}</span>{/if}
 		{#if exam}
 			<span class="place">{start}–<wbr />{end}</span>
+			{#if slot.room}<span class="place">{slot.room}</span>{/if}
 		{:else}
 			{#if place}<span class="place">{place}</span>{/if}
 			{#if !note && lecture.prof?.length}<span class="prof">{lecture.prof.join(', ')}</span>{/if}

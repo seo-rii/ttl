@@ -38,7 +38,7 @@ async function download(term: string, locale: Locale): Promise<Uint8Array<ArrayB
 }
 
 /** The columns of the sheet, which are the same in both languages. */
-const COLUMN = { type: 0, college: 1, dept: 2, code: 5, group: 6, title: 7, topic: 8, credit: 9, time: 12, room: 14, prof: 15, seats: 19, applied: 20, state: 23 };
+const COLUMN = { type: 0, college: 1, dept: 2, code: 5, group: 6, title: 7, topic: 8, credit: 9, time: 12, room: 14, prof: 15, seats: 19, applied: 20, language: 22, state: 23 };
 const COLUMNS = 24;
 
 /** Research for a thesis has a section for every professor, and neither a time nor a place. */
@@ -80,11 +80,34 @@ export function readRows(sheet: Uint8Array): string[][] {
 const sectionOf = (row: string[]) => `${row[COLUMN.code]} ${row[COLUMN.group]}`;
 const deptOf = (row: string[]) => (row[COLUMN.dept] || row[COLUMN.college]).replace(/\s+/g, ' ');
 
+// The common exam notice linked in snu/exams.json covers these courses only.
+// Keep to the Korean-taught sections of the published fall roster. English
+// lectures (math 028, statistics 012 and physics 008) may sit separately.
+export function commonExams(term: string, code: string, group: string): Lecture['examTimes'] {
+	if (term !== '2026_3' || !/^\d{3}$/.test(group) || group === '000') return;
+	const n = Number(group);
+	const sitting = (on: string, sh: number): TimeSlot[] => [{
+		on, date: (new Date(on).getUTCDay() + 6) % 7, sh, sm: 0, eh: sh + 2, em: 0
+	}];
+	if (code === 'F11.101' && n <= 78) return { final: sitting('2026-12-05', 10) };
+	if ((code === 'F31.105' && ((n <= 27 && n !== 11 && n !== 24) || n === 100))
+		|| ((code === 'F31.107' || code === 'F31.110') && n <= 3)
+		|| (code === 'F31.112' && n <= 5)) {
+		return { midterm: sitting('2026-10-17', 13), final: sitting('2026-12-12', 13) };
+	}
+	if ((code === 'F32.102' && n <= 11) || (code === 'F32.103' && n === 1)) {
+		return { midterm: sitting('2026-10-24', 16), final: sitting('2026-12-05', 16) };
+	}
+	if (code === 'F33.107' && n <= 11 && n !== 8) {
+		return { midterm: sitting('2026-10-23', 19), final: sitting('2026-12-11', 19) };
+	}
+}
+
 /**
  * Both catalogs of a term. `numbers` are those of the departments by their Korean name, which go on
  * with every new one, as timetables and links are saved with them.
  */
-export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<string, number>, version: number): Record<Locale, Catalog> {
+export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<string, number>, version: number, term = ''): Record<Locale, Catalog> {
 	const korean = new Map(sheets.ko.map((row) => [sectionOf(row), row]));
 	for (const name of [...new Set(sheets.ko.map(deptOf))].sort()) {
 		if (name) numbers[name] ??= Math.max(0, ...Object.values(numbers)) + 1;
@@ -97,6 +120,7 @@ export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<s
 			const dept = numbers[deptOf(original)];
 			if (dept !== undefined) deptMap[dept] ??= deptOf(row);
 			const { [COLUMN.topic]: topic, [COLUMN.prof]: prof } = row;
+			const examTimes = original[COLUMN.language] === '한국어' ? commonExams(term, row[COLUMN.code], row[COLUMN.group]) : undefined;
 			return [{
 				title: topic ? `${row[COLUMN.title]}: ${topic}` : row[COLUMN.title],
 				type: row[COLUMN.type],
@@ -108,7 +132,8 @@ export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<s
 				time: parseTimes(original[COLUMN.time]),
 				credit: Number(row[COLUMN.credit]) || 0,
 				cap: parseInt(row[COLUMN.seats]) || 0,
-				reg: parseInt(row[COLUMN.applied]) || 0
+				reg: parseInt(row[COLUMN.applied]) || 0,
+				...(examTimes && { examTimes })
 			}];
 		});
 		return { data, version, deptMap };
@@ -135,7 +160,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			continue;
 		}
 		sheets.en = await sheet(term, 'en');
-		const catalogs = toCatalogs(sheets, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs));
+		const catalogs = toCatalogs(sheets, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs), term);
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/snu/${locale}`, { recursive: true });
 			const text = JSON.stringify(catalogs[locale]);

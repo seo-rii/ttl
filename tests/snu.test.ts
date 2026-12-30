@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { parseRooms, parseTimes, toCatalogs } from '../crawler/snu.ts';
+import { commonExams, parseRooms, parseTimes, toCatalogs } from '../crawler/snu.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
 import campus from '../src/schools/snu/campus.ts';
 import { building } from '../src/schools/snu/places.ts';
@@ -57,6 +57,39 @@ test('reads the building of a room', () => {
 	];
 	for (const [where, code, room] of cases) assert.deepEqual(building(where), { code, room }, where);
 	for (const where of ['연건 17-108', '3시 카페', '2 people', '']) assert.equal(building(where), null, where);
+});
+
+test('SNU common exams use the Korean section roster and leave other terms and sections alone', () => {
+	const korean = row('교양', '자연과학대학', '수리과학부', 'F31.105', '001', '수학 2', '', '', '', '', '50', '48');
+	const english = [...korean];
+	english[7] = 'Mathematics 2';
+	const run = () => toCatalogs({ ko: [korean], en: [english] }, {}, 1, '2026_3');
+	const { ko, en } = run();
+	assert.deepEqual(ko.data[0].examTimes, {
+		midterm: [{ on: '2026-10-17', date: 5, sh: 13, sm: 0, eh: 15, em: 0 }],
+		final: [{ on: '2026-12-12', date: 5, sh: 13, sm: 0, eh: 15, em: 0 }]
+	});
+	assert.deepEqual(en.data[0].examTimes, ko.data[0].examTimes);
+	korean[22] = '영어';
+	assert.equal(run().en.data[0].examTimes, undefined);
+	for (const [code, group] of [['F31.105', '028'], ['F32.102', '012'], ['F33.107', '008'], ['F31.107L', '001'], ['F11.101', '079']]) {
+		assert.equal(commonExams('2026_3', code, group), undefined);
+	}
+	assert.equal(commonExams('2027_1', 'F11.101', '001'), undefined);
+	assert.deepEqual(commonExams('2026_3', 'F11.101', '001'), {
+		final: [{ on: '2026-12-05', date: 5, sh: 10, sm: 0, eh: 12, em: 0 }]
+	});
+	assert.deepEqual(commonExams('2026_3', 'F33.107', '010')?.final, [{ on: '2026-12-11', date: 4, sh: 19, sm: 0, eh: 21, em: 0 }]);
+	assert.deepEqual(commonExams('2026_3', 'F32.103', '001')?.midterm, [{ on: '2026-10-24', date: 5, sh: 16, sm: 0, eh: 18, em: 0 }]);
+});
+
+test('SNU Korean and English fall catalogs agree on every published sitting', () => {
+	const load = (locale: string): Catalog => JSON.parse(readFileSync('static/snu/' + locale + '/result_2026_3.json', 'utf8'));
+	const known = (locale: string) => new Map(load(locale).data.filter((l) => l.examTimes).map((l) => [l.code + '/' + l.group, l.examTimes]));
+	const exams = known('ko');
+	assert.equal(exams.size, 137);
+	assert.equal([...exams.values()].filter((t) => t?.midterm).length, 59);
+	assert.deepEqual(known('en'), exams);
 });
 
 test('nearly every room of the main campus is on the map', () => {

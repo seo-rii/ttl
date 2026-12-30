@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const periods = [540, 630, 720, 810, 900, 990, 1080, 1140, 1200, 1260];
 
 const school: School = {
 	id: 'korea',
-	logo: 'korea/',
+	logo: '/logos/korea.png',
 	shortName: 'KU',
 	name: { ko: '고려대학교', en: 'Korea University' },
-	title: { ko: '고려대학교 시간표 · korea/TTL', en: 'Korea University timetable · korea/TTL' },
+	title: { ko: '고려대학교 시간표', en: 'Korea University timetable' },
 	colours: COLOURS.korea,
 	collected: semesters.collected,
 	semesters,
@@ -20,7 +21,7 @@ const school: School = {
 	// The seasonal classes have eight periods of 50 minutes.
 	periods: { regular: periods, short: [540, 600, 660, 720, 780, 840, 900, 960] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

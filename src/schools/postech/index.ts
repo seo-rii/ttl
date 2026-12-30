@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -6,10 +7,10 @@ import { shortDept, shortType, TYPES } from './short.ts';
 
 const school: School = {
 	id: 'postech',
-	logo: 'postech/',
+	logo: '/logos/postech.png',
 	shortName: 'POSTECH',
 	name: { ko: '포항공과대학교', en: 'Pohang University of Science and Technology' },
-	title: { ko: '포항공과대학교 시간표 · postech/TTL', en: 'POSTECH timetable · postech/TTL' },
+	title: { ko: '포항공과대학교 시간표', en: 'POSTECH timetable' },
 	colours: COLOURS.postech,
 	collected: semesters.collected,
 	semesters,
@@ -17,7 +18,7 @@ const school: School = {
 	// Most classes start every 90 minutes. In winter, they usually meet daily in two-hour blocks.
 	periods: { regular: [480, 570, 660, 750, 840, 930, 1020, 1110, 1140, 1200], short: [540, 600, 780, 900] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

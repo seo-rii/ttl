@@ -28,7 +28,6 @@
 	import { examLine, examSummary } from '../../string/exams.ts';
 	import { commonSection, meetingLines } from '../../string/schedule.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
-	import { EXAMS } from '../../core/exams.ts';
 	import { isAddedByHand } from '../../core/lectures.ts';
 	import { otlUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
@@ -64,13 +63,19 @@
 	let code = $derived([lecture.code, lecture.group].filter(Boolean).join(' '));
 	let section = $derived(commonSection(l, lecture, common));
 	let conflicts = $derived(planner.conflictsOf(lecture, null));
-	/** The exam on the timetable, or both, which are at the same time unless the user entered another one. */
-	let exams = $derived(!planner.examined || lecture.custom ? [] : planner.exam ? [planner.exam] : EXAMS);
+	/** In the class view, show just the exams for which the section has information. */
+	let exams = $derived(lecture.custom ? [] : planner.exam ? [planner.exam] : planner.examModes);
 	let examLines = $derived.by(() => {
 		const known = exams.filter((exam) => planner.exam || planner.examOf(lecture, exam)?.length !== 0);
+		if (!known.length) return [];
 		const [first, second] = known.map((exam) => examLine(l, planner.examOf(lecture, exam)));
 		if (first === second) return [first];
-		return known.map((exam) => `${exam === 'midterm' ? l.MIDTERM : l.FINAL} ${examSummary(l, planner.examOf(lecture, exam))}`);
+		return known.flatMap((exam) => {
+			const times = planner.examOf(lecture, exam);
+			const name = exam === 'midterm' ? l.MIDTERM : l.FINAL;
+			if (!times?.length) return [`${name} ${examSummary(l, times)}`];
+			return times.map((slot) => [name, examSummary(l, [slot]), slot.room].filter(Boolean).join(' '));
+		});
 	});
 	/** Exams follow the class times, so courses whose classes overlap are not named again. */
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam)).filter((other) => !conflicts.includes(other))));

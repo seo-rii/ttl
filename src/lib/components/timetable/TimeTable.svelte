@@ -26,6 +26,7 @@
 	import Silk from '../Silk.svelte';
 	import DiffSummary from './DiffSummary.svelte';
 	import Poster from './Poster.svelte';
+	import ExamPeriod from './ExamPeriod.svelte';
 	import TableMenu from './TableMenu.svelte';
 	import TableSwitcher from './TableSwitcher.svelte';
 	import WeekGrid from './WeekGrid.svelte';
@@ -34,7 +35,7 @@
 	import { getSchool } from '../../school.ts';
 	import { getSettings, shortTermName, termName } from '../../settings.svelte.ts';
 	import { getPlanner, type TableMode } from '../../state/planner.svelte.ts';
-	import { busyExamDays, examPeriod, examSpan } from '../../string/exams.ts';
+	import { busyExamDays, periodText } from '../../string/exams.ts';
 	import { diffSentence } from '../../string/diff.ts';
 	import { fill } from '../../string/fill.ts';
 	import { commonSection } from '../../string/schedule.ts';
@@ -112,8 +113,8 @@
 	/** What can be shown here, in the order of the switch. Another timetable than the current one has its classes only. */
 	let modes = $derived.by(() => {
 		const offered: { key: TableMode; label: string; name: string }[] = [{ key: 'class', label: l.CLASSES, name: l.CLASS_TABLE }];
-		if (!other && planner.examined) {
-			offered.push({ key: 'midterm', label: l.MID, name: l.MIDTERM_TABLE }, { key: 'final', label: l.FIN, name: l.FINAL_TABLE });
+		if (!other) for (const key of planner.examModes) {
+			offered.push(key === 'midterm' ? { key, label: l.MID, name: l.MIDTERM_TABLE } : { key, label: l.FIN, name: l.FINAL_TABLE });
 		}
 		if (!other) offered.push({ key: 'map', label: l.MAP, name: l.CAMPUS_MAP });
 		return offered;
@@ -182,12 +183,14 @@
 	/** What the head says about the exams, in place of the credits. */
 	let summary = $derived.by(() => {
 		if (!exam) return null;
-		const place = [settings.locale, planner.semester, exam] as const;
+		const period = periodText(l, settings.locale, exam, planner.periodsOfExams[exam]);
+		const scope = exam === 'midterm' ? planner.announced?.midtermNote : planner.announced?.finalNote;
+		const note = planner.ownPeriod(exam) ? l.OWN_PERIOD : scope?.[settings.locale];
 		const pending = missing.some(({ time }) => time);
 		return {
 			name: exam === 'midterm' ? l.MIDTERM : l.FINAL,
 			count: sittings.length > 1 ? fill(l.EXAM_COUNT, { n: sittings.length }) : sittings.length ? l.ONE_EXAM : examined.length && !pending ? l.NO_EXAM : l.EXAMS_TBA,
-			when: sittings.length ? examSpan(l, ...place, sittings.map(({ date }) => date)) : examPeriod(l, ...place),
+			when: [period, note].filter(Boolean).join(' · '),
 			busy: busyExamDays(l, sittings)
 		};
 	});
@@ -249,13 +252,18 @@
 			</div>
 		{/if}
 		<span class="sr-only" role="status">
-			{summary ? [summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}{other && diff ? `. ${diffSentence(l, diff)}` : ''}
+			{summary ? [summary.when || summary.name, summary.count, summary.busy].filter(Boolean).join(', ') : fill(l.TABLE_SUMMARY, { credits: credit, courses })}{other && diff ? `. ${diffSentence(l, diff)}` : ''}
 		</span>
 		<div class="figures" bind:this={figures} style:min-height={beside && `${beside.figures}px`}>
 			<div bind:clientHeight={figureHeight}>
 				{#if summary}
 					<p class="credits exams enter" aria-hidden="true">{summary.count}</p>
-					<p class="types enter"><span>{summary.when}</span> {#if summary.busy}<b>{summary.busy}</b>{/if}</p>
+					<div class="types enter" inert={compact}>
+						{#if exam}
+							{#key planner.semester + exam}<ExamPeriod {exam} label={summary.when} {mobile} />{/key}
+						{/if}
+						{#if summary.busy}<b>{summary.busy}</b>{/if}
+					</div>
 				{:else}
 					<p class="credits" aria-hidden="true">
 						{#if Number.isInteger(credit)}<RollingNumber value={credit} />{:else}{credit}{/if}<span class="unit">{l.CREDIT}</span>
@@ -304,7 +312,7 @@
 					{common}
 					{highlight}
 					slots={!other && !exam}
-					onselect={(lecture, block) => planner.showDetails(lecture, block, exam ?? undefined)}
+					onselect={(lecture, block, index) => planner.showDetails(lecture, block, exam ?? undefined, index)}
 					label={exam ? l.CHANGE_EXAM : l.COURSE_INFO}
 					opens
 				/>
@@ -635,6 +643,11 @@
 	.content {
 		position: relative;
 		z-index: 0;
+
+		&:has(> :global(.many)) {
+			overflow-x: auto;
+			padding-bottom: 10px;
+		}
 	}
 
 	/* Still laid out, or its blocks would all make their entrance again when the map goes. */

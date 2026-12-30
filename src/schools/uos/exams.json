@@ -1,0 +1,16 @@
+{
+	"2026_1": {
+		"final": ["2026-06-16", "2026-06-22"],
+		"source": "https://www.uos.ac.kr/eng/web/uosBbs/CA1/calendar"
+	},
+	"2026_2": {
+		"source": "https://www.uos.ac.kr/eng/web/uosBbs/CA1/calendar"
+	},
+	"2026_3": {
+		"final": ["2026-12-15", "2026-12-21"],
+		"source": "https://www.uos.ac.kr/eng/web/uosBbs/CA1/calendar"
+	},
+	"2026_4": {
+		"source": "https://www.uos.ac.kr/eng/web/uosBbs/CA1/calendar"
+	}
+}

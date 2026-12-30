@@ -1,0 +1,12 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-20", "2026-04-24"],
+		"final": ["2026-06-09", "2026-06-15"],
+		"source": "https://www.joongbu.ac.kr/scheduleList.es?code_cd=SCHE001&mid=a10304030800&semester=1&year=2026"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-19", "2026-10-23"],
+		"final": ["2026-12-07", "2026-12-11"],
+		"source": "https://www.joongbu.ac.kr/scheduleList.es?code_cd=SCHE001&mid=a10304030800&semester=2&year=2026"
+	}
+}

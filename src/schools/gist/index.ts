@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, fullPlace, shortPlace } from './places.ts';
@@ -6,10 +7,10 @@ import { shortDept, shortType } from './short.ts';
 
 const school: School = {
 	id: 'gist',
-	logo: 'gist/',
+	logo: '/logos/gist.png',
 	shortName: 'GIST',
 	name: { ko: '광주과학기술원', en: 'Gwangju Institute of Science and Technology' },
-	title: { ko: 'GIST 시간표 · gist/TTL', en: 'GIST timetable · gist/TTL' },
+	title: { ko: 'GIST 시간표', en: 'GIST timetable' },
 	colours: COLOURS.gist,
 	collected: semesters.collected,
 	semesters,
@@ -17,7 +18,7 @@ const school: School = {
 	// Only the fall catalog is known, whose classes last 90 minutes. The short terms are taken to be the same.
 	periods: { regular: [540, 630, 720, 780, 870, 960, 1050, 1140], short: [540, 630, 720, 780, 870, 960, 1050, 1140] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: true,
 	history: false,

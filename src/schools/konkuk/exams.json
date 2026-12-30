@@ -1,0 +1,22 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-21", "2026-04-27"],
+		"final": ["2026-06-16", "2026-06-22"],
+		"source": "https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf#page=4"
+	},
+	"2026_2": {
+		"midterm": ["2026-07-02", "2026-07-02"],
+		"final": ["2026-07-14", "2026-07-14"],
+		"source": "https://dola.konkuk.ac.kr/bbs/sicte/455/1211308/download.do#page=3"
+	},
+	"2026_3": {
+		"midterm": ["2026-10-19", "2026-10-23"],
+		"final": ["2026-12-14", "2026-12-18"],
+		"source": "https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf#page=4"
+	},
+	"2026_4": {
+		"midterm": ["2027-01-04", "2027-01-04"],
+		"final": ["2027-01-14", "2027-01-14"],
+		"source": "https://gsca.mju.ac.kr/bbs/mjukr/143/181521/download.do#page=3"
+	}
+}

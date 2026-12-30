@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, fullPlace, shortPlace } from './places.ts';
@@ -7,16 +8,16 @@ import { TYPES } from './short.ts';
 const periods = Array.from({ length: 9 }, (_, i) => (9 + i) * 60 + 10);
 const school: School = {
 	id: 'cnue',
-	logo: 'cnue/',
+	logo: '/logos/cnue.png',
 	shortName: '춘천교대',
 	name: { ko: '춘천교육대학교', en: 'Chuncheon National University of Education' },
-	title: { ko: '춘천교육대학교 시간표 · cnue/TTL', en: 'CNUE timetable · cnue/TTL' },
+	title: { ko: '춘천교육대학교 시간표', en: 'CNUE timetable' },
 	colours: COLOURS.cnue,
 	collected: semesters.collected,
 	semesters,
 	messages: { ko: { SPRING: '1학기', FALL: '2학기' }, en: {} },
 	periods: { regular: periods, short: periods },
-	exams: false,
+	exams,
 	graduation: true,
 	competition: false,
 	history: false,

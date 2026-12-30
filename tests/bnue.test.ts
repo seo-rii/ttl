@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import XLSX from 'xlsx';
-import { readWorkbook } from '../crawler/bnue.ts';
+import { addFinals, readWorkbook } from '../crawler/bnue.ts';
 import { placesOf } from '../src/lib/campus/places.ts';
 import { lectureKey } from '../src/lib/core/lectures.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
@@ -83,4 +83,60 @@ test('BNUE catalogs preserve section identities and locate every published room 
 	assert.equal(fall.filter((l) => l.title === '초등수학교재연구1').length, 13);
 	assert.equal(fall.filter((l) => l.title === '체육실기2').length, 13);
 	assert.deepEqual(fall.find((l) => l.title === '한국윤리와성리학')?.time, [{ date: 2, sh: 14, sm: 0, eh: 15, em: 50 }]);
+});
+
+test('BNUE finals remain separate from weekly classes and require an unambiguous section', () => {
+	const workbook = XLSX.utils.book_new();
+	const headers = ['학년', '분반', '교과목', '담당교수', '시험일자', '시작교시', '종료교시', '고사실'];
+	const row = ['2', '국어', '초등미술교재연구2', '권성운', '20261208', '6', '7', '7304'];
+	const paper = (...rows: string[][]) => {
+		workbook.Sheets['2026-2'] = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+		return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+	};
+	XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([headers]), '2026-2');
+	const lecture = { title: row[2], group: '2-02', dept: 2, prof: ['권성운'], credit: 1.5, time: [] };
+	const lectures: Catalog['data'] = [lecture, { ...lecture, group: '2-05', dept: 5 }];
+	addFinals(lectures, paper(row, row), '2026_3');
+	assert.ok(lectures.every((l) => !l.examTimes));
+	for (const [column, value] of [[3, '다른교수'], [4, '20261205'], [5, '0'], [7, '미정']] as const) {
+		const invalid = row.slice();
+		invalid[column] = value;
+		addFinals(lectures, paper(invalid), '2026_3');
+		assert.ok(lectures.every((l) => !l.examTimes));
+	}
+	addFinals(lectures, paper(row), '2026_3');
+	assert.deepEqual(lectures[0].examTimes?.final, [{ on: '2026-12-08', date: 1, sh: 14, sm: 0, eh: 15, em: 50, room: '7304' }]);
+	assert.equal(lectures[1].examTimes, undefined);
+	assert.deepEqual(lectures[0].time, []);
+	assert.throws(() => addFinals(lectures, paper(row), '2026_1'), /Wrong BNUE exam term/);
+});
+
+test('BNUE spring clock times and fall periods locate the same finals in both languages', () => {
+	for (const term of ['2026_1', '2026_3']) {
+		const ko = catalog(term), en = catalog(term, 'en');
+		const scheduled = ko.data.filter((l) => l.examTimes?.final);
+		assert.ok(scheduled.length >= 220 && scheduled.length < ko.data.length);
+		for (const [i, lecture] of ko.data.entries()) {
+			assert.deepEqual(lecture.examTimes, en.data[i].examTimes);
+			assert.equal(lecture.examTimes?.midterm, undefined);
+			for (const exam of lecture.examTimes?.final ?? []) {
+				assert.equal(exam.date, (new Date(exam.on! + 'T00:00:00Z').getUTCDay() + 6) % 7);
+				assert.equal(placesOf(exam.room, school, campus).length, 1);
+				assert.ok(exam.sh >= 9 && exam.eh >= exam.sh && exam.eh <= 17 && exam.sm === 0 && exam.em === 50);
+			}
+		}
+	}
+	const exam = (term: string, code: string, group: string) => {
+		const lecture = catalog(term).data.find((l) => l.code === code && l.group === group);
+		assert.ok(lecture);
+		return lecture.examTimes?.final?.[0];
+	};
+	assert.deepEqual(exam('2026_1', 'BN071', '2-03'), { on: '2026-06-10', date: 2, sh: 16, sm: 0, eh: 16, em: 50, room: '8111' });
+	assert.equal(exam('2026_1', 'BN105', '2-04')?.on, '2026-06-11');
+	assert.equal(exam('2026_1', 'BN044', '3-A')?.on, '2026-06-15');
+	assert.deepEqual(exam('2026_3', 'BN023', '1-D'), { on: '2026-12-08', date: 1, sh: 15, sm: 0, eh: 16, em: 50, room: '8304' });
+	assert.equal(exam('2026_3', 'BN001', '1-E')?.room, '8103');
+	assert.equal(exam('2026_3', 'BN097', '3-08')?.room, '8401');
+	assert.equal(exam('2026_3', 'BN097', '3-06'), undefined);
+	assert.equal(exam('2026_3', 'BN056', '1-01'), undefined);
 });

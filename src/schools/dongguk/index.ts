@@ -1,3 +1,4 @@
+import exams from './exams.json' with { type: 'json' };
 import type { School } from '../school.ts';
 import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
@@ -9,10 +10,10 @@ const periods = [540, 630, 720, 810, 900, 990, 1080, 1130, 1180];
 
 const school: School = {
 	id: 'dongguk',
-	logo: 'dongguk/',
+	logo: '/logos/dongguk.png',
 	shortName: 'Dongguk',
 	name: { ko: '동국대학교', en: 'Dongguk University' },
-	title: { ko: '동국대학교 시간표 · dongguk/TTL', en: 'Dongguk University timetable · dongguk/TTL' },
+	title: { ko: '동국대학교 시간표', en: 'Dongguk University timetable' },
 	colours: COLOURS.dongguk,
 	collected: semesters.collected,
 	semesters,
@@ -24,7 +25,7 @@ const school: School = {
 	// In the short terms most classes take three hours, from 10:00 or 14:00.
 	periods: { regular: periods, short: [600, 660, 780, 840, 960] },
 
-	exams: false,
+	exams,
 	graduation: true,
 	competition: true,
 	history: false,
