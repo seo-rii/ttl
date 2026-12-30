@@ -5,7 +5,7 @@ import type { School } from './school.ts';
 /** The universities of the site, in the order they are listed. Each one is the folder of its name, and its pages are below `/<name>`. */
 export const SCHOOLS = [
 	'kaist', 'snu', 'korea', 'sogang', 'gist', 'inha', 'konkuk', 'dongguk', 'uos', 'pusan',
-	'ewha', 'postech', 'sejong', 'unist', 'dnue'
+	'ewha', 'postech', 'sejong', 'unist', 'dnue', 'kongju', 'bnue', 'snue'
 ] as const;
 
 export type SchoolId = (typeof SCHOOLS)[number];

@@ -1,0 +1,31 @@
+{
+	"bbox": [35.1923, 129.0699, 35.2009, 129.079],
+	"area": ["way/468453995"],
+	"margin": 48,
+	"landmarks": [
+		{"name": ["정문", "Main Gate"], "kind": "gate", "lat": 35.195514, "lon": 129.077231},
+		{"name": ["서문", "West Gate"], "kind": "gate", "lat": 35.196657, "lon": 129.073090},
+		{"name": ["남문", "South Gate"], "kind": "gate", "lat": 35.193969, "lon": 129.075726}
+	],
+	"buildings": [
+		{"code": "1", "ko": "평생교육관", "en": "Lifelong Education Hall", "lat": 35.196686, "lon": 129.073536, "levels": 3},
+		{"code": "2", "ko": "과학관", "en": "Science Hall", "lat": 35.196987, "lon": 129.073896, "levels": 3},
+		{"code": "3", "ko": "교수연구관", "en": "Faculty Research Hall", "lat": 35.197385, "lon": 129.074124, "levels": 4},
+		{"code": "4", "ko": "학생회관 1 (참빛관)", "en": "Student Hall 1 (Chambit Hall)", "lat": 35.197726, "lon": 129.074461, "levels": 3},
+		{"code": "5", "ko": "학생회관 2 (동아리관)", "en": "Student Hall 2 (Clubs)", "lat": 35.197988, "lon": 129.07491, "levels": 3},
+		{"code": "6", "ko": "실과관", "en": "Practical Arts Hall", "lat": 35.197171, "lon": 129.07467, "levels": 3},
+		{"code": "7", "ko": "미술관", "en": "Art Hall", "lat": 35.196963, "lon": 129.075193, "levels": 3},
+		{"code": "8", "ko": "인문사회관", "en": "Humanities and Social Sciences", "lat": 35.196577, "lon": 129.076113, "levels": 4},
+		{"code": "9", "ko": "음악교육관", "en": "Music Education Hall", "lat": 35.194993, "lon": 129.077447, "levels": 4},
+		{"code": "10", "ko": "교육박물관", "en": "Education Museum", "lat": 35.195174, "lon": 129.076776, "levels": 3},
+		{"code": "11", "ko": "대학본관·그랜드홀", "en": "Main Building and Grand Hall", "lat": 35.195529, "lon": 129.073968, "levels": 8},
+		{"code": "12", "ko": "학술정보관", "en": "University Library", "lat": 35.195941, "lon": 129.073499, "levels": 5},
+		{"code": "13", "ko": "제1체육관", "en": "Gymnasium 1", "lat": 35.19499, "lon": 129.073016, "levels": 2},
+		{"code": "14", "ko": "제2체육관", "en": "Gymnasium 2", "lat": 35.195724, "lon": 129.07326, "levels": 2},
+		{"code": "15", "ko": "생활 1관", "en": "Residence Hall 1", "lat": 35.195652, "lon": 129.072278},
+		{"code": "16", "ko": "생활 2관", "en": "Residence Hall 2", "lat": 35.195238, "lon": 129.072448},
+		{"code": "17", "ko": "생활 3관", "en": "Residence Hall 3", "lat": 35.194869, "lon": 129.073553},
+		{"code": "운동장", "ko": "운동장", "en": "Athletic Field", "lat": 35.195865, "lon": 129.075129, "pitch": "way/1188927761"},
+		{"code": "테니스장", "ko": "테니스장", "en": "Tennis Courts", "lat": 35.194803, "lon": 129.072432, "pitch": "way/757678889"}
+	]
+}

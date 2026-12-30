@@ -2,7 +2,8 @@
 
 Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University, Konkuk University,
 Dongguk University, the University of Seoul, Pusan National University, Ewha Womans University, POSTECH, Sejong University,
-UNIST and Daegu National University of Education, built with SvelteKit 3, Svelte 5 and
+UNIST, Daegu National University of Education, Kongju National University, Busan National University of Education
+and Seoul National University of Education, built with SvelteKit 3, Svelte 5 and
 [nunui](https://www.npmjs.com/package/nunui).
 
 `/` is the page to choose a university, and each has its planner below its own path, such as `/kaist` or `/snu`. What follows is about
@@ -194,6 +195,9 @@ differently, so use their own commands below.
 | Sejong University | `node crawler/sejong.ts 2026_1,2026_3` | spring and fall 2026 | two spreadsheets per notice | | 2026-12-30 |
 | UNIST | `node crawler/unist.ts 2026_1,2026_3` | published terms with meeting times | varies by term | a browser | 2026-12-30 |
 | Daegu National University of Education | `node crawler/dnue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
+| Kongju National University | `node crawler/kongju.ts 2026_1,2026_3` | spring and fall 2026 | handbook and supplement in one ZIP | | 2026-12-30 |
+| Busan National University of Education | `node crawler/bnue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
+| Seoul National University of Education | `node crawler/snue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
 
 "Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
 a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
@@ -297,10 +301,11 @@ includes its PLMS number. The placeholder 01:00–01:05 lab meeting and unassign
 The [campus map](https://postech.ac.kr/kor/university-introduction/campus_map.do) includes the laboratory area and RIST.
 For outdoor classes on either campus, a `pitch` in `campus.json` identifies a playing field by its OpenStreetMap id.
 
-To refresh the two regular terms for these three universities in parallel, use a fresh cache directory:
+To refresh both regular terms for either group of three universities in parallel, use a fresh cache directory:
 
 ```bash
 node crawler/import.js sejong,unist,dnue 2026_1,2026_3 node_modules/.cache/regular-2026
+node crawler/import.js kongju,bnue,snue 2026_1,2026_3 node_modules/.cache/regular-2026
 ```
 
 Sejong's [spring](https://www.sejong.ac.kr/kor/intro/notice3.do?articleNo=862579&mode=view) and
@@ -313,6 +318,41 @@ is in the annex next to Sejong Elementary School.
 UNIST's [Browse Open Courses](https://s4hana.unist.ac.kr/sap/bc/webdynpro/sap/zcmw5223_hp?sap-language=ko)
 lists undergraduate sections in both languages. The first three digits of a classroom identify its
 [campus building](https://www.unist.ac.kr/unist/introduction/campus-map.do). The remainder can include a wing and a subdivision.
+
+Kongju publishes a ZIP for [spring](https://www.kongju.ac.kr/bbs/KNU/2128/422106/artclView.do)
+and [fall](https://www.kongju.ac.kr/bbs/KNU/2128/429677/artclView.do). The importer reads HWP tables from the
+handbook and supplement. Add a notice in `crawler/kongju.ts` or put the original `YYYY_T.zip` in its cache.
+The handbook describes room abbreviations by campus. The graduation planner covers regular daytime programs
+for 2022–2026 entrants, including 103 departments and majors for 2026.
+Check separate certification, teaching and special admission requirements with the department.
+The spring environmental engineering and fall mechanical and automotive engineering (employed entrants)
+tables duplicate other departments in the source. The importer skips these duplicates. Period 15 on Saturday
+continues the published spacing through period 14. Rooms without an identifiable building stay as text.
+The map shows Singwan, Cheonan and Yesan in separate panels. Distances between panels are schematic.
+To regenerate it, save one Overpass response per site as `s<way id>.json` using the bounding boxes in
+`src/schools/kongju/draw.ts`, then run `node src/schools/kongju/draw.ts <directory>`.
+
+BNUE lists the four years in its [spring](https://www.bnue.ac.kr/board/detail/community01_02/44397)
+and [fall](https://www.bnue.ac.kr/board/detail/community01_02/44428) workbooks. The
+[curriculum](https://www.bnue.ac.kr/content/life03_04) supplies the credits, including 1.5-credit courses.
+TTL assigns stable `BN` numbers to titles in `src/schools/bnue/courses.json`. The [campus map](https://www.bnue.ac.kr/content/intro07_03)
+includes the playing fields. Buildings 1 and 2 share one outline. The graduation planner covers 13 concentrations
+for 2021–2026 entrants. Two unnamed first-year fall classes are identified as 체육실기2 by the instructor,
+room and curriculum. The agricultural practice room is assigned to the Practical Arts building based on
+the same course and instructor in the other term.
+
+SNUE's [spring](https://www.snue.ac.kr/snue/na/ntt/selectNttInfo.do?bbsId=1081&mi=1280&nttSn=50971)
+and [fall](https://www.snue.ac.kr/snue/na/ntt/selectNttInfo.do?bbsId=1081&mi=1280&nttSn=54288)
+sheets include electives alongside each grid. The importer reads the printed time, merges repeated listings
+across A/B groups and numbers distinct meetings that reuse a section letter. The fall entry with only
+room 408 stays unpinned. The
+[first-year guide](https://www.snue.ac.kr/snue/na/ntt/selectNttInfo.do?bbsId=1081&mi=1280&nttSn=52561)
+gives period times and room abbreviations for the [campus map](https://www.snue.ac.kr/snue/ca/campusMap/CampusMap.do?mi=3508).
+The [curricula](https://www.snue.ac.kr/snue/na/ntt/selectNttList.do?bbsId=1107&mi=1288) cover 13 concentrations
+for 2023–2026 entrants. Check the extra credits and substitutions for a microdegree with the university.
+TTL keeps a single code per title across cohorts in `src/schools/snue/courses.json`, suffixes reused numbers and
+uses local `SN` identifiers for subjects without numbers. For a new term, extend the notice list in the corresponding
+importer and check the subject list. Korean-only workbooks retain the original course and instructor names in English.
 
 DNUE posts a weekday grid for [spring](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=17768&mCode=MN226&mgr_seq=30&mode=view)
 and [fall](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&mCode=MN226&mgr_seq=30&mode=view).

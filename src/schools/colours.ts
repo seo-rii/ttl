@@ -64,6 +64,12 @@ export const COLOURS = {
 	unist: { main: '#001b54', second: '#44c1c4', light: { lean: -0.6 } },
 	/** The blue and green of the wordmark: https://www.dnue.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN050 */
 	dnue: { main: '#008dd0', second: '#20b471', light: { lean: -0.25 } },
+	/** https://www.kongju.ac.kr/sites/KNU/images/contents/kongju_symbol.png */
+	kongju: { main: '#033884', light: { lean: -0.25, hue2: 35, tint2: 0.56 } },
+	/** Blue and green in the university symbol: https://www.bnue.ac.kr/content/intro03_02 */
+	bnue: { main: '#003894', second: '#007d3c', light: { lean: -0.3 } },
+	/** RGB 0, 149, 218 on https://www.snue.ac.kr/snue/mm/menu/schoolSymbol.do?mi=1318 */
+	snue: { main: '#0095da', light: { lean: -0.45, hue2: 310, tint2: 0.46 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

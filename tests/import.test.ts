@@ -16,9 +16,10 @@ test('a typo or an incompatible crawler fails the whole command before any downl
 	}
 });
 
-test('the same two regular terms can be imported for Sejong, UNIST and DNUE together', () => {
-	const jobs = importsFor(['sejong,unist,dnue', '2026_1,2026_3']);
-	for (const [i, id] of ['sejong', 'unist', 'dnue'].entries()) {
+test('the two regular terms can be imported together for all six universities', () => {
+	const schools = ['sejong', 'unist', 'dnue', 'kongju', 'bnue', 'snue'];
+	const jobs = importsFor([schools.join(','), '2026_1,2026_3']);
+	for (const [i, id] of schools.entries()) {
 		assert.deepEqual(jobs[i], { id, args: ['crawler/' + id + '.ts', '2026_1,2026_3', join('node_modules/.cache', id)] });
 	}
 });

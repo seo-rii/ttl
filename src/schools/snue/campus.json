@@ -1,0 +1,29 @@
+{
+	"bbox": [37.484, 127.01, 37.495, 127.022],
+	"area": ["way/228171769"],
+	"margin": 45,
+	"landmarks": [
+		{"kind": "gate", "lat": 37.48899, "lon": 127.016545, "name": ["사향문", "Main Gate"]},
+		{"kind": "gate", "lat": 37.49048, "lon": 127.014255, "name": ["청람문", "Rear Gate"]}
+	],
+	"buildings": [
+		{"code": "1", "ko": "대학본부", "en": "University Administration", "lat": 37.489434, "lon": 127.014967},
+		{"code": "2", "ko": "인문관", "en": "Humanities Hall", "lat": 37.490056, "lon": 127.014864},
+		{"code": "3", "ko": "연구강의동", "en": "Research and Lecture Hall", "lat": 37.490244, "lon": 127.015609},
+		{"code": "4", "ko": "에듀웰센터", "en": "Eduwell Center", "lat": 37.48951, "lon": 127.01579},
+		{"code": "5", "ko": "음악관", "en": "Music Hall", "lat": 37.488948, "lon": 127.014964},
+		{"code": "6", "ko": "평생교육2관", "en": "Continuing Education II", "lat": 37.488744, "lon": 127.015205},
+		{"code": "7", "ko": "미술1관", "en": "Fine Arts I", "lat": 37.48907, "lon": 127.015426},
+		{"code": "8", "ko": "교육박물관", "en": "Education Museum", "lat": 37.489196, "lon": 127.01582},
+		{"code": "9", "ko": "미술2관", "en": "Fine Arts II", "lat": 37.489223, "lon": 127.016208},
+		{"code": "10", "ko": "평생교육1관", "en": "Continuing Education I", "lat": 37.488915, "lon": 127.015729},
+		{"code": "11", "ko": "사향융합체육관", "en": "Sahyang Gymnasium", "lat": 37.489528, "lon": 127.017},
+		{"code": "12", "ko": "서록1관", "en": "Seorok Hall I", "lat": 37.489759, "lon": 127.01763},
+		{"code": "13", "ko": "서록2관", "en": "Seorok Hall II", "lat": 37.49025, "lon": 127.018076},
+		{"code": "14", "ko": "도서관", "en": "Library", "lat": 37.490461, "lon": 127.017863},
+		{"code": "15", "ko": "학생회관", "en": "Student Union", "lat": 37.490833, "lon": 127.017671},
+		{"code": "16", "ko": "정보교육관", "en": "Information Education Hall", "lat": 37.491302, "lon": 127.015947},
+		{"code": "17", "ko": "부설초등학교", "en": "Affiliated Elementary School", "lat": 37.490885, "lon": 127.015344},
+		{"code": "19", "ko": "대운동장", "en": "Athletic Field", "lat": 37.490646, "lon": 127.016695, "pitch": "way/477693418"}
+	]
+}
