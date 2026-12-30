@@ -113,6 +113,10 @@ export default {
     CURRENT_CHOICE: '{name}: {value}',
     CHOOSE_SEMESTER: 'Choose a semester',
     CHOOSE_SCHOOL: 'Choose a university',
+    SEARCH_SCHOOLS: 'Search universities',
+    SEARCH_SCHOOL_HINT: 'Search by university name or initials',
+    SCHOOL_COUNT: 'Universities found: {n}',
+    NO_SCHOOLS: 'No universities found. Try a different name or abbreviation.',
     ALL_SCHOOLS: 'All universities',
     SEMESTER_COUNT: 'Semesters: {n}',
 

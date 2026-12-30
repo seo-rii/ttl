@@ -112,6 +112,10 @@ export default {
     CURRENT_CHOICE: '{name}: {value}',
     CHOOSE_SEMESTER: '학기 선택',
     CHOOSE_SCHOOL: '대학 선택',
+    SEARCH_SCHOOLS: '대학 검색',
+    SEARCH_SCHOOL_HINT: '대학 이름, 약칭, 초성으로 검색',
+    SCHOOL_COUNT: '검색된 대학 {n}곳',
+    NO_SCHOOLS: '일치하는 대학이 없습니다. 다른 이름이나 약칭으로 검색해 보세요.',
     ALL_SCHOOLS: '전체 대학',
     SEMESTER_COUNT: '{n}개 학기',
 

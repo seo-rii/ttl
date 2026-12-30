@@ -99,13 +99,13 @@
 
 	h1 {
 		margin: 0;
-		font-size: 26.4px;
-		font-weight: 350;
 		line-height: 1.2;
-		letter-spacing: -0.04em;
 		white-space: nowrap;
 
-		.ttl {
+		:global(.ttl) {
+			font-size: 26.4px;
+			font-weight: 350;
+			letter-spacing: -0.04em;
 			/* Room for the last letter, which the negative letter spacing would cut off. */
 			padding-right: 0.08em;
 			margin-right: -0.08em;
@@ -118,7 +118,7 @@
 	.menu {
 		display: flex;
 		min-width: 0;
-		/* Align the emblem with the start of the page, inside the button's padding. */
+		/* Align TTL with the start of the page, inside the button's padding. */
 		margin-left: -10px;
 		font-size: clamp(18px, 2vw, 22px);
 		font-weight: 650;

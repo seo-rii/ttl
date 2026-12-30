@@ -1,6 +1,6 @@
 # University marks
 
-The university picker and header use the following public emblems or site icons to identify schools.
+The university cards and the school menu use the following public emblems or site icons to identify schools.
 PNG copies are in static/logos. Some source files contain several lockups, from which the symbol alone is used.
 These marks belong to the respective universities. Check the institution's visual identity guidelines for reuse.
 

@@ -48,7 +48,7 @@
 >
 	{#snippet face()}
 		<span class="current" title={name}>
-			<img src={school.logo} alt="" width="34" height="34" />
+			<span class="ttl">TTL</span><span class="slash">/</span>
 			<span class="name full">{name}</span>
 			<span class="name short">{short}</span>
 		</span>
@@ -80,8 +80,13 @@
 
 	.current {
 		display: flex;
-		align-items: center;
-		gap: 9px;
+		align-items: baseline;
+	}
+
+	.slash {
+		margin-inline: 0.08em;
+		font-weight: 350;
+		color: var(--ink-soft);
 	}
 
 	.short {

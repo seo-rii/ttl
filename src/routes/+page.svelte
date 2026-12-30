@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
 	import AppHeader from '#lib/components/AppHeader.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import { matchesSchool } from '#lib/core/schoolSearch.ts';
 	import { forward } from '#lib/core/start.ts';
 	import { getSettings } from '#lib/settings.svelte.ts';
 	import { fill } from '#lib/string/fill.ts';
@@ -13,6 +15,26 @@
 
 	const settings = getSettings();
 	let l = $derived(settings.messages);
+	let query = $state('');
+	let cards = $derived(data.cards.map((card) => ({
+		...card,
+		school: data.schools.find(({ id }) => id === card.id)!
+	})));
+	let results = $derived(cards.filter(({ school }) => matchesSchool(school, query)));
+	let list: HTMLUListElement;
+
+	function searchKey(event: KeyboardEvent) {
+		if (event.isComposing) return;
+		if (event.key === 'Escape') {
+			query = '';
+		} else if (event.key === 'ArrowDown' && results.length) {
+			event.preventDefault();
+			list.querySelector('a')?.focus();
+		} else if (event.key === 'Enter' && results.length === 1) {
+			event.preventDefault();
+			list.querySelector('a')?.click();
+		}
+	}
 
 	/** A link that is pasted over this address does not load the page anew if only its hash differs. */
 	function readAddress() {
@@ -38,12 +60,24 @@
 	<main>
 		<h2>{l.CHOOSE_SCHOOL}</h2>
 		<p>{l.SCHOOLS_INTRO}</p>
-		<ul>
-			{#each data.cards as { id, courses, semesters } (id)}
-				{@const school = data.schools.find((entry) => entry.id === id)!}
+		<search>
+			<SearchField label={l.SEARCH_SCHOOLS} placeholder={l.SEARCH_SCHOOL_HINT} bind:value={query}
+				aria-controls="school-list" aria-keyshortcuts="ArrowDown Enter Escape" onkeydown={searchKey} />
+		</search>
+		<div role="status" class:sr-only={results.length > 0} class:empty={!results.length}>
+			{#if !results.length}{l.NO_SCHOOLS}
+			{:else if query.trim()}{fill(l.SCHOOL_COUNT, { n: results.length })}{/if}
+		</div>
+		<ul id="school-list" bind:this={list}>
+			{#each results as { id, school, courses, semesters, campus } (id)}
 				<li>
 					<a class="tinted" href="/{id}" style={lightStyle(school.colours)} data-sveltekit-preload-data="tap" data-sveltekit-preload-code="hover">
 						<span class="light" aria-hidden="true"><span class="silk"></span><span class="silk-stipple"></span></span>
+						<svg class="campus" viewBox="0 0 {campus.width} {campus.height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+							{#each campus.buildings as [walls, shaded, roofs]}
+								<path class="wall" d={walls} /><path class="shaded" d={shaded} /><path class="roof" d={roofs} />
+							{/each}
+						</svg>
 						<span class="emblem"><img src={school.logo} alt="" width="56" height="56" /></span>
 						<span class="arrow" aria-hidden="true"><Icon icon="arrow_forward" size={21} /></span>
 						<strong>{school.name[settings.locale]}</strong>
@@ -86,6 +120,19 @@
 		color: var(--text-soft);
 		word-break: keep-all;
 		text-wrap: pretty;
+	}
+
+	search {
+		display: flex;
+		margin: 0 0 18px;
+		background: var(--card);
+		border-radius: 25px;
+	}
+
+	.empty {
+		padding: 48px 12px;
+		text-align: center;
+		color: var(--text-muted);
 	}
 
 	ul {
@@ -139,6 +186,30 @@
 		opacity: 0.45;
 	}
 
+	.campus {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		mask-image: linear-gradient(55deg, transparent 12%, #000 68%);
+		opacity: 0.57;
+		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity var(--fade);
+	}
+
+	.wall {
+		fill: light-dark(oklch(0.84 calc(0.055 * var(--tint)) var(--hue)), oklch(0.34 calc(0.045 * var(--tint)) var(--hue)));
+	}
+
+	.shaded {
+		fill: light-dark(oklch(0.78 calc(0.06 * var(--tint)) var(--hue)), oklch(0.28 calc(0.04 * var(--tint)) var(--hue)));
+	}
+
+	.roof {
+		fill: light-dark(oklch(0.99 calc(0.008 * var(--tint)) var(--hue)), oklch(0.48 calc(0.05 * var(--tint)) var(--hue)));
+	}
+
 	.emblem {
 		display: grid;
 		place-items: center;
@@ -189,6 +260,11 @@
 				transform: scale(1.18);
 			}
 
+			.campus {
+				opacity: 0.78;
+				transform: scale(1.04);
+			}
+
 			.arrow {
 				color: var(--ink);
 				transform: translateX(3px);
@@ -218,7 +294,8 @@
 			border-radius: 28px;
 		}
 
-		p { margin: 0 0 28px; font-size: 16px; }
+		p { margin: 0 0 20px; font-size: 16px; }
+		search { margin-bottom: 24px; }
 		img { width: 56px; height: 56px; }
 		.arrow { top: 20px; right: 22px; }
 		.emblem { margin-bottom: 14px; border-radius: 17px; }
