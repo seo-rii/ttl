@@ -1,0 +1,33 @@
+{
+	"bbox": [37.548, 127.067, 37.554, 127.077],
+	"area": ["way/965940829"],
+	"margin": 60,
+	"landmarks": [
+		{"name": ["아사달 연못", "Asadal Pond"], "kind": "water", "lat": 37.55138, "lon": 127.074962}
+	],
+	"buildings": [
+		{"code": "집", "ko": "집현관", "en": "Jiphyeon-gwan", "lat": 37.54904, "lon": 127.07357},
+		{"code": "군", "ko": "군자관", "en": "Gunja-gwan", "lat": 37.54957, "lon": 127.073921},
+		{"code": "광", "ko": "광개토관", "en": "Gwanggaeto-gwan", "lat": 37.550221, "lon": 127.073462},
+		{"code": "충", "ko": "충무관", "en": "Chungmu-gwan", "lat": 37.552232, "lon": 127.074161},
+		{"code": "영", "ko": "영실관", "en": "Yeongsil-gwan", "lat": 37.552345, "lon": 127.073337},
+		{"code": "율", "ko": "율곡관", "en": "Yulgok-gwan", "lat": 37.55191, "lon": 127.074138},
+		{"code": "애", "ko": "애지헌", "en": "Aejiheon Chapel", "lat": 37.550796, "lon": 127.074038},
+		{"code": "대", "ko": "대양홀", "en": "Daeyang Hall", "lat": 37.548668, "lon": 127.074547},
+		{"code": "용", "ko": "용덕관", "en": "Yongdeok-gwan", "lat": 37.551306, "lon": 127.073482},
+		{"code": "진", "ko": "진관홀", "en": "Jingwan Hall", "lat": 37.550923, "lon": 127.073484},
+		{"code": "모", "ko": "모짜르트홀", "en": "Mozart Hall", "lat": 37.548313, "lon": 127.074132},
+		{"code": "세", "ko": "세종관", "en": "Sejong-gwan", "lat": 37.549949, "lon": 127.07461},
+		{"code": "다", "ko": "다산관", "en": "Dasan-gwan", "lat": 37.552508, "lon": 127.07431},
+		{"code": "이", "ko": "이당관", "en": "Yidang-gwan", "lat": 37.550585, "lon": 127.073107},
+		{"code": "센", "ko": "대양AI센터", "en": "Daeyang AI Center", "lat": 37.551012, "lon": 127.07545},
+		{"code": "동", "ko": "동천관", "en": "DongChun-Gwan", "lat": 37.551576, "lon": 127.074304},
+		{"code": "무", "ko": "무방관", "en": "Mubang-gwan", "lat": 37.553724, "lon": 127.072854},
+		{"code": "학", "ko": "학생회관", "en": "Students Hall", "lat": 37.549583, "lon": 127.075138},
+		{"code": "김", "ko": "김원관", "en": "Gimwon-gwan", "lat": 37.548148, "lon": 127.073334},
+		{"code": "호", "ko": "호텔스쿨", "en": "Hotel School", "lat": 37.553258, "lon": 127.07353},
+		{"code": "새", "ko": "새날관", "en": "Saenal Hall", "lat": 37.553496, "lon": 127.072671},
+		{"code": "우", "ko": "우정당", "en": "Ujeong Hall", "lat": 37.551869, "lon": 127.074776},
+		{"code": "박", "ko": "박물관", "en": "University Museum", "lat": 37.551564, "lon": 127.07526}
+	]
+}

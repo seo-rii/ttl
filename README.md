@@ -1,7 +1,8 @@
 # TTL
 
 Timetable planner for KAIST, Seoul National University, Korea University, Sogang University, GIST, Inha University, Konkuk University,
-Dongguk University, the University of Seoul, Pusan National University, Ewha Womans University and POSTECH, built with SvelteKit 3, Svelte 5 and
+Dongguk University, the University of Seoul, Pusan National University, Ewha Womans University, POSTECH, Sejong University,
+UNIST and Daegu National University of Education, built with SvelteKit 3, Svelte 5 and
 [nunui](https://www.npmjs.com/package/nunui).
 
 `/` is the page to choose a university, and each has its planner below its own path, such as `/kaist` or `/snu`. What follows is about
@@ -125,7 +126,12 @@ edited by hand, so the script does not overwrite it. Every row has its source, w
 Ewha and POSTECH cover students entering in 2022–2026. Ewha lists designated courses by name for 2026.
 For earlier years, check the designated courses against the year's curriculum after counting credits by category.
 At POSTECH the planner counts equivalent STC codes once. Courses absent from the public timetable can be
-entered by hand. See [the remaining checks](docs/graduation/missing.json) for both universities.
+entered by hand.
+
+Sejong and DNUE cover 2022–2026 entrants. Sejong uses the course lists in the annual catalogs and the credit
+minima in the registration guide. DNUE combines general education, teacher training and the elementary education
+major with one of 13 concentrations. UNIST uses the 2025 and 2026 curricula. Its AI applications and common major
+core can also count toward the major without adding credits to the degree twice. See [the remaining checks](docs/graduation/missing.json).
 
 ## Universities
 
@@ -185,6 +191,9 @@ differently, so use their own commands below.
 | Konkuk University | `node crawler/konkuk.ts 2026_3,2026_4` | any in its search | 2 min a term, and about 2 s for every course without its English title yet | | 2026-12-30 |
 | Ewha Womans University | `node crawler/ewha.ts 2026_3,2026_4` | undergraduate terms in the public list | varies by term | a browser | 2026-12-30 |
 | POSTECH | `node crawler/postech.ts 2026_3,2026_4,2027_1` | terms in PLMS | one request per page of each list and department | | 2026-12-30 |
+| Sejong University | `node crawler/sejong.ts 2026_1,2026_3` | spring and fall 2026 | two spreadsheets per notice | | 2026-12-30 |
+| UNIST | `node crawler/unist.ts 2026_1,2026_3` | published terms with meeting times | varies by term | a browser | 2026-12-30 |
+| Daegu National University of Education | `node crawler/dnue.ts 2026_1,2026_3` | spring and fall 2026 | one workbook per notice | | 2026-12-30 |
 
 "Any" has only been tried with summer 2026 to spring 2027. What a crawler downloads is kept in `node_modules/.cache/<id>`, or in
 a folder given as the last argument, and what is there is not downloaded again. **To refresh a catalog, remove that folder
@@ -287,6 +296,33 @@ languages and department filters. Different topics can have the same course and 
 includes its PLMS number. The placeholder 01:00–01:05 lab meeting and unassigned rooms stay unscheduled and unplaced respectively.
 The [campus map](https://postech.ac.kr/kor/university-introduction/campus_map.do) includes the laboratory area and RIST.
 For outdoor classes on either campus, a `pitch` in `campus.json` identifies a playing field by its OpenStreetMap id.
+
+To refresh the two regular terms for these three universities in parallel, use a fresh cache directory:
+
+```bash
+node crawler/import.js sejong,unist,dnue 2026_1,2026_3 node_modules/.cache/regular-2026
+```
+
+Sejong's [spring](https://www.sejong.ac.kr/kor/intro/notice3.do?articleNo=862579&mode=view) and
+[fall](https://www.sejong.ac.kr/kor/intro/notice3.do?articleNo=891086&mode=view) notices have Korean and English
+workbooks. The course number and section link the two. To add a semester, add its notice number in `crawler/sejong.ts`.
+The [campus map](https://www.sejong.ac.kr/kor/intro/campus-map.do?type=BUILDING) uses the timetable's room prefixes.
+The [Hotel School](https://www.sejong.ac.kr/kor/intro/notice3.do?articleNo=863816&attachNo=232465&mode=download#page=10)
+is in the annex next to Sejong Elementary School.
+
+UNIST's [Browse Open Courses](https://s4hana.unist.ac.kr/sap/bc/webdynpro/sap/zcmw5223_hp?sap-language=ko)
+lists undergraduate sections in both languages. The first three digits of a classroom identify its
+[campus building](https://www.unist.ac.kr/unist/introduction/campus-map.do). The remainder can include a wing and a subdivision.
+
+DNUE posts a weekday grid for [spring](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=17768&mCode=MN226&mgr_seq=30&mode=view)
+and [fall](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&mCode=MN226&mgr_seq=30&mode=view).
+Add the final notice number to `crawler/dnue.ts` for a new term. The workbook has Korean titles only. The `DN` codes in
+`src/schools/dnue/courses.json` are stable identifiers assigned by TTL. Each entry also has its credits and category
+from the [curriculum tables](https://www.dnue.ac.kr/kor/CMS/Board/Board.do?mCode=MN120&mgr_seq=77&mode=list&searchCategory=c002).
+Sections show the year of study followed by the class number or range. The weekly grid labels physics and chemistry
+on odd weeks, biology and earth science on even weeks. The four labs share one course credit entry.
+On the [map](https://www.dnue.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN028),
+Sangnok Future and Arts share an outline. P2 is room 135 in Future Hall.
 
 ## Deploying
 

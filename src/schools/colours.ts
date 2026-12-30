@@ -58,6 +58,12 @@ export const COLOURS = {
 	ewha: { main: '#00462a', second: '#fffdf1', light: { lean: -0.5 } },
 	/** POSTECH Red and Orange: https://postech.ac.kr/kor/university-introduction/logo.do */
 	postech: { main: '#a61955', second: '#f6a700', light: { lean: 0.4 } },
+	/** Sejong Crimson Red and dark grey: https://www.sejong.ac.kr/news/promotion/basic-element.do */
+	sejong: { main: '#c3002f', second: '#51626f', light: { lean: -0.4 } },
+	/** UNIST Navy and Emerald: https://www.unist.ac.kr/unist/introduction/ui.do */
+	unist: { main: '#001b54', second: '#44c1c4', light: { lean: -0.6 } },
+	/** The blue and green of the wordmark: https://www.dnue.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN050 */
+	dnue: { main: '#008dd0', second: '#20b471', light: { lean: -0.25 } },
 	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
 	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */

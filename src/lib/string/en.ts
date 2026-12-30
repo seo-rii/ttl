@@ -169,6 +169,8 @@ export default {
     CONFLICTS: 'Overlaps with: {titles}',
     NO_PLACE: 'Room TBA',
     NO_TIME: 'Time TBA',
+    ODD_WEEKS: 'Odd weeks',
+    EVEN_WEEKS: 'Even weeks',
     NO_PROF: 'Professor TBA',
 
     EMPTY_TABLE: 'No courses yet',

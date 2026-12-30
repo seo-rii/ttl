@@ -1,0 +1,22 @@
+{
+	"bbox": [35.85, 128.583, 35.858, 128.597],
+	"area": ["way/1131452765"],
+	"margin": 45,
+	"landmarks": [
+		{"name": ["정문", "Main Gate"], "kind": "gate", "lat": 35.852781, "lon": 128.589814}
+	],
+	"buildings": [
+		{"code": "본", "ko": "대학본부", "en": "Administration Building", "lat": 35.852669, "lon": 128.588547},
+		{"code": "도", "ko": "도서관", "en": "Library", "lat": 35.852835, "lon": 128.587786},
+		{"code": "인", "ko": "인문사회관", "en": "Humanities and Social Sciences", "lat": 35.853291, "lon": 128.588548},
+		{"code": "특", "ko": "특수통합관", "en": "Special and Inclusive Education", "lat": 35.853168, "lon": 128.589354},
+		{"code": "교", "ko": "상록교육관", "en": "Sangnok Education Hall", "lat": 35.852209, "lon": 128.589285},
+		{"code": "과", "ko": "과학관", "en": "Science Hall", "lat": 35.851631, "lon": 128.587984},
+		{"code": "미", "ko": "상록미래관·상록예술관", "en": "Sangnok Future and Arts Halls", "lat": 35.851562, "lon": 128.589139},
+		{"code": "체", "ko": "체육관", "en": "Gymnasium", "lat": 35.851106, "lon": 128.589224},
+		{"code": "김", "ko": "김나지움", "en": "Gymnasium II", "lat": 35.850741, "lon": 128.5892},
+		{"code": "생", "ko": "생활관", "en": "Residence Hall", "lat": 35.853747, "lon": 128.588823},
+		{"code": "학", "ko": "학생회관 / 구내식당", "en": "Student Hall", "lat": 35.853458, "lon": 128.589177},
+		{"code": "문", "ko": "상록문화관", "en": "Sangnok Culture Hall", "lat": 35.852579, "lon": 128.589574}
+	]
+}

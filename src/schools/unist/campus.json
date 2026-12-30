@@ -1,0 +1,34 @@
+{
+	"bbox": [35.566, 129.177, 35.584, 129.203],
+	"area": ["way/166906657"],
+	"margin": 95,
+	"landmarks": [
+		{"name": ["가막못", "Gamak Pond"], "kind": "water", "lat": 35.57277, "lon": 129.1882}
+	],
+	"buildings": [
+		{"code": "101", "ko": "저차원탄소혁신소재연구관", "en": "Low Dimensional Carbon Materials Building", "lat": 35.572382, "lon": 129.1928},
+		{"code": "102", "ko": "제1공학관", "en": "Engineering Building 1", "lat": 35.572822, "lon": 129.190605},
+		{"code": "103", "ko": "첨단소재연구관", "en": "Advanced Material Research Building", "lat": 35.572502, "lon": 129.191996},
+		{"code": "104", "ko": "제2공학관", "en": "Engineering Building 2", "lat": 35.572328, "lon": 129.190174},
+		{"code": "105", "ko": "줄기세포연구관", "en": "Stem Cell Research Building", "lat": 35.572142, "lon": 129.191591},
+		{"code": "106", "ko": "제3공학관", "en": "Engineering Building 3", "lat": 35.571886, "lon": 129.189723},
+		{"code": "107", "ko": "기기가공동", "en": "Machine Manufacturing Building", "lat": 35.571762, "lon": 129.191172},
+		{"code": "108", "ko": "자연과학관", "en": "Natural Science Building", "lat": 35.571614, "lon": 129.188942},
+		{"code": "109", "ko": "특수실험동", "en": "Specialized Experiment Building", "lat": 35.571354, "lon": 129.190543},
+		{"code": "110", "ko": "제4공학관", "en": "Engineering Building 4", "lat": 35.571535, "lon": 129.188256},
+		{"code": "111", "ko": "이차전지산학연연구센터", "en": "Battery R&D center", "lat": 35.57041, "lon": 129.187948},
+		{"code": "112", "ko": "제5공학관", "en": "Engineering Building 5", "lat": 35.571566, "lon": 129.187521},
+		{"code": "113", "ko": "해수자원화기술연구센터", "en": "Seawater Resource Technology Center", "lat": 35.569971, "lon": 129.188384},
+		{"code": "114", "ko": "경영관", "en": "Business Administration Building", "lat": 35.574959, "lon": 129.188494},
+		{"code": "123", "ko": "복합재료기술연구센터", "en": "Composites Research Center", "lat": 35.571176, "lon": 129.185471},
+		{"code": "201", "ko": "대학본부", "en": "Main Administration Building", "lat": 35.573772, "lon": 129.190777},
+		{"code": "202", "ko": "학술정보관", "en": "Library", "lat": 35.573842, "lon": 129.18792},
+		{"code": "203", "ko": "학생회관", "en": "Student Union Building", "lat": 35.574369, "lon": 129.189609},
+		{"code": "204", "ko": "커뮤니티센터", "en": "Community Center", "lat": 35.571783, "lon": 129.189314},
+		{"code": "205", "ko": "실내체육관", "en": "Gymnasium", "lat": 35.575506, "lon": 129.189527},
+		{"code": "206", "ko": "식당동", "en": "Cafeteria", "lat": 35.572079, "lon": 129.187659},
+		{"code": "251", "ko": "산학협력관", "en": "University-Industry Cooperation Building", "lat": 35.570922, "lon": 129.186735},
+		{"code": "대운동장", "ko": "대운동장", "en": "Athletic Field", "lat": 35.574737, "lon": 129.190216, "pitch": "way/166907106"},
+		{"code": "테니스장", "ko": "테니스장", "en": "Tennis Courts", "lat": 35.576802, "lon": 129.190021, "pitch": "way/478771502"}
+	]
+}

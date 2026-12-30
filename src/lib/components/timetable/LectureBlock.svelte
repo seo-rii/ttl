@@ -30,7 +30,7 @@
 	const school = getSchool();
 	const settings = getSettings();
 	let [start, end] = $derived(formatRange(slot).split('–'));
-	let place = $derived(shortPlace(lecture.where, school) || (lecture.custom ? '' : settings.messages.NO_PLACE));
+	let place = $derived(slot.room || shortPlace(lecture.where, school) || (lecture.custom ? '' : settings.messages.NO_PLACE));
 </script>
 
 <button

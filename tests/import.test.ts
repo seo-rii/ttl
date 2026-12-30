@@ -15,3 +15,10 @@ test('a typo or an incompatible crawler fails the whole command before any downl
 		assert.throws(() => importsFor(args));
 	}
 });
+
+test('the same two regular terms can be imported for Sejong, UNIST and DNUE together', () => {
+	const jobs = importsFor(['sejong,unist,dnue', '2026_1,2026_3']);
+	for (const [i, id] of ['sejong', 'unist', 'dnue'].entries()) {
+		assert.deepEqual(jobs[i], { id, args: ['crawler/' + id + '.ts', '2026_1,2026_3', join('node_modules/.cache', id)] });
+	}
+});

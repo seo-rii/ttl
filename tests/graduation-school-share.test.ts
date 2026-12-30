@@ -35,7 +35,10 @@ const PROFILES: Record<string, SchoolProfile> = {
 	inha: { year: 2022, department: 'computer', path: 'linked', second: 'linked-61' },
 	pusan: { year: 2026, department: 'computer-engineering', path: 'minor', second: 'statistics' },
 	ewha: { year: 2026, department: 'computer', path: 'single', second: '' },
-	postech: { year: 2026, department: 'csed', path: 'double', second: 'phys' }
+	postech: { year: 2026, department: 'csed', path: 'double', second: 'phys' },
+	sejong: { year: 2026, department: 'kor', path: 'single', second: '' },
+	unist: { year: 2026, department: 'cse', path: 'single', second: '' },
+	dnue: { year: 2026, department: 'computer', path: 'single', second: '' }
 };
 
 for (const [id, profile] of Object.entries(PROFILES)) {

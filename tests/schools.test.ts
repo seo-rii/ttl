@@ -61,6 +61,9 @@ test('every named location has one selectable outline on its own campus', async 
 		const { width, height, buildings, names, within } = await loadCampus(id);
 		const codes = buildings.flatMap(({ code }) => code ? [code] : []);
 		assert.deepEqual(codes.sort(), Object.keys(names).sort(), id);
+		for (const [code, labels] of Object.entries(names)) {
+			assert.ok(labels?.[0]?.trim() && labels?.[1]?.trim(), id + ' ' + code);
+		}
 		for (const parent of Object.values(within ?? {})) assert.ok(codes.includes(parent), id + ' ' + parent);
 		const [left, top, right, bottom] = boundsOf(buildings.flatMap(({ parts }) => parts));
 		assert.ok(left >= 0 && top >= 0 && right <= width && bottom <= height, id);

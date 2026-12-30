@@ -168,6 +168,8 @@ export default {
     CONFLICTS: '강의 시간 겹침: {titles}',
     NO_PLACE: '장소 미정',
     NO_TIME: '시간 미정',
+    ODD_WEEKS: '홀수 주',
+    EVEN_WEEKS: '짝수 주',
     NO_PROF: '교수 미정',
 
     EMPTY_TABLE: '담은 과목 없음',

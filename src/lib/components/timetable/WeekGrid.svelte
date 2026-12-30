@@ -7,7 +7,7 @@
 	import { getPlanner } from '../../state/planner.svelte.ts';
 	import { fill } from '../../string/fill.ts';
 	import { examDays } from '../../string/exams.ts';
-	import { commonSection, duration } from '../../string/schedule.ts';
+	import { commonSection, duration, weekLabel } from '../../string/schedule.ts';
 	import type { Exam } from '../../core/exams.ts';
 	import { standsOut, type Highlight } from '../../core/lectures.ts';
 	import { courseKey, courseStyle, glowLean } from '../../core/palette.ts';
@@ -166,6 +166,7 @@
 			{@const stands = standing(lecture)}
 			{#each layout[i] ?? [] as placement}
 				{@const { slot } = placement}
+				{@const week = weekLabel(l, slot)}
 				<LectureBlock
 					{lecture}
 					{slot}
@@ -173,10 +174,10 @@
 					hue={hueOf(lecture)}
 					area={areaOf(placement)}
 					preview={lecture === preview}
-					note={stands === 'out' ? section : undefined}
+					note={week ?? (stands === 'out' ? section : undefined)}
 					aside={stands === 'aside' && lecture !== preview}
 					tabindex={still ? -1 : undefined}
-					aria-label={fill(label, { title: [lecture.title, `${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}`, section].filter(Boolean).join(', ') })}
+					aria-label={fill(label, { title: [lecture.title, `${l[DAY_KEYS[slot.date]]} ${formatRange(slot)}`, week, slot.room, section].filter(Boolean).join(', ') })}
 					aria-haspopup={opens ? 'dialog' : undefined}
 					onclick={({ currentTarget }) => onselect?.(lecture, currentTarget)}
 					onpointerenter={({ pointerType }) => pointerType === 'mouse' && point(lecture)}

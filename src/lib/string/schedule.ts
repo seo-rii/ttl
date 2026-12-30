@@ -1,11 +1,18 @@
 import type { Messages } from '../settings.svelte.ts';
 import { lectureKey, sameLecture } from '../core/lectures.ts';
-import { DAY_KEYS, meetings } from '../core/time.ts';
+import { DAY_KEYS, formatRange, meetings } from '../core/time.ts';
 import type { Lecture, TimeSlot } from '../core/types.ts';
 import { fill } from './fill.ts';
 
+export function weekLabel(l: Messages, slot: TimeSlot) {
+	return slot.week === 'odd' ? l.ODD_WEEKS : slot.week === 'even' ? l.EVEN_WEEKS : undefined;
+}
+
 /** When a course meets, one line per distinct time: "월·수 10:30–12:00". */
 export function meetingLines(l: Messages, lecture: { time: TimeSlot[] }): string[] {
+	if (lecture.time.some((slot) => slot.week || slot.room)) {
+		return lecture.time.map((slot) => [l[DAY_KEYS[slot.date]], formatRange(slot), weekLabel(l, slot), slot.room].filter(Boolean).join(' '));
+	}
 	return meetings(lecture).map(({ days, range }) => `${days.map((day) => l[DAY_KEYS[day]]).join('·')} ${range}`);
 }
 

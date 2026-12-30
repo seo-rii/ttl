@@ -5,6 +5,9 @@ export interface TimeSlot {
 	sm: number;
 	eh: number;
 	em: number;
+	/** A meeting that alternates between labs can have its own room and week. */
+	room?: string;
+	week?: 'odd' | 'even';
 }
 
 /** What identifies a catalog course section across refreshes, locales and share links. */
