@@ -1,0 +1,26 @@
+{
+	"2026_1": {
+		"midterm": ["2026-04-21", "2026-04-27"],
+		"final": ["2026-06-16", "2026-06-22"],
+		"source": "https://www.yonsei.ac.kr/bbs/sc/61/1012667/download.do#page=4"
+	},
+	"2026_2": {
+		"midterm": ["2026-07-08", "2026-07-08"],
+		"final": ["2026-07-20", "2026-07-21"],
+		"source": "https://www.yonsei.ac.kr/bbs/sc/58/943145/artclView.do",
+		"midtermNote": { "ko": "국제하계대학 별도", "en": "Excludes YISS" },
+		"finalNote": { "ko": "자율학습 포함, 국제하계대학 별도", "en": "Includes study days, excludes YISS" }
+	},
+	"2026_3": {
+		"midterm": ["2026-10-20", "2026-10-26"],
+		"final": ["2026-12-15", "2026-12-21"],
+		"source": "https://www.yonsei.ac.kr/bbs/sc/61/1012667/download.do#page=6"
+	},
+	"2026_4": {
+		"midterm": ["2027-01-07", "2027-01-07"],
+		"final": ["2027-01-18", "2027-01-19"],
+		"source": "https://www.yonsei.ac.kr/bbs/sc/58/944481/artclView.do",
+		"midtermNote": { "ko": "국제동계대학 별도", "en": "Excludes WAY" },
+		"finalNote": { "ko": "자율학습 포함, 국제동계대학 별도", "en": "Includes study days, excludes WAY" }
+	}
+}

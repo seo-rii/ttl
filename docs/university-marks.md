@@ -8,6 +8,7 @@ These marks belong to the respective universities. Check the institution's visua
 | --- | --- |
 | 한국과학기술원 | [kaist.png](https://www.kaist.ac.kr/common/img/apple-touch-icon.png) |
 | 서울대학교 | [snu.png](https://identity.snu.ac.kr/webdata/uploads/identity/image/2021/06/page-1-01.png) |
+| 연세대학교 | [yonsei.png](https://www.yonsei.ac.kr/sites/en_sc/images/sub/img-symbol1.png) |
 | 고려대학교 | [korea.png](https://www.korea.ac.kr/sites/ko/images/contents/symbol_2.png) |
 | 서강대학교 | [sogang.png](https://eng.sogang.ac.kr/assets/img/logo-signature.png) |
 | 동국대학교 | [dongguk.png](https://www.dongguk.edu/resources/images/favicon/android-chrome-96x96.png) |

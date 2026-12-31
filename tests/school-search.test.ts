@@ -24,7 +24,8 @@ test('common Korean names distinguish nearby schools and support Hangul initials
 		'서울 대': 'snu', '서울 교대': 'snue', 'ㅅㅇㄷ': 'snu', 'ㅅㅇ ㄱㄷ': 'snue',
 		'카이스트': 'kaist', 'ㅋㅇㅅㅌ': 'kaist', '한기대': 'koreatech', 'ㅎㄱㄷ': 'koreatech',
 		'포스텍': 'postech', '포항공대': 'postech', '지스트': 'gist', '유니스트': 'unist',
-		'고대': 'korea', '이대': 'ewha', '건대': 'konkuk', '공주대': 'kongju', 'ㅅㄹㄷ': 'uos'
+		'고대': 'korea', '이대': 'ewha', '건대': 'konkuk', '공주대': 'kongju', 'ㅅㄹㄷ': 'uos',
+		'연대': 'yonsei', '연세대': 'yonsei', 'ㅇㅅㄷ': 'yonsei', 'Yonsei': 'yonsei'
 	})) assert.deepEqual(search(query), [school], query);
 	assert.deepEqual(search('서울'), ['snu', 'uos', 'snue']);
 });

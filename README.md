@@ -137,6 +137,10 @@ loads that of its own university. They are counted in `src/lib/graduation/school
 documents, and leaves what it could not find in `docs/graduation/missing.json`. After that `src/schools/<id>/graduation.json` is
 edited by hand, so the script does not overwrite it. Every row has its source, which the page links to.
 
+Yonsei covers 57 department and track options for Sinchon and International Campus students. Its rules follow the
+[2026 bulletin](https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do). Coverage for 2022–2025 entrants, second
+majors and minors varies by department. Check the notes for substitutions, track eligibility and non-course requirements.
+
 Ewha and POSTECH cover students entering in 2022–2026. Ewha lists designated courses by name for 2026.
 For earlier years, check the designated courses against the year's curriculum after counting credits by category.
 At POSTECH the planner counts equivalent STC codes once. Courses absent from the public timetable can be
@@ -180,7 +184,7 @@ To add a university:
 their hues: the background, the light of the header, the accents, the map, the icon and what the browser's bars have. `light`
 adjusts what does not come out well, such as where the light leans to. The tests check the contrast of every text, and that
 no two universities look the same. The colours of all universities and where they are from are in that file, also those of
-Yonsei, Sungkyunkwan, Hanyang and Chung-Ang University, which are not on the site yet.
+Sungkyunkwan, Hanyang and Chung-Ang University, which are not on the site yet.
 
 ### Their catalogs
 
@@ -197,6 +201,7 @@ differently, so use their own commands below.
 | --- | --- | --- | --- | --- | --- |
 | KAIST | `node crawler_new.js` | the current one, and the next once it is there | part of every build | | every deployment |
 | SNU | `node crawler/snu.ts 2026_3,2027_1` | any in its search | 15 s a term | | 2026-12-30 |
+| Yonsei University | `node crawler/yonsei.ts 2026_1,2026_2,2026_3,2026_4` | all four terms of 2026 | varies by college | a browser | 2026-12-31 |
 | Korea University | `node crawler/korea.ts 2026_3` | any in its search | 35 s a term | | 2026-12-30 |
 | Sogang University | `node crawler/sogang.ts 2026_3,2027_1` | any in its form | 30 to 75 s a term | a browser | 2026-12-30 |
 | GIST | `node crawler/gist.ts 2026_3` | any in its search | 25 s a term | | 2026-12-30 |
@@ -252,6 +257,16 @@ research have a time yet is left out.
 
 Those of SNU come from its public course search, as a sheet. The crawler leaves out the research for a thesis and the courses
 that SNU has marked to be cancelled.
+
+For Yonsei, `node crawler/import.js yonsei 2026_1,2026_2,2026_3,2026_4` reads 학부(신촌) in the
+[public catalog](https://underwood1.yonsei.ac.kr/com/lgin/SsoCtr/initExtPageWork.do?link=handbList&locale=ko).
+This covers Sinchon and the International Campus in Songdo. Mirae has a separate catalog. The importer skips cancellations,
+merges cross-listings and keeps both the section and practice numbers in groups such as `01-02`. Recorded lectures only
+reserve hours when marked 중복수강불가. The international summer and winter programs have separate class hours and
+exam schedules. The common exam periods are for the ordinary terms. Only published times for matching sections
+are filled in by `crawler/yonsei-exams.ts`. The map places [Songdo](https://www.yonsei.ac.kr/campusMap/sc/view.do?srchCampsFilter=kj)
+beside [Sinchon](https://www.yonsei.ac.kr/campusMap/sc/view.do?srchCampsFilter=sc) as an inset.
+See `src/schools/yonsei/draw.ts` for the two map extracts.
 
 Those of Korea University come from the public course search of its Seoul campus. A term in which few courses have a time yet is
 left out. The search only has undergraduate courses, and neither applicants nor seats. The university's table of periods ends

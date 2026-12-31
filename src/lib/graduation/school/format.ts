@@ -80,8 +80,8 @@ export interface Row extends Cited {
 	groups?: Group[];
 	/** Only so many of the groups are needed. All of them otherwise. */
 	choose?: number;
-	/** The same course counts again in another term. */
-	repeat?: true;
+	/** The same course counts again in another term. With oncePerTerm, all codes in this row share one attempt per term. */
+	repeat?: true | 'oncePerTerm';
 	only?: Second;
 	/** In Korean: what the numbers do not say, such as exceptions. */
 	note?: string;

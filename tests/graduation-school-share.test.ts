@@ -29,6 +29,7 @@ const sorted = (courses: Course[]) => courses.map((course) => JSON.stringify(Obj
 
 const PROFILES: Record<string, SchoolProfile> = {
 	snu: { year: 2024, department: 'cse', path: 'minor', second: 'stat' },
+	yonsei: { year: 2026, department: 'business', path: 'single', second: '' },
 	korea: { year: 2023, department: 'korean', path: 'double', second: 'computer' },
 	sogang: { year: 2026, department: 'history', path: 'single', second: '' },
 	gist: { year: 2023, department: 'ps', path: 'major', second: '' },
@@ -51,8 +52,15 @@ const PROFILES: Record<string, SchoolProfile> = {
 for (const [id, profile] of Object.entries(PROFILES)) {
 	test(`a plan of ${id} comes back from its link`, async () => {
 		const { graduation, offerings, key } = read(id);
-		const first = offerings.filter((offering, i) => offerings.findIndex(({ code }) => code === offering.code) === i);
-		const courses = first.slice(0, 40).map(({ semesters, ...course }, i) => ({ ...course, semester: semesters[0], ...(i === 3 && { place: 'major.elective' }) }));
+		// A valid plan can contain just one attempt per key, even when several codes share it.
+		const first = new Map<string, Course>();
+		for (const { semesters, ...offering } of offerings) {
+			const course = { ...offering, semester: semesters[0] };
+			const id = key(course, profile);
+			if (!first.has(id)) first.set(id, course);
+			if (first.size === 40) break;
+		}
+		const courses = [...first.values()].map((course, i) => ({ ...course, ...(i === 3 && { place: 'major.elective' }) }));
 		const manual = { code: '', title: '교환학생 <b>과목</b>', type: '', credit: 3, au: 0, semester: '2023_1' };
 		const plan: SchoolPlan = { profile, courses: [...courses, manual], ticks: ['thesis', '~major.required'] };
 		const hash = await encodePlan(plan, offerings);

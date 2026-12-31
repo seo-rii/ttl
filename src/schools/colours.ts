@@ -32,6 +32,8 @@ export const COLOURS = {
 	kaist: { main: '#4a4e94', light: { hue: 268, tint: 1, hue2: 268, tint2: 1, night2: 1, lean: 1, neutral: 1, depth: 0 } },
 	/** SNU Blue (Pantone 2748 C) and SNU Beige (453 C): https://identity.snu.ac.kr/color/1 */
 	snu: { main: '#0f0f70', second: '#dcdab2', light: { hue2: 92, tint2: 0.8, lean: 0.3, depth: 0.05 } },
+	/** Yonsei Blue and grey (Pantone 281 C and 7543 C): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
+	yonsei: { main: '#002366', second: '#98a4ae', light: { lean: -0.6, depth: 0.045 } },
 	/** Crimson (Pantone 202 C, C0 M100 Y70 K60 in the UI manual of korea.ac.kr) and beige, as on screens in the university's symbol. */
 	korea: { main: '#8b0029', second: '#d6cabc', light: { hue: 8, lean: -0.7, depth: 0.03 } },
 	/** C0 M100 Y100 K30, and silver: https://www.sogang.ac.kr/intro/symbol/data/Sogang_UI_renewal.pdf */
@@ -78,8 +80,6 @@ export const COLOURS = {
 	cnue: { main: '#094b7b', light: { lean: 0.5, hue2: 265, tint2: 0.8 } },
 	/** https://www.cje.ac.kr/web/content.do?menu_cd=000102 */
 	cje: { main: '#002d46', light: { lean: -1, hue2: 120, tint2: 0.45 } },
-	/** Royal Blue (Pantone 281 C, C100 M72 K38): https://www.yonsei.ac.kr/en_sc/1804/subview.do */
-	yonsei: { main: '#002366', light: { lean: -0.6 } },
 	/** Pantone 655 C and 367 C: https://www.skku.edu/eng/About/symbol/symbol_01.do */
 	skku: { main: '#072a60', second: '#8dc63f', light: { lean: -0.6 } },
 	/** The values that Wikipedia has. The university's page was out of reach. */

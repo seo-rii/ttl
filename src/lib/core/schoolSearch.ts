@@ -3,6 +3,7 @@ import type { School } from '../../schools/school.ts';
 /** Common names that do not occur verbatim in the school's name or short name. */
 const aliases: Record<string, string[]> = {
 	kaist: ['카이스트'],
+	yonsei: ['연대'],
 	korea: ['고대'],
 	gist: ['지스트'],
 	konkuk: ['건대'],

@@ -2,26 +2,32 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drawCampus, type Survey } from './campus.ts';
 
-export interface Site {
-	way: number;
+export type Site = {
 	bbox: Survey['bbox'];
 	move: [number, number];
 	label: [string, string, number, number];
-	// Building outline id, or a point where the map is missing an outline.
-	halls: Record<string, number | [number, number]>;
-}
+	/** Adjacent grounds mapped separately from the university, e.g. a teaching hospital. */
+	otherAreas?: string[];
+	// Building or sports pitch outline id, or a point where the map is missing an outline.
+	halls: Record<string, number | [lat: number, lon: number, levels?: number]>;
+} & ({ way: number } | { relation: number });
 
 // Reposition each campus as an inset, keeping its roads and buildings together.
 export function drawSites(
 	sites: Site[], frame: Pick<Survey, 'bbox' | 'margin' | 'blocks'>,
 	name: (code: string) => { ko: string; en: string }, directory: string, target: URL
 ) {
-	const survey: Survey = { ...frame, area: sites.map(({ way }) => 'way/' + way), buildings: [], landmarks: [] };
+	const area = sites.flatMap((site) => [
+		'way' in site ? 'way/' + site.way : 'relation/' + site.relation,
+		...(site.otherAreas ?? [])
+	]);
+	const survey: Survey = { ...frame, area, buildings: [], landmarks: [] };
 	type Elements = Parameters<typeof drawCampus>[1];
 	const elements: Elements = [];
 
-	for (const { way, label, halls, move: [dy, dx] } of sites) {
-		const raw = readFileSync(join(directory, 's' + way + '.json'), 'utf8');
+	for (const site of sites) {
+		const { label, halls, move: [dy, dx] } = site;
+		const raw = readFileSync(join(directory, 's' + ('way' in site ? site.way : site.relation) + '.json'), 'utf8');
 		const local: Elements = JSON.parse(raw).elements;
 		for (const e of local) {
 			const points = e.geometry ?? e.members?.flatMap((m) => m.geometry ?? []) ?? [];
@@ -33,11 +39,13 @@ export function drawSites(
 		for (const [code, ref] of Object.entries(halls)) {
 			const { ko, en } = name(code);
 			if (typeof ref === 'number') {
-				const shape = local.find((e) => e.id === ref)?.geometry;
+				const outline = local.find((e) => e.id === ref);
+				const shape = outline?.geometry;
 				if (!shape) throw new Error('Missing OSM outline ' + ref);
 				const mean = (axis: 'lat' | 'lon') => shape.reduce((sum, point) => sum + point[axis], 0) / shape.length;
-				survey.buildings.push({ code, ko, en, lat: mean('lat'), lon: mean('lon') });
-			} else survey.buildings.push({ code, ko, en, lat: ref[0] + dy, lon: ref[1] + dx });
+				const pitch = outline.tags?.leisure === 'pitch' ? 'way/' + ref : undefined;
+				survey.buildings.push({ code, ko, en, lat: mean('lat'), lon: mean('lon'), pitch });
+			} else survey.buildings.push({ code, ko, en, lat: ref[0] + dy, lon: ref[1] + dx, levels: ref[2] });
 		}
 		const [ko, en, lat, lon] = label;
 		survey.landmarks!.push({ name: [ko, en], kind: 'gate', lat: lat + dy, lon: lon + dx });

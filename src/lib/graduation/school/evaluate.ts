@@ -128,7 +128,7 @@ export class SchoolRules {
 	#partial: boolean;
 	#sources: Cited[] = [];
 	/** Courses that count again in another term. */
-	#repeats: (course: Course) => boolean;
+	#repeats: { matches: (course: Course) => boolean; group?: string }[];
 
 	constructor(graduation: Graduation, profile: SchoolProfile, t: Translate) {
 		this.graduation = graduation;
@@ -151,7 +151,10 @@ export class SchoolRules {
 		// The rows of a department replace those of its college with the same id, and these the common ones.
 		const general = cohort?.noGeneral ? [] : [...(common?.rows ?? []), ...(college?.rows ?? [])];
 		const rows = [...new Map([...general, ...(cohort?.rows ?? [])].map((row) => [row.id, row])).values()];
-		this.#repeats = listedIn(rows.filter((row) => row.repeat));
+		this.#repeats = rows.filter((row) => row.repeat).map((row) => ({
+			matches: listedIn([row]),
+			group: row.repeat === 'oncePerTerm' ? 'row/' + row.id : undefined
+		}));
 		this.#sources = [cohort, ...rows, ...(common?.conditions ?? [])].flatMap((cited) => (cited ? [{ source: cited.source, page: cited.page }] : []));
 
 		this.#addMajor(department, cohort, rows);
@@ -335,7 +338,8 @@ export class SchoolRules {
 	key(course: Course) {
 		const { code, title, semester } = course;
 		if (!code) return 'title/' + title;
-		if (this.#repeats(course)) return `${code}/${semester}`;
+		const repeat = this.#repeats.find(({ matches }) => matches(course));
+		if (repeat) return `${repeat.group ?? code}/${semester}`;
 		return code + (title.match(/: .+$/)?.[0] ?? '');
 	}
 
