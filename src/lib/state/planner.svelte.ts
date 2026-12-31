@@ -5,7 +5,8 @@ import type { Locale, Settings } from '../settings.svelte.ts';
 import { calendarDays, enterExam, examModes, examOf, noOwnExams, setPeriod, type Exam, type ExamRange, type OwnExams } from '../core/exams.ts';
 import { commonCourses, resolveLectures, restoreLectures, sameLecture, toggleLecture } from '../core/lectures.ts';
 import { shareUrl } from '../core/links.ts';
-import { assignHues, courseKey, pickHue, sharedHues } from '../core/palette.ts';
+import { assignHues, courseKey, displayHue, pickHue, sharedHues, timetablePalette } from '../core/palette.ts';
+import { lightOf } from '../../schools/colours.ts';
 import { cleanName, freeId, freeName, shortName, tableNumber, type TableInfo } from '../core/tables.ts';
 import { parseTermKey } from '../core/terms.ts';
 import { classPeriods, conflictsWith, sameRange, tableDays } from '../core/time.ts';
@@ -40,6 +41,7 @@ const NOTHING: Contents = { courses: [], hues: new Map() };
 export class Planner {
 	#settings: Settings;
 	#school: School;
+	#palette: readonly number[];
 	#saved: Saved;
 
 	/** Term key, e.g. `2026_3`. */
@@ -114,6 +116,7 @@ export class Planner {
 	constructor(settings: Settings, school: School, initial: { semester: string; locale: Locale; catalog: Catalog | null }) {
 		this.#settings = settings;
 		this.#school = school;
+		this.#palette = timetablePalette(lightOf(school.colours).hue);
 		this.#saved = new Saved(school.id);
 		this.semester = initial.semester;
 		this.catalog = initial.catalog && { ...initial.catalog, semester: initial.semester, locale: initial.locale };
@@ -385,8 +388,9 @@ export class Planner {
 	}
 
 	/** The hue of a selected course, or the one a course would get if it were added now. */
-	hueOf(lecture: Lecture): number {
-		return this.#hues.get(courseKey(lecture)) ?? pickHue(this.#hues.values());
+	hueOf(lecture: Lecture, shared?: ReadonlyMap<string, number> | null): number {
+		const key = courseKey(lecture);
+		return displayHue(this.#palette, shared?.get(key) ?? this.#hues.get(key) ?? pickHue(this.#hues.values()));
 	}
 
 	/** The hues of another timetable, where the courses that are here too have the same as here. */

@@ -4,10 +4,47 @@ import type { Lecture, LectureIdentity } from './types.ts';
 /** Hues given to courses, in this order: each stays apart from the ones just before it. */
 export const HUES = [258, 302, 205, 350, 160, 62, 282, 28, 230, 120, 326, 92] as const;
 
+/** HUES are also the keys in saved timetables. Keep those stable and translate
+ * only when painting. The first six slots spread out first. The remaining six
+ * fill the gaps for a busy timetable or a side-by-side comparison. */
+const PALETTES = {
+	rose:    [  6,  65, 307, 164, 248, 114,  35, 337, 204, 278,  89, 139],
+	red:     [ 24, 329,  82, 188, 268, 132,  54, 357, 222, 298, 106, 159],
+	orange:  [ 51, 356, 108, 214, 292, 161,  78, 324, 242,  23, 134, 188],
+	gold:    [ 74,  15, 145, 226, 320, 271,  46, 108, 183, 349, 248, 295],
+	green:   [155, 216,  90, 308,  29, 261, 183, 123, 335,  59, 239, 359],
+	teal:    [177, 235, 112,  50, 299, 356, 146, 206, 267,  80,  22, 327]
+} as const;
+
+export function timetablePalette(hue: number): readonly number[] {
+	if (hue >= 345 || hue < 15) return PALETTES.rose;
+	if (hue < 40) return PALETTES.red;
+	if (hue < 63) return PALETTES.orange;
+	if (hue < 105) return PALETTES.gold;
+	if (hue < 168) return PALETTES.green;
+	if (hue < 204) return PALETTES.teal;
+	return HUES;
+}
+
+export function displayHue(palette: readonly number[], saved: number) {
+	return palette[(HUES as readonly number[]).indexOf(saved)] ?? saved;
+}
+
 /** Greens, yellows and reds look stronger at the same chroma, so they get less of it. */
 const CHROMA_WEIGHT: Partial<Record<number, number>> = {
 	205: 0.72, 160: 0.74, 120: 0.7, 92: 0.8, 62: 0.86, 230: 0.85, 28: 0.9, 350: 0.88, 326: 0.9
 };
+
+// Compact gradients keep a salmon block warm and a mint one green. Avoid
+// pushing the yellow and green stops outside sRGB on pale backgrounds.
+const schoolTones = new Set<number>(Object.values(PALETTES).flat());
+function weight(hue: number) {
+	if (!schoolTones.has(hue)) return CHROMA_WEIGHT[hue] ?? 1;
+	if (hue >= 80 && hue < 150) return 0.76;
+	if (hue >= 150 && hue < 220) return 0.8;
+	if (hue >= 240 && hue < 310) return 0.88;
+	return 0.92;
+}
 
 /** The hue of the page's own light. Gradients lean towards it, so neighbours stay related. */
 const LIGHT_HUE = 275;
@@ -78,11 +115,14 @@ export function sharedHues(
 }
 
 /** Which way round the colour wheel the light is from a hue. */
-const lean = (hue: number) => ((LIGHT_HUE - hue + 540) % 360 - 180 < 0 ? -1 : 1);
+const lean = (hue: number) => {
+	if (schoolTones.has(hue)) return (hue < 45 || (hue >= 135 && hue < 250) || hue >= 315) ? 0.46 : -0.46;
+	return (LIGHT_HUE - hue + 540) % 360 - 180 < 0 ? -1 : 1;
+};
 
 /** Inline style for an element with the class `course`; styles/effects.css makes the colours. */
 export function courseStyle(hue: number): string {
-	return `--h:${hue};--w:${CHROMA_WEIGHT[hue] ?? 1};--s:${lean(hue)}`;
+	return `--h:${hue};--w:${weight(hue)};--s:${lean(hue)}`;
 }
 
 type Tone = readonly [lightness: number, chroma: number];
@@ -90,7 +130,7 @@ type Tone = readonly [lightness: number, chroma: number];
 /** One colour of a course, for what mixes several of them. `turn` leans the hue towards the light. */
 export function courseTone(hue: number, light: Tone, dark: Tone, turn = 0): string {
 	const colour = ([lightness, chroma]: Tone) =>
-		`oklch(${lightness} ${(chroma * (CHROMA_WEIGHT[hue] ?? 1)).toFixed(4)} ${(hue + turn * lean(hue) + 360) % 360})`;
+		`oklch(${lightness} ${(chroma * weight(hue)).toFixed(4)} ${(hue + turn * lean(hue) + 360) % 360})`;
 	return `light-dark(${colour(light)}, ${colour(dark)})`;
 }
 

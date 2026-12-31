@@ -1,12 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { commonCourses } from '../src/lib/core/lectures.ts';
-import { assignHues, courseKey, courseStyle, glowLean, HUES, pickHue, sharedHues } from '../src/lib/core/palette.ts';
+import { assignHues, courseKey, courseStyle, displayHue, glowLean, HUES, pickHue, sharedHues, timetablePalette } from '../src/lib/core/palette.ts';
+import { COLOURS, lightOf } from '../src/schools/colours.ts';
 import en from '../src/lib/string/en.ts';
 import { fill } from '../src/lib/string/fill.ts';
 import ko from '../src/lib/string/ko.ts';
 
 const courses = Array.from({ length: 14 }, (_, i) => ({ code: `CS.${10000 + i}`, group: 'A', dept: 1 }));
+
+test('the first course follows the school, with six easily distinguished colours and twelve different slots', () => {
+	const distance = (a: number, b: number) => Math.abs((a - b + 540) % 360 - 180);
+	for (const [id, colours] of Object.entries(COLOURS)) {
+		const { hue } = lightOf(colours);
+		const palette = timetablePalette(hue);
+		const shown = HUES.map((h) => displayHue(palette, h));
+		assert.equal(new Set(shown).size, 12, id);
+		if (hue >= 230 && hue <= 280) assert.deepEqual(shown, HUES, id);
+		else {
+			assert.ok(distance(shown[0], hue) <= 7, id);
+			for (const [i, value] of shown.entries()) {
+				assert.ok(!HUES.some((original) => original === value), id);
+				for (const previous of shown.slice(0, i)) assert.ok(distance(value, previous) >= (i < 6 ? 42 : 20), id);
+			}
+		}
+	}
+});
+
+test('the original blue palette keeps the same saturation and gradient directions', () => {
+	const weights = [1, 1, 0.72, 0.88, 0.74, 0.86, 1, 0.9, 0.85, 0.7, 0.9, 0.8];
+	HUES.forEach((h, i) => assert.equal(courseStyle(h), `--h:${h};--w:${weights[i]};--s:${(275 - h + 540) % 360 < 180 ? -1 : 1}`));
+});
 const hueList = (list: typeof courses, hues: ReadonlyMap<string, number>) => list.map((course) => hues.get(courseKey(course)));
 
 test('courses take the hues in list order, without repeats while any is unused', () => {

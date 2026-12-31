@@ -40,7 +40,6 @@
 	import { fill } from '../../string/fill.ts';
 	import { commonSection } from '../../string/schedule.ts';
 	import { differs, standsOut, type CourseDiff, type Highlight } from '../../core/lectures.ts';
-	import { courseKey } from '../../core/palette.ts';
 	import type { TableInfo } from '../../core/tables.ts';
 	import { parseTermKey } from '../../core/terms.ts';
 	import { hasOverlap } from '../../core/time.ts';
@@ -83,7 +82,7 @@
 	let loading = $derived(planner.status === 'loading');
 
 	let hues = $derived(other ? planner.sharedHues(lectures) : null);
-	const hueOf = (lecture: Lecture) => hues?.get(courseKey(lecture)) ?? planner.hueOf(lecture);
+	const hueOf = (lecture: Lecture) => planner.hueOf(lecture, hues);
 
 	let pointed = $derived(planner.pointed ?? planner.details?.lecture ?? planner.preview);
 	let preview = $derived.by(() => {
