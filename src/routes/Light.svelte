@@ -5,16 +5,14 @@
 	interface Props {
 		/** The colours that the page, everything on it and the browser's bars are to have. */
 		colours: Colours;
-		icon?: string;
 	}
 
-	let { colours, icon = '/favicon.ico' }: Props = $props();
+	let { colours }: Props = $props();
 
 	const settings = getSettings();
 </script>
 
 <svelte:head>
-	<link rel="icon" href={icon} />
 	{@html `<style>html:root:root{${lightStyle(colours)}}</style>`}
 	{#if settings.theme === 'system'}
 		<meta name="theme-color" media="(prefers-color-scheme: light)" content={pageColour(colours, false)} />
