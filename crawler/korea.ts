@@ -10,11 +10,11 @@ import type { Locale } from '../src/lib/core/preferences.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { building } from '../src/schools/korea/places.ts';
+import { TERMS } from '../src/schools/korea/links.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://sugang.korea.ac.kr';
-const TERMS = ['', '1R', '1S', '2R', '2W'];
 const SEOUL = '1';
 /** Majors and academic foundations are searched by department, unless the answer has all of them. */
 const DIVISIONS = ['00', '24', '01', '30', '41', '71'];
@@ -22,7 +22,7 @@ const BY_DEPARTMENT = ['00', '24'];
 
 /** What is kept of a section. The professors' staff numbers and the notes, some with phone numbers, are not. */
 const FIELDS = ['COUR_CD', 'COUR_CLS', 'COUR_NM', 'PROF_NM', 'CREDIT', 'ISU_NM', 'DEPARTMENT', 'TIME_ROOM'] as const;
-export type Row = Record<(typeof FIELDS)[number], string>;
+export type Row = Record<(typeof FIELDS)[number], string> & { DEPT_CD?: string };
 
 interface Option { DIV: string; CD: string; UP_CD: string; COUR_DIV: string; CAMP: string }
 
@@ -57,7 +57,12 @@ async function download(term: string, locale: Locale): Promise<Row[]> {
 
 	const found = new Map<string, Row>();
 	const keep = (rows: Row[]) => {
-		for (const row of rows) found.set(sectionOf(row), Object.fromEntries(FIELDS.map((field) => [field, row[field] ?? ''])) as Row);
+		for (const row of rows) {
+			const kept = Object.fromEntries(FIELDS.map((field) => [field, row[field] ?? ''])) as Row;
+			// The syllabus needs the offering unit's ID, which can differ for departments with the same label.
+			if (row.DEPT_CD) kept.DEPT_CD = row.DEPT_CD;
+			found.set(sectionOf(row), kept);
+		}
 	};
 	for (const division of DIVISIONS) {
 		const all = await search(division);
@@ -144,7 +149,7 @@ export function toCatalogs(rows: Record<Locale, Row[]>, numbers: Record<string, 
 		const data = rows.ko.map((row): Lecture => {
 			const other = locale === 'en' ? english.get(sectionOf(row)) : undefined;
 			// What is missing in English stays as it is.
-			const say = (field: keyof Row) => clean(other?.[field] || row[field]);
+			const say = (field: (typeof FIELDS)[number]) => clean(other?.[field] || row[field]);
 			const dept = numbers[clean(row.DEPARTMENT)];
 			if (dept !== undefined) deptMap[dept] ??= say('DEPARTMENT');
 			const korean = parseProfessors(row.PROF_NM);
@@ -155,6 +160,7 @@ export function toCatalogs(rows: Record<Locale, Row[]>, numbers: Record<string, 
 				type: say('ISU_NM'),
 				code: row.COUR_CD,
 				group: row.COUR_CLS,
+				...(row.DEPT_CD && { kcode: row.DEPT_CD }),
 				...(dept !== undefined && { dept }),
 				...(prof.length && { prof }),
 				where: parseRooms(row.TIME_ROOM, locale),

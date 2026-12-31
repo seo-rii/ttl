@@ -2,6 +2,7 @@
  * node crawler/sejong.ts 2026_1,2026_3 [cache]
  * Each 수강편람 notice has a pair of spreadsheets. Add its article number here for a new
  * semester, or put both <term>_ko.xlsx and <term>_en.xlsx in the cache folder.
+ * For each exam handbook add its attachment number below. The cache uses <term>.pdf.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,10 +15,24 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/sejong/places.ts';
 import { englishType, TYPES } from '../src/schools/sejong/short.ts';
 import { request } from './retry.ts';
+import { examTable, handbookText } from './sejong-exams.ts';
 import { addTerms } from './semesters.ts';
 
 const SITE = 'https://www.sejong.ac.kr/kor/intro/notice3.do';
 const notices: Record<string, number> = { '2026_1': 862579, '2026_3': 891086 };
+const handbooks: Record<string, number> = { '2026_1': 232292, '2026_3': 236782 };
+
+async function exams(term: string, folder: string) {
+	const attachment = handbooks[term];
+	if (!attachment) return;
+	const url = SITE + '?mode=download&articleNo=' + notices[term] + '&attachNo=' + attachment;
+	const file = join(folder, term + '.pdf');
+	const cached = existsSync(file);
+	const pdf = cached ? readFileSync(file) : Buffer.from(await (await request('Sejong handbook ' + term, url)).arrayBuffer());
+	const lookup = examTable(handbookText(pdf), term, url + '#page=23');
+	if (!cached) writeFileSync(file, Uint8Array.from(pdf));
+	return lookup;
+}
 
 export function attachments(html: string, term: string) {
 	const result: Partial<Record<Locale, string>> = {};
@@ -112,7 +127,7 @@ const departments: Record<string, string> = {
 
 /** 순번 and No. match across sheets. The same course number and class can be offered by
  * multiple departments, each with its own time, room and lecturer. */
-export function toCatalogs(ko: Row[], en: Row[], numbers: Record<string, number>, version: number): Record<Locale, Catalog> {
+export function toCatalogs(ko: Row[], en: Row[], numbers: Record<string, number>, version: number, lookup?: ReturnType<typeof examTable>): Record<Locale, Catalog> {
 	const english = new Map(en.map((row) => [row['No.'], row]));
 	if (!ko.length || ko.length !== en.length || english.size !== ko.length) throw new Error('Missing or repeated Sejong rows');
 	const result: Record<Locale, Catalog> = { ko: { data: [], deptMap: {}, version }, en: { data: [], deptMap: {}, version } };
@@ -134,6 +149,7 @@ export function toCatalogs(ko: Row[], en: Row[], numbers: Record<string, number>
 		result.ko.deptMap[dept] = name;
 		result.en.deptMap[dept] = departments[name] || other['Department/Major'] || name;
 		const time = parseTimes(row['요일 및 강의시간']);
+		const schedule = lookup?.(row);
 		const rooms = [...new Set(row.강의실.split(/\s*,\s*/).filter(Boolean))];
 		for (const locale of ['ko', 'en'] as const) {
 			const isEnglish = locale === 'en';
@@ -144,7 +160,7 @@ export function toCatalogs(ko: Row[], en: Row[], numbers: Record<string, number>
 				type: isEnglish ? englishType(type) : type,
 				...(prof && { prof: [prof] }),
 				where: (isEnglish ? rooms.map(englishPlace) : rooms).join('\n') || null,
-				time, credit
+				time, credit, ...schedule
 			};
 			result[locale].data.push(course);
 		}
@@ -162,7 +178,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		parseTermKey(term);
 		const files = await download(term, folder);
 		const version = Math.round(statSync(files.ko).mtimeMs);
-		const catalogs = toCatalogs(rows(readFileSync(files.ko)), rows(readFileSync(files.en)), numbers, version);
+		const lookup = await exams(term, folder);
+		const catalogs = toCatalogs(rows(readFileSync(files.ko)), rows(readFileSync(files.en)), numbers, version, lookup);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/sejong', locale);
 			mkdirSync(dir, { recursive: true });

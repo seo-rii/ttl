@@ -12,6 +12,7 @@ import { namedPlace } from '../src/schools/ewha/places.ts';
 import { ENGLISH, TYPES } from '../src/schools/ewha/short.ts';
 import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
+import { loadMidterms } from './ewha-exams.ts';
 
 const PAGE = 'https://eureka.ewha.ac.kr/eureka/my/public.do?pgId=';
 const PAGES = { ko: 'P531005519', en: 'P531005520' };
@@ -187,6 +188,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			}
 			const { rows, titles } = JSON.parse(readFileSync(file, 'utf8'));
 			const catalogs = toCatalogs(rows, titles, numbers, part, Math.round(statSync(file).mtimeMs));
+			await loadMidterms(catalogs, term, folder);
 			const { data } = catalogs.ko;
 			const timed = data.filter(({ time }) => time.length).length;
 			if (!data.length || timed < data.length / 2) {

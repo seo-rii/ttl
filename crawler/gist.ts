@@ -3,15 +3,19 @@
  * The answers are kept in the folder, and read from there if they are in it. A term in which few courses
  * have a time yet is still being put together and left out.
  */
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { devNull } from 'node:os';
+import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/gist/places.ts';
-import { request } from './retry.ts';
+import { failure, reason, request, retry } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { addExams } from './gist-exams.ts';
 
 const SITE = 'https://zeus.gist.ac.kr';
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
@@ -56,12 +60,36 @@ export function readRows(answer: string, table: string): Row[] {
 	return rows.map((row) => Object.fromEntries(row.map((value, i) => [names[i], value === '\x03' ? '' : value])) as unknown as Row);
 }
 
+const LIST = SITE + '/sys/lecture/lecture_open.do';
+const SEARCH = SITE + '/uls/ulsOpenListQ/select.do';
+const REFERER = SITE + '/QuickView.html?formname=Lecture::UlsOpenListQ.xfdl';
+
+/** ZEUS sometimes sends a response header with leading whitespace, which Node's HTTP parser rejects.
+ * In that case use curl for both requests in one process. No cookies are saved on disk. */
+async function searchWithCurl(body: string) {
+	const options = ['--silent', '--show-error', '--fail-early', '--fail', '--max-time', '60', '--cookie', '', '--user-agent', AGENT];
+	const { stdout } = await promisify(execFile)('curl', [
+		'-q', ...options, '--output', devNull, LIST, '--next', ...options,
+		'--referer', REFERER, '--header', 'Content-Type: text/plain;charset=UTF-8', '--data-binary', body, SEARCH
+	], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 });
+	return stdout;
+}
+
 async function download(term: string, locale: Locale): Promise<Row[]> {
 	const { year, term: part } = parseTermKey(term);
 	// The search only answers with the cookies of its page.
-	const page = await request(`GIST ${term} ${locale}`, `${SITE}/sys/lecture/lecture_open.do`, { headers: { 'user-agent': AGENT } });
-	const cookie = page.headers.getSetCookie().map((entry) => entry.split(';')[0]).join('; ');
-	await page.arrayBuffer();
+	const name = `GIST ${term} ${locale}`;
+	const cookie = await retry(name, async () => {
+		try {
+			const page = await fetch(LIST, { headers: { 'user-agent': AGENT } });
+			if (!page.ok) throw failure(page.status);
+			await page.arrayBuffer();
+			return page.headers.getSetCookie().map((entry) => entry.split(';')[0]).join('; ');
+		} catch (error) {
+			if (reason(error).includes('Unexpected whitespace after header value')) return null;
+			throw error;
+		}
+	});
 	const rows: Row[] = [];
 	for (const level of ['USR01.UNIV', GRADUATE]) {
 		await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -69,12 +97,13 @@ async function download(term: string, locale: Locale): Promise<Row[]> {
 			univ_clsf_cd: level, yy: year, shtm_cd: `USR03.${TERMS[part]}`, sust_mj_cd: '', cptn_div_cd: '', curs_rech_div_cd: '', cors_detl_div_cd: '',
 			sbjt_nm: '', lang_div: LANGUAGES[locale], user_div: 'lec', cncllt_yn: 'N', lt_lang: ''
 		};
-		const response = await request(`GIST ${term} ${locale}`, `${SITE}/uls/ulsOpenListQ/select.do`, {
+		const body = ['SSV:utf-8', ...Object.entries(query).map(([name, value]) => `${name}=${value}`), ''].join('\x1e');
+		const answer = cookie === null ? await searchWithCurl(body) : await (await request(name, SEARCH, {
 			method: 'POST',
-			headers: { 'user-agent': AGENT, cookie, referer: `${SITE}/QuickView.html?formname=Lecture::UlsOpenListQ.xfdl`, 'content-type': 'text/plain;charset=UTF-8' },
-			body: ['SSV:utf-8', ...Object.entries(query).map(([name, value]) => `${name}=${value}`), ''].join('\x1e')
-		});
-		rows.push(...readRows(await response.text(), 'dsMain'));
+			headers: { 'user-agent': AGENT, cookie, referer: REFERER, 'content-type': 'text/plain;charset=UTF-8' },
+			body
+		})).text();
+		rows.push(...readRows(answer, 'dsMain'));
 	}
 	return rows.map((row) => ({ ...row, LT_SPRF_NM: staffNames(row.LT_SPRF_NM).join('\n') }));
 }
@@ -169,6 +198,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			continue;
 		}
 		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs));
+		await addExams(term, folder, catalogs);
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/gist/${locale}`, { recursive: true });
 			writeFileSync(`static/gist/${locale}/result_${term}.json`, JSON.stringify(catalogs[locale]));

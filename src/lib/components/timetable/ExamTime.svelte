@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { Icon } from 'nunui';
 	import CoursePopover from './CoursePopover.svelte';
+	import CourseSources from './CourseSources.svelte';
 	import DayPicker from './DayPicker.svelte';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getSchool } from '../../school.ts';
@@ -42,7 +43,7 @@
 		const on = dateFor(dates, i);
 		return on ? String(+on.slice(8)) : '';
 	}) : []);
-	let status = $derived(time ? [examSummary(l, [time]), time.room].filter(Boolean).join(' · ') : times ? l.EXAM_PENDING : l.NO_EXAM);
+	let status = $derived(time ? examSummary(l, [time]) : times ? l.EXAM_PENDING : l.NO_EXAM);
 
 	// Use the course meeting as an editable suggestion. A suggestion is never saved automatically.
 	// svelte-ignore state_referenced_locally
@@ -111,6 +112,7 @@
 			<div class="heading">
 				<h2>{lecture.title}</h2>
 				<p>{exam === 'midterm' ? l.MIDTERM : l.FINAL} · {status}</p>
+				<CourseSources {lecture} {exam} />
 			</div>
 			{#if days.length > 1 && dates.length <= 7}
 				<div class="days"><DayPicker {days} {notes} bind:value={() => on ? weekdayOf(on) : day, pickDay} /></div>

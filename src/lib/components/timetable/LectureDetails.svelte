@@ -20,6 +20,7 @@
 <script lang="ts">
 	import { Icon } from 'nunui';
 	import CoursePopover from './CoursePopover.svelte';
+	import CourseSources from './CourseSources.svelte';
 	import MiniWeek from './MiniWeek.svelte';
 	import { getSchool } from '../../school.ts';
 	import { getSettings } from '../../settings.svelte.ts';
@@ -28,7 +29,6 @@
 	import { examLine, examSummary } from '../../string/exams.ts';
 	import { commonSection, meetingLines } from '../../string/schedule.ts';
 	import { formatCompetition, isCrowded } from '../../core/compete.ts';
-	import { isAddedByHand } from '../../core/lectures.ts';
 	import { otlUrl } from '../../core/links.ts';
 	import { fullPlace } from '../../core/places.ts';
 	import type { Lecture } from '../../core/types.ts';
@@ -74,16 +74,11 @@
 			const times = planner.examOf(lecture, exam);
 			const name = exam === 'midterm' ? l.MIDTERM : l.FINAL;
 			if (!times?.length) return [`${name} ${examSummary(l, times)}`];
-			return times.map((slot) => [name, examSummary(l, [slot]), slot.room].filter(Boolean).join(' '));
+			return times.map((slot) => name + ' ' + examSummary(l, [slot]));
 		});
 	});
 	/** Exams follow the class times, so courses whose classes overlap are not named again. */
 	let examConflicts = $derived(new Set(exams.flatMap((exam) => planner.conflictsOf(lecture, exam)).filter((other) => !conflicts.includes(other))));
-	let syllabus = $derived.by(() => {
-		if (!school.syllabus || lecture.custom || !lecture.code || isAddedByHand(lecture, school)) return;
-		const sections = planner.catalog?.data.filter((other) => other.code === lecture.code && !isAddedByHand(other, school)) ?? [];
-		return school.syllabus(lecture, sections, { year: planner.year, term: planner.term, locale: settings.locale });
-	});
 	let otl = $derived(school.otl ? otlUrl(lecture, numbers) : undefined);
 	$effect(() => {
 		if (school.otl) loadNumbers();
@@ -123,6 +118,7 @@
 						<p>{credit} · {prof}</p>
 						<p>{[dept, code].filter(Boolean).join(' · ')}</p>
 						{#if section}<p>{both} · {section}</p>{/if}
+						<CourseSources {lecture} exam={planner.exam} />
 					{/if}
 				</div>
 				{#if mobile && !lecture.custom}{@render heart()}{/if}
@@ -142,7 +138,6 @@
 				<p class="conflict">{fill(l.EXAM_CONFLICTS, { titles: [...examConflicts].map(({ title }) => title).join(', ') })}</p>
 			{/if}
 			<div class="actions">
-				{#if syllabus}{@render link(syllabus, 'description', l.SYLLABUS)}{/if}
 				{#if school.history && lecture.code}
 					<button type="button" class="action" onclick={() => { close(); planner.history = lecture; }}><Icon icon="history" size={20} />{l.HISTORY}</button>
 				{/if}

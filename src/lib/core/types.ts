@@ -27,10 +27,14 @@ export interface Lecture extends LectureIdentity {
 	prof?: string[];
 	where?: string | null;
 	time: TimeSlot[];
+	/** Public syllabus for this section and term, when its URL is supplied by the catalog. */
+	syllabus?: string;
 	/** The weekday and time that both the midterm and the final exam use. A day early in catalogs before 2025_1. */
 	exam?: TimeSlot[];
 	/** Separate published sittings. An absent key leaves the time unknown. */
 	examTimes?: Partial<Record<'midterm' | 'final', TimeSlot[] | null>>;
+	/** Official notice specific to this section, distinct from the university calendar. */
+	examSources?: Partial<Record<'midterm' | 'final', string>>;
 	credit: number;
 	au?: number;
 	kcode?: string | null;

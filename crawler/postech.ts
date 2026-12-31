@@ -12,6 +12,7 @@ import { englishPlace } from '../src/schools/postech/places.ts';
 import { englishType } from '../src/schools/postech/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { applySyllabi } from './syllabus-exams.ts';
 
 const SITE = 'https://plms.postech.ac.kr/local/ubion/course/lists.php';
 const TERMS = ['', '10', '11', '20', '21'];
@@ -173,6 +174,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const pages = await download(term, folder);
 		const version = Math.round(statSync(join(folder, term + '_en__1.json')).mtimeMs);
 		const catalogs = toCatalogs(pages, numbers, version);
+		applySyllabi('postech', term, catalogs);
 		if (!catalogs.ko.data.length) {
 			console.log(term + ': no courses');
 			continue;

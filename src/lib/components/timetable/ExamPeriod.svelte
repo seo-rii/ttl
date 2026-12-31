@@ -4,11 +4,15 @@
 	import { validPeriod, type Exam } from '../../core/exams.ts';
 	import { getSettings } from '../../settings.svelte.ts';
 	import { getPlanner } from '../../state/planner.svelte.ts';
+	import { getSchool } from '../../school.ts';
+	import { periodLink } from '../../../schools/courseLinks.ts';
 	import { periodText } from '../../string/exams.ts';
 
 	let { exam, label, mobile }: { exam: Exam; label: string; mobile: boolean } = $props();
 	const settings = getSettings();
 	const planner = getPlanner();
+	const school = getSchool();
+	let source = $derived(periodLink(school, planner.semester, exam));
 	let l = $derived(settings.messages);
 	let anchor = $state<HTMLButtonElement>();
 	let start = $state('');
@@ -40,9 +44,9 @@
 				}
 			}}>
 				<h2>{exam === 'midterm' ? l.MIDTERM : l.FINAL} · {l.SET_EXAM_PERIOD}</h2>
-				{#if planner.announced?.source}
-					<a href={planner.announced.source} target="_blank" rel="noopener noreferrer">
-						{official || l.SCHOOL_CALENDAR} <Icon icon="open_in_new" size={15} />
+				{#if source}
+					<a href={source.href} target="_blank" rel="noopener noreferrer">
+						{official || l[source.label]} <Icon icon="open_in_new" size={15} />
 					</a>
 				{/if}
 				<label>{l.START_DATE}<input required type="date" bind:value={start} /></label>

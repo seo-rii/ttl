@@ -4,6 +4,7 @@ import { COLOURS } from '../colours.ts';
 import { building, buildingName, fullPlace, shortPlace } from './places.ts';
 import semesters from './semesters.json' with { type: 'json' };
 import { shortDept, shortType } from './short.ts';
+import { syllabus } from './links.ts';
 
 /** Six periods of 75 minutes, and four of 50 minutes in the evening. */
 const periods = [540, 630, 720, 810, 900, 990, 1080, 1140, 1200, 1260];
@@ -26,6 +27,7 @@ const school: School = {
 	competition: false,
 	history: false,
 	otl: false,
+	syllabus,
 
 	exactFirst: true,
 	ignoredTitles: [],

@@ -60,6 +60,38 @@ Courses without a building on the map, such as online ones, are listed below it.
 [campus map of OTL](https://otl.sparcs.org/campus_map.svg) as plain coordinates and loads nothing from elsewhere. A shared
 timetable has no map.
 
+## Syllabi and exam sources
+
+Open a course's details or its exam editor to see the official sources for the selected term. A syllabus link
+opens the section's document or viewer. A search or sign-in link goes to the university system where the student
+can look up the course. SNU's LikeSNU archive also lists previous offerings. A calendar or notice search does
+not establish an exam time.
+
+The public importers keep stable identifiers for Korea University, Konkuk and POSTECH. Inha supplies a print
+link per section, and Yonsei publishes a booklet for selected online sections. Those links are in `Lecture.syllabus`.
+The two languages share the same section identity. `Lecture.examSources` holds official notices by exam, including
+notices where a section's exact slot is still unknown. A null entry in `examTimes` means that no sitting is required.
+Missing information stays open for the student's own entry.
+
+The normal import includes the following 2026 exam sources. The first four read published tables directly.
+
+| University | Scope | Importer |
+| --- | --- | --- |
+| Ewha | Spring and fall general education midterms | `crawler/ewha-exams.ts` |
+| GIST | Revised undergraduate midterm and final spreadsheets for fall | `crawler/gist-exams.ts` |
+| Pusan | Fall mechanical engineering midterm and final room assignments | `crawler/pusan-exams.ts` |
+| Sejong | Spring and fall e-learning tables on page 23 of the handbooks | `crawler/sejong-exams.ts` |
+| Konkuk and POSTECH | Explicit dates and times in individual public syllabi | `crawler/syllabus-exams.ts` |
+
+Konkuk and POSTECH need an extra request per section to examine the syllabus. The usual course import reapplies
+the reviewed rows from `crawler/<id>-syllabi.json`. To collect the public plans as well, run
+`node crawler/import.js postech,konkuk 2026_3 --syllabi`. This step runs for regular semesters only.
+To scan just one saved catalog, run `node crawler/syllabus-exams.ts postech 2026_3 [cache-folder]`.
+Pass a fresh folder to refetch documents, or append `--cached` to parse downloaded pages only. The latter
+keeps previous records for sections whose files are absent. Review changes to both the extracted rows and
+the two catalogs. The checked-in extraction covers part of the 2026 syllabi. Dates without a time range,
+conflicting schedules and tentative times do not create exam blocks.
+
 ## Exam timetable
 
 All universities have separate midterm and final views in spring and fall. A summer or winter term only
@@ -253,7 +285,8 @@ Summer and winter terms (`2026_2`, `2026_4`) come from the same places as the ot
 week and for up to nine hours, and many courses are internships or online, without a time. `periods.short` of a `School` has their hours.
 
 Those of GIST come from its public course search. The staff numbers in it are not kept. A term in which few courses other than
-research have a time yet is left out.
+research have a time yet is left out. If ZEUS sends a header that Node cannot parse, the importer uses the system's
+`curl` executable for the course search.
 
 Those of SNU come from its public course search, as a sheet. The crawler leaves out the research for a thesis and the courses
 that SNU has marked to be cancelled.

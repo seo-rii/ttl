@@ -11,6 +11,7 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/konkuk/places.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { applySyllabi } from './syllabus-exams.ts';
 
 const SITE = 'https://sugang.konkuk.ac.kr/sugang/';
 const PAGE = `${SITE}jsp/search/searchMainOuter.jsp`;
@@ -241,6 +242,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const codes = [...new Set(answers.rows.map(({ haksu_id }) => haksu_id))].sort();
 		const titles = await addTitles(join(folder, 'titles.json'), term.slice(0, 4), codes);
 		const catalogs = toCatalogs(answers, titles, short, numbers, Math.round(statSync(file).mtimeMs));
+		applySyllabi('konkuk', term, catalogs);
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
 		if (!data.length || (!short && timed < data.length / 2)) throw new Error(`${term} is not published: ${timed} of ${data.length} courses have a time`);

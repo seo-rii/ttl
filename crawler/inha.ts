@@ -28,6 +28,7 @@ export interface Row {
 	/** "월4,5,6,수4,5,6(2북364)" */
 	time: string;
 	prof: string;
+	syllabus?: string;
 }
 
 export interface List {
@@ -43,15 +44,26 @@ const decode = (text: string) => text
 	.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&(middot|amp);/g, (_, name) => (name === 'amp' ? '&' : '·'))
 	.replace(/\s+/g, ' ').trim();
 
+/** Only the course number's official print actions. Keep the report's own encoded Value exactly as published. */
+function printLink(cell: string, id: string) {
+	const report = /OpenPrint\('(LecPlan_(?:Syllabus_)?Rpt\.aspx\?Value=(?:[A-Za-z0-9]|%[\da-fA-F]{2})+)'\)/.exec(cell)?.[1];
+	if (report) return { syllabus: 'https://sugang.inha.ac.kr/STD/SU_65002/' + report };
+	const abeek = /OpenPrintABEEK\('https?:\/\/abeek\.inha\.ac\.kr\/(ReportCurrinfo\.aspx\?yearterm=\d{5}&haksu_no=(\w+)&bunban=(\w+))'\)/
+		.exec(cell.replaceAll('&amp;', '&'));
+	if (abeek && abeek[2] + '-' + abeek[3] === id) return { syllabus: 'https://abeek.inha.ac.kr/' + abeek[1] };
+	return {};
+}
+
 const cellsOf = (html: string) => [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
-	.map(([, row]) => [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => decode(cell)));
+	.map(([, row]) => [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => cell));
 
 /** The sections in a table of the list. */
 export function parseRows(html: string): Row[] {
-	return cellsOf(html).flatMap((cells) => {
+	return cellsOf(html).flatMap((raw) => {
+		const cells = raw.map(decode);
 		if (cells.length < 13 || !/^\w+-\w+$/.test(cells[0])) return [];
 		const [id, , title, , credit, type, time, prof] = cells;
-		return [{ id, title, credit, type, time, prof }];
+		return [{ id, title, credit, type, time, prof, ...printLink(raw[0], id) }];
 	});
 }
 
@@ -63,10 +75,11 @@ export function parseTerm(html: string): string | null {
 
 /** The sections in the list of a summer or winter term, each with its major or kind of general course. */
 export function parseSeasonalRows(html: string): { major: string; row: Row }[] {
-	return cellsOf(html).flatMap((cells) => {
+	return cellsOf(html).flatMap((raw) => {
+		const cells = raw.map(decode);
 		if (cells.length < 10 || !/^\w+-\w+$/.test(cells[1])) return [];
 		const [major, id, , title, credit, type, time, prof] = cells;
-		return [{ major, row: { id, title, credit, type: SEASONAL_TYPES[type] ?? type, time, prof } }];
+		return [{ major, row: { id, title, credit, type: SEASONAL_TYPES[type] ?? type, time, prof, ...printLink(raw[1], id) } }];
 	});
 }
 
@@ -275,6 +288,7 @@ export function toCatalogs(lists: Record<Locale, List[]>, numbers: Record<string
 				code,
 				group,
 				dept,
+				...(row.syllabus && { syllabus: row.syllabus }),
 				...(prof.length && { prof }),
 				// The English list cuts long times off, before the room.
 				where: parseRooms(row.time, locale),
