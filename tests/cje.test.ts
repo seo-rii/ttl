@@ -4,6 +4,7 @@ import test from 'node:test';
 import { deflateRawSync } from 'node:zlib';
 import XLSX from 'xlsx';
 import { readTimetable } from '../crawler/cje.ts';
+import { cjeDescriptions } from '../crawler/cje-plans.ts';
 import { placesOf } from '../src/lib/campus/places.ts';
 import { lectureKey } from '../src/lib/core/lectures.ts';
 import type { Catalog } from '../src/lib/core/types.ts';
@@ -16,6 +17,21 @@ import { DEPARTMENTS } from '../src/schools/cje/short.ts';
 
 const catalog = (term: string, lang = 'ko'): Catalog =>
 	JSON.parse(readFileSync('static/cje/' + lang + '/result_' + term + '.json', 'utf8'));
+
+test('uses only descriptions explicitly attributed to a CJE course, shared across languages', () => {
+	const html = '<h4>국어교육과</h4><p>학과 소개. 이론은 국어과교육탐구에서, 교수&middot;학습방법은 국어과교수학습방법론에서 다루고 있다.</p>';
+	assert.deepEqual(cjeDescriptions(html, ''), {
+		국어과교육탐구: '이론을 다룬다.', 국어과교수학습방법론: '교수·학습방법을 다룬다.'
+	});
+	assert.deepEqual(cjeDescriptions(html.replace('국어교육과', '다른 학과'), ''), {});
+	for (const term of ['2026_1', '2026_3']) {
+		const ko = catalog(term).data, en = catalog(term, 'en').data;
+		assert.deepEqual(ko.map((l) => l.plan), en.map((l) => l.plan));
+		const focus = ko.filter((l) => ['CJ059', 'CJ061', 'CJ089', 'CJ094'].includes(l.code!));
+		assert.equal(focus.length, 24);
+		assert.ok(focus.every((l) => l.plan?.scope === 'course' && l.plan.overview && !l.plan.grading));
+	}
+});
 
 // A tiny HWP5 with an uneven column grid and one choice spanning three physical
 // rows but only two periods. It contains no actual document from the university.

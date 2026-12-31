@@ -51,6 +51,13 @@ export default {
     HISTORY: 'Past offerings',
     SECTION_COUNT: '{n} sections',
     SYLLABUS: 'Syllabus',
+	COURSE_OUTLINE: 'Course description',
+	PLAN_OVERVIEW: 'Overview',
+	PLAN_GOALS: 'Learning objectives',
+	PLAN_GRADING: 'Assessment',
+	PLAN_BOOKS: 'Textbooks',
+	PLAN_TOPICS: 'Course schedule',
+	SCHOOL_SOURCES: 'University sources',
 
     FIND_SYLLABUS: 'Find syllabus',
     PAST_SYLLABI: 'Course syllabi incl. past terms',

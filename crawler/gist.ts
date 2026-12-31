@@ -16,6 +16,8 @@ import { englishPlace } from '../src/schools/gist/places.ts';
 import { failure, reason, request, retry } from './retry.ts';
 import { addTerms } from './semesters.ts';
 import { addExams } from './gist-exams.ts';
+import { downloadGistPlans } from './gist-plans.ts';
+import { PlanReports } from './plan-reports.ts';
 
 const SITE = 'https://zeus.gist.ac.kr';
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
@@ -189,6 +191,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	const saved: string[] = [];
 	for (const term of terms.split(',').filter(Boolean).sort()) {
+		const fresh = !existsSync(fileOf(term, 'ko'));
 		const ko = await load(term, 'ko');
 		// Research never has a time, and is most of what there is in summer and winter.
 		const taught = ko.filter((row) => row.CPTN_DIV_NM !== RESEARCH);
@@ -199,6 +202,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		}
 		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs));
 		await addExams(term, folder, catalogs);
+		const reports = new PlanReports('gist', term, folder);
+		if (reports.pending && (fresh || Number(process.env.TTL_PLAN_LIMIT) > 0)) {
+			try {
+				await downloadGistPlans(term, catalogs.ko, reports);
+			} catch (error) {
+				console.warn('GIST public report viewer unavailable:', reason(error));
+			}
+		}
+		reports.apply(catalogs);
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/gist/${locale}`, { recursive: true });
 			writeFileSync(`static/gist/${locale}/result_${term}.json`, JSON.stringify(catalogs[locale]));

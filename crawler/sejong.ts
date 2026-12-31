@@ -168,6 +168,19 @@ export function toCatalogs(ko: Row[], en: Row[], numbers: Record<string, number>
 	return result;
 }
 
+/** Sejong's public booklet describes a course independently of its lecturer.
+ * Only match a unique course number, name AND credit value in the same edition. */
+export function applyOutlines(term: string, catalogs: Record<Locale, Catalog>) {
+	if (term !== '2026_1' && term !== '2026_3') return;
+	const outlines: Record<string, [string, string]> = JSON.parse(readFileSync('crawler/sejong-outlines.json', 'utf8'));
+	for (const [i, row] of catalogs.ko.data.entries()) {
+		const pair = outlines[row.title.replace(/\s+/g, '') + ':' + row.credit];
+		const other = catalogs.en.data[i];
+		if (!pair || pair[0] !== row.code || row.code !== other?.code || row.group !== other.group || row.dept !== other.dept) continue;
+		row.plan = other.plan = { scope: 'course', overview: pair[1] };
+	}
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const [terms = '', folder = 'node_modules/.cache/sejong'] = process.argv.slice(2);
 	mkdirSync(folder, { recursive: true });
@@ -180,6 +193,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const version = Math.round(statSync(files.ko).mtimeMs);
 		const lookup = await exams(term, folder);
 		const catalogs = toCatalogs(rows(readFileSync(files.ko)), rows(readFileSync(files.en)), numbers, version, lookup);
+		applyOutlines(term, catalogs);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/sejong', locale);
 			mkdirSync(dir, { recursive: true });

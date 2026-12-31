@@ -14,6 +14,7 @@ import { englishPlace, splitRooms } from '../src/schools/kongju/places.ts';
 import { courseType, englishType } from '../src/schools/kongju/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { addKongjuDescriptions, loadKongjuDescriptions } from './kongju-plans.ts';
 
 const SITE = 'https://www.kongju.ac.kr/bbs/KNU/2128/';
 const notices: Record<string, number> = { '2026_1': 422106, '2026_3': 429677 };
@@ -292,12 +293,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const file = 'src/schools/kongju/departments.json';
 	const numbers: Record<string, number> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 	const saved: string[] = [];
+	const descriptions = await loadKongjuDescriptions(folder);
 	for (const term of terms.split(',').filter(Boolean).sort()) {
 		parseTermKey(term);
 		const zip = join(folder, term + '.zip');
 		if (!existsSync(zip)) await download(term, zip);
 		const catalogs = toCatalogs(timetable(readFileSync(zip)), numbers, Math.round(statSync(zip).mtimeMs));
 		for (const locale of ['ko', 'en'] as const) {
+			addKongjuDescriptions(catalogs[locale], descriptions);
 			const dir = join('static/kongju', locale);
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(join(dir, 'result_' + term + '.json'), JSON.stringify(catalogs[locale]));

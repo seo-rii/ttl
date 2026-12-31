@@ -13,6 +13,7 @@ import { building } from '../src/schools/korea/places.ts';
 import { TERMS } from '../src/schools/korea/links.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { fillSyllabi, planLimit } from './syllabus-exams.ts';
 
 const SITE = 'https://sugang.korea.ac.kr';
 const SEOUL = '1';
@@ -186,6 +187,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	const saved: string[] = [];
 	for (const term of terms.split(',').filter(Boolean).sort()) {
+		const cached = existsSync(fileOf(term, 'ko'));
 		const ko = await load(term, 'ko');
 		const timed = ko.filter(({ TIME_ROOM }) => parseTimes(TIME_ROOM, term).length).length;
 		if (timed < ko.length / 2 || !ko.length) {
@@ -193,6 +195,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			continue;
 		}
 		const catalogs = toCatalogs({ ko, en: await load(term, 'en') }, numbers, Math.round(statSync(fileOf(term, 'ko')).mtimeMs), term);
+		await fillSyllabi('korea', term, catalogs, join(folder, 'syllabi'), planLimit(cached));
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/korea/${locale}`, { recursive: true });
 			const text = JSON.stringify(catalogs[locale]);

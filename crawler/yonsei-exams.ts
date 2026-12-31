@@ -1,5 +1,6 @@
 import { weekdayOf } from '../src/lib/core/exams.ts';
-import type { Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import type { CoursePlan, Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import outlines from './yonsei-plans.json' with { type: 'json' };
 
 const sitting = (on: string, sh: number, eh: number): TimeSlot[] => [
 	{ on, date: weekdayOf(on), sh, sm: 0, eh, em: 0 }
@@ -7,7 +8,7 @@ const sitting = (on: string, sh: number, eh: number): TimeSlot[] => [
 
 // Each PDF combines several syllabi. Include a GD-labelled plan only when its stated
 // audience also includes regular students, and only for the matching online section.
-const syllabi: Record<string, { file: string; pages: Record<string, [string, number]> }> = {
+export const syllabi: Record<string, { file: string; pages: Record<string, [string, number]> }> = {
 	'2026_1': {
 		file: '1011767',
 		pages: {
@@ -43,6 +44,8 @@ export function addExams(term: string, lectures: Lecture[]) {
 		const plan = plans.pages[lecture.code + '-' + lecture.group];
 		if (plan && lecture.prof?.includes(plan[0]) && lecture.where?.startsWith('동영상')) {
 			lecture.syllabus = 'https://www.yonsei.ac.kr/bbs/sc/58/' + plans.file + '/download.do#page=' + plan[1];
+			const content = (outlines as Record<string, Record<string, CoursePlan>>)[term]?.[lecture.code + '-' + lecture.group];
+			if (content) lecture.plan = content;
 		}
 		if (lecture.group !== '01-00') continue;
 		let times: Lecture['examTimes'];

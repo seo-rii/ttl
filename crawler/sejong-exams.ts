@@ -1,49 +1,14 @@
-import { inflateSync } from 'node:zlib';
+import { hwpPdfRuns } from './hwp-pdf.ts';
 import { validDay, weekdayOf } from '../src/lib/core/exams.ts';
 import { validSlot } from '../src/lib/core/lectures.ts';
 import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Lecture, TimeSlot } from '../src/lib/core/types.ts';
 
-/** Sejong prints both exam tables on p.23 of the course handbook. These PDFs use
- * Flate streams and Identity-H glyphs with ToUnicode mappings. Read just that
- * page, without a PDF viewer or optional executables on the import machine. */
+/** Sejong prints both exam tables on p.23 of the course handbook. */
 export function handbookText(pdf: Buffer) {
-	const data = pdf.toString('latin1');
-	const pages = [...data.matchAll(/^(\d+) 0 obj\s*<<\s*\/Type \/Page\b[^>]*?\/Contents (\d+) 0 R/gm)];
-	const stream = (id: string) => {
-		const start = data.indexOf('\n' + id + ' 0 obj\n');
-		const begin = data.indexOf('\nstream\n', start);
-		const end = data.indexOf('\nendstream', begin);
-		if (start < 0 || begin < 0 || end <= begin || !data.slice(start, begin).includes('/FlateDecode')) {
-			throw new Error('Missing Sejong handbook stream ' + id);
-		}
-		return inflateSync(Uint8Array.from(pdf.subarray(begin + 8, end)), { maxOutputLength: 3_000_000 }).toString('latin1');
-	};
-	if (!data.startsWith('%PDF-') || !pages[22]) throw new Error('Missing Sejong exam page');
-	const content = stream(pages[22][2]);
-	const fonts = new Map<string, Map<number, number>>();
-	for (const [, font, id] of data.matchAll(/\/Name \/(F\d+)\s+[^>]*?\/ToUnicode (\d+) 0 R/g)) {
-		const map = new Map<number, number>();
-		for (const entry of stream(id).matchAll(/^<([\da-f]{4})> <([\da-f]{4})>(?: <([\da-f]{4})>)?$/gim)) {
-			const first = parseInt(entry[1], 16), last = entry[3] ? parseInt(entry[2], 16) : first;
-			const start = parseInt(entry[3] ?? entry[2], 16);
-			for (let i = first; i <= last; i++) map.set(i, start + i - first);
-		}
-		fonts.set(font, map);
-	}
-	let text = '';
-	for (const [, font, block] of content.matchAll(/BT\s+\/(F\d+)[^[]*\[([^\]]*)\]TJ\s+ET/g)) {
-		const glyphs = fonts.get(font);
-		if (!glyphs) throw new Error('Missing Sejong handbook font ' + font);
-		for (const [, hex] of block.matchAll(/<([a-f\d]+)>/gi)) {
-			for (let i = 0; i < hex.length; i += 4) {
-				const code = glyphs.get(parseInt(hex.slice(i, i + 4), 16));
-				if (code === undefined) throw new Error('Unmapped Sejong handbook glyph');
-				text += String.fromCharCode(code);
-			}
-		}
-	}
-	return text.replace(/\s/g, '');
+	const [page] = hwpPdfRuns(pdf, 22);
+	if (!page) throw new Error('Missing Sejong exam page');
+	return page.map((run) => run.text).join('').replace(/\s/g, '');
 }
 
 type Schedule = Pick<Lecture, 'examTimes' | 'examSources'>;

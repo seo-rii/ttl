@@ -13,6 +13,8 @@ import { englishPlace } from '../src/schools/pusan/places.ts';
 import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
 import { addExams } from './pusan-exams.ts';
+import { PlanReports } from './plan-reports.ts';
+import { readPusanPlans } from './pusan-plans.ts';
 
 const PAGE = 'https://onestop.pusan.ac.kr/page?menuCD=000000000000335';
 
@@ -71,7 +73,7 @@ const SEARCHES: Record<string, string>[] = [
  * Fills in the form for each search and takes what the page has for its Excel button, which is all rows at once.
  * There is nothing if the form does not have the year or the term.
  */
-async function search(page: any, term: string): Promise<List[] | null> {
+async function search(page: any, term: string, reports: PlanReports): Promise<List[] | null> {
 	const { year, term: part } = parseTermKey(term);
 	const fill = async (fields: Record<string, string>) => {
 		await page.evaluate((fields: Record<string, string>) => {
@@ -98,6 +100,7 @@ async function search(page: any, term: string): Promise<List[] | null> {
 				fn_excelDownload();
 			})`);
 			rows.push(...found.map(toRow));
+			if (reports.pending) await readPusanPlans(page, found, reports);
 		}
 		lists.push({ rows, ...(leap && { leap }) });
 	}
@@ -213,13 +216,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	mkdirSync(folder, { recursive: true });
 	const wanted = terms.split(',').filter(Boolean).sort();
 	const fileOf = (term: string) => join(folder, `courses_${term}.json`);
-	const missing = wanted.filter((term) => !existsSync(fileOf(term)));
+	const missing = wanted.filter((term) => !existsSync(fileOf(term)) || Number(process.env.TTL_PLAN_LIMIT) > 0);
 	if (missing.length) {
 		const browser = await openBrowser('pusan.ac.kr');
 		try {
 			for (const term of missing) {
-				const lists = await browser.visit(`Pusan ${term}`, (page) => search(page, term));
-				if (lists?.some(({ rows }) => rows.length)) writeFileSync(fileOf(term), JSON.stringify(lists));
+				const reports = new PlanReports('pusan', term, folder);
+				const lists = await browser.visit(`Pusan ${term}`, (page) => search(page, term, reports));
+				if (!existsSync(fileOf(term)) && lists?.some(({ rows }) => rows.length)) writeFileSync(fileOf(term), JSON.stringify(lists));
 			}
 		} finally {
 			await browser.close();
@@ -235,6 +239,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		}
 		const catalogs = toCatalogs(JSON.parse(readFileSync(fileOf(term), 'utf8')), departments, Math.round(statSync(fileOf(term)).mtimeMs));
 		await addExams(term, folder, catalogs);
+		new PlanReports('pusan', term, folder).apply(catalogs);
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
 		if (timed < data.length / 2 || !data.length) {

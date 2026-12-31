@@ -1,0 +1,36 @@
+{
+	"2026_3": {
+		"AAS1001-01": {
+			"title": "아시아학 개론",
+			"teacher": "김소연",
+			"plan": {
+				"overview": "This introductory course provides an overview of some key issues relating to Asia and Asian Studies. The course facilitates an interdisciplinary understanding of Asia through the region's geography, history, culture, economy and politics.",
+				"grading": "Final exam 50%, Assignments 30%, Participation 20% (subject to change)"
+			}
+		},
+		"AAS3006-01": {
+			"title": "아시아의 기후와 환경",
+			"teacher": "유예지",
+			"plan": {
+				"overview": "This course examines climate and environmental change in Asia through the lens of critical environmental politics. It explores how political, economic, and historical forces shape unequal vulnerabilities, resource conflicts, and competing responses to ecological crisis.",
+				"objectives": "Students will deepen their understanding of climate and environmental issues in Asia by examining their political, economic, historical, and social dimensions through the lens of critical environmental politics."
+			}
+		},
+		"AAS3021-01": {
+			"title": "국제개발협력과 아시아 I",
+			"teacher": "김소연",
+			"plan": {
+				"overview": "The purpose of this module is to introduce and analyse some of the key issues that are central to the politics of international development cooperation (DC) in Asia – both in terms of policy/rhetoric and the reality on the ground. Being guided by the key theoretical concepts in critical development geography/studies, the module draws on both the past/historical accounts and more recent cases of DC in Asia.",
+				"grading": "Presentations 40%, In-class activities 20%, Assignments 30%, Participation 10% (subject to change)"
+			}
+		},
+		"AAT2004-01": {
+			"title": "Intro to Creative Computing",
+			"teacher": "Kim, Jee Won",
+			"plan": {
+				"overview": "This course prepares students for using code as a creative medium. This is an introductory course to computational art and design area.",
+				"objectives": "General knowledge/understanding of cultural-historical context/theories of how computational/software environment brought about aesthetic changes for producers of visual materials. These changes will be categorized as themes such as 'simulate', 'repetition', 'interaction', etc."
+			}
+		}
+	}
+}

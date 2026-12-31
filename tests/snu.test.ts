@@ -66,9 +66,11 @@ test('SNU common exams use the Korean section roster and leave other terms and s
 	const run = () => toCatalogs({ ko: [korean], en: [english] }, {}, 1, '2026_3');
 	const { ko, en } = run();
 	assert.deepEqual(ko.data[0].examTimes, {
-		midterm: [{ on: '2026-10-17', date: 5, sh: 13, sm: 0, eh: 15, em: 0 }],
-		final: [{ on: '2026-12-12', date: 5, sh: 13, sm: 0, eh: 15, em: 0 }]
+		midterm: [{ on: '2026-10-17', date: 5, sh: 13, sm: 0, eh: 14, em: 45 }],
+		final: [{ on: '2026-12-12', date: 5, sh: 13, sm: 0, eh: 15, em: 15 }]
 	});
+	assert.equal(commonExams('2026_3', 'F31.112', '001')?.final?.[0].em, 0);
+	assert.equal(commonExams('2026_3', 'F31.105', '100')?.midterm?.[0].eh, 15);
 	assert.deepEqual(en.data[0].examTimes, ko.data[0].examTimes);
 	korean[22] = '영어';
 	assert.equal(run().en.data[0].examTimes, undefined);

@@ -14,7 +14,7 @@ import { failure, Refusal, retry } from './retry.ts';
 export const PATIENCE = 180_000;
 
 /** Playwright from the project or from where npm keeps global packages, as it is too large to come with the site for this. */
-function playwright() {
+export function playwright() {
 	const require = createRequire(import.meta.url);
 	for (const folder of [() => '', () => execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim()]) {
 		try {

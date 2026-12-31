@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '../src/lib/core/preferences.ts';
-import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import type { Catalog, CoursePlan, Lecture, TimeSlot } from '../src/lib/core/types.ts';
+import { cleanField, keepReports, planFields } from './plan-reports.ts';
 import { namedPlace } from '../src/schools/dongguk/places.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
@@ -16,19 +17,50 @@ const SITE = 'https://support.dongguk.edu/';
 const PAGE = `${SITE}unis/index.do?t=6544684B636D786A4E6B4A46566E63355A45394D536D78524E44526F647A3039`;
 const SEMESTERS: Record<string, string> = { 1: 'CM160.10', 2: 'CM160.11', 3: 'CM160.20', 4: 'CM160.21' };
 
-/** What is kept of a section, as the list has it. The staff numbers, the remarks and the descriptions are not. */
+/** Keep the published descriptions and evaluation percentages, without staff numbers or remarks. */
 const FIELDS = [
 	'SBJ_NO', 'DVCLS', 'SBJ_NM', 'SBJ_ENG_NM', 'CDT', 'CPDIV_CD', 'CPDIV_CD_NM', 'DETL_CURI_CD_NM', 'COLG_NM', 'DPT_NM', 'MJR_NM',
 	'OPEN_DPTMJR_CD', 'DEPT_ENG_ABR_NM', 'PROF_KOR_DSC', 'TMTBL_KOR_DSC', 'ROOM_KOR_DSC', 'TKCRS_PCNT', 'ALL_FULL_PCNT'
 ] as const;
-export type Row = Record<(typeof FIELDS)[number], string | number | null>;
+export type Row = Record<(typeof FIELDS)[number], string | number | null> & { plans?: Record<Locale, CoursePlan> };
+
+/** The two descriptions belong to the course, while marking percentages are section-specific. */
+export function sectionPlans(row: Record<string, unknown>) {
+	const labels: Record<string, [string, string]> = {
+		ATND_EVAL: ['출석', 'Attendance'], MID_EVAL: ['중간', 'Midterm'], FNL_EVAL: ['기말', 'Final'], PROJ_EVAL: ['과제', 'Assignments']
+	};
+	for (let i = 1; i <= 5; i++) {
+		const label = cleanField(String(row['ETC_EVAL' + i + '_DSC'] ?? ''));
+		labels['ETC_EVAL' + i] = [label || '기타 ' + i, label && !/^기타\d?$/.test(label) ? label : 'Other ' + i];
+	}
+	const parts = Object.entries(labels).flatMap(([k, names]) => {
+		const rate = Number(row[k + '_RATE']);
+		return rate > 0 && rate <= 100 ? [{ names, rate }] : [];
+	});
+	const valid = parts.reduce((sum, part) => sum + part.rate, 0) === 100;
+	const ko = cleanField(String(row.SBJ_KOR_EXPLN_DSC ?? ''));
+	const en = cleanField(String(row.SBJ_ENG_EXPLN_DSC ?? ''));
+	const make = (i: number, overview: string) => {
+		const grading = valid ? parts.map(({ names, rate }) => names[i] + ' ' + rate + '%').join(', ') : '';
+		const plan = planFields({ overview, grading });
+		if (plan && !grading) plan.scope = 'course';
+		return plan;
+	};
+	const first = make(0, ko || en), second = make(1, en || ko);
+	return first && second ? { ko: first, en: second } : undefined;
+}
 
 /** The sections of a term, or null if the list says that it does not show it (yet). */
 export function parseRows(answer: string): Row[] | null {
 	const { dsMain, ERRMSGINFO } = JSON.parse(answer) as { dsMain?: Row[]; ERRMSGINFO?: { ERRMSG: string } };
 	if (ERRMSGINFO && /조회기간 아닙니다/.test(ERRMSGINFO.ERRMSG)) return null;
 	if (!dsMain?.length) throw new Error(ERRMSGINFO?.ERRMSG ?? 'No courses');
-	return dsMain.map((row) => Object.fromEntries(FIELDS.map((field) => [field, row[field] ?? null])) as Row);
+	return dsMain.map((row) => {
+		const plans = sectionPlans(row);
+		const section = Object.fromEntries(FIELDS.map((field) => [field, row[field] ?? null])) as unknown as Row;
+		if (plans) section.plans = plans;
+		return section;
+	});
 }
 
 /** Asks for what the page asks for when a visitor opens it and presses 조회. */
@@ -179,6 +211,7 @@ export function toCatalogs(rows: Row[], numbers: Record<string, number>, version
 				type: typeOf(row, locale),
 				code: text(row.SBJ_NO),
 				group: text(row.DVCLS),
+				...(row.plans && { plan: row.plans[locale] }),
 				dept: numbers[departmentName(row)],
 				...(prof.length && { prof }),
 				where: parseRooms(text(row.ROOM_KOR_DSC), locale),
@@ -213,6 +246,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		}
 		const catalogs = toCatalogs(JSON.parse(readFileSync(file, 'utf8')), numbers, Math.round(statSync(file).mtimeMs));
 		for (const locale of ['ko', 'en'] as const) {
+			keepReports('dongguk', term, locale, catalogs[locale]);
 			mkdirSync(`static/dongguk/${locale}`, { recursive: true });
 			writeFileSync(`static/dongguk/${locale}/result_${term}.json`, JSON.stringify(catalogs[locale]));
 		}

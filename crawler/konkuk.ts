@@ -11,7 +11,7 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/konkuk/places.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
-import { applySyllabi } from './syllabus-exams.ts';
+import { fillSyllabi, planLimit } from './syllabus-exams.ts';
 
 const SITE = 'https://sugang.konkuk.ac.kr/sugang/';
 const PAGE = `${SITE}jsp/search/searchMainOuter.jsp`;
@@ -237,15 +237,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	for (const term of saved) {
 		const file = join(folder, `courses_${term}.json`), short = /[24]$/.test(term);
-		if (!existsSync(file)) writeFileSync(file, JSON.stringify(await download(term)));
+		const cached = existsSync(file);
+		if (!cached) writeFileSync(file, JSON.stringify(await download(term)));
 		const answers: Answers = JSON.parse(readFileSync(file, 'utf8'));
 		const codes = [...new Set(answers.rows.map(({ haksu_id }) => haksu_id))].sort();
 		const titles = await addTitles(join(folder, 'titles.json'), term.slice(0, 4), codes);
 		const catalogs = toCatalogs(answers, titles, short, numbers, Math.round(statSync(file).mtimeMs));
-		applySyllabi('konkuk', term, catalogs);
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
 		if (!data.length || (!short && timed < data.length / 2)) throw new Error(`${term} is not published: ${timed} of ${data.length} courses have a time`);
+		await fillSyllabi('konkuk', term, catalogs, join(folder, 'syllabi'), planLimit(cached));
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/konkuk/${locale}`, { recursive: true });
 			writeFileSync(`static/konkuk/${locale}/result_${term}.json`, JSON.stringify(catalogs[locale]));

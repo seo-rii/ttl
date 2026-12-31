@@ -49,6 +49,13 @@ export default {
     HISTORY: '개설 이력',
     SECTION_COUNT: '분반 {n}개',
     SYLLABUS: '강의계획서',
+	COURSE_OUTLINE: '교과목 개요',
+	PLAN_OVERVIEW: '강의 개요',
+	PLAN_GOALS: '수업 목표',
+	PLAN_GRADING: '평가 방법',
+	PLAN_BOOKS: '교재',
+	PLAN_TOPICS: '강의 진도',
+	SCHOOL_SOURCES: '학교 자료',
 
     FIND_SYLLABUS: '강의계획서 조회',
     PAST_SYLLABI: '과목별 계획서 · 이전 학기 포함',

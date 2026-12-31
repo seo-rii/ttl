@@ -14,11 +14,62 @@ import { building, namedPlace, shortPlace } from '../src/schools/snue/places.ts'
 import { DEPARTMENTS, TYPES } from '../src/schools/snue/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { hwpParagraphs } from './cnue-snue-hwp.ts';
 
 const notices: Record<string, number> = { '2026_1': 50971, '2026_3': 54288 };
 const normalize = (s: string) => s.normalize('NFKC').replace(/[\s.,·․･・‧:/「」()~-]/g, '').toLowerCase();
 const entries = new Map(Object.entries(courses).map(([code, [title, credit, type]]) =>
 	[normalize(String(title)), { code, title: String(title), credit: Number(credit), type: String(type) }]));
+
+// Public intensive course notice 51029. Each day in the HWP table has a
+// column of times followed by a column of activities. Keep teaching slots
+// only. The practical assessment is part of class, not a midterm or final.
+export function skiPlan(paragraphs: string[], lecture: Lecture) {
+	const heading = paragraphs.find((line) => line.includes('수강생(26-1학기'));
+	const teacher = paragraphs.find((line) => line.startsWith('담당교수:'));
+	const start = paragraphs.indexOf('스키 강의 세부 일정');
+	if (start < 0 || !heading || !normalize(heading).includes(normalize(lecture.title)) ||
+		!lecture.prof?.some((prof) => teacher?.endsWith(' ' + prof))) return;
+	const weeks: string[] = [];
+	const schedule = paragraphs.find((line) => /^1\.\s*일\s*정/.test(line));
+	const range = schedule?.match(/2026\.\s*\d+\.\s*\d+\([월화수목금토일]\)\s*[～~]\s*\d+\.\s*\d+\([월화수목금토일]\)/)?.[0].replace(/\s+/g, '');
+	for (let i = start + 1; i < paragraphs.length; i++) {
+		if (!/^\d일차$/.test(paragraphs[i])) continue;
+		const slots: string[] = [];
+		let j = i + 1;
+		while (/^\d{2}::?\d{2}(?:-(?:\d{2}:\d{2})?)?$/.test(paragraphs[j])) {
+			slots.push(paragraphs[j++].replace('::', ':'));
+		}
+		const lessons = slots.flatMap((slot, k) => {
+			const subject = paragraphs[j + k];
+			return subject?.includes('스키강습') ? [slot + ' ' + subject] : [];
+		});
+		if (lessons.length) weeks.push(paragraphs[i] + ' · ' + lessons.join(', '));
+	}
+	if (weeks.length === 4) return { ...(range && { overview: '스키 강의 세부 일정 · ' + range }), weeks };
+}
+
+export async function addIntensivePlan(catalogs: { ko: Catalog; en: Catalog }, term: string, folder: string) {
+	if (term !== '2026_1') return;
+	const course = (lecture: Lecture) => lecture.code === 'a30212' && lecture.group === 'A';
+	const file = join(folder, '51029.hwp');
+	try {
+		const cached = existsSync(file);
+		const url = 'https://portal.snue.ac.kr/common/nttFileDownload.do?fileKey=209390d801bded74d95f26ee48bcbd62&bbsId=1081';
+		const bytes = cached ? readFileSync(file) : Buffer.from(await (await request('SNUE 51029', url, {}, [1000])).arrayBuffer());
+		const paragraphs = hwpParagraphs(bytes);
+		for (const catalog of Object.values(catalogs)) {
+			const matches = catalog.data.filter(course);
+			if (matches.length !== 1) continue;
+			const plan = skiPlan(paragraphs, matches[0]);
+			if (!plan) throw new Error('Unexpected SNUE intensive schedule');
+			matches[0].plan = plan;
+		}
+		if (!cached) writeFileSync(file, Uint8Array.from(bytes));
+	} catch (error) {
+		console.warn('Skipping SNUE intensive course plan', error);
+	}
+}
 
 function rooms(text: string) {
 	let last = '';
@@ -150,6 +201,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const file = join(folder, key + '.xlsx');
 		if (!existsSync(file)) await download(key, file);
 		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs));
+		await addIntensivePlan(result, key, folder);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/snue', locale);
 			mkdirSync(dir, { recursive: true });

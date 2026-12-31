@@ -12,6 +12,7 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { namedPlace } from '../src/schools/sogang/places.ts';
 import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
+import { refreshSogang, sogangPlans } from './sogang-plans.ts';
 
 const PAGE = 'https://sis109.sogang.ac.kr/sap/bc/webdynpro/sap/zcmw9016?sap-language=KO';
 const TERMS = ['', '1학기', '하계학기', '2학기', '동계학기'];
@@ -106,7 +107,7 @@ export function yearsOf(text: string, locale: Locale): string {
  * years and the buildings with an English name. `numbers` are those of the departments, which go on with every
  * new one, as timetables and links are saved with them.
  */
-export function toCatalogs(rows: Row[], numbers: Record<string, number>, version: number): Record<Locale, Catalog> {
+export function toCatalogs(rows: Row[], numbers: Record<string, number>, version: number, term = ''): Record<Locale, Catalog> {
 	for (const name of [...new Set(rows.map((row) => clean(row['학과'])))].sort()) {
 		if (name) numbers[name] ??= Math.max(0, ...Object.values(numbers)) + 1;
 	}
@@ -118,6 +119,7 @@ export function toCatalogs(rows: Row[], numbers: Record<string, number>, version
 			if (dept !== undefined) deptMap[dept] = name;
 			const type = yearsOf(row['권장학년'], locale);
 			const prof = parseProfessors(row['교수진']);
+			const content = sogangPlans[term]?.[row['과목번호'] + '-' + row['분반']];
 			return {
 				title: clean(row['과목명']),
 				...(type && { type }),
@@ -125,6 +127,7 @@ export function toCatalogs(rows: Row[], numbers: Record<string, number>, version
 				group: row['분반'],
 				...(dept !== undefined && { dept }),
 				...(prof.length && { prof }),
+				...(content && content.title === row['과목명'] && content.teacher === row['교수진'] && { plan: content.plan }),
 				where: parseRooms(row['수업시간/강의실'], locale),
 				time: parseTimes(row['수업시간/강의실']),
 				credit: Number(row['학점']) || 0
@@ -142,12 +145,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const wanted = terms.split(',').filter(Boolean).sort();
 	mkdirSync(folder, { recursive: true });
 	const fileOf = (term: string) => join(folder, `courses_${term}.json`);
-	const missing = wanted.filter((term) => !existsSync(fileOf(term)));
+	// Optional public PDF refresh: node crawler/sogang.ts 2026_3 [folder] --plans=10
+	const limit = Number(process.argv.find((arg) => arg.startsWith('--plans='))?.split('=')[1] ?? 0);
+	const missing = wanted.filter((term) => !existsSync(fileOf(term)) || limit > 0);
 	if (missing.length) {
 		// The server leaves out its intermediate certificate.
 		const browser = await openBrowser('sogang.ac.kr', readFileSync(new URL('./sectigo-ov-r36.pem', import.meta.url), 'utf8'));
 		try {
-			for (const term of missing) writeFileSync(fileOf(term), JSON.stringify((await browser.visit(`Sogang ${term}`, (page) => search(page, term))).map(toRow)));
+			for (const term of missing) {
+				const rows = await browser.visit(`Sogang ${term}`, async (page) => {
+					const rows = await search(page, term);
+					if (limit > 0) await refreshSogang(page, term, rows, limit);
+					return rows.map(toRow);
+				});
+				if (!existsSync(fileOf(term))) writeFileSync(fileOf(term), JSON.stringify(rows));
+			}
 		} finally {
 			await browser.close();
 		}
@@ -156,7 +168,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	for (const term of wanted) {
 		const file = fileOf(term);
 		const rows: Row[] = JSON.parse(readFileSync(file, 'utf8'));
-		const catalogs = toCatalogs(rows, numbers, Math.round(statSync(file).mtimeMs));
+		const catalogs = toCatalogs(rows, numbers, Math.round(statSync(file).mtimeMs), term);
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
 		if (timed < data.length / 2 || !data.length) {

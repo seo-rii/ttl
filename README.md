@@ -62,10 +62,12 @@ timetable has no map.
 
 ## Syllabi and exam sources
 
-Open a course's details or its exam editor to see the official sources for the selected term. A syllabus link
-opens the section's document or viewer. A search or sign-in link goes to the university system where the student
-can look up the course. SNU's LikeSNU archive also lists previous offerings. A calendar or notice search does
-not establish an exam time.
+Open a course's details or its exam editor to read the available parts of its syllabus in TTL.
+`Lecture.plan` can contain an overview, learning objectives, assessment, textbooks and weekly topics.
+The text retains its original language when no translation is available. A **Course description**
+(`scope: 'course'`) comes from the curriculum. It does not specify an instructor's grading or exams.
+**University sources** separately contains available documents, academic notices or the school's lookup page.
+The browser does not contact those sites when reading a plan.
 
 The public importers keep stable identifiers for Korea University, Konkuk and POSTECH. Inha supplies a print
 link per section, and Yonsei publishes a booklet for selected online sections. Those links are in `Lecture.syllabus`.
@@ -81,16 +83,41 @@ The normal import includes the following 2026 exam sources. The first four read 
 | GIST | Revised undergraduate midterm and final spreadsheets for fall | `crawler/gist-exams.ts` |
 | Pusan | Fall mechanical engineering midterm and final room assignments | `crawler/pusan-exams.ts` |
 | Sejong | Spring and fall e-learning tables on page 23 of the handbooks | `crawler/sejong-exams.ts` |
-| Konkuk and POSTECH | Explicit dates and times in individual public syllabi | `crawler/syllabus-exams.ts` |
+| Konkuk, POSTECH, Korea University and Inha | Explicit dates and times in individual public syllabi | `crawler/syllabus-exams.ts` |
 
-Konkuk and POSTECH need an extra request per section to examine the syllabus. The usual course import reapplies
-the reviewed rows from `crawler/<id>-syllabi.json`. To collect the public plans as well, run
-`node crawler/import.js postech,konkuk 2026_3 --syllabi`. This step runs for regular semesters only.
-To scan just one saved catalog, run `node crawler/syllabus-exams.ts postech 2026_3 [cache-folder]`.
-Pass a fresh folder to refetch documents, or append `--cached` to parse downloaded pages only. The latter
-keeps previous records for sections whose files are absent. Review changes to both the extracted rows and
-the two catalogs. The checked-in extraction covers part of the 2026 syllabi. Dates without a time range,
-conflicting schedules and tentative times do not create exam blocks.
+### Updating teaching content
+
+Coverage varies by university and semester. Some reports take several seconds per section or exist only
+for a subset of courses. An import keeps the data already extracted for matching sections. The four
+syllabus importers in the last row read up to 50 more reports per newly downloaded course list by default.
+Set `TTL_PLAN_LIMIT` for a bounded batch on an existing catalog, or to zero for an offline plan replay.
+Each university runs independently with its own cache. For example:
+
+```sh
+node crawler/import.js postech,konkuk,korea 2026_3 --syllabi
+node crawler/syllabus-exams.ts inha 2026_3,2026_4
+node crawler/syllabus-exams.ts korea 2026_3 node_modules/.cache/korea/syllabi --cached
+```
+
+The first two commands scan all available sections when no limit is set. Use an empty cache folder for
+a complete refresh. The last example only parses previously downloaded reports. Keep raw responses local.
+Review both catalogs and the small `crawler/<id>-syllabi.json` exam extracts. Regular semesters support
+exam extraction. Dates without a time range and ambiguous times do not create exam blocks.
+
+| Source | How to refresh |
+| --- | --- |
+| Dongguk | The public course response includes descriptions and assessment weights. |
+| GIST, Pusan, UNIST | The university importers read public print viewers. Set `TTL_PLAN_LIMIT` to collect more reports. |
+| Ewha, Sogang | Use `node crawler/ewha.ts 2026_3 node_modules/.cache/ewha --plans` for the visible general education page or `node crawler/sogang.ts 2026_3 node_modules/.cache/sogang --plans=10` for a batch of PDFs. |
+| Yonsei | `node crawler/yonsei-plans.ts` reads the online course booklet. |
+| SNU | `node crawler/snu-plans.ts 2026_3` updates LikeSNU descriptions. The selected section syllabi and corrected mathematics schedules use reviewed department publications. |
+| Sejong | `python crawler/sejong-outlines.py` reads the 2026 catalog. It requires a unique course number for the exact title and credit value. |
+| Cheongju | `node crawler/cje-plans.ts` reads the department descriptions. |
+| Busan, Chuncheon, Daegu and Seoul National Universities of Education, Joongbu, Kongju, KOREATECH and UOS | The corresponding course importers match curriculum documents, department descriptions or course notices. |
+
+Run the usual university importer after refreshing a separate set of descriptions or a booklet.
+The Sejong, Sogang and Yonsei PDF refreshes require Python with PyMuPDF. Report viewers use the
+same Playwright setup as the course search. The timetable can display collected data without either tool.
 
 ## Exam timetable
 

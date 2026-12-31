@@ -12,6 +12,7 @@ import { parseTermKey } from '../src/lib/core/terms.ts';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { snuPlan } from './snu-plans.ts';
 
 const SITE = 'https://sugang.snu.ac.kr/';
 const HEADERS = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36' };
@@ -86,13 +87,18 @@ const deptOf = (row: string[]) => (row[COLUMN.dept] || row[COLUMN.college]).repl
 export function commonExams(term: string, code: string, group: string): Lecture['examTimes'] {
 	if (term !== '2026_3' || !/^\d{3}$/.test(group) || group === '000') return;
 	const n = Number(group);
-	const sitting = (on: string, sh: number): TimeSlot[] => [{
-		on, date: (new Date(on).getUTCDay() + 6) % 7, sh, sm: 0, eh: sh + 2, em: 0
+	const sitting = (on: string, sh: number, eh = sh + 2, em = 0): TimeSlot[] => [{
+		on, date: (new Date(on).getUTCDay() + 6) % 7, sh, sm: 0, eh, em
 	}];
 	if (code === 'F11.101' && n <= 78) return { final: sitting('2026-12-05', 10) };
-	if ((code === 'F31.105' && ((n <= 27 && n !== 11 && n !== 24) || n === 100))
-		|| ((code === 'F31.107' || code === 'F31.110') && n <= 3)
-		|| (code === 'F31.112' && n <= 5)) {
+	// The department revised the exam hours on August 3, after the June 17 general notice.
+	// https://web.math.snu.ac.kr/board/index.php?mid=ta2_L03 (also ta2_L07 and ta2_L11).
+	// The department's section list omits 100. Life science has its own 2-hour exams (ta2_308).
+	if ((code === 'F31.105' && n <= 27 && n !== 11 && n !== 24)
+		|| ((code === 'F31.107' || code === 'F31.110') && n <= 3)) {
+		return { midterm: sitting('2026-10-17', 13, 14, 45), final: sitting('2026-12-12', 13, 15, 15) };
+	}
+	if ((code === 'F31.105' && n === 100) || (code === 'F31.112' && n <= 5)) {
 		return { midterm: sitting('2026-10-17', 13), final: sitting('2026-12-12', 13) };
 	}
 	if ((code === 'F32.102' && n <= 11) || (code === 'F32.103' && n === 1)) {
@@ -120,6 +126,7 @@ export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<s
 			const dept = numbers[deptOf(original)];
 			if (dept !== undefined) deptMap[dept] ??= deptOf(row);
 			const { [COLUMN.topic]: topic, [COLUMN.prof]: prof } = row;
+			const plan = term && snuPlan(term, original[COLUMN.code], original[COLUMN.group], original[COLUMN.title], original[COLUMN.prof]);
 			const examTimes = original[COLUMN.language] === '한국어' ? commonExams(term, row[COLUMN.code], row[COLUMN.group]) : undefined;
 			return [{
 				title: topic ? `${row[COLUMN.title]}: ${topic}` : row[COLUMN.title],
@@ -133,6 +140,7 @@ export function toCatalogs(sheets: Record<Locale, string[][]>, numbers: Record<s
 				credit: Number(row[COLUMN.credit]) || 0,
 				cap: parseInt(row[COLUMN.seats]) || 0,
 				reg: parseInt(row[COLUMN.applied]) || 0,
+				...(plan && { plan }),
 				...(examTimes && { examTimes })
 			}];
 		});

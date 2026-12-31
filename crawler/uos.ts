@@ -12,6 +12,29 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { withBuilding } from '../src/schools/uos/places.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { cleanField, keepReports } from './plan-reports.ts';
+
+/** There is no term, section or assessment information in the School of Economics curriculum. */
+export function economicsCourses(html: string) {
+	const courses = new Map<string, { title: string; overview: string }>();
+	for (const [, item] of html.matchAll(/<li class="sl-course-item">([\s\S]*?)<\/li>/g)) {
+		const code = /class="sl-course-item__code">\((\d+)\)/.exec(item)?.[1];
+		const title = cleanField(/class="sl-course-item__name">([\s\S]*?)<\/span>/.exec(item)?.[1] ?? '');
+		const overview = cleanField(/class="sl-course-item__content">([\s\S]*?)<\/p>/.exec(item)?.[1] ?? '');
+		if (code && title && overview) courses.set(code, { title, overview });
+	}
+	return courses;
+}
+
+export function addCourseOutlines(catalog: Catalog, courses: ReturnType<typeof economicsCourses>) {
+	const normalize = (s: string) => s.normalize('NFKC').replace(/\s+/g, '');
+	for (const section of catalog.data) {
+		const course = courses.get(section.code ?? '');
+		if (course && normalize(section.title) === normalize(course.title)) {
+			section.plan = { scope: 'course', overview: course.overview };
+		}
+	}
+}
 
 const SITE = 'https://www.uos.ac.kr';
 /** What the site adds for a visitor who has not signed in, after it has looked for a sign-in. */
@@ -213,6 +236,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const departments = 'src/schools/uos/departments.json';
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	const saved: string[] = [];
+	const source = join(folder, 'economics.html');
+	let curriculum: ReturnType<typeof economicsCourses> | undefined;
 	for (const term of terms.split(',').filter(Boolean).sort()) {
 		const kept = readdirSync(folder).find((name) => new RegExp(`^courses_${term}\\.xlsx?$`).test(name));
 		const file = kept ? join(folder, kept) : await download(term, folder);
@@ -221,7 +246,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			continue;
 		}
 		const catalogs = toCatalogs(readRows(new Uint8Array(readFileSync(file))), numbers, Math.round(statSync(file).mtimeMs));
+		if (!curriculum && (!kept || existsSync(source))) {
+			const html = existsSync(source) ? readFileSync(source, 'utf8')
+				: await (await request('UOS Economics', 'https://econ.uos.ac.kr/undergraduate-curriculum')).text();
+			curriculum = economicsCourses(html);
+			if (!curriculum.size) throw new Error('UOS Economics curriculum changed');
+			if (!existsSync(source)) writeFileSync(source, html);
+		}
 		for (const locale of ['ko', 'en'] as const) {
+			if (curriculum) addCourseOutlines(catalogs[locale], curriculum);
+			keepReports('uos', term, locale, catalogs[locale]);
 			mkdirSync(`static/uos/${locale}`, { recursive: true });
 			writeFileSync(`static/uos/${locale}/result_${term}.json`, JSON.stringify(catalogs[locale]));
 		}

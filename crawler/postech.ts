@@ -12,7 +12,7 @@ import { englishPlace } from '../src/schools/postech/places.ts';
 import { englishType } from '../src/schools/postech/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
-import { applySyllabi } from './syllabus-exams.ts';
+import { fillSyllabi, planLimit } from './syllabus-exams.ts';
 
 const SITE = 'https://plms.postech.ac.kr/local/ubion/course/lists.php';
 const TERMS = ['', '10', '11', '20', '21'];
@@ -171,14 +171,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	const saved: string[] = [];
 	for (const term of terms.split(',').filter(Boolean).sort()) {
+		const cached = existsSync(join(folder, term + '_en__1.json'));
 		const pages = await download(term, folder);
 		const version = Math.round(statSync(join(folder, term + '_en__1.json')).mtimeMs);
 		const catalogs = toCatalogs(pages, numbers, version);
-		applySyllabi('postech', term, catalogs);
 		if (!catalogs.ko.data.length) {
 			console.log(term + ': no courses');
 			continue;
 		}
+		await fillSyllabi('postech', term, catalogs, join(folder, 'syllabi'), planLimit(cached));
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/postech', locale);
 			mkdirSync(dir, { recursive: true });

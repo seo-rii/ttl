@@ -14,6 +14,7 @@ import { building, namedPlace, shortPlace } from '../src/schools/dnue/places.ts'
 import { DEPARTMENTS, TYPES } from '../src/schools/dnue/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { hwpPdfRuns } from './hwp-pdf.ts';
 
 const announcements: Record<string, number> = { '2026_1': 17768, '2026_3': 18603 };
 const site = 'https://www.dnue.ac.kr';
@@ -31,6 +32,98 @@ const variants: Record<string, string> = {
 
 const cell = (v: unknown) => String(v ?? '').trim();
 const compact = (v: unknown) => cell(v).replace(/\s+/g, '');
+
+// 교과목개요 by admission year. A class in its fourth year in 2026
+// follows the 2023 curriculum, even when its name appears in both PDFs.
+const descriptions: Record<number, number> = { 2023: 11901, 2024: 14704, 2025: 16104, 2026: 17665 };
+const curriculumNames: Record<string, string> = {
+	생활속물리탐구: '생활속의물리탐구',
+	음악교과서분석및지도법: '음악교과서분석및지도',
+	'과학교과교재연구및지도법Ⅰ(물리지구과학)': '과학교과교재연구및지도법Ⅰ',
+	'과학교과교재연구및지도법Ⅱ(생물화학)': '과학교과교재연구및지도법Ⅱ'
+};
+
+export function dnueDescriptions(pdf: Buffer) {
+	const pages = hwpPdfRuns(pdf);
+	if (!compact(pages[0]?.map((run) => run.text).join('')).startsWith('【교과목개요】')) {
+		throw new Error('Unexpected DNUE curriculum PDF');
+	}
+	const result = new Map<string, string>();
+	const ambiguous = new Set<string>();
+	let title = '', body = '';
+	function finish() {
+		const overview = body.trim().replace(/\s+/g, ' ');
+		if (title && overview.length > 20 && !/@|https?:|010-\d/.test(overview)) {
+			const names = title === '건강과스포츠ⅠⅡ' ? ['건강과스포츠Ⅰ', '건강과스포츠Ⅱ'] : [curriculumNames[title] ?? title];
+			for (const name of names) {
+				if (result.has(name) && result.get(name) !== overview) ambiguous.add(name);
+				result.set(name, overview);
+			}
+		}
+		title = body = '';
+	}
+	for (const runs of pages) {
+		const lines: { x: number; y: number; text: string }[] = [];
+		for (const { x, y, text } of runs) {
+			const last = lines.at(-1);
+			if (last && last.y === y) last.text += text;
+			else lines.push({ x, y, text });
+		}
+		// Hancom can emit the lower table before the upper table on a page.
+		for (const { x, text } of lines.sort((a, b) => a.y - b.y)) {
+			const line = text.trim();
+			if (!line) continue;
+			// Instructional text begins at x=271 or an indented position. Section
+			// headings are outside the table, and department names are at x>4300.
+			// A description may continue below the next page's heading.
+			if (x < 260 || x > 4300 || compact(line) === '개요' || /^[◉▪]/.test(line)) continue;
+			if (line.startsWith('◇')) {
+				finish();
+				title = plain(line.slice(1).replace(/\(\s*[A-Za-z][^가-힣]*$/, '').replace(/ㆍ/g, '·'));
+			} else if (title && (body || !/^\(\s*[A-Za-z]/.test(line))) {
+				// A physical line can end in the middle of a Korean word. The
+				// document encodes its own whitespace, including trailing spaces.
+				body += text;
+			}
+		}
+	}
+	finish();
+	for (const key of ambiguous) result.delete(key);
+	if (!result.size) throw new Error('No DNUE course descriptions');
+	return result;
+}
+
+export async function loadDnueDescriptions(folder: string) {
+	const plans = new Map<number, Map<string, string>>();
+	for (const [year, post] of Object.entries(descriptions)) {
+		const file = join(folder, 'curriculum-' + year + '.pdf');
+		try {
+			if (existsSync(file)) {
+				plans.set(Number(year), dnueDescriptions(readFileSync(file)));
+				continue;
+			}
+			const url = site + '/kor/CMS/Board/Board.do?board_seq=' + post + '&mCode=MN120&mgr_seq=77&mode=view';
+			const html = await (await request('DNUE curriculum ' + year, url, {}, [1000])).text();
+			const link = /href="(\/kor\/ajx_json\/UploadMgr\/downloadRun\.do\?qcode=[\w=+/%-]+)"[^>]*>[^<]*교과목개요\d?\((\d+)학번\)\.pdf/i.exec(html);
+			if (!link || link[2] !== year) throw new Error('Wrong DNUE attachment for ' + year);
+			const bytes = Buffer.from(await (await request('DNUE PDF ' + year, site + link[1], {}, [1000])).arrayBuffer());
+			plans.set(Number(year), dnueDescriptions(bytes));
+			writeFileSync(file, Uint8Array.from(bytes));
+		} catch (error) {
+			console.warn('Skipping DNUE curriculum ' + year, error);
+		}
+	}
+	return plans;
+}
+
+export function addDnueDescriptions(lectures: Lecture[], term: string, plans: Map<number, Map<string, string>>) {
+	for (const lecture of lectures) {
+		const grade = Number(lecture.group?.split('-')[0]);
+		const year = Number(term.slice(0, 4)) - grade + 1;
+		const overview = plans.get(year)?.get(plain(lecture.title));
+		if (overview) lecture.plan = { scope: 'course', overview };
+	}
+}
 
 interface Offering {
 	lecture: Lecture;
@@ -366,11 +459,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const keys = [...new Set(terms.split(','))].sort();
 	for (const key of keys) if (!Object.hasOwn(announcements, key)) throw new Error('No DNUE notice for ' + key);
 	mkdirSync(folder, { recursive: true });
+	const plans = await loadDnueDescriptions(folder);
 	for (const key of keys) {
 		const file = join(folder, key + '.xlsx');
 		if (!existsSync(file)) await download(key, file);
 		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs));
 		for (const locale of ['ko', 'en'] as const) {
+			addDnueDescriptions(result[locale].data, key, plans);
 			const dir = join('static/dnue', locale);
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(join(dir, 'result_' + key + '.json'), JSON.stringify(result[locale]));

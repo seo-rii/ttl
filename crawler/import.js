@@ -23,9 +23,8 @@ export function importsFor(args) {
 		if (id === 'inha') throw new Error('Inha picks its own terms. Run node crawler/inha.ts');
 		const folder = join(cache, id);
 		const job = { id, args: [`crawler/${id}.ts`, keys.join(','), folder] };
-		const regular = keys.filter((term) => /_[13]$/.test(term));
-		if (!scan || !regular.length || (id !== 'konkuk' && id !== 'postech')) return job;
-		return { ...job, syllabi: ['crawler/syllabus-exams.ts', id, regular.join(','), join(folder, 'syllabi')] };
+		if (!scan || !['konkuk', 'postech', 'korea'].includes(id)) return job;
+		return { ...job, syllabi: ['crawler/syllabus-exams.ts', id, keys.join(','), join(folder, 'syllabi')] };
 	});
 }
 

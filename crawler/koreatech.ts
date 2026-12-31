@@ -31,6 +31,86 @@ const clean = (value: unknown) => String(value ?? '').trim();
 const compact = (value: unknown) => clean(value).replace(/\s/g, '');
 const key = (code: unknown, group: unknown) => compact(code) + '/' + compact(group).padStart(2, '0');
 
+// 학사공지: K-MOOC 교과목별 수강 지정 강좌 안내, 취업전략 교과목 수강 안내.
+const planNotices: Record<string, { mooc: number; career: number }> = {
+	'2026_1': { mooc: 1553, career: 1535 },
+	'2026_3': { mooc: 1607, career: 1599 }
+};
+const plain = (value: unknown) => clean(value).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ')
+	.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const termName = (term: string) => term.slice(0, 4) + '학년도 ' + (term.endsWith('_1') ? '1' : '2') + '학기';
+
+export function applyCareerPlans(lectures: Lecture[], term: string, html: string) {
+	const body = plain(html);
+	if (!body.includes('[취업전략] ' + termName(term))) throw new Error('Unexpected KOREATECH career notice');
+	const grading = /성적부여\s*:\s*(S\/U\([^()]+\))/.exec(body)?.[1];
+	for (const [, row] of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+		const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(([, value]) => plain(value));
+		const code = cells.find((value) => /^SHB(?:900|905)$/.test(value));
+		const overview = cells.at(-1);
+		if (!code || !overview?.includes('취업전략')) continue;
+		for (const lecture of lectures) {
+			if (lecture.code === code && compact(lecture.title) === compact(cells[0])) {
+				lecture.plan = { overview, ...(grading && { grading }) };
+			}
+		}
+	}
+}
+
+export function applyMoocPlans(lectures: Lecture[], term: string, html: string, sheet: Sheet) {
+	const body = plain(html);
+	if (!body.includes(termName(term) + ' K-MOOC 교과목별 수강 지정 강좌') ||
+		compact(sheet[0]?.[1]) !== '교과목명' || compact(sheet[1]?.[10]) !== '강좌개요') {
+		throw new Error('Unexpected KOREATECH K-MOOC notice');
+	}
+	const grading = /담당교수가 지정한 제출기한 내 이수증을 제출하지 않는 경우[^()]{0,60}미이수\(U학점\) 처리됨/.exec(body)?.[0];
+	// A single section spans several rows of designated courses. The first four
+	// columns are vertically merged. Blank rows also occur after cancellations.
+	const sections = new Map<Lecture, string[]>();
+	let current: string[] | undefined;
+	for (const row of sheet.slice(2)) {
+		if (row.slice(0, 4).some(clean)) {
+			const matches = lectures.filter((lecture) => compact(lecture.title) === compact(row[1]) &&
+				lecture.group === clean(row[2]).padStart(2, '0') && lecture.prof?.includes(clean(row[3])));
+			current = matches.length === 1 && row[5] !== '폐강' ? [] : undefined;
+			if (current) sections.set(matches[0], current);
+		}
+		const title = plain(row[5]), overview = plain(row[10]).replace(/^강좌\s*개요\s*/, '');
+		if (current && title && overview && !/@|https?:|010-\d/.test(overview)) {
+			current.push('[' + title + '] ' + overview);
+		}
+	}
+	for (const [lecture, entries] of sections) {
+		if (entries.length) lecture.plan = { overview: entries.join('\n\n'), ...(grading && { grading }) };
+	}
+}
+
+export async function addPlans(catalogs: { ko: Catalog; en: Catalog }, folder: string, term: string) {
+	const posts = planNotices[term];
+	if (!posts) return;
+	for (const kind of ['mooc', 'career'] as const) {
+		try {
+			const post = posts[kind], path = join(folder, term + '-' + kind);
+			const url = 'https://www.koreatech.ac.kr/notice/view.es?board_id=16&mid=a10604030000&post_seq=' + post;
+			const cached = existsSync(path + '.html');
+			const html = cached ? readFileSync(path + '.html', 'utf8') : await (await request('KOREATECH ' + kind, url, {}, [1000])).text();
+			if (kind === 'mooc') {
+				const file = path + '.xlsx';
+				const saved = existsSync(file);
+				const bytes = saved ? readFileSync(file) : Buffer.from(await (await request('KOREATECH K-MOOC', bulletin(post, 1), {}, [1000])).arrayBuffer());
+				const sheet = workbook(bytes);
+				for (const catalog of Object.values(catalogs)) applyMoocPlans(catalog.data, term, html, sheet);
+				if (!saved) writeFileSync(file, Uint8Array.from(bytes));
+			} else {
+				for (const catalog of Object.values(catalogs)) applyCareerPlans(catalog.data, term, html);
+			}
+			if (!cached) writeFileSync(path + '.html', html);
+		} catch (error) {
+			console.warn('Skipping KOREATECH ' + kind + ' plans', error);
+		}
+	}
+}
+
 function workbook(data: Buffer, roomBook = false) {
 	// Hancom's spring workbook prefixes SpreadsheetML elements with x:.
 	// SheetJS needs those elements in the default namespace for worksheet cells.
@@ -183,6 +263,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const rooms = await load('rooms', links.rooms);
 		const times = links.times ? await load('times', links.times) : undefined;
 		const catalogs = toCatalogs(guide, rooms, times, numbers, version);
+		await addPlans(catalogs, folder, term);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/koreatech', locale);
 			mkdirSync(dir, { recursive: true });

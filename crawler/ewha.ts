@@ -13,6 +13,7 @@ import { ENGLISH, TYPES } from '../src/schools/ewha/short.ts';
 import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
 import { loadMidterms } from './ewha-exams.ts';
+import { applyEwhaPlans, ewhaPlans, readEwhaReports } from './ewha-plans.ts';
 
 const PAGE = 'https://eureka.ewha.ac.kr/eureka/my/public.do?pgId=';
 const PAGES = { ko: 'P531005519', en: 'P531005520' };
@@ -30,7 +31,7 @@ type Title = Record<(typeof TITLE)[number], string>;
 export type Row = Record<(typeof FIELDS)[number], string>;
 
 /** Selects a term and each course classification, and reads the table (including its rows outside the viewport). */
-async function search(page: any, term: string, locale: Locale) {
+async function search(page: any, term: string, locale: Locale, reportsFor?: Lecture[]) {
 	const { year, term: part } = parseTermKey(term);
 	const choose = async (field: string, label: string) => {
 		const input = page.locator(`[id$="${field}_comboedit_input"]`);
@@ -60,6 +61,13 @@ async function search(page: any, term: string, locale: Locale) {
 		await page.getByText(locale === 'ko' ? '조회' : 'Search', { exact: true }).click();
 		await (await done).finished();
 		await page.waitForTimeout(1200);
+		if (reportsFor) {
+			const count = await readEwhaReports(page, term, reportsFor);
+			if (!count) throw new Error('No public Ewha reports for ' + term);
+			writeFileSync('crawler/ewha-plans.json', JSON.stringify(ewhaPlans, null, '\t') + '\n');
+			console.log(term + ': ' + count + ' public Ewha plans');
+			return rows;
+		}
 		const found = await page.evaluate((fields: readonly string[]) => {
 			const list = (window as any).application.mainframe.VFrameSet.WorkFrame.Child_.form.div_Work.grxMain.getBindDataset();
 			for (const name of fields) if (!list.getColumnInfo(name)) throw new Error(`Missing column: ${name}`);
@@ -188,6 +196,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			}
 			const { rows, titles } = JSON.parse(readFileSync(file, 'utf8'));
 			const catalogs = toCatalogs(rows, titles, numbers, part, Math.round(statSync(file).mtimeMs));
+			// The optional refresh reads the available reports in the visible 교양 page.
+			if (process.argv.includes('--plans') && part % 2) {
+				browser ??= await openBrowser('ewha.ac.kr');
+				await browser.visit('Ewha plans ' + term, (page) => search(page, term, 'ko', catalogs.ko.data));
+			}
+			applyEwhaPlans(catalogs, term);
 			await loadMidterms(catalogs, term, folder);
 			const { data } = catalogs.ko;
 			const timed = data.filter(({ time }) => time.length).length;

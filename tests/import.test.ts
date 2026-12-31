@@ -20,10 +20,10 @@ test('the optional syllabus scan follows a successful course import in the same 
 	const [a, b, c] = importsFor(['konkuk,postech,gist', '2026_3,2026_4', 'data', '--syllabi']);
 	for (const job of [a, b]) {
 		assert.ok('syllabi' in job);
-		assert.deepEqual(job.syllabi, ['crawler/syllabus-exams.ts', job.id, '2026_3', join('data', job.id, 'syllabi')]);
+		assert.deepEqual(job.syllabi, ['crawler/syllabus-exams.ts', job.id, '2026_3,2026_4', join('data', job.id, 'syllabi')]);
 	}
 	assert.ok(!('syllabi' in c));
-	assert.ok(!('syllabi' in importsFor(['postech', '2026_4', '--syllabi'])[0]));
+	assert.ok('syllabi' in importsFor(['korea', '2026_4', '--syllabi'])[0]);
 	assert.throws(() => importsFor(['postech', '2026_3', '--syllabus']));
 });
 

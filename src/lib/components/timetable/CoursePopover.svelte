@@ -54,7 +54,7 @@
 			event.preventDefault();
 			close();
 		} else if (event.key === 'Tab') {
-			const stops = [...(body?.querySelectorAll<HTMLElement>('a, button:not([tabindex="-1"], :disabled), input') ?? [])];
+			const stops = [...(body?.querySelectorAll<HTMLElement>('a, button:not([tabindex="-1"], :disabled), input, [tabindex="0"]') ?? [])];
 			const last = stops.length - 1;
 			const at = stops.indexOf(document.activeElement as HTMLElement);
 			if (event.shiftKey ? at > 0 : at < last) return;

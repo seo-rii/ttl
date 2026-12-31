@@ -16,6 +16,7 @@ import { namedPlace } from '../src/schools/cnue/places.ts';
 import { DEPARTMENTS, TYPES } from '../src/schools/cnue/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { hwpParagraphs } from './cnue-snue-hwp.ts';
 
 const notices: Record<string, [number, number]> = {
 	// Revised timetable, then the list of cancelled courses.
@@ -29,6 +30,63 @@ const keyOf = (title: string) => compact(title).replace(/Ⅱ/g, '2').replace(/�
 	.replace('교실중심사회과수업연구성연구', '교실중심사회과수업구성연구');
 const table = new Map(Object.entries(courses).map(([key, [code, credit, type]]) =>
 	[key, { code: String(code), credit: Number(credit), type: String(type) }]));
+
+// The published 대학 교육과정 documents cover different cohorts. The same
+// title can have a different description or credit count in a later year.
+const curricula: Record<number, [number, number]> = {
+	2023: [36387, 55284],
+	2024: [38228, 57714],
+	2025: [38928, 59583],
+	2026: [40815, 61009]
+};
+const descriptionKey = (title: string, credit: number) =>
+	keyOf(title).replace(/·/g, '').replace(/실기I$/, '실기1') + '/' + credit;
+
+export function courseDescriptions(paragraphs: string[], year: number) {
+	if (compact(paragraphs[0]) !== year + '대학교육과정') throw new Error('Unexpected CNUE curriculum year');
+	const start = paragraphs.lastIndexOf('교과목 개요');
+	if (start < 0) throw new Error('Missing CNUE course descriptions');
+	const entries = new Map<string, string>();
+	const ambiguous = new Set<string>();
+	for (let i = start + 1; i < paragraphs.length; i++) {
+		const heading = /^◇\s*(.+?)\s*\((\d)학점\)(?:_자율선택심화)?$/.exec(paragraphs[i]);
+		if (!heading) continue;
+		const key = descriptionKey(heading[1], Number(heading[2]));
+		const body = [];
+		while (i + 1 < paragraphs.length && !/^(?:◇|[가-하\d][.)]\s)/.test(paragraphs[i + 1])) {
+			body.push(paragraphs[++i]);
+		}
+		const overview = body.join(' ').replace(/\s+/g, ' ').trim();
+		if (!overview) continue;
+		if (entries.has(key) && entries.get(key) !== overview) ambiguous.add(key);
+		entries.set(key, overview);
+	}
+	for (const key of ambiguous) entries.delete(key);
+	return entries;
+}
+
+function curriculum(file: Buffer, year: number) {
+	const entries = courseDescriptions(hwpParagraphs(file), year);
+	if (!entries.size) throw new Error('Empty CNUE curriculum');
+	return entries;
+}
+
+export async function loadCurricula(folder: string) {
+	const plans = new Map<number, Map<string, string>>();
+	for (const [key, [article, attachment]] of Object.entries(curricula)) {
+		const file = join(folder, 'curriculum-' + key + '.hwp');
+		const url = 'https://www.cnue.ac.kr/cnue/info/curriculum.do?mode=download&articleNo=' + article + '&attachNo=' + attachment;
+		try {
+			const cached = existsSync(file);
+			const bytes = cached ? readFileSync(file) : Buffer.from(await (await request('CNUE curriculum ' + key, url, {}, [1000])).arrayBuffer());
+			plans.set(Number(key), curriculum(bytes, Number(key)));
+			if (!cached) writeFileSync(file, Uint8Array.from(bytes));
+		} catch (error) {
+			console.warn('Skipping CNUE curriculum ' + key, error);
+		}
+	}
+	return plans;
+}
 
 function cancellations(bytes: Buffer) {
 	const book = XLSX.read(bytes, { type: 'buffer' });
@@ -70,7 +128,7 @@ function sections(value: string, date: number, start: number, end: number, addre
 	});
 }
 
-export function readWorkbook(bytes: Buffer, closed: Buffer, term: string, version: number) {
+export function readWorkbook(bytes: Buffer, closed: Buffer, term: string, version: number, plans = new Map<number, Map<string, string>>()) {
 	const book = XLSX.read(bytes, { type: 'buffer' });
 	const cancelled = cancellations(closed);
 	const lectures: Lecture[] = [];
@@ -102,7 +160,9 @@ export function readWorkbook(bytes: Buffer, closed: Buffer, term: string, versio
 					const n = (counts.get(key) ?? 0) + 1;
 					counts.set(key, n);
 					const suffix = shared ? String.fromCharCode(64 + n) : String(dept).padStart(2, '0') + (n === 1 ? '' : '-' + n);
-					lectures.push({ ...lecture, group: grade + '-' + suffix, dept });
+					const year = Number(term.slice(0, 4)) - grade + 1;
+					const overview = plans.get(year)?.get(descriptionKey(lecture.title, lecture.credit));
+					lectures.push({ ...lecture, group: grade + '-' + suffix, dept, ...(overview && { plan: { scope: 'course' as const, overview } }) });
 				}
 			}
 		}
@@ -134,12 +194,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const keys = [...new Set(terms.split(','))].sort();
 	for (const key of keys) if (!Object.hasOwn(notices, key)) throw new Error('No CNUE notice for ' + key);
 	mkdirSync(folder, { recursive: true });
+	const plans = await loadCurricula(folder);
 	for (const key of keys) {
 		const file = join(folder, key + '.xlsx'), closed = join(folder, key + '_closed.xlsx');
 		if (!existsSync(file)) await download(notices[key][0], file);
 		if (!existsSync(closed)) await download(notices[key][1], closed);
 		const version = Math.round(Math.max(statSync(file).mtimeMs, statSync(closed).mtimeMs));
-		const result = readWorkbook(readFileSync(file), readFileSync(closed), key, version);
+		const result = readWorkbook(readFileSync(file), readFileSync(closed), key, version, plans);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/cnue', locale);
 			mkdirSync(dir, { recursive: true });

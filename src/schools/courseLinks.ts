@@ -105,7 +105,7 @@ export function courseLinks(
 		if (!href && lecture.examTimes?.[kind]?.length) {
 			// These calendars point to the original exam tables. Other calendars only give dates.
 			if (['snu', 'bnue', 'dnue'].includes(school.id)) href = periodLink(school, key, kind)?.href;
-			if (['postech', 'konkuk', 'yonsei'].includes(school.id)) href = syllabus;
+			if (['postech', 'konkuk', 'yonsei', 'korea', 'inha'].includes(school.id)) href = syllabus;
 		}
 		if (!href) continue;
 		const match = links.find((link) => link.href === href);

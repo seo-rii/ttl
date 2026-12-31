@@ -19,6 +19,7 @@ import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
 
 const announcements: Record<string, number> = { '2026_1': 44397, '2026_3': 44428 };
+const electives: Record<string, number> = { '2026_1': 44398, '2026_3': 44429 };
 const site = 'https://www.bnue.ac.kr';
 const days = '월화수목금';
 const compact = (s: unknown) => String(s ?? '').replace(/\s+/g, '');
@@ -244,12 +245,52 @@ export function readWorkbook(bytes: Buffer, term: string, version: number, final
 	return { ko: catalog('ko'), en: catalog('en') };
 }
 
-async function download(term: string, file: string, finals = false) {
-	const number = finals ? finalNotices[term] : announcements[term];
+// The separate 학년별 선택교과목 현황 workbook lists a description once
+// across multiple sections. Use only explicit merged ranges, never fill down.
+export function addElectivePlans(lectures: Lecture[], term: string, bytes: Buffer) {
+	const book = XLSX.read(bytes, { type: 'buffer' });
+	const descriptions = new Map<Lecture, string | null>();
+	for (const name of book.SheetNames) {
+		const sheet = book.Sheets[name];
+		const grid = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, range: 0 });
+		const grade = Number(name[0]);
+		const expected = term.slice(0, 4) + '학년도' + (term.endsWith('_1') ? '1' : '2') + '학기' + grade + '학년';
+		if (!compact(grid[0]?.join('')).includes(expected)) throw new Error('Unexpected BNUE elective term: ' + name);
+		const head = grid.findIndex((row) => row.some((value) => compact(value) === '교과목개요'));
+		if (head < 0) continue;
+		const titles = grid[head].map(compact);
+		const title = titles.indexOf('과목'), body = titles.indexOf('교과목개요');
+		for (const { s, e } of sheet['!merges'] ?? []) {
+			if (s.r <= head || s.c !== e.c) continue;
+			for (let r = s.r + 1; r <= e.r && r < grid.length; r++) grid[r][s.c] = grid[s.r][s.c];
+		}
+		for (const row of grid.slice(head + 1)) {
+			const overview = String(row[body] ?? '').replace(/\uf09f/g, '•').replace(/\s+/g, ' ').trim();
+			if (overview.length < 15 || /@|https?:|010-\d/.test(overview)) continue;
+			const course = keyOf(String(row[title] ?? '').replace(/^\s*\d+\.\s*/, ''));
+			const prof = compact(row[titles.indexOf('담당교수')]);
+			const day = compact(row[titles.indexOf('요일')]);
+			const date = day.length === 1 ? days.indexOf(day) : -1;
+			const periods = compact(row[titles.indexOf('교시')]);
+			if (!prof || !periods || date < 0) continue;
+			const matches = lectures.filter((l) => l.group?.startsWith(grade + '-') && keyOf(l.title) === course &&
+				l.prof?.includes(prof) && l.time.some((t) => t.date === date && t.sh === 8 + Number(periods[0]) &&
+					t.eh === 8 + Number(periods.at(-1))));
+			if (matches.length !== 1) continue;
+			const [lecture] = matches;
+			descriptions.set(lecture, descriptions.has(lecture) && descriptions.get(lecture) !== overview ? null : overview);
+		}
+	}
+	for (const [lecture, overview] of descriptions) if (overview) lecture.plan = { scope: 'course', overview };
+}
+
+async function download(term: string, file: string, kind: 'timetable' | 'final' | 'elective' = 'timetable') {
+	const number = kind === 'final' ? finalNotices[term] : kind === 'elective' ? electives[term] : announcements[term];
 	const url = site + '/board/detail/community01_02/' + number;
 	const html = await (await request('BNUE ' + term, url)).text();
 	const buttons = html.matchAll(/<button\b[^>]*data-file-key="([\w-]+)"[^>]*data-role="fileDown"[^>]*>([\s\S]*?)<\/button>/gi);
-	const pattern = finals ? /기말(?:고사|시험)\s*시간표[^<]*\.xlsx/i : /학년별\s*시간표[^<]*\.xlsx/i;
+	const pattern = kind === 'final' ? /기말(?:고사|시험)\s*시간표[^<]*\.xlsx/i :
+		kind === 'elective' ? /학년별\s*선택교과목[^<]*\.xlsx/i : /학년별\s*시간표[^<]*\.xlsx/i;
 	const match = [...buttons].find(([, , text]) => pattern.test(text));
 	if (!match) throw new Error('Missing BNUE timetable: ' + url);
 	const bytes = new Uint8Array(await (await request('BNUE workbook ' + term, site + '/file/download?fileKey=' + match[1])).arrayBuffer());
@@ -266,8 +307,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const file = join(folder, key + '.xlsx');
 		if (!existsSync(file)) await download(key, file);
 		const exams = join(folder, key + '-final.xlsx');
-		if (finalNotices[key] && !existsSync(exams)) await download(key, exams, true);
+		if (finalNotices[key] && !existsSync(exams)) await download(key, exams, 'final');
 		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs), finalNotices[key] ? readFileSync(exams) : undefined);
+		const classes = join(folder, key + '-electives.xlsx');
+		try {
+			if (!existsSync(classes)) await download(key, classes, 'elective');
+			const workbook = readFileSync(classes);
+			for (const catalog of Object.values(result)) addElectivePlans(catalog.data, key, workbook);
+		} catch (error) {
+			console.warn('Skipping BNUE elective descriptions ' + key, error);
+		}
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/bnue', locale);
 			mkdirSync(dir, { recursive: true });

@@ -62,7 +62,9 @@ export class Saved {
 
 	/** Saves a list for a semester. */
 	write(semester: string, list: SavedList, lectures: LectureIdentity[], table = '') {
-		write(this.#key(semester, SUFFIX[list], table), JSON.stringify(lectures));
+		// The catalog supplies the latest syllabus on restore. Avoid copying its
+		// full text into every timetable and the favorites list.
+		write(this.#key(semester, SUFFIX[list], table), JSON.stringify(lectures, (k, v) => k === 'plan' ? undefined : v));
 	}
 
 	/**

@@ -21,6 +21,18 @@ export interface LectureIdentity {
 	custom?: boolean;
 }
 
+/** Public teaching content, in the language of the source document. */
+export interface CoursePlan {
+	/** A curriculum outline has no semester-specific syllabus or exam information. */
+	scope?: 'course';
+	overview?: string;
+	objectives?: string;
+	grading?: string;
+	textbooks?: string;
+	/** Week or date labels come from the source. Some plans omit weeks or combine them. */
+	weeks?: string[];
+}
+
 export interface Lecture extends LectureIdentity {
 	title: string;
 	type?: string;
@@ -29,6 +41,7 @@ export interface Lecture extends LectureIdentity {
 	time: TimeSlot[];
 	/** Public syllabus for this section and term, when its URL is supplied by the catalog. */
 	syllabus?: string;
+	plan?: CoursePlan;
 	/** The weekday and time that both the midterm and the final exam use. A day early in catalogs before 2025_1. */
 	exam?: TimeSlot[];
 	/** Separate published sittings. An absent key leaves the time unknown. */

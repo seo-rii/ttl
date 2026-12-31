@@ -12,6 +12,7 @@ import { inflateRawSync } from 'node:zlib';
 import XLSX from 'xlsx';
 import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import courses from '../src/schools/cje/courses.json' with { type: 'json' };
+import outlines from './cje-plans.json' with { type: 'json' };
 import { namedPlace } from '../src/schools/cje/places.ts';
 import { DEPARTMENTS, TYPES } from '../src/schools/cje/short.ts';
 import { request } from './retry.ts';
@@ -153,7 +154,11 @@ export function readTimetable(file: Buffer, term: string, version: number) {
 				const slot: TimeSlot = { date, sh: start + 8, sm: 10, eh: end + 9, em: 0, room: rooms.join('\n') };
 				const existing = sections.get(key);
 				if (!existing) {
-					sections.set(key, { title, code, group, dept, type, credit, prof, where: slot.room, time: [slot] });
+					const overview = (outlines as Record<string, string>)[title];
+					sections.set(key, {
+						title, code, group, dept, type, credit, prof, where: slot.room, time: [slot],
+						...(overview && { plan: { scope: 'course', overview } })
+					});
 				} else if (shared) {
 					if (slot.room !== existing.where || prof.join() !== existing.prof?.join()) throw new Error('Ambiguous CJE section: ' + key);
 				} else {

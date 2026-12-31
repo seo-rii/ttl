@@ -11,6 +11,8 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { namedPlace } from '../src/schools/unist/places.ts';
 import { openBrowser, PATIENCE } from './browser.ts';
 import { addTerms } from './semesters.ts';
+import { PlanReports } from './plan-reports.ts';
+import { prepareUnistViewer, readUnistPlans } from './unist-plans.ts';
 
 const PAGE = 'https://s4hana.unist.ac.kr/sap/bc/webdynpro/sap/zcmw5223_hp?sap-language=';
 const TERMS = {
@@ -50,9 +52,10 @@ export function readTable([head, ...rows]: string[][], locale: Locale): Row[] {
  * The "Major" tab opens on mathematical sciences. On the other tab search each active college's departments
  * with the undergraduate programme and all majors. A department includes courses of others that it recognises.
  */
-async function search(page: any, term: string, locale: Locale): Promise<Row[]> {
+async function search(page: any, term: string, locale: Locale, reports: PlanReports): Promise<Row[]> {
 	const { year, term: part } = parseTermKey(term);
 	const ko = locale === 'ko';
+	if (ko && reports.pending) await prepareUnistViewer(page);
 	const fields = page.locator('input:visible'), entries = page.locator('[ct=LIB_I]:visible');
 	const settle = async () => {
 		await page.waitForTimeout(500);
@@ -110,7 +113,9 @@ async function search(page: any, term: string, locale: Locale): Promise<Row[]> {
 			if (messages.length) throw new Error(messages.join(' '));
 			const table: string[][] = await page.$$eval('tr[rr], tr[role=row]', (rows: Element[]) => rows.map((row) =>
 				[...row.querySelectorAll<HTMLElement>(':scope > td, :scope > th')].map((cell) => cell.innerText.replace(/\u00a0/g, ' ').trim())));
-			result.push(...readTable(table, locale));
+			const rows = readTable(table, locale);
+			result.push(...rows);
+			if (ko && reports.pending) await readUnistPlans(page, rows, reports);
 		}
 	}
 	return result;
@@ -200,13 +205,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			parseTermKey(term);
 			const lists = {} as Record<Locale, Row[]>;
 			const versions: number[] = [];
+			const reports = new PlanReports('unist', term, folder);
 			for (const locale of ['ko', 'en'] as const) {
 				const file = join(folder, `${locale}_${term}.json`);
-				if (!existsSync(file)) {
+				if (!existsSync(file) || (locale === 'ko' && Number(process.env.TTL_PLAN_LIMIT) > 0)) {
 					browser ??= await openBrowser('unist.ac.kr');
-					const rows = await browser.visit(`UNIST ${term} ${locale}`, (page) => search(page, term, locale));
-					if (!rows.length) break;
-					writeFileSync(file, JSON.stringify(rows));
+					const rows = await browser.visit(`UNIST ${term} ${locale}`, (page) => search(page, term, locale, reports));
+					if (!existsSync(file) && !rows.length) break;
+					if (!existsSync(file)) writeFileSync(file, JSON.stringify(rows));
 				}
 				lists[locale] = JSON.parse(readFileSync(file, 'utf8'));
 				versions.push(Math.round(statSync(file).mtimeMs));
@@ -216,6 +222,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 				continue;
 			}
 			const catalogs = toCatalogs(lists.ko, lists.en, numbers, Math.min(...versions));
+			reports.apply(catalogs);
 			const { data } = catalogs.ko;
 			const timed = data.filter(({ time }) => time.length).length;
 			if (!data.length || timed < data.length / 2) {

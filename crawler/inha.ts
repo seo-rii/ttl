@@ -13,6 +13,7 @@ import type { Catalog, Lecture, TimeSlot } from '../src/lib/core/types.ts';
 import { englishPlace } from '../src/schools/inha/places.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { fillSyllabi, planLimit } from './syllabus-exams.ts';
 
 const SITE = 'https://sugang.inha.ac.kr/sugang/';
 const PAGE = `${SITE}SU_51001/Lec_Time_Search.aspx`;
@@ -310,9 +311,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const numbers: Record<string, number> = existsSync(departments) ? JSON.parse(readFileSync(departments, 'utf8')) : {};
 	for (const kind of kinds) {
 		const seasonal = kind === 'seasonal', parts = seasonal ? '[24]' : '[13]';
+		let cached = true;
 		const load = async (locale: Locale): Promise<{ term: string; file: string; lists: List[] }> => {
 			const kept = readdirSync(folder).filter((name) => new RegExp(`^courses_20\\d\\d_${parts}_${locale}\\.json$`).test(name)).sort().at(-1);
 			if (kept) return { term: kept.slice(8, 14), file: join(folder, kept), lists: JSON.parse(readFileSync(join(folder, kept), 'utf8')).lists };
+			cached = false;
 			return download(locale, seasonal, folder);
 		};
 		const ko = await load('ko'), en = await load('en');
@@ -323,6 +326,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 		const { data } = catalogs.ko;
 		const timed = data.filter(({ time }) => time.length).length;
 		if (!data.length || timed < data.length / 2) throw new Error(`${ko.term} is not published: ${timed} of ${data.length} courses have a time`);
+		await fillSyllabi('inha', ko.term, catalogs, join(folder, 'syllabi'), planLimit(cached));
 		for (const locale of ['ko', 'en'] as const) {
 			mkdirSync(`static/inha/${locale}`, { recursive: true });
 			writeFileSync(`static/inha/${locale}/result_${ko.term}.json`, JSON.stringify(catalogs[locale]));

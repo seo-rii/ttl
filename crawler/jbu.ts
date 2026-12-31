@@ -13,6 +13,7 @@ import { building, namedPlace } from '../src/schools/jbu/places.ts';
 import { TYPES } from '../src/schools/jbu/short.ts';
 import { request } from './retry.ts';
 import { addTerms } from './semesters.ts';
+import { loadDescriptions, lookupDescription } from './jbu-plans.ts';
 
 const files: Record<string, [number, number]> = { '2026_1': [329423, 1], '2026_3': [344173, 3] };
 const departmentIds = new Map(Object.entries(departments));
@@ -38,7 +39,7 @@ export function meetings(text: string, rooms: string[]): TimeSlot[] {
 	return slots;
 }
 
-export function readWorkbook(bytes: Buffer, term: string, version: number) {
+export function readWorkbook(bytes: Buffer, term: string, version: number, descriptions: Awaited<ReturnType<typeof loadDescriptions>> = new Map()) {
 	const book = XLSX.read(bytes, { type: 'buffer' });
 	const grid = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets[book.SheetNames[0]], { header: 1, defval: '' });
 	const header = grid.findIndex((row) => row.includes('과목코드'));
@@ -64,7 +65,8 @@ export function readWorkbook(bytes: Buffer, term: string, version: number) {
 		const time = meetings(get('강의시간') || get('요일(교시)'), rooms);
 		const prof = get('교원명').split(',').map(cell).filter((name) => name && name !== '교류학점');
 		const where = rooms.join('\n') || (get('강의구분') === '원격강의' ? '온라인' : null);
-		data.push({ title, type, code, group, dept, credit, where, time, ...(prof.length && { prof }), ...(cap > 0 && { cap }) });
+		const plan = lookupDescription(descriptions, get('개설전공'), title, credit);
+		data.push({ title, type, code, group, dept, credit, where, time, ...(prof.length && { prof }), ...(cap > 0 && { cap }), ...(plan && { plan }) });
 	}
 	if (!data.length) throw new Error('Empty JBU workbook');
 	const catalog = (locale: 'ko' | 'en'): Catalog => ({
@@ -92,10 +94,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const keys = [...new Set(terms.split(','))].sort();
 	for (const key of keys) if (!Object.hasOwn(files, key)) throw new Error('No JBU notice for ' + key);
 	mkdirSync(folder, { recursive: true });
+	const descriptions = await loadDescriptions(folder);
 	for (const key of keys) {
 		const file = join(folder, key + '.xlsx');
 		if (!existsSync(file)) await download(key, file);
-		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs));
+		const result = readWorkbook(readFileSync(file), key, Math.round(statSync(file).mtimeMs), descriptions);
 		for (const locale of ['ko', 'en'] as const) {
 			const dir = join('static/jbu', locale);
 			mkdirSync(dir, { recursive: true });
